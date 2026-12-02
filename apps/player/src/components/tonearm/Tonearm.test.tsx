@@ -84,11 +84,14 @@ describe('Tonearm', () => {
         });
     });
 
-    /* W-009：針頭殼向邊一邊彎由幾何表 arm.bend 決定（設計稿 ARM.bend），元件唔寫死 */
+    /*
+     * W-009：針頭殼向邊一邊彎由幾何表 arm.bend 決定（設計稿 ARM.bend），元件唔寫死。
+     * T-119（D126）：針頭殼角度 = 彎管尾嘅切線（控制點 (562, 0) → 終點 (582, −30)：atan2(−30, 20) ≈ −56.3°）
+     */
     it('should bend the headshell towards the disc centre for the phone layout', () => {
         expect(headGeometry(PHONE_LAYOUT.arm.bend)).toEqual({
             tube: 'M0 0H486.4Q562 0 582 -30',
-            head: 'translate(582 -30) rotate(-24)',
+            head: 'translate(582 -30) rotate(-56.3)',
             wire: 'M22 15L44 42',
         });
     });
@@ -96,7 +99,7 @@ describe('Tonearm', () => {
     it('should mirror the headshell when the layout bends the arm the other way', () => {
         expect(headGeometry(1)).toEqual({
             tube: 'M0 0H486.4Q562 0 582 30',
-            head: 'translate(582 30) rotate(24)',
+            head: 'translate(582 30) rotate(56.3)',
             wire: 'M22 -15L44 -42',
         });
     });
