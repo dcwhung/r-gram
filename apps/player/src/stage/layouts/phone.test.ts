@@ -92,6 +92,9 @@ describe('PHONE_LAYOUT', () => {
             corner: 1.5,
             lift: 2,
             levels: [0.72, 1, 0.5],
+            // 第 21 版 EQ.low、EQ.high（D129）：跳動時每條喺最高 30 嘅 28%–100% 之間
+            low: 0.28,
+            high: 1,
         });
         // 第 18 版 SONG_FIT：heart 71 = 心形中心離歌名尾 46 + 半個心形 25；heartRise 0.364 × 字級
         expect(info.heart).toEqual({

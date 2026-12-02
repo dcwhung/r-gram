@@ -172,6 +172,12 @@ describe('motion tokens', () => {
         );
     });
 
+    // T-121（D129）：設計稿第 21 版 MOTION.eqBarMs、EQ.phase：音量條三條唔同步，各自一上一落嘅時間同錯開
+    it('should bounce the equalizer bars with the periods and phases of mockup version 21', () => {
+        expect(MOTION.loop.eqBarMs).toEqual([430, 360, 520]);
+        expect(MOTION.loop.eqBarPhaseMs).toEqual([0, 170, 300]);
+    });
+
     // T-109：設計稿第 20 版 versionGlow（成粒版本掣一明一暗，1.4 秒一個來回）
     it('should blink the update button with the period of mockup version 20', () => {
         expect(MOTION.loop.updateBlinkMs).toBe(1400);

@@ -95,6 +95,12 @@ describe('tokens.css', () => {
         ['--motion-scene-preload-bar-delay', MOTION.scene.preloadBarDelayMs],
         ['--motion-scene-preload-bar-in', MOTION.scene.preloadBarInMs],
         ['--motion-loop-update-blink', MOTION.loop.updateBlinkMs],
+        ['--motion-loop-eq-bar-1', MOTION.loop.eqBarMs[0]],
+        ['--motion-loop-eq-bar-2', MOTION.loop.eqBarMs[1]],
+        ['--motion-loop-eq-bar-3', MOTION.loop.eqBarMs[2]],
+        ['--motion-loop-eq-bar-phase-1', MOTION.loop.eqBarPhaseMs[0]],
+        ['--motion-loop-eq-bar-phase-2', MOTION.loop.eqBarPhaseMs[1]],
+        ['--motion-loop-eq-bar-phase-3', MOTION.loop.eqBarPhaseMs[2]],
     ])('should define %s with the same duration as config/motion.ts', (name, ms) => {
         expect(token(name)).toBe(`${ms}ms`);
     });

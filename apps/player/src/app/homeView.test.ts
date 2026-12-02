@@ -144,6 +144,18 @@ describe('homeView', () => {
         expect(view.progress).toBeCloseTo(0.2);
     });
 
+    // D129：音量條播緊先跳；暫停、未揀歌、字母盤開住、電視開住靜止（減少動態效果由 CSS 處理）
+    it.each([
+        ['playing the disc on screen', home(), playback(), true],
+        ['paused', home(), userPaused, false],
+        ['nothing is loaded', home(), IDLE_PLAYBACK, false],
+        ['the letter dial is open', home({ scene: 'discChange' }), playback(), false],
+        ['the MV is showing', home({ overlay: 'mv' }), playback(), false],
+        ['the booklet is open', home({ overlay: 'booklet' }), playback(), true],
+    ])('should move the equalizer bars when %s', (_case, stage, state, moving) => {
+        expect(homeView(sampleDocument(), stage, state).barsMoving).toBe(moving);
+    });
+
     // D128：ⓘ 跟 catalog 嘅 track.lyrics（null = 冇歌詞）
     it('should tell whether the loaded song has lyrics', () => {
         const document = sampleDocument();

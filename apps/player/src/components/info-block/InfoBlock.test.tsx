@@ -104,6 +104,20 @@ describe('InfoBlock', () => {
         expect(part('track-line')).toHaveTextContent('第 07 首 · 0:41');
     });
 
+    // D129（設計稿第 21 版 EQ、eq-on）：播緊先跳；每條由自己靜止嘅高度縮放到 low–high（相對最高）
+    it('should bounce the equalizer bars only while the song plays', () => {
+        const still = renderInfo({ track: track() })('song-bars');
+        expect(still).not.toHaveClass('eq-on');
+        const bars = renderInfo({ track: track(), barsMoving: true })('song-bars');
+        expect(bars).toHaveClass('eq-on');
+        const [first, tallest] = [...(bars?.querySelectorAll('rect') ?? [])];
+        expect(first?.style.getPropertyValue('--eq-lo')).toBe('0.39');
+        expect(first?.style.getPropertyValue('--eq-hi')).toBe('1.39');
+        expect(tallest?.style.getPropertyValue('--eq-lo')).toBe('0.28');
+        expect(tallest?.style.getPropertyValue('--eq-hi')).toBe('1');
+        expect(bars).toHaveAttribute('aria-hidden', 'true');
+    });
+
     it('should shrink a long song title so the heart stays clear of the tonearm base', () => {
         const part = renderInfo({ track: track({ title: '一首名字非常非常非常長的歌曲' }) });
         expect(Number(part('song-title')?.getAttribute('font-size'))).toBeLessThan(44);
