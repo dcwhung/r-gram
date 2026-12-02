@@ -76,6 +76,7 @@ const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
                     handlers={{ ...handlers, onOpenList: opener.openList }}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
+                    collapsing={opener.collapsing}
                 />
             }
         />
