@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { MOTION } from '../config/motion';
 import { useState } from 'react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
@@ -570,61 +570,109 @@ describe('HomeScene with the MV TV', () => {
 });
 
 /*
- * T-118（用戶 2026-12-02：「㩒實向右下轉會出現一刻中心軸 overlap 下一隻碟」）：碟滑緊嘅時候，所有碟都喺
- * 轉盤同唱片夾上面。唱片夾喺轉盤層（全部碟下面）畫一份淨係睇嘅；真嗰個（㩒得、有 focus）留喺原位但透明，
- * 唔會重新 mount，focus 唔會冇咗。碟停定就返原狀（唱片夾喺而家隻碟上面）
+ * T-118（用戶 2026-12-02：「㩒實向右下轉會出現一刻中心軸 overlap 下一隻碟」）：新嘅碟滑去轉盤嘅時候，所有碟都喺
+ * 轉盤同唱片壓碟上面。壓碟喺轉盤層（全部碟下面）畫一份淨係睇嘅；真嗰個（㩒得、有 focus）留喺原位但收埋，
+ * 唔會重新 mount，focus 唔會冇咗。碟停定（transitionend，S-299）就返原狀（壓碟喺而家隻碟上面）。
+ * T-119（D125）：字母盤開住時壓碟淡出，淡出完先放落所有碟下面；收起即刻返上碟面再淡入
  */
-describe('HomeScene clamp while the discs slide', () => {
+describe('HomeScene record weight while the discs slide', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
+    const { chromeFadeMs, discChangeMs, discLandSlackMs } = MOTION.scene;
+    const LAND_FALLBACK_MS = Math.max(discChangeMs, chromeFadeMs) + discLandSlackMs;
     const turning = (albumId: string) => viewOf(albumId, null, { scene: 'discChange' });
     const under = (container: HTMLElement) =>
         container.querySelector('[data-part="spindle-under"]');
-    const realClamp = (container: HTMLElement) => container.querySelector('.spindle');
+    const realWeight = (container: HTMLElement) => container.querySelector('.spindle');
+    const currentDisc = (container: HTMLElement) =>
+        container.querySelector('[data-part="stack-disc"][data-current="true"]') as Element;
     const precedes = (first: Element | null, second: Element | null) =>
         Boolean(
             first &&
             second &&
             first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
         );
-
-    it('should draw the clamp under every disc while they slide, then put it back on the disc', () => {
-        const { container, rerender } = render(scene(turning('apollo-18')));
-        expect(under(container)).toBeNull();
-        rerender(scene(turning('room')));
+    const underEveryDisc = (container: HTMLElement) => {
         const copy = under(container);
         const discs = [...container.querySelectorAll('[data-part="stack-disc"]')];
-        expect(copy).toHaveAttribute('aria-hidden', 'true');
-        expect(copy).toHaveAttribute('pointer-events', 'none');
-        expect(precedes(container.querySelector('[data-part="platter-fade"]'), copy)).toBe(true);
-        discs.forEach((disc) => expect(precedes(copy, disc)).toBe(true));
-        expect(realClamp(container)).toHaveAttribute('data-concealed', 'true');
-        act(() => vi.advanceTimersByTime(MOTION.scene.discChangeMs));
+        return (
+            precedes(container.querySelector('[data-part="platter-fade"]'), copy) &&
+            discs.every((disc) => precedes(copy, disc))
+        );
+    };
+    const land = (container: HTMLElement) => {
+        const event = createEvent.transitionEnd(currentDisc(container));
+        Object.defineProperty(event, 'propertyName', { value: 'transform' });
+        act(() => {
+            fireEvent(currentDisc(container), event);
+        });
+    };
+
+    it('should fade the weight out on the disc as the dial opens, then put it under every disc', () => {
+        const { container, rerender } = render(scene(viewOf('apollo-18')));
+        rerender(scene(turning('apollo-18')));
+        expect(realWeight(container)).toHaveAttribute('data-faded', 'true');
+        expect(realWeight(container)).not.toHaveAttribute('data-concealed');
         expect(under(container)).toBeNull();
-        expect(realClamp(container)).not.toHaveAttribute('data-concealed');
-        const current = container.querySelector('[data-part="stack-disc"][data-current="true"]');
-        expect(current?.nextElementSibling).toBe(realClamp(container));
+        act(() => vi.advanceTimersByTime(chromeFadeMs));
+        expect(under(container)).toHaveAttribute('data-faded', 'true');
+        expect(under(container)).toHaveAttribute('aria-hidden', 'true');
+        expect(under(container)).toHaveAttribute('pointer-events', 'none');
+        expect(underEveryDisc(container)).toBe(true);
+        expect(realWeight(container)).toHaveAttribute('data-concealed', 'true');
+        // 碟冇郁：focus 框照畫
+        expect(realWeight(container)).not.toHaveAttribute('data-sliding');
     });
 
-    it('should keep the same clamp element (and its focus) until the discs have landed', () => {
+    it('should bring the weight back on the disc at once and fade it in when the dial closes', () => {
+        const { container, rerender } = render(scene(turning('apollo-18')));
+        act(() => vi.advanceTimersByTime(chromeFadeMs));
+        rerender(scene(viewOf('apollo-18')));
+        expect(under(container)).toBeNull();
+        expect(realWeight(container)).not.toHaveAttribute('data-concealed');
+        expect(realWeight(container)).not.toHaveAttribute('data-faded');
+        expect(currentDisc(container).nextElementSibling).toBe(realWeight(container));
+    });
+
+    it('should keep the weight under every disc until the new disc lands on the platter', () => {
         const { container, rerender } = render(scene(viewOf('apollo-18')));
         rerender(scene(viewOf('room')));
-        const clamp = realClamp(container) as SVGGElement;
-        act(() => clamp.focus());
-        act(() => vi.advanceTimersByTime(MOTION.scene.discChangeMs));
-        expect(realClamp(container)).toBe(clamp);
-        expect(document.activeElement).toBe(clamp);
+        expect(underEveryDisc(container)).toBe(true);
+        expect(realWeight(container)).toHaveAttribute('data-concealed', 'true');
+        expect(realWeight(container)).toHaveAttribute('data-sliding', 'true');
+        // S-299：過咗滑動時間都要等碟真係停定
+        act(() => vi.advanceTimersByTime(discChangeMs));
+        expect(under(container)).not.toBeNull();
+        land(container);
+        expect(under(container)).toBeNull();
+        expect(realWeight(container)).not.toHaveAttribute('data-concealed');
+        expect(realWeight(container)).not.toHaveAttribute('data-sliding');
+        expect(currentDisc(container).nextElementSibling).toBe(realWeight(container));
     });
 
-    it('should leave the clamp on the disc when motion is reduced', () => {
+    it('should keep the same weight element (and its focus) until the discs have landed', () => {
+        const { container, rerender } = render(scene(viewOf('apollo-18')));
+        rerender(scene(viewOf('room')));
+        const weight = realWeight(container) as SVGGElement;
+        act(() => weight.focus());
+        act(() => vi.advanceTimersByTime(LAND_FALLBACK_MS));
+        expect(under(container)).toBeNull();
+        expect(realWeight(container)).toBe(weight);
+        expect(document.activeElement).toBe(weight);
+    });
+
+    it('should fade and sink the weight at once, with no slide, when motion is reduced', () => {
         vi.stubGlobal(
             'matchMedia',
             vi.fn(() => ({ matches: true })),
         );
-        const { container, rerender } = render(scene(turning('apollo-18')));
-        rerender(scene(turning('room')));
+        const { container, rerender } = render(scene(viewOf('apollo-18')));
+        rerender(scene(viewOf('room')));
         expect(under(container)).toBeNull();
-        expect(realClamp(container)).not.toHaveAttribute('data-concealed');
+        expect(realWeight(container)).not.toHaveAttribute('data-concealed');
+        rerender(scene(turning('room')));
+        expect(underEveryDisc(container)).toBe(true);
+        expect(realWeight(container)).toHaveAttribute('data-faded', 'true');
     });
 });

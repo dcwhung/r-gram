@@ -23,16 +23,37 @@ describe('spindle.css', () => {
     });
 
     /*
-     * S-295（T-118）：碟滑緊時，唱片夾嘅虛線 focus 框都唔可以畫喺郁緊嘅碟上面：收埋（focus 照留喺唱片夾），
-     * 碟停定（最多 discChange）就出返
+     * S-295（T-118）：碟滑緊時，唱片壓碟嘅虛線 focus 框都唔可以畫喺郁緊嘅碟上面：收埋（focus 照留），
+     * 碟停定就出返。T-119：字母盤開住、碟冇郁（壓碟喺碟下面）時 focus 框照畫
      */
-    it('should not draw the focus frame of a concealed clamp over the sliding discs', () => {
+    it('should not draw the focus frame over the sliding discs', () => {
         const shown = declarationsOf(".spindle:focus-visible [data-part='hit']");
-        const concealed = declarationsOf(
-            ".spindle[data-concealed='true']:focus-visible [data-part='hit']",
+        const sliding = declarationsOf(
+            ".spindle[data-sliding='true']:focus-visible [data-part='hit']",
         );
         expect(shown).toContain('stroke-dasharray');
-        expect(concealed).toContain('stroke: none');
-        expect(CSS.indexOf(concealed)).toBeGreaterThan(CSS.indexOf(shown));
+        expect(sliding).toContain('stroke: none');
+        expect(CSS.indexOf(sliding)).toBeGreaterThan(CSS.indexOf(shown));
+        expect(CSS).not.toContain(".spindle[data-concealed='true']:focus-visible");
+    });
+
+    /*
+     * T-119（D125；設計稿 clampfade）：字母盤開住時壓碟淡出（感應圓同 focus 框唔淡），碟疊下面嗰份一樣；
+     * 淡出淡入用 chromeFade token，減少動態效果時即時
+     */
+    it('should fade the look of the weight but not its hit circle while the dial is open', () => {
+        expect(declarationsOf(".spindle[data-faded='true'] > :not([data-part='hit'])")).toBe(
+            'opacity: 0;',
+        );
+        expect(declarationsOf(".spindle-under[data-faded='true']")).toBe('opacity: 0;');
+    });
+
+    it('should fade with the chrome fade token only when motion is welcome', () => {
+        const motion = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}/.exec(
+            CSS,
+        )?.[1];
+        expect(motion).toContain(".spindle > :not([data-part='hit'])");
+        expect(motion).toContain('.spindle-under');
+        expect(motion).toContain('transition: opacity var(--motion-scene-chrome-fade) ease;');
     });
 });
