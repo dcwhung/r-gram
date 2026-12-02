@@ -19,5 +19,6 @@
 - Commands: `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）、`npm run build -w apps/player`
 - Browser check（未有 e2e spec）：production build（`git archive`，`VITE_CATALOG_URL` = `https://127.0.0.1:8699/catalog/v1/catalog.json`），本機 https 假 Worker（**只用佔位歌詞**「歌詞佔位文字」；有時間標記、純文字、冇歌詞、404、慢 6 秒、超時 9 秒、短歌）+ `127.0.0.1` 靜態 server；Chromium `/opt/pw-browsers/chromium`（route 擋晒非本機並記數）；393 × 852（59／34 inset，改 `.safe-area-probe`）、390 × 844、1280 × 800，各 normal／`reduce`：AC-1 – AC-9 逐項 + 回歸（歌單暗層喺細掣上面、字母盤、拎住、MV、♥、播放）。工具：`/tmp/…/scratchpad/qa-t072/tools/`
 - 2026-12-02（T-118、S-293）：AC-10 純文字歌詞用 `fill-opacity: 0.9`（`bookletCss.node.test`）。Browser = `/tmp/…/scratchpad/qa-t062/tools/``tint.cjs`、`journey.cjs`（歌書 → 暫停 → 自動下一首 → MV）
+- 2026-12-02（T-119，`597038b` → `2298b95`；review `reviews/2026-12-02_10-10_review_T-119.md`；QA 喺合併 tree 驗）：AC-11 歌書暗層窿同歌單一樣 = 80.4（`Booklet.test.tsx` 改斷言；歌書 code 冇改）。Browser = `/tmp/…/scratchpad/qa-t119/tools/{t119,s299,fpschange,mock,picture,pwa}.cjs`
 - PWA gate: no（冇改 `sw`、manifest、build config）。Security / Data gate: no（歌詞經 React 文字節點；`cors`、冇 credentials；只讀）。Performance gate: no（冇 backend）
 - Out of scope（已知、已接受）：S-278（歌書冇分 chunk）；試排版（設計輔助）；真歌詞、真 Worker 歌詞端點（API-072 屬 `api-catalog`）；iPhone 真機手感

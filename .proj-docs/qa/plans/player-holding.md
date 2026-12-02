@@ -27,5 +27,6 @@
 - 2026-11-27（T-117）：AC-13 `HeldScrim` 伸到螢幕頂底（`bleedSpan`），顏色用 `StageGradient`（貼底組座標，同舞台底色一樣）。Browser = `/tmp/…/scratchpad/qa-t117/tools/bleed.cjs`（`08-holding`、`09-list-held`）
 - 2026-11-27（T-072）：AC-14 `TopGroup` 加 `BookletLayer`（三粒細掣搬入貼頂組、喺歌書暗層上面、弧線歌單下面）；`TopInfo` 歌書開住時白字（黑字墊底淡入）；拎住另一隻碟 i 灰色、㩒唔開。Browser = `/tmp/…/scratchpad/qa-t072/tools/``booklet.cjs`（holding）、`journey.cjs` R5
 - 2026-12-02（T-118 ①）：AC-15 歌單欄歌名用 `fill-opacity: 0.9`（唔用 `opacity`：WebKit 透明圖層會剪中文字頂；`heldTracksCss.node.test`）。Browser = `/tmp/…/scratchpad/qa-t062/tools/``tint.cjs`（computed `opacity` 1、`fill-opacity` 0.9）；真機睇字頂（U-24）
+- 2026-12-02（T-119，`597038b` → `2298b95`；review `reviews/2026-12-02_10-10_review_T-119.md`；QA 喺合併 tree 驗）：AC-16 細唱片機用載入嘅碟款（黑膠／圖案碟／♥ 紅圓標）同中軸 + 壓碟（`MiniTurntable`、`miniView`）。Browser = `/tmp/…/scratchpad/qa-t119/tools/{t119,s299,fpschange,mock,picture,pwa}.cjs`
 - PWA gate: no（冇改 build 設定、manifest、Service Worker）。Security / Data gate: no（冇新輸入面；歌名經 React 文字節點）。Performance gate: no（W-043 由單元測試鎖住：捲動 0 次量字）
 - Out of scope（已知、等決定）：真正出聲、自動下一首、載入失敗（T-038）；S-171（載入嘅碟唔喺 catalog）；S-172（歌號對比，等用戶）；S-173、S-174（spec 字眼，等 PM）；S-176（返去即時換碟，review 接受）；收藏（T-070）；`MINI.titleStep`（見 QA S-193）
