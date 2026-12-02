@@ -98,5 +98,7 @@ describe('useHome resume on reopen', () => {
         const { result } = reopen(record(FAVOURITES_ALBUM_ID, 'room-01'));
         expect(result.current.stage.viewAlbumId).toBe('apollo-18');
         expect(result.current.playback.status).toBe('idle');
+        // CR-013 D141：冇收藏 = 冇 ♥ 碟
+        expect(result.current.view?.dial.hasHeart).toBe(false);
     });
 });

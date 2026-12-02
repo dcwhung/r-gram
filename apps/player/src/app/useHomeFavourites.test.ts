@@ -254,3 +254,51 @@ describe('useHome queue of the Favourites disc', () => {
         expect(home.result.current.playback.trackId).toBe('apollo-18-03');
     });
 });
+
+/* CR-013 D141（設計稿第 22 版、補一）：冇收藏 = 冇 ♥ 碟；收藏第一首先出；人喺 ♥ 碟時留到轉走 */
+describe('useHome without favourites', () => {
+    const discIds = (home: ReturnType<typeof mount>) =>
+        home.view()?.dial.entries.map((entry) => entry.albumId);
+    const REAL = ['apollo-18', 'room'];
+
+    it('should have no ♥ position, so the real discs fill the scale', () => {
+        const home = mount();
+        expect(discIds(home)).toEqual(REAL);
+        expect(home.view()?.dial.hasHeart).toBe(false);
+    });
+
+    it('should add the ♥ position when the first song is favourited', () => {
+        const home = mount();
+        act(() => home.handlers()?.onSpindle());
+        act(() => home.handlers()?.onFavourite());
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+        expect(home.view()?.dial.hasHeart).toBe(true);
+    });
+
+    it('should drop the ♥ position at once when the last favourite goes elsewhere', () => {
+        const home = mount(['room-01']);
+        act(() => home.store.remove('room-01'));
+        expect(discIds(home)).toEqual(REAL);
+    });
+
+    it('should keep the ♥ disc, empty, while on it, until the listener turns away', () => {
+        const home = mount(['room-01']);
+        toFavourites(home);
+        act(() => home.store.remove('room-01'));
+        expect(home.view()?.album?.id).toBe(FAVOURITES_ALBUM_ID);
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+        expect(home.view()?.trackColumn?.emptyText).toBe(t('favourites.empty'));
+        act(() => home.handlers()?.onTurnStart());
+        act(() => home.handlers()?.onTurn(1));
+        act(() => home.handlers()?.onTurnEnd());
+        expect(home.view()?.album?.id).toBe('room');
+        expect(discIds(home)).toEqual(REAL);
+    });
+
+    // 其他分頁改收藏（storage 事件 → store）：規則一樣
+    it('should bring the ♥ disc back when another tab favourites a song', () => {
+        const home = mount();
+        act(() => home.store.add('room-01'));
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+    });
+});

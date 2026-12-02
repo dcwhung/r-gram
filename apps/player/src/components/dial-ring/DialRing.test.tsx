@@ -1,6 +1,15 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
+import { MOTION } from '../../config/motion';
+import { polar } from '../../stage/geometry';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
+import { px } from '../svgNumber';
 import { DialRing } from './DialRing';
+
+/** 字母圈上面 deg 嗰點（相對旋鈕中心，inline transform 嘅寫法） */
+const polarPx = (deg: number) => {
+    const at = polar({ x: 0, y: 0 }, LAYOUT.dial.letters, deg);
+    return `${px(at.x)}px, ${px(at.y)}px`;
+};
 
 /** 第 18 版嘅 22 格（DIAL_KEYS） */
 const KEYS = [
@@ -89,6 +98,59 @@ describe('DialRing', () => {
         expect(plate.style.transform).toBe('scale(0.42)');
         const key = container.querySelector('[data-part="dial-key"]') as SVGElement;
         expect(key.style.opacity).toBe('0');
+    });
+
+    /* CR-013 D141：冇收藏 = 冇 ♥ 格：每隻真碟一格，鋪滿成條弧；最後一隻真碟照有專輯色弧 */
+    describe('without the heart', () => {
+        const REAL_KEYS = KEYS.slice(0, -1);
+        const renderReal = (current: number, keys: readonly string[] = REAL_KEYS) =>
+            render(
+                <svg>
+                    <DialRing
+                        layout={LAYOUT}
+                        keys={keys}
+                        current={current}
+                        open
+                        accent="#c8442b"
+                        hasHeart={false}
+                    />
+                </svg>,
+            );
+
+        it('should give every real disc a position, the last one included', () => {
+            const { container } = renderReal(20);
+            expect(container.querySelectorAll('[data-part="dial-key"]')).toHaveLength(21);
+            expect(letters(container)).toContain('讓');
+        });
+
+        it('should mark the last real disc with the album colour', () => {
+            const { container } = renderReal(20);
+            expect(container.querySelector('[data-part="dial-mark"]')).not.toBeNull();
+        });
+
+        it('should place the last real disc at the end of the arc', () => {
+            const { container } = renderReal(20);
+            const keys = container.querySelectorAll<SVGElement>('[data-part="dial-key"]');
+            const end = polarPx(LAYOUT.scale.toDeg);
+            expect(keys[20]?.style.transform).toContain(`translate(${end})`);
+        });
+
+        // 收藏第一首／全部取消：字母用 scaleRespreadMs 轉去新位置（CSS：data-respread）
+        it('should flag a re-spread when the number of positions changes', () => {
+            vi.useFakeTimers();
+            const { container, rerender } = renderReal(10);
+            const root = () => container.querySelector('[data-part="dial-ring"]');
+            expect(root()).toHaveAttribute('data-respread', 'false');
+            rerender(
+                <svg>
+                    <DialRing layout={LAYOUT} keys={KEYS} current={10} open accent="#c8442b" />
+                </svg>,
+            );
+            expect(root()).toHaveAttribute('data-respread', 'true');
+            act(() => vi.advanceTimersByTime(MOTION.scene.scaleRespreadMs));
+            expect(root()).toHaveAttribute('data-respread', 'false');
+            vi.useRealTimers();
+        });
     });
 
     it('should open the letters clockwise one after another', () => {

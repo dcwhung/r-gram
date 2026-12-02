@@ -45,6 +45,11 @@ describe('motion tokens', () => {
         });
     });
 
+    // T-126：設計稿第 22 版補一 MOTION.scaleRespreadMs（冇收藏 ↔ 有收藏時刻度重新分佈）
+    it('should re-spread the knob scale over the time of mockup version 22 supplement 1', () => {
+        expect(MOTION.scene.scaleRespreadMs).toBe(400);
+    });
+
     it('should fit the staggered dial letters inside the disc-change duration', () => {
         const { dialKeyMs, dialKeyOpenStepMs, discChangeMs } = MOTION.scene;
         const DIAL_POSITIONS = 18;

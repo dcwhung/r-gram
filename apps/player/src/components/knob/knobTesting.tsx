@@ -35,6 +35,7 @@ export interface KnobSetUp {
     current?: number;
     open?: boolean;
     covered?: boolean;
+    positions?: number;
 }
 
 /** 旋鈕（連外面一個掣同一個屬於字母盤嘅掣，睇「㩒外面」） */
@@ -42,7 +43,7 @@ const knobTree = (props: KnobSetUp, spies: ReturnType<typeof handlers>, extra?: 
     <svg>
         <Knob
             layout={LAYOUT}
-            positions={POSITIONS}
+            positions={props.positions ?? POSITIONS}
             current={props.current ?? 10}
             open={props.open ?? false}
             accent="#c8442b"
