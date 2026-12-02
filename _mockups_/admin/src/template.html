@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex, nofollow">
 <title>R Gram 管理端 設計稿</title>
 <!--
+    第 5 版 補一（2026-12-02）。用戶對第 5 版嘅回覆：
+    1. 登入／沒有權限：A、B、C 三個方案保持不變，用戶稍後再揀。
+    2. 掃描結果：對話框加一粒「處理方法」掣（icon，aria-expanded），一次過展開／收埋全部行嘅處理方法（點改）；預設收埋；
+       展開時「已新增」「已更新」兩組都會打開；過場用 --motion-expand，prefers-reduced-motion = 即時。
+    3. 專輯頁唱片架上嘅黑膠：中間貼紙改用專輯封面（cover.jpg，裁成圓形；設計稿用示意封面圖）；未有封面 = 專輯色貼紙 + logo。
+    4. 文字框（歌詞檔、info.txt）嘅儲存同取消：icon + 短字「儲存」「取消」；其他掣照舊只有 icon。
     第 5 版（2026-12-02，等用戶確認）。用戶意見（2026-12-02）：
     1. 字體：同播放端一樣用 Lubalin（ITC Lubalin Graph Std Book）。@font-face 次序 = 本機 Lubalin → 媒體 bucket 嘅 _fonts/lubalin-graph-book.otf
        （build.py 由 apps/api/wrangler.toml 嘅 MEDIA_BASE 砌網址）→ 隨設計稿嘅 Rokkitt。內文改用「英文數字 slab、中文 CJK」（--mixed，同播放端 MIXED）。
@@ -97,6 +103,14 @@ button { cursor: pointer; }
 .ib[disabled] { opacity: .4; cursor: default; }
 .ib[disabled]:active svg { transform: none; }
 .line-icon { display: block; width: 20px; height: 20px; flex: none; }
+.ib[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--glow); }
+.ib[aria-expanded="true"]:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--glow); }
+/* 第 5 版 補一：文字框嘅儲存／取消 = icon + 短字（鍵帽） */
+.kb { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 0 18px 0 14px; border-radius: 999px; border: 1px solid #8d8d89; background: linear-gradient(#fbfbfa, #dededb 50%, #bcbcb8); color: #222; box-shadow: 0 2px 4px rgba(0, 0, 0, .22), inset 0 1px 0 #fff; font: 700 15px/1 var(--cjk); white-space: nowrap; }
+.kb:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 1px 0 #fff; }
+.kb.primary { color: #fff; border-color: #000; background: radial-gradient(120% 140% at 38% 20%, #3a3b40, #17171a 55%, #070708); box-shadow: 0 2px 5px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.kb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.kb[disabled] { opacity: .45; cursor: default; transform: none; }
 
 /* 文字掣只剩 Google 登入（Google 自己嘅字） */
 .google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: var(--hit); padding: 0 20px; border-radius: 999px; border: 1px solid #747775; background: #fff; color: #1f1f1f; font: 500 15px/1 var(--cjk); white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
@@ -261,7 +275,8 @@ div.track:hover { background: none; }
 
 /* 掃描結果（第 5 版：精簡） */
 .scrim { position: fixed; inset: var(--switch-h, 0px) 0 0; /* 設計稿切換列下面，切換列照㩒得 */ background: rgba(20, 20, 20, .55); display: grid; place-items: center; padding: 16px; z-index: 5; }
-.dialog { width: min(720px, 100%); max-height: 90vh; overflow: auto; border-radius: 22px; animation: rise var(--motion-enter) var(--ease) both; }
+.dialog { width: min(720px, 100%); max-height: 90vh; overflow: auto; border-radius: 22px; }
+.dialog.entering { animation: rise var(--motion-enter) var(--ease) both; }
 .dialog:focus { outline: none; }
 .tally { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 14px; }
 .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 10px; border-radius: 999px; background: #e4e4e0; color: #3a3a38; font: 700 13px/1.6 var(--cjk); }
@@ -282,6 +297,10 @@ div.track:hover { background: none; }
 .scan .file { font: 13px var(--mono); color: #333; word-break: break-all; }
 .scan .file span { color: var(--muted); }
 .scan .note { font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* 第 5 版 補一：處理方法（全部行一齊展開） */
+.scan .fix { grid-column: 2 / -1; }
+.scan .fix p { margin: 2px 0 4px; padding: 6px 10px; border-radius: 8px; background: #efeee8; color: #3a3a38; font-size: 13px; line-height: 1.6; }
+.scan .fix code { font: 12.5px var(--mono); }
 .scan input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #111; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #b0b0ac; justify-self: center; }
 .sfoot { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
@@ -499,6 +518,7 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         sync: 'M7.6 -2.5A8 8 0 0 0 -6.5 -4.6M-7.6 2.5A8 8 0 0 0 6.5 4.6M-7.5 -9V-4H-2.5M7.5 9V4H2.5',
         edit: 'M-7.5 7.5L-6.8 3.4L3.6 -7L7 -3.6L-3.4 6.8ZM1.2 -4.6L4.6 -1.2',
         chev: 'M-3 -6L3 0L-3 6',
+        how: 'M0 -9A9 9 0 1 1 0 9A9 9 0 1 1 0 -9ZM0 -1V5M0 -4.6V-4.4',
     };
     const glyph = (name, width) => `<path d="${ICONS[name]}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const lineIcon = (name) => `<svg class="line-icon" viewBox="-12 -12 24 24" aria-hidden="true">${glyph(name, 2)}</svg>`;
@@ -507,11 +527,25 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         primary
             ? `${shadow(0, 0, 21, { dx: 0, dy: 3, opacity: 0.35 })}<circle r="21" fill="url(#gCyl)"/><circle r="18.5" fill="url(#gClamp)"/><g color="#fff" transform="scale(${ICON_SCALE})">`
             : `${metal(0, 0, 19)}<g color="${danger ? '#a3201a' : '#2a2a2a'}" transform="scale(${ICON_SCALE})">`;
+    // 文字框嘅儲存／取消：icon + 短字（第 5 版 補一）
+    const labelButton = (name, text, act, { primary = false, disabled = false } = {}) =>
+        `<button type="button" class="kb ${primary ? 'primary' : ''}" data-act="${act}" ${disabled ? 'disabled' : ''}>${lineIcon(name)}${text}</button>`;
     const iconButton = (name, label, act, { primary = false, danger = false, big = false, disabled = false, fk = '', attrs = '' } = {}) =>
         `<button type="button" class="ib ${big ? 'big' : ''}" data-act="${act}" aria-label="${label}" title="${label}" ${fk ? `data-fk="${fk}"` : ''} ${disabled ? 'disabled' : ''} ${attrs}>` +
         `<svg viewBox="-24 -24 48 48" aria-hidden="true">${knobFace(primary, danger)}${glyph(name, 2.6)}</g></svg></button>`;
 
-    /* ---------- 唱片架上嘅黑膠：貼紙 = 專輯色 + 字母盤標記；貼紙外圈 = 音檔完整度（info.txt 曲目入面有幾多首有音檔） ---------- */
+    /* ---------- 示意封面圖（設計稿冇真封面）：專輯色 + 光暗 + 字母盤標記；封面格同黑膠貼紙用同一張 ---------- */
+    const coverImage = (album) => {
+        const latin = isLatin(album.key);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+            `<defs><radialGradient id="h" cx=".3" cy=".26" r=".46"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+            `<radialGradient id="d" cx=".72" cy=".7" r=".52"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>` +
+            `<rect width="100" height="100" fill="${album.accent}"/><rect width="100" height="100" fill="url(#h)"/><rect width="100" height="100" fill="url(#d)"/>` +
+            `<text x="22" y="80" font-size="${latin ? 26 : 20}" font-weight="${latin ? 400 : 900}" font-family="${latin ? 'Rockwell, serif' : 'sans-serif'}" fill="#fff">${esc(album.key)}</text></svg>`;
+        return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    };
+
+    /* ---------- 唱片架上嘅黑膠：貼紙 = 專輯封面裁成圓形（第 5 版 補一；未有封面 = 專輯色 + logo）；貼紙外圈 = 音檔完整度 ---------- */
     const VINYL = { r: 104, label: 36, ring: 42, groove: 5 };
     const vinylSvg = (album) => {
         const [audio] = mediaOf(album);
@@ -520,19 +554,18 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         const [ex, ey] = polar(0, 0, VINYL.ring, -90 + share * 359.9);
         let grooves = '';
         for (let r = VINYL.ring + 6; r < VINYL.r - 3; r += VINYL.groove) grooves += `<circle r="${r}" fill="none" stroke="#fff" stroke-opacity="${r % 2 ? 0.05 : 0.09}" stroke-width=".8"/>`;
-        const latinKey = isLatin(album.key);
+        const size = VINYL.label * 2;
         const label = coversOf(album) === 0
-            ? `<circle r="${VINYL.label}" fill="#141416" stroke="#3a3a3e"/><image href="${LOGO.href}" x="-17" y="${n(-17 * LOGO.aspect - 6)}" width="34" height="${n(34 * LOGO.aspect)}"/>`
-            : `<circle r="${VINYL.label}" fill="${album.accent}"/><circle cx="-10" cy="-12" r="18" fill="#fff" opacity=".13"/>` +
-              `<text y="-15" text-anchor="middle" dominant-baseline="central" font-size="${latinKey ? 22 : 17}" font-weight="${latinKey ? 400 : 900}" fill="#fff" font-family="${latinKey ? 'var(--slab)' : 'var(--cjk)'}">${esc(album.key)}</text>`;
+            ? `<circle r="${VINYL.label}" fill="${album.accent}"/><image href="${LOGO.href}" x="-17" y="${n(-17 * LOGO.aspect)}" width="34" height="${n(34 * LOGO.aspect)}"/>`
+            : `<clipPath id="vinyl-label"><circle r="${VINYL.label}"/></clipPath>` +
+              `<image href="${coverImage(album)}" x="${-VINYL.label}" y="${-VINYL.label}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice" clip-path="url(#vinyl-label)"/>`;
         return (
             `<svg viewBox="-112 -112 224 218" role="img" aria-label="${esc(nameOf(album))}：音檔 ${audio}／${total}">` +
             `<ellipse cx="0" cy="104" rx="76" ry="5" fill="#000" opacity=".35" filter="url(#fShadow)"/>` +
             `<circle r="${VINYL.r}" fill="url(#gVinyl)"/>${grooves}<circle r="${VINYL.r}" fill="url(#gSheen)"/>` +
             `<circle r="${VINYL.ring}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>` +
             (share > 0 ? `<path d="M0 ${-VINYL.ring}A${VINYL.ring} ${VINYL.ring} 0 ${share > 0.5 ? 1 : 0} 1 ${n(ex)} ${n(ey)}" fill="none" stroke="var(--glow)" stroke-width="3.4" stroke-linecap="round"/>` : '') +
-            label +
-            `<text y="18" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#fff" fill-opacity=".85" font-family="var(--slab-light)" letter-spacing="1">${album.year ?? ''}</text>` +
+            label + `<circle r="${VINYL.label}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>` +
             `<circle r="3.2" fill="#d9d9d6" stroke="#777" stroke-width=".6"/>` +
             `</svg>`
         );
@@ -549,7 +582,7 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
     };
 
     /* ---------- 畫面 ---------- */
-    const state = { screen: 'albums', open: null, info: false, bad: false, filter: null, toast: '', focus: null, reveal: null };
+    const state = { screen: 'albums', open: null, info: false, bad: false, filter: null, toast: '', focus: null, reveal: null, fixes: false, entering: false };
     const LOGIN_VARIANTS = [['a', '唱盤'], ['b', '機面'], ['c', '黑膠']];
     const SCREENS = [
         ['albums', '專輯'], ['scan', '掃描結果'], ['album', '專輯頁'], ['info', '修改 info.txt'], ['edit', '修改歌詞檔'], ['bad', '修改歌詞檔（格式有錯）'], ['empty', '專輯頁（未有 info.txt）'],
@@ -646,11 +679,11 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
 
     /* ---------- 文字框（歌詞檔、info.txt 共用）：展開有過場 ---------- */
     const reveal = (id, inner) => `<div class="reveal" id="${id}"><div>${inner}</div></div>`;
-    const editor = ({ id, label, file, value, placeholder, bad = false, checks, saveAct, cancelAct, saveLabel }) =>
+    const editor = ({ id, label, file, value, placeholder, bad = false, checks, saveAct, cancelAct }) =>
         `<div class="edit"><div><label class="sub" for="${id}">${label} <span class="path">${esc(file)}</span></label>` +
         `<textarea id="${id}" class="${bad ? 'bad' : ''}" spellcheck="false" placeholder="${esc(placeholder)}" aria-describedby="${id}-checks" ${bad ? 'aria-invalid="true"' : ''}>${esc(value)}</textarea></div>` +
         `<ul class="checks" id="${id}-checks" aria-live="polite" aria-label="檢查結果">${checks}</ul>` +
-        `<div class="bar">${iconButton('save', saveLabel, saveAct, { primary: true, disabled: bad })}${iconButton('cancel', '取消', cancelAct)}</div></div>`;
+        `<div class="bar">${labelButton('save', '儲存', saveAct, { primary: true, disabled: bad })}${labelButton('cancel', '取消', cancelAct)}</div></div>`;
 
     const songText = (track, bad) => {
         const credit = (label, value) => (value ? `${label}：${value}` : null);
@@ -667,7 +700,7 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
     };
     const songEditor = (track) =>
         editor({ id: 'song', label: '歌詞檔', file: `${pad(track.no)} ${track.title}.txt`, value: songText(track, state.bad), placeholder: FORMAT, bad: state.bad,
-            checks: songChecks(track, state.bad), saveAct: 'save', cancelAct: 'collapse', saveLabel: '儲存歌詞檔' });
+            checks: songChecks(track, state.bad), saveAct: 'save', cancelAct: 'collapse' });
 
     const trackRow = (track) => {
         if (!track.audio) {
@@ -701,20 +734,20 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
             `<span class="facts">${facts}</span><span class="sr-only">修改 info.txt</span><span class="pen">${lineIcon('edit')}</span></button>` +
             (state.info
                 ? reveal('info-panel', editor({ id: 'info', label: '專輯資料', file: 'info.txt', value: known ? infoText(target) : '', placeholder: INFO_FORMAT,
-                    checks: infoChecks(known), saveAct: 'save-info', cancelAct: 'cancel-info', saveLabel: '儲存 info.txt' }))
+                    checks: infoChecks(known), saveAct: 'save-info', cancelAct: 'cancel-info' }))
                 : '') +
             `</section>`
         );
     };
 
-    const coverTile = (index, has) =>
-        `<div class="cover ${has ? '' : 'empty'}"><div class="art">${has ? '' : '未有'}</div><span class="path">${index === 1 ? 'cover.jpg' : 'cover2.jpg'}</span></div>`;
+    const coverTile = (index, has, target) =>
+        `<div class="cover ${has ? '' : 'empty'}"><div class="art" ${has ? `style="background: center / cover url('${coverImage(target)}')"` : ''}>${has ? '' : '未有'}</div><span class="path">${index === 1 ? 'cover.jpg' : 'cover2.jpg'}</span></div>`;
     const rackColumn = (target) => {
         const covers = coversOf(target);
         return (
             `<div class="rack-col"><div class="rack"><div class="bay">${vinylSvg(target)}</div><div class="plank"></div></div>` +
             `<section class="well cover-info" aria-labelledby="cover-title"><h2 id="cover-title">封面</h2>` +
-            `<div class="covers">${coverTile(1, covers >= 1)}${coverTile(2, covers >= 2)}</div><dl class="kv">` +
+            `<div class="covers">${coverTile(1, covers >= 1, target)}${coverTile(2, covers >= 2, target)}</div><dl class="kv">` +
             `<dt>資料夾</dt><dd><span class="path">${esc(folderOf(target))}</span></dd>` +
             `<dt>類別</dt><dd>${categoryName(target.category)} · 第 ${target.categoryNo} 張</dd>` +
             `<dt>字母盤標記</dt><dd>${esc(target.key)}</dd>` +
@@ -749,43 +782,45 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         const cut = path.lastIndexOf('/', path.length - 2) + 1;
         return `<code class="file"><span>${esc(path.slice(0, cut))}</span>${esc(path.slice(cut))}</code>`;
     };
-    const scanRow = ({ lead, file, note }) => `<li>${lead}${filePath(file)}<span class="note">${note}</span></li>`;
+    // 處理方法（點改）：一粒掣一次過展開全部行（第 5 版 補一）
+    const fixLine = (fix) => (state.fixes ? `<div class="fix reveal"><div><p>${fix}</p></div></div>` : '');
+    const scanRow = ({ lead, file, note, fix }) => `<li>${lead}${filePath(file)}<span class="note">${note}</span>${fixLine(fix)}</li>`;
     const tick = (label) => `<input type="checkbox" aria-label="${label}" checked>`;
     const dot = '<span class="dot" aria-hidden="true"></span>';
     const groupHead = (mark, name, count) => `<span class="mark ${mark}" aria-hidden="true"></span>${name}<span class="n">${count}</span>`;
     const scanGroup = (mark, name, rows, extra = '') =>
         `<section class="sgroup"><h2>${groupHead(mark, name, rows.length)}</h2><ul class="scan">${rows.map(scanRow).join('')}</ul>${extra}</section>`;
     const scanFold = (mark, name, rows) =>
-        `<details class="sgroup"><summary>${groupHead(mark, name, rows.length)}${lineIcon('chev')}</summary><ul class="scan">${rows.map(scanRow).join('')}</ul></details>`;
+        `<details class="sgroup" ${state.fixes ? 'open' : ''}><summary>${groupHead(mark, name, rows.length)}${lineIcon('chev')}</summary><ul class="scan">${rows.map(scanRow).join('')}</ul></details>`;
     const SCAN = {
         removed: [
-            { lead: tick('移除專輯 RubberBand Concert #1'), file: 'live-01-rubberband-concert-1/', note: '整張專輯 · 25 首' },
-            { lead: tick('移除第 09 首的音檔'), file: 'album-11-komorebi/09 一杯.m4a', note: '第 09 首音檔' },
+            { lead: tick('移除專輯 RubberBand Concert #1'), file: 'live-01-rubberband-concert-1/', note: '整張專輯 · 25 首', fix: '確認後移除專輯及 25 首歌。要保留：把資料夾放回媒體資料夾，再掃描。' },
+            { lead: tick('移除第 09 首的音檔'), file: 'album-11-komorebi/09 一杯.m4a', note: '第 09 首音檔', fix: '確認後第 09 首變灰，歌詞及 MV 不再顯示。要保留：把音檔放回，再掃描。' },
         ],
         issues: [
-            { lead: dot, file: 'ep-01-frank-ep/', note: '沒有 info.txt' },
-            { lead: dot, file: 'album-11-komorebi/10 想寫好嘅功課.m4a', note: '歌名與 info.txt 不同' },
-            { lead: dot, file: 'album-11-komorebi/08 揀睇誌.txt', note: '未有音檔，暫不使用' },
-            { lead: dot, file: 'old-demos/', note: '名稱格式不符' },
+            { lead: dot, file: 'ep-01-frank-ep/', note: '沒有 info.txt', fix: '在資料夾加入 <code>info.txt</code>（唱片名稱、發行年份、曲目），再掃描。' },
+            { lead: dot, file: 'album-11-komorebi/10 想寫好嘅功課.m4a', note: '歌名與 info.txt 不同', fix: '把檔案改名為 <code>10 想寫好的功課.m4a</code>，或修改 info.txt 的歌名，再掃描。' },
+            { lead: dot, file: 'album-11-komorebi/08 揀睇誌.txt', note: '未有音檔，暫不使用', fix: '上載 <code>08 揀睇誌.m4a</code>，或刪除這個歌詞檔。' },
+            { lead: dot, file: 'old-demos/', note: '名稱格式不符', fix: '改名為「類別-序號-id」（例如 <code>album-12-new-album</code>），或移出媒體資料夾。' },
         ],
         added: [
-            { lead: dot, file: 'single-02-joeng-sai-gaai-dou-dung/', note: '新專輯' },
-            { lead: dot, file: 'album-11-komorebi/05 太平門.m4a', note: '音檔 + 歌詞' },
+            { lead: dot, file: 'single-02-joeng-sai-gaai-dou-dung/', note: '新專輯', fix: '已自動加入，不用處理。未有封面：可上載 <code>cover.jpg</code>。' },
+            { lead: dot, file: 'album-11-komorebi/05 太平門.m4a', note: '音檔 + 歌詞', fix: '已自動套用，不用處理。' },
         ],
         updated: [
-            { lead: dot, file: 'album-11-komorebi/info.txt', note: '第 12 首歌名' },
-            { lead: dot, file: 'album-11-komorebi/02 跟住去邊度.txt', note: '歌詞' },
-            { lead: dot, file: 'album-08-hours/cover2.jpg', note: '第二張封面' },
+            { lead: dot, file: 'album-11-komorebi/info.txt', note: '第 12 首歌名', fix: '已自動套用，不用處理。' },
+            { lead: dot, file: 'album-11-komorebi/02 跟住去邊度.txt', note: '歌詞', fix: '已自動套用，不用處理。' },
+            { lead: dot, file: 'album-08-hours/cover2.jpg', note: '第二張封面', fix: '已自動套用（已放大到 1200 × 1200），不用處理。' },
         ],
         unchanged: 301,
     };
     const scanDialog = () =>
-        `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="scan-title" tabindex="-1">` +
+        `<div class="scrim"><div class="dialog ${state.entering ? 'entering' : ''}" role="dialog" aria-modal="true" aria-labelledby="scan-title" tabindex="-1">` +
         plate(
-            `<div class="row"><h1 id="scan-title">掃描結果</h1><span class="spacer"></span>${iconButton('save', '完成', 'close-scan', { primary: true })}</div>` +
+            `<div class="row"><h1 id="scan-title">掃描結果</h1><span class="spacer"></span>${iconButton('how', '處理方法', 'toggle-fixes', { fk: 'fixes', attrs: `aria-expanded="${state.fixes}" aria-controls="scan-list"` })}${iconButton('save', '完成', 'close-scan', { primary: true })}</div>` +
             `<div class="tally"><span class="engrave">21 個資料夾 · 312 個檔案</span>` +
             `<span class="chip new">新增 <b>${SCAN.added.length}</b></span><span class="chip">更新 <b>${SCAN.updated.length}</b></span><span class="chip">未變 <b>${SCAN.unchanged}</b></span></div>` +
-            `<div class="well">` +
+            `<div class="well" id="scan-list">` +
             scanGroup('gone', '待移除', SCAN.removed,
                 `<div class="sfoot"><span class="sub">移除後，聽眾的收藏及續播會失效。</span>${iconButton('trash', `確認移除已剔選的 ${SCAN.removed.length} 項`, 'confirm-remove', { danger: true })}</div>`) +
             scanGroup('warn', '要檢查', SCAN.issues) +
@@ -855,6 +890,7 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         // 設計稿切換列揀「修改歌詞檔」等畫面：捲到展開咗嘅文字框
         if (state.reveal) document.getElementById(state.reveal)?.closest('li, .infob')?.scrollIntoView({ block: 'start', behavior: 'instant' });
         state.reveal = null;
+        state.entering = false;
         document.documentElement.style.setProperty('--switch-h', `${document.querySelector('.switch').offsetHeight}px`);
     };
 
@@ -870,7 +906,7 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         return false; // 唔使即刻重新畫
     };
     const flash = (text) => { state.toast = text; setTimeout(() => { state.toast = ''; render(); }, TOAST_MS); };
-    const go = (screen) => Object.assign(state, { screen, open: screen === 'edit' || screen === 'bad' ? DEMO_OPEN_TRACK : null, bad: screen === 'bad', info: screen === 'info' });
+    const go = (screen) => Object.assign(state, { screen, fixes: false, entering: screen === 'scan', open: screen === 'edit' || screen === 'bad' ? DEMO_OPEN_TRACK : null, bad: screen === 'bad', info: screen === 'info' });
     const SAVED = '已寫回媒體資料夾，播放端已更新';
     const songPanel = () => document.getElementById('song-panel');
     const closeSong = (toast) => {
@@ -903,6 +939,13 @@ body.home .vu .cap { font-size: 12px; margin-top: 2px; }
         filter: (el) => { state.filter = state.filter === el.dataset.cat ? null : el.dataset.cat; },
         scan: () => go('scan'),
         'close-scan': () => { go('albums'); state.focus = 'scan'; },
+        'toggle-fixes': () => {
+            if (!state.fixes) { state.fixes = true; return true; }
+            // 收埋：全部處理方法一齊播收埋過場（reduced motion = 即時）
+            const lines = [...document.querySelectorAll('.fix.reveal')];
+            lines.slice(1).forEach((line) => line.classList.add('closing'));
+            return collapse(lines[0], () => { state.fixes = false; state.focus = 'fixes'; });
+        },
         'confirm-remove': () => flash('示意：已移除剔選的項目，播放端已更新'),
     };
     document.addEventListener('click', (event) => {
