@@ -62,10 +62,11 @@ const fakeMaker = () => {
         const ctx = new Proxy(
             {},
             {
-                get:
-                    (_target, name: string) =>
-                    (...args: unknown[]) =>
-                        painted.push({ name, args }),
+                get: (_target, name: string) =>
+                    // 副題逐個字量闊度（T-122）：當每個字一樣闊
+                    name === 'measureText'
+                        ? () => ({ width: 28 })
+                        : (...args: unknown[]) => painted.push({ name, args }),
                 set: () => true,
             },
         );
@@ -155,6 +156,15 @@ describe('createFlagGl', () => {
         renderer.setLogo(LOGO);
         expect(named(calls, 'texImage2D')).toHaveLength(2);
         expect(named(made[0]?.painted ?? [], 'drawImage')[0]?.args[0]).toBe(LOGO);
+    });
+
+    // T-122：副題喺同一張 texture 上，跟 logo 一齊飄
+    it('should print the tagline on the cloth texture together with the logo', () => {
+        const { renderer, made } = setup();
+        expect(named(made[0]?.painted ?? [], 'fillText')).toHaveLength(0);
+        renderer.setLogo(LOGO);
+        const text = named(made[0]?.painted ?? [], 'fillText').map((call) => call.args[0]);
+        expect(text.join('')).toBe(scene.tagline.text);
     });
 
     it('should throw when the shaders do not compile', () => {

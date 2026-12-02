@@ -9,6 +9,8 @@
     --color-paper: #f5f3ee;
     --color-stage: #f4f4f2;
     --color-flag-bg: #0a0a0a;
+    /* Preload logo 下面嘅副題（設計稿第 21 版 PRELOAD.taglineFill；T-122）：細字灰白，畫喺旗布 canvas（flagTagline.ts 同值） */
+    --color-flag-tagline: #c4c1ba;
     --color-icon: #262626;
     --color-muted: #8f8c85;
     /* 左上資訊：年份、歌號同時間、心形；右上版本號（設計稿 info()） */

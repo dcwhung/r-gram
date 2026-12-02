@@ -17,6 +17,8 @@ export const zhHant = {
         /** 內容資料完全攞唔到（網絡同本機副本都冇；Functional Spec US-001） */
         failed: '未能載入唱片資料',
         retry: '重試',
+        /** logo 下面嘅副題（Functional Spec D133；設計稿第 21 版 T.bandTagline）：印喺旗布上，跟 logo 一齊飄 */
+        tagline: '來自香港的樂隊',
         /** 底部：非官方聲明 · 版本號（設計稿第 18 版 preloadCard()；兩邊各兩個半形空格） */
         footer: '{notice}  ·  {version}',
     },

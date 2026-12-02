@@ -160,6 +160,13 @@ const BOOKLET = {
  * 錯誤同重試掣設計稿冇畫：放喺進度線嘅位，同進度線一樣置中，唔撞「R Gram」。
  */
 const PRELOAD_CENTRE = DESIGN_WIDTH / 2;
+/*
+ * logo-full.png（640 × 525）入面英文「RubberBand」字樣嘅左右邊（T-122；設計稿第 21 版 LOGO_WORDMARK）：
+ * 圖最底嗰段不透明（alpha ≥ 128）像素由第 4 列去到第 635 列。量一次寫低；flagTagline.node.test 由 PNG 再量來核對
+ */
+const LOGO_PNG_WIDTH = 640;
+const WORDMARK_FROM_PX = 4;
+const WORDMARK_TO_PX = 635;
 const PRELOAD_BAR_Y = 1640;
 const PRELOAD = {
     flag: {
@@ -175,6 +182,11 @@ const PRELOAD = {
         focal: 1500,
     },
     logo: { x: PRELOAD_CENTRE, y: 860, width: 560, drift: 58 },
+    tagline: {
+        size: 28,
+        gap: 58,
+        wordmark: { from: WORDMARK_FROM_PX / LOGO_PNG_WIDTH, to: WORDMARK_TO_PX / LOGO_PNG_WIDTH },
+    },
     bar: { x: 340, y: PRELOAD_BAR_Y, width: 400, stroke: 4, trackOpacity: 0.25 },
     percent: { x: PRELOAD_CENTRE, y: PRELOAD_BAR_Y + 56, size: 30, spacing: 6 },
     name: { x: PRELOAD_CENTRE, y: 1802, size: 34, spacing: 2 },

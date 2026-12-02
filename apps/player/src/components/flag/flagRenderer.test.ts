@@ -21,6 +21,8 @@ const fakeContext = () => {
                     data: new Uint8ClampedArray(width * height * 4),
                 });
             }
+            // 副題逐個字量闊度（T-122）：當每個字一樣闊
+            if (name === 'measureText') return () => ({ width: 28 });
             if (name in target) return target[name];
             return (...args: unknown[]) => {
                 calls.push({ name, args });
@@ -98,6 +100,16 @@ describe('createFlagRenderer', () => {
             scene.logo.width,
             height,
         ]);
+    });
+
+    // T-122：減少動態效果、冇 WebGL 嘅靜止一格都有副題
+    it('should print the tagline onto the still cloth with the logo', () => {
+        const { renderer, made, screen } = setup();
+        const texture = made.find((canvas) => canvas.width === scene.cloth.width);
+        renderer.setLogo(LOGO);
+        renderer.draw(screen, 0);
+        const text = named(texture?.context ?? fakeContext(), 'fillText').map((c) => c.args[0]);
+        expect(text.join('')).toBe(scene.tagline.text);
     });
 
     it('should write the light map every frame', () => {

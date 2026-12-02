@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { flagSceneFor } from './flagScene';
 
@@ -20,5 +21,11 @@ describe('flagSceneFor', () => {
         expect(scene.cloth.y).toBe(preload.flag.y);
         expect(scene.logo.y).toBe(1100 + extra / 2);
         expect(scene.screen.height).toBe(1920 + extra);
+    });
+
+    // T-122（D133）：副題印喺同一塊布上，跟 logo 一齊飄；文字經語言檔
+    it('should carry the tagline from the language file with the layout of the mockup', () => {
+        const scene = flagSceneFor(preload, 0);
+        expect(scene.tagline).toEqual({ text: t('preload.tagline'), ...preload.tagline });
     });
 });
