@@ -52,7 +52,7 @@ describe('useHome resume on reopen', () => {
         expect(view?.track?.id).toBe('apollo-18-03');
         expect(view?.armPose).toBe('parked');
         expect(view?.spindle).toBe('paused');
-        expect(view?.timeText).toBe('1:15');
+        expect(view?.timeText).toBe('1:15 / 2:30');
         expect(view?.progress).toBe(0.5);
         expect(view?.trackColumn).toBeNull();
         expect(playback).toMatchObject({ status: 'paused', pauseReason: 'restore' });

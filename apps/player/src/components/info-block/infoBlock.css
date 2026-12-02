@@ -71,6 +71,43 @@
     fill: var(--color-muted);
 }
 
+/*
+ * 歌名前面嘅音量條（D129；設計稿第 21 版 eq-on、eqBounce）：播緊時每條由腳向上縮放（--eq-lo 至 --eq-hi，
+ * 由元件按每條靜止嘅高度計），三條時長唔同、開始時錯開。暫停、字母盤開住冇 eq-on；減少動態效果靜止喺設計稿嘅高度
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .eq-on .eq-bar {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: eq-bounce var(--eq-ms) ease-in-out var(--eq-delay) infinite alternate;
+    }
+
+    .eq-on .eq-bar:nth-child(1) {
+        --eq-ms: var(--motion-loop-eq-bar-1);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-1));
+    }
+
+    .eq-on .eq-bar:nth-child(2) {
+        --eq-ms: var(--motion-loop-eq-bar-2);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-2));
+    }
+
+    .eq-on .eq-bar:nth-child(3) {
+        --eq-ms: var(--motion-loop-eq-bar-3);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-3));
+    }
+}
+
+@keyframes eq-bounce {
+    from {
+        transform: scaleY(var(--eq-lo));
+    }
+
+    to {
+        transform: scaleY(var(--eq-hi));
+    }
+}
+
 .info-list-number {
     font-family: var(--font-slab);
 }

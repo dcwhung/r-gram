@@ -340,6 +340,9 @@ export const PHONE_LAYOUT: StageLayout = {
             corner: 1.5,
             lift: 2,
             levels: [0.72, 1, 0.5],
+            // 第 21 版 EQ.low、EQ.high（D129）
+            low: 0.28,
+            high: 1,
         },
         heart: { gap: 46, size: 50, rise: 0.364, stroke: 2.6, haloOpacity: 0.55 },
         track: { x: 74, y: 368, size: 22, spacing: 3 },

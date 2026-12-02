@@ -361,3 +361,36 @@ describe('HeldTrackList motion', () => {
         expect(container.querySelector('[data-part="held-ghosts"]')).toBeNull();
     });
 });
+
+/* D127（設計稿第 21 版 panel-collapse）：㩒碟面時歌單欄先向上收起兼淡出（以欄頂做原點），收埋先開弧線歌單 */
+describe('HeldTrackList collapsing', () => {
+    const renderCollapsing = (view: TrackColumnView) =>
+        render(
+            <svg>
+                <HeldTrackList
+                    layout={PHONE_LAYOUT}
+                    held={view}
+                    albumTitle="ROOM"
+                    measure={estimateTextWidth}
+                    collapsing
+                />
+            </svg>,
+        );
+
+    it('should fold the column up from its top', () => {
+        const { container } = renderCollapsing(held(LONG));
+        const column = container.querySelector<SVGGElement>('.held-collapse');
+        expect(column?.querySelector('[data-part="held-tracks"]')).not.toBeNull();
+        expect(column?.style.transformOrigin).toBe(`0px ${top}px`);
+    });
+
+    it('should fold the empty line of a disc without songs as well', () => {
+        const { container } = renderCollapsing(held([]));
+        expect(container.querySelector('.held-collapse [data-part="held-empty"]')).not.toBeNull();
+    });
+
+    it('should stay put when it is not collapsing', () => {
+        const { container } = renderList(held(LONG));
+        expect(container.querySelector('.held-collapse')).toBeNull();
+    });
+});

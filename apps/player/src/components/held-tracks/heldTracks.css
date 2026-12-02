@@ -71,6 +71,11 @@
     .held-ghosts {
         animation: held-ghost-out var(--motion-scene-chrome-fade) ease both;
     }
+
+    /* 㩒碟面（D127；設計稿第 21 版 panel-collapse）：以欄頂做原點向上摺埋兼淡出（原點由元件畀），收埋先開弧線歌單 */
+    .held-collapse {
+        animation: held-collapse var(--motion-scene-column-collapse) cubic-bezier(0.4, 0, 1, 1) both;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,6 +93,13 @@
 
 @keyframes held-ghost-out {
     to {
+        opacity: 0;
+    }
+}
+
+@keyframes held-collapse {
+    to {
+        transform: scaleY(0.08);
         opacity: 0;
     }
 }

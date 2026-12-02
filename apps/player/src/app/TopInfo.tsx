@@ -8,9 +8,9 @@ interface TopInfoProps {
     layout: StageLayout;
     view: HomeView;
     measure: TextMeasure;
-    /** 歌單開住（飄落期間暗層下面墊一份黑字時係 false） */
+    /** 歌單開住（打開期間暗層下面墊一份黑字時係 false，D127） */
     listOpen: boolean;
-    /** 心形掣（T-070）；冇畀 = 心形只係圖案（例如飄落期間墊喺下面嗰份） */
+    /** 心形掣（T-070）；冇畀 = 心形只係圖案（例如歌單、歌書打開期間墊喺下面嗰份） */
     onFavourite?: () => void;
     /** 歌書開住（T-072）：白字（暗層下面墊嗰份黑字係 false） */
     dark?: boolean;
@@ -29,6 +29,7 @@ export const TopInfo = ({ layout, view, measure, listOpen, onFavourite, dark }: 
         hitSize={hitSizeUnits(layout)}
         sub={view.albumSub}
         songHidden={view.songHidden}
+        barsMoving={view.barsMoving}
         held={view.holding}
         listOpen={listOpen}
         dark={dark}

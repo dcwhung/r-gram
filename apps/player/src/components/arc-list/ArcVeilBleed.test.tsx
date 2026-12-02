@@ -21,11 +21,10 @@ const renderVeil = () => {
                         rows: [],
                         focusIndex: 0,
                         emptyText: '尚未有歌曲',
-                        fromColumn: false,
                     }}
                     albumTitle="KOMOREBI"
                     measure={estimateTextWidth}
-                    floating={false}
+                    entering={false}
                     onClose={vi.fn()}
                     onFocusTrack={vi.fn()}
                     onPlay={vi.fn()}

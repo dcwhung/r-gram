@@ -1,14 +1,14 @@
 import { type KeyboardEvent, useMemo } from 'react';
 import type { ArcListView } from '../../app/listView';
 import { t } from '../../i18n/t';
-import { type ArcListRowPose, arcRing, arcRowSpec } from '../../stage/arcRows';
+import { type ArcRowPose, arcRing, arcRowSpec } from '../../stage/arcRows';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
+import { ArcLine } from './ArcLine';
 import { rowHitRight } from './ArcParts';
 import { ArcRow } from './ArcRow';
 import { ArcSeam } from './ArcSeam';
-import type { ArcFloatPlan } from './useArcFloat';
 import { useArcTitles } from './useArcTitles';
 
 const PLAYABLE = '1';
@@ -25,8 +25,6 @@ interface ArcListboxProps {
     /** 框入面嗰首 */
     active: number;
     onKeyDown: (event: KeyboardEvent) => void;
-    /** 由歌單欄開嘅過場；冇 = null */
-    plan: ArcFloatPlan | null;
 }
 
 /** 捲動位置冇變就用返同一組位置（行唔使 re-render）：每次揀中另一首會重新砌一份行，用「邊行播得」串做 key */
@@ -43,31 +41,30 @@ const usePoses = ({
     );
 };
 
-type RowsProps = ArcListboxProps & { id: string; poses: readonly ArcListRowPose[] };
+type RowsProps = ArcListboxProps & { id: string; poses: readonly ArcRowPose[] };
 
-/** 見到嘅歌（每首最多一次，以歌 id 做 key） */
-const Rows = ({ id, poses, layout, list, measure, active, plan }: RowsProps) => {
+/** 見到嘅歌（每首最多一次，以歌 id 做 key）；每行包一層 ArcLine（打開時沿弧線展開，D127） */
+const Rows = ({ id, poses, layout, list, measure, active }: RowsProps) => {
     const shown = useArcTitles(list.rows, layout, measure);
     const hitRight = rowHitRight(layout);
     return poses.map((pose) => {
         const row = list.rows[pose.index];
         if (!row) return null;
         return (
-            <ArcRow
-                key={row.id}
-                domId={`${id}-${pose.index}`}
-                row={row}
-                pose={pose}
-                position={pose.index + 1}
-                count={list.rows.length}
-                shown={shown[pose.index] ?? row.title}
-                accent={list.accent}
-                selected={pose.index === active}
-                list={layout.list}
-                hitRight={hitRight}
-                float={plan?.floats.get(pose.index)}
-                appear={plan?.appear.has(pose.index) ?? false}
-            />
+            <ArcLine key={row.id} spreadDeg={pose.k * layout.arc.stepDeg} centre={layout.disc}>
+                <ArcRow
+                    domId={`${id}-${pose.index}`}
+                    row={row}
+                    pose={pose}
+                    position={pose.index + 1}
+                    count={list.rows.length}
+                    shown={shown[pose.index] ?? row.title}
+                    accent={list.accent}
+                    selected={pose.index === active}
+                    list={layout.list}
+                    hitRight={hitRight}
+                />
+            </ArcLine>
         );
     });
 };
@@ -77,19 +74,20 @@ const Rows = ({ id, poses, layout, list, measure, active, plan }: RowsProps) => 
  * 接駁位唔係選項：喺 listbox 外面、讀屏唔讀
  */
 export const ArcListbox = (props: ArcListboxProps) => {
-    const { layout, list, albumTitle, active, plan } = props;
+    const { layout, list, albumTitle, active } = props;
     const id = useSvgId('arc-list');
     const { rows: poses, seam } = usePoses(props);
     return (
         <>
             {seam && (
-                <ArcSeam
-                    pose={seam}
-                    accent={list.accent}
-                    list={layout.list}
-                    hitRight={rowHitRight(layout)}
-                    appear={plan?.seam ?? false}
-                />
+                <ArcLine spreadDeg={seam.k * layout.arc.stepDeg} centre={layout.disc}>
+                    <ArcSeam
+                        pose={seam}
+                        accent={list.accent}
+                        list={layout.list}
+                        hitRight={rowHitRight(layout)}
+                    />
+                </ArcLine>
             )}
             <g
                 role="listbox"

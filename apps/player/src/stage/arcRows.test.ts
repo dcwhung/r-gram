@@ -91,9 +91,10 @@ describe('arcRing', () => {
     it('should put the seam and the last tracks above the first track', () => {
         const { rows, seam } = arcRing(12, 0, spec, none);
         expect(rows.map(({ index }) => index)).toEqual([9, 10, 11, 0, 1, 2, 3, 4]);
-        expect(rows.filter(({ wrapped }) => wrapped).map(({ index }) => index)).toEqual([
-            9, 10, 11,
-        ]);
+        // 每行離框幾多行（k）：打開時由框沿弧線轉出嚟（D127，--spread = k × stepDeg）
+        expect(rows.map(({ k }) => k)).toEqual([-4, -3, -2, 0, 1, 2, 3, 4]);
+        expect(seam?.k).toBe(-1);
+        expect(rows[0]).not.toHaveProperty('wrapped');
         close(seam?.x, 391.152);
         close(seam?.y, 1107.106);
         close(seam?.top, 1063.375);
@@ -104,14 +105,16 @@ describe('arcRing', () => {
     it('should put the seam and then the first tracks below the last track', () => {
         const { rows, seam } = arcRing(12, 11, spec, none);
         expect(rows.map(({ index }) => index)).toEqual([7, 8, 9, 10, 11, 0, 1, 2]);
-        expect(rows.filter(({ wrapped }) => wrapped).map(({ index }) => index)).toEqual([0, 1, 2]);
+        expect(rows.map(({ k }) => k)).toEqual([-4, -3, -2, -1, 0, 2, 3, 4]);
+        expect(seam?.k).toBe(1);
         close(seam?.y, 1284.894);
     });
 
     it('should show only the seam above the first of three tracks', () => {
         const { rows, seam } = arcRing(3, 0, spec, none);
         expect(rows.map(({ index }) => index)).toEqual([0, 1, 2]);
-        expect(rows.some(({ wrapped }) => wrapped)).toBe(false);
+        expect(rows.map(({ k }) => k)).toEqual([0, 1, 2]);
+        expect(seam?.k).toBe(-1);
         close(seam?.y, 1107.106);
     });
 

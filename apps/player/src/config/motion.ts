@@ -45,16 +45,16 @@ export const MOTION = {
         /** 每行遲幾耐出發（行多就縮短：成欄攤開唔超過 columnRowSpreadMs） */
         columnRowStaggerMs: 60,
         columnRowSpreadMs: 560,
+        /** 㩒碟面：歌單欄先向上收起兼淡出，收埋先開弧線歌單（D127；設計稿第 21 版 columnCollapseMs） */
+        columnCollapseMs: 240,
         /*
-         * 由歌單欄開弧線歌單（設計稿第 19 版 LIST_FLOAT）：每行由歌單欄嘅位飄去弧線（逐行遲 stagger）；
-         * 暗層淡入；框線等一陣先由唱片夾伸出；歌單欄其餘嘅行原地淡出
+         * 弧線歌單打開（D127；設計稿第 21 版 list-open，同歌書嘅同名部分一樣）：暗層同左上白字淡入 300；
+         * 框線由壓碟伸出 300；歌名遲 60 由框入面沿弧線展開 340。取消第 19 版由歌單欄飄落（LIST_FLOAT）
          */
-        listRowFloatMs: 560,
-        listRowStaggerMs: 80,
-        listVeilMs: 360,
-        listFrameDelayMs: 280,
+        listVeilMs: 300,
         listFrameMs: 300,
-        listGhostOutMs: 240,
+        listLineFanMs: 340,
+        listLineFanDelayMs: 60,
         /** 碟轉一圈 */
         discRotationMs: 5400,
         /** 唱臂轉入碟上面 / 返泊位（由泊位開始播嘅第一段：升高住轉入） */
@@ -134,6 +134,12 @@ export const MOTION = {
     loop: {
         /** 有新版本：成粒版本掣一明一暗一個來回（設計稿第 20 版 versionGlow，T-109） */
         updateBlinkMs: 1400,
+        /**
+         * 左上歌名前面嘅音量條（D129；設計稿第 21 版 MOTION.eqBarMs、EQ.phase）：播緊時三條各自一上一落
+         * 嘅時間（唔同步），同開始時錯開幾多（CSS 用負 delay）。純 CSS 假動畫，唔接 Web Audio（D103）
+         */
+        eqBarMs: [430, 360, 520],
+        eqBarPhaseMs: [0, 170, 300],
     },
     /** 輸入規則（唔係動畫）：減少動態效果都一樣 */
     input: {

@@ -92,7 +92,10 @@ describe('useHome real playback', () => {
             home.element.loadMetadata(100);
             home.element.advance(25);
         });
-        expect(home.result.current.view).toMatchObject({ progress: 0.25, timeText: '0:25' });
+        expect(home.result.current.view).toMatchObject({
+            progress: 0.25,
+            timeText: '0:25 / 1:40',
+        });
     });
 
     it('should show the next track after auto-next', () => {

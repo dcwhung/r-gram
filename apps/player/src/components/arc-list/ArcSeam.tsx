@@ -9,8 +9,6 @@ interface ArcSeamProps {
     list: ArcListLayout;
     /** 感應範圍右邊（同行一樣） */
     hitRight: number;
-    /** 由歌單欄開：框線伸出時原地淡入 */
-    appear: boolean;
 }
 
 /**
@@ -18,12 +16,12 @@ interface ArcSeamProps {
  * 一眼睇到邊度係尾、邊度係頭。揀唔到（捲動跳過），唔係掣：同行一樣擋住暗層（㩒佢唔會收返歌單），喺度拖照捲。
  * 純裝飾：讀屏唔讀
  */
-export const ArcSeam = ({ pose, accent, list, hitRight, appear }: ArcSeamProps) => {
+export const ArcSeam = ({ pose, accent, list, hitRight }: ArcSeamProps) => {
     const { dot, gap, length, stroke } = list.seam;
     return (
         <g
             data-part="arc-seam"
-            className={appear ? 'arc-seam arc-row-appear' : 'arc-seam'}
+            className="arc-seam"
             opacity={ratio(pose.opacity)}
             aria-hidden="true"
         >

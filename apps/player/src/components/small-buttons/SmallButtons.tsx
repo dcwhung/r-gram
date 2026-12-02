@@ -9,6 +9,8 @@ interface SmallButtonsProps {
     glow: string;
     /** 有歌（歌書先有內容） */
     hasSong: boolean;
+    /** 呢首歌有歌詞（catalog `track.lyrics`；D128：冇就 i 掣變灰） */
+    hasLyrics: boolean;
     /** 呢首歌有 MV */
     hasMv: boolean;
     bookletOpen: boolean;
@@ -25,8 +27,21 @@ interface SmallButtonsProps {
 }
 
 /**
+ * i 掣（D24、D128；設計稿第 21 版 buttonState()）：有歌而且有歌詞先㩒得；歌書開住就一定㩒得（收返，
+ * 例如自動轉咗去冇歌詞嘅歌）。冇歌詞時名講埋「此曲沒有歌詞」
+ */
+const bookletButton = ({ hasSong, hasLyrics, bookletOpen }: SmallButtonsProps) => {
+    const label = t('booklet.open');
+    const noLyrics = hasSong && !hasLyrics;
+    return {
+        label: noLyrics ? t('booklet.openNoLyrics', { label }) : label,
+        disabled: !bookletOpen && (!hasSong || noLyrics),
+    };
+};
+
+/**
  * 左邊三粒細掣（設計稿 buttonState()）：
- * - 歌書：有歌先㩒得（D24）；係開關掣，打開咗就著燈兼 `aria-pressed`
+ * - 歌書：有歌、有歌詞先㩒得（D24、D128）；係開關掣，打開咗就著燈兼 `aria-pressed`
  * - MV：有 MV 先㩒得；電視開咗就著燈
  * - 播放模式：光圈 = 播緊（唔係「已按下」，S-034）；模式靠 icon 同名分（設計稿第 20 版 MODES）
  */
@@ -38,14 +53,15 @@ export const SmallButtons = (props: SmallButtonsProps) => {
     };
     const { covered = false, mode = DEFAULT_PLAY_MODE } = props;
     const common = { glow, covered, metrics: layout.buttons, hitRadius: hitSizeUnits(layout) / 2 };
+    const booklet = bookletButton(props);
     return (
         <g data-part="small-buttons" aria-hidden={covered || undefined}>
             <MetalButton
                 {...common}
                 {...position('booklet')}
                 icon="info"
-                label={t('booklet.open')}
-                disabled={!props.hasSong}
+                label={booklet.label}
+                disabled={booklet.disabled}
                 pressed={props.bookletOpen}
                 lit={props.bookletOpen}
                 onPress={props.onBooklet}

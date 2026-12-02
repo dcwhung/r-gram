@@ -26,6 +26,14 @@ const catalogWithMv = (): CatalogDocument => {
     return document;
 };
 
+/** `apollo-18` 第 1 首有歌詞（D128：冇歌詞 i 掣變灰） */
+const catalogWithLyrics = (): CatalogDocument => {
+    const document = sampleDocument();
+    const first = document.albums[0]?.tracks[0];
+    if (first) first.lyrics = '0123456789abcdef.json';
+    return document;
+};
+
 /** 開 app 嘅三項即刻完成（catalog 由網絡攞到） */
 const instantStartup = (catalog: CatalogDocument): StartupDeps => ({
     loadCatalog: () => Promise.resolve({ status: 'ready', source: 'network', document: catalog }),
@@ -227,7 +235,7 @@ describe('App home scene', () => {
 
     // T-072：歌書開住歌繼續播（CR-002「歌書」）；暫停時歌書留住（CR-003 決定 5）；減少動態效果 = 即刻收
     it('should keep playing under the booklet, keep it open on pause and close it at once', async () => {
-        const { button } = await renderHome();
+        const { button } = await renderHome(catalogWithLyrics());
         await userEvent.click(button('開啟歌單'));
         await userEvent.click(button('播放'));
         const booklet = button('歌書：歌詞及創作人員');
@@ -333,8 +341,10 @@ describe('App home scene with motion', () => {
 
     // T-072：收返歌書先行 0.24 秒過場，完咗先收（期間 i 掣照著燈）
     it('should close the booklet after its transition', async () => {
-        const { button } = await renderHome();
+        const { button } = await renderHome(catalogWithLyrics());
         fireEvent.click(button('開啟歌單'));
+        // D127：歌單欄先收起，收埋先開弧線歌單
+        act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
         fireEvent.click(button('播放'));
         const booklet = button('歌書：歌詞及創作人員');
         act(() => fireEvent.click(booklet));
@@ -351,6 +361,8 @@ describe('App home scene with motion', () => {
     it('should start turning the disc only after the needle is down', async () => {
         const { part, cover, button } = await renderHome();
         fireEvent.click(button('開啟歌單'));
+        // D127：歌單欄先收起，收埋先開弧線歌單
+        act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
         fireEvent.click(button('播放'));
         expect(part('arm-lift')).toHaveAttribute('style', 'transform: scale(1.018);');
         expect(cover()).toHaveAttribute('data-spinning', 'false');

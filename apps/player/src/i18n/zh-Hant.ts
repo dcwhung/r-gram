@@ -29,6 +29,8 @@ export const zhHant = {
         number: '第 {no} 首',
         /** 左上資訊：歌號 · 播放位置（`m:ss`） */
         position: '第 {no} 首 · {time}',
+        /** 「第 nn 首 · 」後面：已播 / 全長（D130；設計稿第 21 版 T.elapsedTotal）；全長未知就只出已播 */
+        elapsedTotal: '{elapsed} / {total}',
         /** 音檔載入失敗（US-004 一行錯誤提示）：左上「第 nn 首 · 」後面取代時間 */
         failed: '未能播放',
         /** 同一件事，畀讀屏（live region）：講埋歌名 */
@@ -77,6 +79,8 @@ export const zhHant = {
     },
     booklet: {
         open: '歌書：歌詞及創作人員',
+        /** 呢首歌冇歌詞（D128；設計稿第 21 版 T.noLyrics）：i 掣變灰，名講埋原因 */
+        openNoLyrics: '{label}（此曲沒有歌詞）',
         close: '關閉歌書',
         /** 歌書成個（role="dialog"）嘅名 */
         label: '歌書：{title}',

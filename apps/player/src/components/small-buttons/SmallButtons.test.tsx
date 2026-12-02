@@ -6,6 +6,9 @@ import { SmallButtons } from './SmallButtons';
 
 type Props = Parameters<typeof SmallButtons>[0];
 
+/** D128：冇歌詞嘅歌，i 掣嘅名講埋原因 */
+const NO_LYRICS_NAME = '歌書：歌詞及創作人員（此曲沒有歌詞）';
+
 const renderButtons = (overrides: Partial<Props> = {}) => {
     const handlers = { onBooklet: vi.fn(), onMv: vi.fn(), onMode: vi.fn() };
     render(
@@ -14,6 +17,7 @@ const renderButtons = (overrides: Partial<Props> = {}) => {
                 layout={PHONE_LAYOUT}
                 glow="#24f96f"
                 hasSong={false}
+                hasLyrics={true}
                 hasMv={false}
                 bookletOpen={false}
                 mvOpen={false}
@@ -26,7 +30,7 @@ const renderButtons = (overrides: Partial<Props> = {}) => {
     const button = (name: string) => screen.getByRole('button', { name });
     return {
         handlers,
-        booklet: button('歌書：歌詞及創作人員'),
+        booklet: button(overrides.hasLyrics === false ? NO_LYRICS_NAME : '歌書：歌詞及創作人員'),
         mv: button('觀看 MV'),
         mode: button('播放模式：順序播放'),
     };
@@ -45,6 +49,23 @@ describe('SmallButtons', () => {
         const { booklet, mv } = renderButtons({ hasSong: true });
         expect(booklet).toHaveAttribute('aria-disabled', 'false');
         expect(mv).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    // D128（設計稿第 21 版 buttonState()）：呢首歌冇歌詞，i 掣變灰、㩒唔到，讀屏講「此曲沒有歌詞」
+    it('should grey out the booklet button when the song has no lyrics', async () => {
+        const { booklet, handlers } = renderButtons({ hasSong: true, hasLyrics: false });
+        expect(booklet).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.click(booklet);
+        expect(handlers.onBooklet).not.toHaveBeenCalled();
+    });
+
+    // 歌書開住時轉咗去冇歌詞嘅歌（自動下一首）：i 掣仍然收得返歌書
+    it('should keep the booklet button able to close an open booklet', async () => {
+        const open = { hasSong: true, hasLyrics: false, bookletOpen: true };
+        const { booklet, handlers } = renderButtons(open);
+        expect(booklet).toHaveAttribute('aria-disabled', 'false');
+        await userEvent.click(booklet);
+        expect(handlers.onBooklet).toHaveBeenCalledTimes(1);
     });
 
     it('should press the booklet and MV buttons once there is something to show', async () => {
@@ -95,6 +116,7 @@ describe('SmallButtons', () => {
                     layout={PHONE_LAYOUT}
                     glow="#24f96f"
                     hasSong
+                    hasLyrics
                     hasMv
                     bookletOpen={false}
                     mvOpen={false}
@@ -130,6 +152,7 @@ describe('SmallButtons', () => {
                     layout={PHONE_LAYOUT}
                     glow="#24f96f"
                     hasSong
+                    hasLyrics
                     hasMv={false}
                     bookletOpen={false}
                     mvOpen={false}

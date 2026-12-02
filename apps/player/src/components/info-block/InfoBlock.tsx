@@ -22,6 +22,8 @@ export interface InfoBlockProps {
     sub?: string;
     /** 歌名嗰部分淡出（揀碟期間） */
     songHidden?: boolean;
+    /** 歌名前面嘅音量條跳動（播緊，D129） */
+    barsMoving?: boolean;
     /** 拎住另一隻碟：右上角有細唱片機，碟名闊度收窄到佢左邊（T-048） */
     held?: boolean;
     /** 歌單開住（T-037）：轉白字，歌名嗰部分顯示框入面嗰首（`listTrack`；冇歌 = null） */

@@ -74,11 +74,11 @@
     --motion-scene-dial-plate-fade: 220ms;
     --motion-scene-chrome-fade: 320ms;
     --motion-scene-column-row-in: 460ms;
-    --motion-scene-list-row-float: 560ms;
-    --motion-scene-list-veil: 360ms;
-    --motion-scene-list-frame-delay: 280ms;
+    --motion-scene-column-collapse: 240ms;
+    --motion-scene-list-veil: 300ms;
     --motion-scene-list-frame: 300ms;
-    --motion-scene-list-ghost-out: 240ms;
+    --motion-scene-list-line-fan: 340ms;
+    --motion-scene-list-line-fan-delay: 60ms;
     --motion-scene-disc-rotation: 5400ms;
     --motion-scene-tonearm: 650ms;
     --motion-scene-needle-drop: 160ms;
@@ -123,4 +123,11 @@
     --motion-scene-preload-bar-in: 300ms;
     /* 不停重覆嘅提示（T-109；設計稿第 20 版 versionGlow） */
     --motion-loop-update-blink: 1400ms;
+    /* 左上音量條（D129；設計稿第 21 版 eqBarMs、EQ.phase）：三條各自嘅一上一落同錯開 */
+    --motion-loop-eq-bar-1: 430ms;
+    --motion-loop-eq-bar-2: 360ms;
+    --motion-loop-eq-bar-3: 520ms;
+    --motion-loop-eq-bar-phase-1: 0ms;
+    --motion-loop-eq-bar-phase-2: 170ms;
+    --motion-loop-eq-bar-phase-3: 300ms;
 }

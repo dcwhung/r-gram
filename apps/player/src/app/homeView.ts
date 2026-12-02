@@ -43,7 +43,7 @@ export const spindleMode = (stage: StageState, playback: PlaybackState): Spindle
 
 /**
  * 打開歌單時框入面嘅歌（US-004）：載入嘅碟 = 播緊（暫停緊）嗰首（設計稿 SONG = 框入面嗰首，T-037）；
- * 未揀歌嘅碟 = 第一首播得嘅（設計稿第 19 版 openListFloating()；B-086 ②）
+ * 未揀歌嘅碟 = 第一首播得嘅（設計稿第 21 版 openList()；B-086 ②）
  */
 export const listFocusTrackId = (
     document: CatalogDocument,
@@ -67,15 +67,22 @@ export interface HomeView extends FavouriteParts {
     armPose: ArmPose;
     /** 播放進度 0–1 */
     progress: number;
-    /** 「第 nn 首 · 」後面：播放位置 `m:ss`；載入失敗 = 一行錯誤提示（US-004） */
+    /**
+     * 「第 nn 首 · 」後面：已播 / 全長 `m:ss / m:ss`（D130）；全長未知（metadata 未到）只出已播；
+     * 載入失敗 = 一行錯誤提示（US-004）
+     */
     timeText: string;
     /** 呢隻碟嘅歌載入失敗（唱臂泊位、唱片夾 play；再㩒 = 由泊位重新開始同一首） */
     failed: boolean;
     /** 而家嘅播放模式（模式掣嘅 icon 同名） */
     mode: PlayMode;
     hasSong: boolean;
+    /** 左上嗰首有歌詞（catalog `track.lyrics`；D128：冇就 i 掣變灰） */
+    hasLyrics: boolean;
     hasMv: boolean;
     playing: boolean;
+    /** 左上音量條跳動（D129）：播緊而且字母盤冇開；暫停、未揀歌、電視開住靜止（減少動態效果由 CSS 靜止） */
+    barsMoving: boolean;
     listOpen: boolean;
     bookletOpen: boolean;
     mvOpen: boolean;
@@ -149,10 +156,23 @@ const choosingView = (
     };
 };
 
+/** 全長知道未（音檔 metadata；續播記錄帶返嚟嘅都算，T-062）：要係正數先算 */
+const knownLength = (durationSec: number | null): durationSec is number =>
+    durationSec !== null && Number.isFinite(durationSec) && durationSec > 0;
+
+/** 左上「第 nn 首 · 」後面嘅時間（D130）：已播 / 全長；全長未知只出已播 */
+const elapsedText = (positionSec: number, durationSec: number | null) =>
+    knownLength(durationSec)
+        ? t('track.elapsedTotal', {
+              elapsed: formatTime(positionSec),
+              total: formatTime(durationSec),
+          })
+        : formatTime(positionSec);
+
 /** 播放進度（0–1）同左上嘅時間；載入失敗時間嗰度變錯誤提示 */
 const timing = ({ positionSec, durationSec }: PlaybackState, failed: boolean) => ({
-    progress: durationSec ? Math.min(1, positionSec / durationSec) : 0,
-    timeText: failed ? t('track.failed') : formatTime(positionSec),
+    progress: knownLength(durationSec) ? Math.min(1, positionSec / durationSec) : 0,
+    timeText: failed ? t('track.failed') : elapsedText(positionSec, durationSec),
     failed,
 });
 
@@ -168,9 +188,10 @@ const heldParts = (
     trackColumn: trackColumnView(document, stage, playback),
 });
 
-/** 有歌（歌書有內容）、有 MV；播放模式（模式掣） */
+/** 有歌（歌書有內容）、有歌詞、有 MV；播放模式（模式掣） */
 const songFlags = (track: CatalogTrack | null, mode: PlayMode) => ({
     hasSong: track !== null,
+    hasLyrics: Boolean(track?.lyrics),
     hasMv: Boolean(track?.mv),
     mode,
 });
@@ -183,25 +204,21 @@ const openFlags = (stage: StageState) => ({
 });
 
 /** 弧線歌單：設計稿第 19 版 ACTIONS.list = 主頁（冇開歌單、電視、歌書、字母盤），拎住另一隻碟都得 */
-const listParts = (
-    document: CatalogDocument,
-    album: CatalogAlbum | null,
-    stage: StageState,
-    playback: PlaybackState,
-) => ({
+const listParts = (document: CatalogDocument, album: CatalogAlbum | null, stage: StageState) => ({
     // 歌書、電視開住都唔得：碟面喺佢哋下面（T-072：㩒暗位 = 收返歌書）
     canOpenList: album !== null && stage.scene === 'home' && stage.overlay === null,
-    list: listView(document, stage, playback),
+    list: listView(document, stage),
     listTrack:
         stage.scene === 'list'
             ? (album?.tracks.find((track) => track.id === stage.selectedTrackId) ?? null)
             : null,
 });
 
-/** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause） */
+/** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause）；音量條播緊先跳，字母盤開住靜止（D129） */
 const spindleParts = (stage: StageState, playback: PlaybackState) => {
     const spindle = spindleMode(stage, playback);
-    return { spindle, playing: spindle === 'playing' };
+    const playing = spindle === 'playing';
+    return { spindle, playing, barsMoving: playing && stage.scene !== 'discChange' };
 };
 
 /** 弧線歌單同收藏：左上嗰首 = 歌單開住時框入面嗰首，否則播緊嗰首（T-070） */
@@ -209,9 +226,9 @@ const listAndFavourites = (
     document: CatalogDocument,
     album: CatalogAlbum | null,
     track: CatalogTrack | null,
-    state: { stage: StageState; playback: PlaybackState; favouriteIds: ReadonlySet<string> },
+    state: { stage: StageState; favouriteIds: ReadonlySet<string> },
 ) => {
-    const lists = listParts(document, album, state.stage, state.playback);
+    const lists = listParts(document, album, state.stage);
     return {
         ...lists,
         ...favouriteParts(document, album, lists.listTrack ?? track, state.favouriteIds),
@@ -245,6 +262,6 @@ export const homeView = (
         dial,
         ...choosing,
         ...heldParts(document, stage, playback, dial, choosing.holding),
-        ...listAndFavourites(document, album, track, { stage, playback, favouriteIds }),
+        ...listAndFavourites(document, album, track, { stage, favouriteIds }),
     };
 };

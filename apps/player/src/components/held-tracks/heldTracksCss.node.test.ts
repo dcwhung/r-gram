@@ -37,6 +37,14 @@ describe('heldTracks.css', () => {
         expect(declarationsOf('.held-row--off .held-title {')).toContain('fill-opacity: 0.32');
     });
 
+    /* D127（設計稿第 21 版 panelCollapse）：收起用 columnCollapseMs；減少動態效果冇（即刻開弧線歌單） */
+    it('should fold the column with the collapse token only when motion is welcome', () => {
+        const at = CSS.indexOf('.held-collapse {');
+        expect(at).toBeGreaterThan(CSS.indexOf('@media (prefers-reduced-motion: no-preference)'));
+        expect(declarationsOf('.held-collapse {')).toContain('var(--motion-scene-column-collapse)');
+        expect(CSS).toMatch(/@keyframes held-collapse[^}]*scaleY\(0\.08\)/);
+    });
+
     /* B-086 ①：行唔係掣，冇自己嘅 focus 樣式 */
     it('should have no focus style for rows', () => {
         expect(CSS).not.toContain('held-button');
