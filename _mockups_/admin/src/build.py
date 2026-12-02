@@ -1,10 +1,11 @@
-"""由 template.html + 初始資料砌出 ../index.html（單一檔案，冇外部依賴）。
+"""由 template.html + 初始資料砌出 ../index.html（單一檔案；唯一外部來源係媒體 bucket 嘅字體檔，載入唔到就用內嵌嘅 Rokkitt）。
 
 用法（喺 _mockups_/admin 入面）：python3 src/build.py
 資料：apps/api/seed/discography.json、credits.json（只抽 mockup 用到嘅欄位）。
 """
 import base64
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,9 +26,31 @@ NEUTRAL = '#6e6e6e'
 # 同播放端設計稿用同一套字體（RB Slab）
 FONTS = HERE.parents[1] / 'home-turntable' / 'src' / 'fonts.css'
 FONTS_MARKER = '/*__FONTS__*/'
+# 第 5 版：同播放端一樣，本機 Lubalin → 媒體 bucket 嘅字體檔（T-044、U-16）→ 內嵌 Rokkitt。字體檔永遠唔入 repo
+WRANGLER = HERE.parents[2] / 'apps' / 'api' / 'wrangler.toml'
+FONT_FILE = '_fonts/lubalin-graph-book.otf'
+LAST_LOCAL = 'local("ITC Lubalin Graph Std"),'
+FONT_FACES = 2  # RB Slab、RB Slab Light
+# 頂條同登入畫面嘅 app icon（方案 D，backlog B-089）
+APP_ICON = HERE.parents[1] / 'app-icon' / 'export' / 'd-black-disc' / 'icon.svg'
+APP_ICON_MARKER = '__APP_ICON__'
 # 未有封面嘅碟用 Favourites 碟嗰個預設封面（黑底 + 用戶提供嘅 logo）
 LOGO = HERE.parents[1] / 'home-turntable' / 'src' / 'logo-full.png'
 LOGO_MARKER = '__LOGO_FULL__'
+
+
+def media_base():
+    match = re.search(r'^MEDIA_BASE\s*=\s*"(https://[^"]+/)"', WRANGLER.read_text(encoding='utf-8'), re.MULTILINE)
+    assert match, 'MEDIA_BASE not found in apps/api/wrangler.toml'
+    return match.group(1)
+
+
+def fonts_css():
+    """喺每個 @font-face 嘅 local() 之後、內嵌 Rokkitt 之前加 bucket 字體（同 apps/player/src/styles/fonts.css 嘅次序一樣）。"""
+    css = FONTS.read_text(encoding='utf-8')
+    assert css.count(LAST_LOCAL) == FONT_FACES
+    remote = f'url("{media_base()}{FONT_FILE}") format("opentype"),'
+    return css.replace(LAST_LOCAL, f'{LAST_LOCAL} {remote}')
 
 
 def clean(value):
@@ -59,9 +82,11 @@ def main():
     html = (HERE / 'template.html').read_text(encoding='utf-8')
     assert html.count('/*__DATA__*/null') == 1
     assert html.count(FONTS_MARKER) == 1
-    html = html.replace(FONTS_MARKER, FONTS.read_text(encoding='utf-8'))
+    html = html.replace(FONTS_MARKER, fonts_css())
     assert html.count(LOGO_MARKER) == 1
     html = html.replace(LOGO_MARKER, 'data:image/png;base64,' + base64.b64encode(LOGO.read_bytes()).decode('ascii'))
+    assert html.count(APP_ICON_MARKER) == 1
+    html = html.replace(APP_ICON_MARKER, 'data:image/svg+xml;base64,' + base64.b64encode(APP_ICON.read_bytes()).decode('ascii'))
     out = HERE.parent / 'index.html'
     out.write_text(html.replace('/*__DATA__*/null', data), encoding='utf-8')
     print(f'built {out.name} ({out.stat().st_size // 1024} KB), {len(albums)} albums, {len(tracks)} demo tracks')
