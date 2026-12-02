@@ -7,6 +7,14 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 21 版 補一（2026-12-02，等用戶確認）：用戶對第 21 版嘅答覆——
+      ① 碟款按類別：錄音室專輯（category album）= vinyl-label；其他類別（迷你專輯、精選、現場、原聲、單曲）= picture-disc；
+         cd 留做開關。Favourites 碟暫時用紅色圓標黑膠（等確認）。頁頂預設「按類別」；「碟款比較」改做示範規則。
+      ② 唱片夾改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓一個唱片壓碟（車床鋁、滾花邊、少少反光），▶ ❚❚ 喺壓碟中間嘅黑色嵌片上；
+         大細（HUB.weight）坐喺圓標上面，唔遮住大部分圓標。CD 開關仍然用舊唱片夾。轉碟時照舊淡出、放喺所有碟下面。
+      ③ 歌單／歌書暗層中間個窿收細到壓碟大細（HUB.dimGap），唔會再見到一圈；白色框線接住個窿。
+      ④ 旋鈕：擰完鬆手字母盤唔再收；同輕㩒打開之後一樣，再輕㩒旋鈕、㩒字母盤以外嘅地方或者 Esc 先收。㩒住同輕㩒不變。
+      ⑤ 音量條同 Preload 飄動速度：用戶接受，不變。
     第 21 版（2026-12-02，等用戶確認）：用戶 2026-12-02 十點要求——
       ① 碟款：改用黑膠碟，CD 留做後備。DISC_STYLE 三款（vinyl-label 黑膠 + 圓標：封面縮做碟芯圓標，約碟半徑 1/3；
          picture-disc 圖案黑膠：封面鋪滿成隻碟，面上有坑紋同反光；cd：第 20 版原樣）；碟孔同中軸跟款式（黑膠細孔剛好套住轉盤中軸）；
@@ -193,6 +201,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 21 版 補一（2026-12-02，等你確認）：</b>① 碟款按類別：錄音室專輯用「黑膠 + 圓標」，其他類別（迷你專輯、精選、現場、原聲、單曲）用「圖案黑膠」；CD 留做開關（頁頂「碟款」）。Favourites 碟暫時係紅色圓標黑膠。② Play 掣改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓住一個車床鋁唱片壓碟（滾花邊），▶ ❚❚ 喺壓碟中間。③ 歌單／歌書暗層個窿收細到壓碟咁大。④ 旋鈕擰完鬆手，字母盤留住；再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收。</p>
     <p class="lede"><b>第 21 版（2026-12-02，等你確認）：十點修改。</b>① 碟改用黑膠碟，CD 留做後備：頁頂「碟款」可以切換三款（黑膠 + 圓標／圖案黑膠／CD），下面「碟款比較」並排睇主頁同轉碟。② 唱臂針頭殼跟住彎管嘅方向，成條線順落去。③ 㩒碟面：歌單欄先收起，收埋先開弧線歌單（唔再「飄落」）。④ 首歌冇歌詞：i 掣變灰（下面「歌曲冇歌詞」一格）。⑤ 左上歌名前面嘅音量條播緊時會跳，暫停就停。⑥ 歌號嗰行加全長：「第 07 首 · 0:41 / 4:31」。⑦ 旋鈕唔再頭尾相接：指針跟住手指轉，鬆手吸附最近一隻碟；到第一隻碟同 ♥ 就停（弧線歌單照舊頭尾相接）。⑧ 旋鈕輕㩒一下 = 開／收字母盤；㩒住一陣照樣開。⑨ 轉碟時所有碟都喺唱片夾上面（唱片夾淡出）。⑩ Preload：logo 下面加「來自香港的樂隊」，闊度同英文 RubberBand 一樣，同 logo 一齊飄。</p>
     <p class="lede"><b>第 20 版（2026-11-26 用戶已確認）：有新版本嘅提示、頭尾相接、播完最後一首。</b>唔再另外出一粒「已有新版本／立即更新」；右上角版本號變成一粒掣：透明底、膠囊形框線、橙黃字，純色一明一暗，㩒 = 重新載入更新；永遠喺暗層下面。（版本掣第 4 稿用戶已確認。）另外：手機打橫時畫面唔跟住轉，app 自己將畫面轉返直向（唔再出「請將裝置轉為直向」）；弧線歌單同旋鈕頭尾相接；播完最後一首隔 3 秒變返未揀歌（見下面幾格）。接駁位用「點 + 短線」，唔加碟名。</p>
     <p class="lede"><b>第 19 版（2026-11-26 用戶逐點定案）：揀碟同歌單。</b>① 歌單欄（碟名下面嗰欄）純睇：行唔㩒得，只可以捲。未揀歌（開 app 冇歌、揀完碟鬆手、手上拎住另一隻碟）或者字母盤開住就出；揀咗歌就收。② 揀歌一律㩒碟面開弧線歌單：歌單欄收起，歌名飄落弧線；㩒暗位收返，歌單欄出返。③ 唱片夾一定有 play：未揀歌時㩒 = 播呢隻碟第一首。④ 字母盤開住 = 冇細掣，鬆手 = 有細掣；有細唱片機或者未鬆手 = 冇唱臂。⑤ 歌單欄由右上逐行飄落；快擰途中唔顯示，停定先出；鬆手時底部縮短讓位畀三粒細掣（唱臂可以疊喺歌單上面）。⑥ 細唱片機旁邊嘅字推上，長歌名先縮字再「…」；播完會寫「已播完」、唱針離開碟。⑦ 旋鈕要㩒住一陣或者開始擰先開；弧線歌單嘅行唔㩒得。</p>
@@ -205,13 +214,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <label class="chk"><input type="checkbox" id="showHit"> 感應範圍（44pt）</label>
         <label class="chk"><input type="checkbox" id="showGap"> 淨空（CD 16、轉盤 40、螺絲 120）</label>
         <span role="radiogroup" aria-label="碟款" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">碟款：
-            <label class="chk"><input type="radio" name="discStyle" value="vinyl-label" checked> 黑膠 + 圓標</label>
-            <label class="chk"><input type="radio" name="discStyle" value="picture-disc"> 圖案黑膠</label>
-            <label class="chk"><input type="radio" name="discStyle" value="cd"> CD（後備）</label>
+            <label class="chk"><input type="radio" name="discStyle" value="by-category" checked> 按類別（建議）</label>
+            <label class="chk"><input type="radio" name="discStyle" value="vinyl-label"> 全部黑膠 + 圓標</label>
+            <label class="chk"><input type="radio" name="discStyle" value="picture-disc"> 全部圖案黑膠</label>
+            <label class="chk"><input type="radio" name="discStyle" value="cd"> 全部 CD（後備）</label>
         </span>
     </div>
 
-    <h2 style="margin-top:0">碟款比較（第 21 版，等你確認）</h2>
+    <h2 style="margin-top:0">碟款按類別（第 21 版 補一，等你確認）</h2>
+    <p class="lede"><b>補一（用戶 2026-12-02）：</b>錄音室專輯（例：KOMOREBI）= 黑膠 + 圓標；其他類別（例：迷你專輯 ¿Frank?）= 圖案黑膠；CD 留做開關（第三欄）。轉碟時兩款碟可以同時出現（例：¿Frank? 旁邊嘅 KOMOREBI 係圓標、呢度係圖案）。兩款黑膠都用新嘅唱片壓碟做 play 掣；CD 開關仍然用舊唱片夾。以下係第 21 版原本嘅說明。</p>
     <p class="lede">用戶 2026-12-02：改用黑膠碟，CD 留做後備。三款並排：上面係主頁（播緊），中間係轉碟中，下面係成隻碟。<b>黑膠 + 圓標</b>：黑色碟面有坑紋同反光，封面縮做碟芯圓標（約碟半徑 1/3），唱片夾好似唱片壓碟咁壓喺圓標中間。<b>圖案黑膠</b>：封面鋪滿成隻碟，面上有坑紋同反光，冇透明膠圈。<b>CD</b>：第 20 版原樣。黑膠兩款嘅碟孔細（剛好套住轉盤中軸）；CD 嘅碟孔大（= 唱片夾）。反光唔跟碟轉（光源固定），圓標同封面跟碟轉。</p>
     <div class="grid" id="discStyleGrid"></div>
 
@@ -221,7 +232,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     <div class="grid" id="loopGrid"><article class="card"><h3>自動示範</h3><p class="tag">來回捲過接駁位</p><svg class="stage demo" id="loopDemo" viewBox="0 0 1080 1920" role="img" aria-label="弧線歌單頭尾相接示範"></svg></article></div>
 
     <h2>旋鈕：跟手指轉、鬆手吸附、到頭就停（第 21 版，等你確認）</h2>
-    <p class="lede">取代第 20 版「旋鈕頭尾相接」。<b>⑦</b> 指針連續跟住手指嘅角度轉（唔再一格一格跳），碟疊同左上碟名跟住「最近嗰隻碟」變；鬆手指針吸附去最近一隻碟。擰到第一隻碟（刻度頭）或者 ♥（刻度尾，永遠最後）就停，再擰都唔會跳去另一頭；碟疊都唔再頭尾相接。弧線歌單（㩒碟面嗰個）照舊頭尾相接。<b>⑧</b> 輕㩒旋鈕一下 = 打開字母盤（開住就收返）；㩒住一陣照樣打開。擰完鬆手 = 揀咗（字母盤收返）。<b>互動格而家可以真係拖住旋鈕打圈。</b></p>
+    <p class="lede">取代第 20 版「旋鈕頭尾相接」。<b>⑦</b> 指針連續跟住手指嘅角度轉（唔再一格一格跳），碟疊同左上碟名跟住「最近嗰隻碟」變；鬆手指針吸附去最近一隻碟。擰到第一隻碟（刻度頭）或者 ♥（刻度尾，永遠最後）就停，再擰都唔會跳去另一頭；碟疊都唔再頭尾相接。弧線歌單（㩒碟面嗰個）照舊頭尾相接。<b>⑧</b> 輕㩒旋鈕一下 = 打開字母盤（開住就收返）；㩒住一陣照樣打開。<b>補一：擰完鬆手字母盤留住</b>（指針吸附最近一隻碟）；再輕㩒旋鈕、㩒字母盤以外嘅地方或者 Esc 先收。<b>互動格而家可以真係拖住旋鈕打圈。</b></p>
     <div class="grid" id="knobGrid"></div>
 
     <h2>播完最後一首（第 20 版，用戶 2026-11-26 已確認）</h2>
@@ -247,7 +258,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <li>㩒碟面打開歌單，再㩒中間嘅唱片夾：唱針落碟，開始播。</li>
         <li>輕㩒左下大旋鈕（第 21 版：一㩒就開字母盤；或者直接拖住旋鈕打圈）：唱臂、三粒細掣、唱片夾同左上歌名淡出，隻碟停轉；聲照播。</li>
         <li>拖住旋鈕打圈（指針跟手指，鬆手吸附；到 Apollo 18 同 ♥ 就停），或者㩒旁邊滑入嚟嘅碟：左上碟名跟住變，碟名下面即刻出歌單；右上角出現細唱片機，照播緊原本隻碟。再㩒右邊嘅碟可以去到 We Are RubberBand（30 首，歌單可以上下拖）。</li>
-        <li>再輕㩒大旋鈕（= 完成；擰完鬆手都係完成）：手上拎住嗰隻碟；三粒細掣出返，歌單底部縮短讓位（未揀歌，所以歌書同 MV 兩粒係灰色）；冇唱臂，因為唱片機喺右上角。</li>
+        <li>再輕㩒大旋鈕、㩒字母盤以外嘅地方或者 Esc（= 完成；補一：擰完鬆手字母盤留住）：手上拎住嗰隻碟；三粒細掣出返，歌單底部縮短讓位（未揀歌，所以歌書同 MV 兩粒係灰色）；冇唱臂，因為唱片機喺右上角。</li>
         <li>㩒碟面（或者中間唱片夾）：第 21 版：歌單欄先收起，收埋先開弧線歌單；㩒唱片夾播框入面嗰首：隻碟放入唱片機，落針，細唱片機消失。歌單欄本身純睇：行唔㩒得，只可以上下捲。</li>
         <li>或者㩒右上角細唱片機：放低隻碟，返去播緊嗰隻碟。</li>
     </ol>
@@ -261,7 +272,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 <table>
                     <thead><tr><th>㩒</th><th>效果</th></tr></thead>
                     <tbody>
-                        <tr><td>大旋鈕</td><td>輕㩒 = 入轉碟模式：字母盤環繞旋鈕打開（全部碟嘅字母沿弧線排，最尾係 ♥）；唱臂、三粒細掣同唱片夾淡出；其他碟沿弧線滑入，全部疊喺唱片夾上面。再㩒收返。第 21 版：可以拖住旋鈕打圈，指針跟手指，鬆手吸附最近一隻碟兼收返；到頭尾就停</td></tr>
+                        <tr><td>大旋鈕</td><td>輕㩒 = 入轉碟模式：字母盤環繞旋鈕打開（全部碟嘅字母沿弧線排，最尾係 ♥）；唱臂、三粒細掣同唱片夾淡出；其他碟沿弧線滑入，全部疊喺唱片夾上面。再㩒收返。第 21 版：可以拖住旋鈕打圈，指針跟手指，鬆手吸附最近一隻碟；到頭尾就停。補一：鬆手字母盤留住，再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收</td></tr>
                         <tr><td>刻度最尾嘅 ♥</td><td>旋鈕指針轉去指住 ♥，隻碟換做 Favourites 碟；再㩒換返</td></tr>
                         <tr><td>碟面</td><td>打開歌單（唱片機壓暗，歌名沿碟弧線排）。㩒暗位收返</td></tr>
                         <tr><td>唱片夾</td><td>未揀歌：打開歌單。歌單入面：播揀中嗰首（落針）。播緊：暫停／繼續</td></tr>
@@ -451,6 +462,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * label = 黑膠圓標半徑（約碟半徑 1/3，同 12 吋黑膠一樣）；grooves = 坑紋由幾多去到幾多；edge = 碟邊冇坑紋嗰圈；cover = 圖案碟封面鋪到幾多。
      */
     const SPINDLE_PIN = 16;
+    /*
+     * 第 21 版 補一：碟款按類別（用戶 2026-12-02）。category = 內容資料嘅類別（album = 錄音室專輯）。
+     * Favourites 碟暫時用紅色圓標黑膠（等用戶確認）。ui.discStyle = 'by-category' 時跟呢條規則；揀咗單一款就全部用嗰款（CD = 後備開關）
+     */
+    const DISC_RULE = { album: 'vinyl-label', favourites: 'vinyl-label', other: 'picture-disc' };
+    /*
+     * 第 21 版 補一：唱片壓碟（黑膠兩款嘅 play 掣）。weight = 壓碟半徑（碟半徑比例；碟半徑 700 時 ≈ 78，圓標 233，只遮約一成圓標）；
+     * dimGap = 歌單／歌書暗層個窿比壓碟大幾多；knurl = 滾花邊闊度、top = 車床面、ring = 進度圈、inlay = 放 icon 嘅黑色嵌片（全部係壓碟半徑嘅比例）
+     */
+    const WEIGHT = { radius: 0.112, dimGap: 2, top: 0.86, ring: 0.71, ringWidth: 0.085, inlay: 0.58, turned: [0.8, 0.76, 0.66] };
     const DISC_STYLES = {
         'vinyl-label': { name: '黑膠 + 圓標', hole: 0.026, label: 1 / 3, grooves: [0.37, 0.955], edge: 0.985 },
         'picture-disc': { name: '圖案黑膠', hole: 0.026, cover: 0.985, grooves: [0.2, 0.955], edge: 0.985 },
@@ -508,16 +529,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     const ALBUMS = {
         komorebi: {
-            title: 'KOMOREBI', sub: '2026', cover: 'komorebi', accent: '#2f8f57', glow: 'hsl(146 95% 52%)',
+            title: 'KOMOREBI', sub: '2026', cover: 'komorebi', accent: '#2f8f57', glow: 'hsl(146 95% 52%)', category: 'album',
         },
-        'apollo-18': { title: 'Apollo 18', sub: '2008', cover: 'plain', accent: '#4a7fb5', glow: 'hsl(210 80% 62%)' }, // 第 21 版：刻度頭（第一隻碟）示範
-        i: { title: 'i', sub: '2020', cover: 'rings', accent: '#77777a', glow: 'hsl(0 0% 72%)' },
-        juntos: { title: 'JUNTOS', sub: '2023', cover: 'dots', accent: '#c98a5e', glow: 'hsl(22 90% 62%)' },
-        'frank-ep': { title: '¿Frank?', sub: '2014', cover: 'plain', accent: '#8c7fc4', glow: 'hsl(250 80% 70%)' },
-        'we-are-rubberband': { title: 'We Are RubberBand', sub: '2015', cover: 'dots', accent: '#c98a5e', glow: 'hsl(22 90% 62%)' },
-        'ni-dou': { title: '呢度', sub: '2016', cover: 'rings', accent: '#77777a', glow: 'hsl(0 0% 72%)' },
+        'apollo-18': { title: 'Apollo 18', sub: '2008', cover: 'plain', accent: '#4a7fb5', glow: 'hsl(210 80% 62%)', category: 'album' }, // 第 21 版：刻度頭（第一隻碟）示範
+        i: { title: 'i', sub: '2020', cover: 'rings', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'album' },
+        juntos: { title: 'JUNTOS', sub: '2023', cover: 'dots', accent: '#c98a5e', glow: 'hsl(22 90% 62%)', category: 'album' },
+        'frank-ep': { title: '¿Frank?', sub: '2014', cover: 'plain', accent: '#8c7fc4', glow: 'hsl(250 80% 70%)', category: 'ep' },
+        'we-are-rubberband': { title: 'We Are RubberBand', sub: '2015', cover: 'dots', accent: '#c98a5e', glow: 'hsl(22 90% 62%)', category: 'best' },
+        'ni-dou': { title: '呢度', sub: '2016', cover: 'rings', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'ep' },
         favourites: {
-            title: T.favouritesTitle, sub: T.trackCount(8), cover: 'favourites', accent: '#d7263d', glow: 'hsl(352 96% 60%)',
+            title: T.favouritesTitle, sub: T.trackCount(8), cover: 'favourites', accent: '#d7263d', glow: 'hsl(352 96% 60%)', category: 'favourites',
         },
     };
     const SONG = {
@@ -631,7 +652,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單框線入面「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '框線入面「尚未收藏歌曲」', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'vinyl-label' };
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category' };
     const live = { album: 'komorebi', song: false, paused: false, parked: false, booklet: false, list: false, mv: false, mvPaused: false, mvFresh: false, mvClosing: false, bookFresh: false, bookClosing: false, armFresh: false, armSeq: 0, wheel: 0 };
 
     /* ---------- 工具 ---------- */
@@ -833,16 +854,60 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
 
     /**
+     * 第 21 版 補一：唱片壓碟（用戶 2026-12-02：「Play button 個底依家仲係 CD 機中心軸樣，唔係唱碟機樣」）。
+     * 轉盤中軸穿過碟嘅細孔，上面壓住一個車床鋁壓碟：滾花邊（側面）、車床面（一圈圈車紋 + 左上反光）、中間黑色嵌片放 ▶ ❚❚。
+     * 以原點為中心、半徑 r；icon 同進度圈由 spindle() 加
+     */
+    const recordWeight = (r) => {
+        let out = `<circle r="${n(r)}" fill="url(#gCyl)" stroke="#5a5a5a" stroke-width="1.2"/>`; // 側面
+        out += `<circle r="${n(r * 0.95)}" fill="none" stroke="#5e5e5e" stroke-opacity=".75" stroke-width="${n(r * 0.09)}" stroke-dasharray="2.2 2.9"/>`; // 滾花
+        out += metal(0, 0, r * WEIGHT.top, { rot: 32, bevel: 0.05, withShadow: false }); // 車床面
+        WEIGHT.turned.forEach((k, i) => {
+            out += `<circle r="${n(r * k)}" fill="none" stroke="${i % 2 ? '#000' : '#fff'}" stroke-opacity="${i % 2 ? 0.14 : 0.5}" stroke-width="1.2"/>`;
+        });
+        out += `<path d="${sector(r * WEIGHT.inlay, r * WEIGHT.top, 196, 252)}" fill="#fff" opacity=".38" filter="url(#fGlow)"/>`; // 左上反光
+        out += `<circle r="${n(r * WEIGHT.inlay + 2)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`; // 嵌片嘅倒角光邊
+        out += `<circle r="${n(r * WEIGHT.inlay)}" fill="url(#gClamp)"/>`; // 黑色嵌片（陽極氧化）
+        return out;
+    };
+    /** 唱片機中間嗰粒掣嘅身（冇 icon）：黑膠 = 唱片壓碟；CD 開關 = 第 20 版唱片夾 */
+    const hubCap = (style, r) => (isVinyl(style) ? recordWeight(r) : clamp(r));
+
+    /**
      * 唱片機中軸嘅唱片夾（v16 drawClamp + drawHubButton）：固定喺轉盤正中，唔跟碟郁。
      * 冇歌：淨係唱片夾｜歌單：白圈 + play｜播緊：進度圈 + pause｜暫停 / 開咗電視：進度圈 + play
      */
+    /** 補一：壓碟上面嘅 icon 同進度圈：歌單 = 白圈 + play；播緊 = 進度圈 + pause；暫停 = 進度圈 + play；未揀歌 = play */
+    const weightFace = (st, r, accent, triangle) => {
+        const icon = r * WEIGHT.inlay;
+        let out = '';
+        if (st.list) return `<circle r="${n(r + 1.5)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(icon * 0.9)}`;
+        if (st.song) {
+            const ringR = r * WEIGHT.ring;
+            const circ = 2 * Math.PI * ringR;
+            const width = n(r * WEIGHT.ringWidth);
+            out += `<circle r="${n(ringR)}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${width}"/>`;
+            out += `<circle r="${n(ringR)}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${n(circ * SONG.progress)} ${n(circ)}" transform="rotate(-90)"/>`;
+        }
+        if (isPlaying(st)) {
+            const barW = icon * 0.26;
+            const barH = icon * 0.86;
+            return out +
+                `<rect x="${n(-barW * 1.45)}" y="${n(-barH / 2)}" width="${n(barW)}" height="${n(barH)}" rx="${n(barW * 0.25)}" fill="#fff"/>` +
+                `<rect x="${n(barW * 0.45)}" y="${n(-barH / 2)}" width="${n(barW)}" height="${n(barH)}" rx="${n(barW * 0.25)}" fill="#fff"/>`;
+        }
+        return out + triangle(icon * 0.84);
+    };
     const spindle = (st) => {
         const { x, y } = DISC;
-        const r = DISC.r * HUB.clamp;
+        const style = discStyleFor(st, st.album);
+        const r = hubRadius(style);
         const { accent } = ALBUMS[st.album];
         const triangle = (size) => `<path d="M${n(-size * 0.42)} ${n(-size * 0.56)}L${n(size * 0.62)} 0L${n(-size * 0.42)} ${n(size * 0.56)}z" fill="#fff"/>`;
-        let out = clamp(r);
-        if (st.list) {
+        let out = hubCap(style, r);
+        if (isVinyl(style)) {
+            out += weightFace(st, r, accent, triangle);
+        } else if (st.list) {
             out += `<circle r="${n(r)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(r * 0.62)}`;
         } else if (st.song) {
             const ringR = r * 0.84;
@@ -875,8 +940,17 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return circle(outer) + circle(inner);
     };
 
-    /** 第 21 版：而家用邊款碟（示範格可以用 st.discStyle 指定；否則跟頁頂嘅切換） */
-    const discStyleOf = (st = {}) => st.discStyle ?? ui.discStyle;
+    /** 第 21 版 補一：某隻碟用邊款（示範格可以用 st.discStyle 指定；否則跟頁頂嘅切換，預設按類別 DISC_RULE） */
+    const discStyleFor = (st, album) => {
+        const pick = st.discStyle ?? ui.discStyle;
+        if (pick !== 'by-category') return pick;
+        return DISC_RULE[ALBUMS[album].category] ?? DISC_RULE.other;
+    };
+    const isVinyl = (style) => style !== 'cd';
+    /** 唱片機中間嗰粒掣（黑膠：唱片壓碟；CD：唱片夾）嘅半徑，按碟半徑 discR 計 */
+    const hubRadius = (style, discR = DISC.r) => discR * (isVinyl(style) ? WEIGHT.radius : HUB.clamp);
+    /** 歌單／歌書暗層中間個窿嘅半徑：黑膠 = 壓碟 + dimGap；CD = 透明膠圈（第 20 版） */
+    const dimHoleRadius = (style) => (isVinyl(style) ? hubRadius(style) + WEIGHT.dimGap : DISC.r * HUB.clear);
     /** 碟孔半徑（碟半徑嘅比例） */
     const discHole = (style) => DISC_STYLES[style].hole;
     /** 圓環扇形（反光用） */
@@ -968,7 +1042,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /**
      * 一隻碟（以原點為中心、半徑 ART）：空心（碟孔穿嘅，唱片夾唔屬於隻碟）。第 21 版：三款（DISC_STYLES），預設跟頁頂嘅切換
      */
-    const discArt = (kind, id, { spin = false, delayMs = 0, style = ui.discStyle } = {}) => {
+    const discArt = (kind, id, { spin = false, delayMs = 0, style = 'vinyl-label' } = {}) => {
         const shade = `<path fill-rule="evenodd" d="${ringPath(ART, ART * discHole(style))}" fill="#000" opacity=".3" filter="url(#fShadowL)" transform="translate(0 8)"/>`;
         return shade + DISC_ART[style](kind, id, spin, delayMs);
     };
@@ -996,9 +1070,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const discs = (st, fid) => {
         const sel = selectedIndex(st);
-        const style = discStyleOf(st);
         const turning = st.wheel > 0;
         const out = WHEEL_ROW.map((entry, i) => {
+            const style = discStyleFor(st, entry.album); // 補一：每隻碟按自己嘅類別
             const pose = discPose(i, st);
             const current = i === sel;
             const offset = stackOffset(i, st);
@@ -1024,7 +1098,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         shadow(DISC.x, DISC.y, PLATTER.r, { dx: 0, dy: 14, opacity: 0.22, big: true }) +
         metal(DISC.x, DISC.y, PLATTER.r, { rot: 12, bevel: 0.007, withShadow: false }) +
         `<circle cx="${DISC.x}" cy="${DISC.y}" r="${PLATTER.r - 6}" fill="#f6f6f4" opacity=".5"/>` +
-        metal(DISC.x, DISC.y, 16, { rot: 40, bevel: 0.2, withShadow: false });
+        spindlePin(DISC.x, DISC.y);
+    /** 第 21 版 補一：轉盤中軸（鋼針）：啱啱穿過黑膠嘅細孔；轉碟時壓碟淡出就見到 */
+    const spindlePin = (x, y) =>
+        shadow(x, y, SPINDLE_PIN * 0.85, { dx: 2, dy: 4, opacity: 0.35 }) +
+        `<circle cx="${x}" cy="${y}" r="${n(SPINDLE_PIN * 0.85)}" fill="url(#gBall)" stroke="#4d4f55" stroke-width="1.2"/>` +
+        `<circle cx="${n(x - SPINDLE_PIN * 0.25)}" cy="${n(y - SPINDLE_PIN * 0.28)}" r="${n(SPINDLE_PIN * 0.2)}" fill="#fff" opacity=".8"/>`;
 
     // 暫停時唱針升起：成支臂放大少少，落影移遠（似離開碟面）
     const ARM_LIFT = { scale: 1.018, rest: '5px, 9px', shadow: '14px, 25px' };
@@ -1095,14 +1174,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const ended = Boolean(st.loadedEnded); // 播緊嗰隻碟播完咗：唱針離開碟（返泊位），字寫「已播完」
         const paused = Boolean(st.loadedPaused) || ended;
         const machine = { album: st.loaded, song: true, paused, parked: ended, wheel: 0 };
-        const art = discArt(ALBUMS[st.loaded].cover, `clip-${fid}-mini`, { spin: !paused, style: discStyleOf(st) }).replace('class="spin"', 'class="spin mini-spin"');
+        const art = discArt(ALBUMS[st.loaded].cover, `clip-${fid}-mini`, { spin: !paused, style: discStyleFor(st, st.loaded) }).replace('class="spin"', 'class="spin mini-spin"');
         const labelX = MINI.x - MINI.r - MINI.labelGap;
         const loadedTitle = miniTitle(st.loadedTitle ?? SONG.title, labelX - MINI.titleLeft);
         return (
             `<g data-act="back" role="button" aria-label="${T.backToPlaying}：${esc(st.loadedTitle ?? SONG.title)}">${hitRect(MINI.x - MINI.hitPad / 2, MINI.y, MINI.r * 2 + MINI.hitPad, MINI.r * 2)}` +
             `<g transform="translate(${n(MINI.x - DISC.x * k)} ${n(MINI.y - DISC.y * k)}) scale(${k.toFixed(4)})">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${art}</g>` +
-            `<g transform="translate(${DISC.x} ${DISC.y})">${clamp(DISC.r * HUB.clamp)}</g>${ghostOnly(tonearm(machine))}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(tonearm(machine))}</g>` +
             `<text x="${labelX}" y="${MINI.y + MINI.labelDy}" text-anchor="end" font-family="${CJK}" font-size="${MINI.label}" fill="#777" letter-spacing="4">${ended ? T.loadedEnded : paused ? T.loadedPaused : T.nowPlaying}</text>` +
             `<text x="${labelX}" y="${MINI.y + MINI.titleDy}" text-anchor="end" font-family="${CJK}" font-weight="700" font-size="${loadedTitle.size}" fill="${INK}">${esc(loadedTitle.text)}</text></g>`
         );
@@ -1517,7 +1596,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         // 框入面可以用到唱片夾窿邊；續列唔縮入（幾列左邊對齊）
         const rows = wrapLine(lines[now], LONG.size, DISC.x - DISC.r * HUB.clear - LONG.rim - left - LONG.inset, 0).map(([text]) => text);
         const height = rows.length * LONG.pitch + LONG.pad;
-        let out = focusFrame(ARC.r, height, 'book-frame');
+        let out = focusFrame(st, ARC.r, height, 'book-frame');
         rows.forEach((text, i) => {
             const y = DISC.y + (i - (rows.length - 1) / 2) * LONG.pitch;
             out += `<text x="${n(left + LONG.inset)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="700" font-size="${LONG.size}" fill="${PAPER}">${esc(text)}</text>`;
@@ -1563,7 +1642,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const booklet = (st) => {
         const { glow } = ALBUMS[st.album];
         // 暗層中間留返唱片夾個窿，播／停照睇得清
-        let out = `<g class="book-dim">${dimLayer()}</g>`;
+        let out = `<g class="book-dim">${dimLayer(st)}</g>`;
         SONG.credits.forEach(([label, value], i) => {
             const y = CREDITS.y + i * CREDITS.pitch;
             out += `<g class="book-credit" style="--i: ${i}">`;
@@ -1572,7 +1651,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         });
         if (st.plain) return `<g class="${bookMotion(st, 'book')}">${out}${plainLyrics(st)}</g>`;
         if (st.long) return `<g class="${bookMotion(st, 'book')}">${out}${longLyrics(st)}</g>`;
-        out += focusFrame(ARC.r, ARC.frame, 'book-frame');
+        out += focusFrame(st, ARC.r, ARC.frame, 'book-frame');
         // 歌詞：以碟心做原點，過場時每行由而家嗰行嘅位置沿弧線轉去自己嘅位置
         let lines = '';
         LYRICS.forEach((text, i) => {
@@ -1592,16 +1671,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /* ---------- 歌單（㩒碟面）：唱片機壓暗，歌名沿碟弧線排，白色框線接住唱片夾（= play 掣） ---------- */
 
     /** 暗層，中間留返唱片夾個窿；㩒暗位 = 收返 */
-    const dimLayer = (act) => {
-        const clear = DISC.r * HUB.clear;
+    const dimLayer = (st, act) => {
+        const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
         const d = `M0 0H${W}V${H}H0zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
         return `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
     };
 
     /** 白色框線：左邊圓頭，右邊接住碟芯。以碟芯嗰邊做原點，過場時由唱片夾伸出去 */
-    const focusFrame = (radius, height, motionClass = '') => {
+    const focusFrame = (st, radius, height, motionClass = '') => {
         const [left] = polar(DISC.x, DISC.y, radius, 180);
-        const right = DISC.x - DISC.r * HUB.clear;
+        const right = DISC.x - dimHoleRadius(discStyleFor(st, st.album)); // 補一：框線接住暗層個窿
         const half = height / 2;
         const path = `<path d="M0 ${-half}H${n(left - 6 - right)}a${half} ${half} 0 0 0 0 ${height}H0" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
         return `<g transform="translate(${n(right)} ${DISC.y})"><g${motionClass ? ` class="${motionClass}"` : ''}>${path}</g></g>`;
@@ -1636,7 +1715,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const all = (TRACKS[st.album] ?? { rows: [] }).rows;
         const rows = st.listCut ? all.slice(0, st.listCut) : all; // listCut：示範「歌少嘅碟」
         const focus = listFocusOf(st);
-        let out = `<g class="list-dim">${dimLayer('closelist')}</g>` + focusFrame(LIST.r, LIST.frame, 'list-frame');
+        let out = `<g class="list-dim">${dimLayer(st, 'closelist')}</g>` + focusFrame(st, LIST.r, LIST.frame, 'list-frame');
         if (st.empty) {
             const [x] = polar(DISC.x, DISC.y, LIST.r, 180);
             out += `<text x="${n(x)}" y="${DISC.y}" dominant-baseline="central" font-family="${CJK}" font-weight="700" font-size="${LIST.focus}" fill="${PAPER}">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
@@ -2089,28 +2168,36 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const WHOLE = { size: 1500, r: 700 };
     const wholeDiscSvg = (kind, id, style, label) =>
         `<svg class="stage square" viewBox="0 0 ${WHOLE.size} ${WHOLE.size}" role="img" aria-label="${label}"><rect width="${WHOLE.size}" height="${WHOLE.size}" fill="url(#gStage)"/>` +
-        `<g transform="translate(${WHOLE.size / 2} ${WHOLE.size / 2}) scale(${WHOLE.r / ART})">${discArt(kind, id, { style })}${clamp(ART * HUB.clamp)}</g></svg>`;
+        `<g transform="translate(${WHOLE.size / 2} ${WHOLE.size / 2}) scale(${WHOLE.r / ART})">${discArt(kind, id, { style })}${hubCap(style, hubRadius(style, ART))}</g></svg>`;
     const wholeDisc = () =>
-        `<article class="card"><h3>Favourites 碟全貌</h3><p class="tag">第 21 版：跟頁頂「碟款」。黑膠 + 圓標 = 紅色圓標 + logo（喺唱片夾下面）；圖案黑膠同 CD = 黑色碟，全個 logo 喺碟芯下面</p>` +
-        `${wholeDiscSvg('favourites', 'clip-whole', ui.discStyle, 'Favourites 碟全貌')}</article>`;
+        `<article class="card"><h3>Favourites 碟全貌</h3><p class="tag">補一：按類別時係紅色圓標黑膠（logo 喺壓碟下面，等你確認）；揀咗單一款就跟嗰款（圖案黑膠同 CD = 黑色碟，全個 logo 喺碟芯下面）</p>` +
+        `${wholeDiscSvg('favourites', 'clip-whole', discStyleFor({}, 'favourites'), 'Favourites 碟全貌')}</article>`;
 
-    /* 第 21 版：碟款比較（用戶 2026-12-02：改用黑膠碟，CD 留做後備）。三款並排：主頁（播緊）、轉碟中、成隻碟 */
+    /*
+     * 第 21 版 補一：碟款按類別嘅示範。三欄：錄音室專輯（KOMOREBI → 黑膠 + 圓標）、其他類別（迷你專輯 ¿Frank? → 圖案黑膠）、
+     * CD 開關（KOMOREBI，全部 CD）。三行：主頁（播緊）、轉碟中、成隻碟連中間嗰粒掣
+     */
+    const DISC_COMPARE_COLUMNS = [
+        { album: 'komorebi', title: '錄音室專輯 → 黑膠 + 圓標', discStyle: 'by-category' },
+        { album: 'frank-ep', title: '迷你專輯 → 圖案黑膠', discStyle: 'by-category' },
+        { album: 'komorebi', title: 'CD（後備開關）', discStyle: 'cd' },
+    ];
     const DISC_COMPARE = [
-        ['主頁（播緊）', { album: 'komorebi', song: true, wheel: 0 }],
-        ['轉碟中', { album: 'komorebi', song: true, wheel: 1 }],
+        ['主頁（播緊）', { song: true, wheel: 0 }],
+        ['轉碟中（旁邊嘅碟各自按類別）', { song: true, wheel: 1 }],
     ];
     const discStyleGrid = () => {
-        const styles = Object.keys(DISC_STYLES);
         let out = '';
         DISC_COMPARE.forEach(([label, base], row) => {
-            styles.forEach((style) => {
-                const st = { ...base, discStyle: style };
-                out += `<article class="card" data-compare="${style}"><h3>${DISC_STYLES[style].name}</h3><p class="tag">${label}</p>` +
-                    `<svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${DISC_STYLES[style].name}：${label}">${scene(st, `cmp-${row}-${style}`)}</svg></article>`;
+            DISC_COMPARE_COLUMNS.forEach((column, col) => {
+                const st = { ...base, album: column.album, discStyle: column.discStyle };
+                out += `<article class="card" data-compare="${col}"><h3>${column.title}</h3><p class="tag">${ALBUMS[column.album].title}：${label}</p>` +
+                    `<svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${column.title}：${label}">${scene(st, `cmp-${row}-${col}`)}</svg></article>`;
             });
         });
-        styles.forEach((style) => {
-            out += `<article class="card" data-compare="${style}"><h3>${DISC_STYLES[style].name}</h3><p class="tag">成隻碟（KOMOREBI）連唱片夾</p>${wholeDiscSvg('komorebi', `clip-cmp-whole-${style}`, style, `${DISC_STYLES[style].name}：成隻碟`)}</article>`;
+        DISC_COMPARE_COLUMNS.forEach((column, col) => {
+            const style = discStyleFor({ discStyle: column.discStyle }, column.album);
+            out += `<article class="card" data-compare="${col}"><h3>${column.title}</h3><p class="tag">成隻碟（${ALBUMS[column.album].title}）連中間嗰粒掣</p>${wholeDiscSvg(ALBUMS[column.album].cover, `clip-cmp-whole-${col}`, style, `${column.title}：成隻碟`)}</article>`;
         });
         return out;
     };
@@ -2368,10 +2455,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 第 21 版：大旋鈕手勢（互動格；用戶 2026-12-02 ⑦ ⑧）。
      * 輕㩒一下 = 開／收字母盤；㩒住 DIAL_HOLD_MS 照樣開（冇擰就鬆手：字母盤留住）；郁過 TURN_THRESHOLD_PX = 開始擰（未開就即刻開）。
      * 擰緊：指針連續跟手指圍住旋鈕轉咗嘅角度（唔再一格一格跳），限喺刻度頭尾之間——到第一隻碟或者 ♥ 就停，唔會跳去另一頭；
-     * 碟疊同左上碟名跟最近嗰隻碟變。鬆手：指針吸附最近一隻碟，字母盤收返（= 揀咗）。
+     * 碟疊同左上碟名跟最近嗰隻碟變。鬆手：指針吸附最近一隻碟。
+     * 補一（用戶 2026-12-02）：鬆手之後字母盤留住；收字母盤 = 再輕㩒旋鈕、㩒字母盤以外嘅地方、或者 Esc（輕㩒打開之後都一樣）。
      */
+    /** 字母盤開住時，呢啲係「字母盤嘅一部分」：㩒佢哋唔會收字母盤 */
+    const DIAL_PARTS = '[data-act="wheel"], [data-act="turn"], [data-act="favourites"], [data-scroll]';
     const KNOB_DEAD_ZONE = 18; // 手指喺旋鈕中心附近：角度唔準，唔計
-    const knobDrag = { id: null, x: 0, y: 0, lastDeg: null, turned: 0, from: 0, held: false, moved: false, timer: 0 };
+    const knobDrag = { id: null, x: 0, y: 0, lastDeg: null, turned: 0, from: 0, held: false, moved: false, timer: 0, swallowClick: false };
+    // 補一：旋鈕手勢完咗之後瀏覽器仲會送一個 click（目標可能唔係旋鈕）：唔好當「㩒字母盤以外」收字母盤
+    document.addEventListener('pointerdown', () => { knobDrag.swallowClick = false; }, true);
     const svgPoint = (event) => new DOMPoint(event.clientX, event.clientY).matrixTransform(liveSvg.getScreenCTM().inverse());
     const pointerAngle = (event) => {
         const { x, y } = svgPoint(event);
@@ -2417,10 +2509,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (event.pointerId !== knobDrag.id) return;
         clearTimeout(knobDrag.timer);
         knobDrag.id = null;
+        knobDrag.swallowClick = true;
         delete liveSvg.dataset.knobDrag;
         if (knobDrag.moved) {
             live.pointerDeg = null; // 吸附最近一隻碟（指針用 transition 轉過去）
-            if (live.wheel > 0) ACTIONS.wheel(); // 擰完鬆手 = 揀咗
+            // 補一（用戶 2026-12-02）：擰完鬆手字母盤留住；同輕㩒打開之後一樣，再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收
         } else if (!knobDrag.held) {
             ACTIONS.wheel(); // 輕㩒一下：開／收字母盤
         }
@@ -2431,6 +2524,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
     document.addEventListener('click', (event) => {
         if (drag.moved) { drag.moved = false; return; }
+        if (knobDrag.swallowClick) { knobDrag.swallowClick = false; return; }
+        // 補一：字母盤開住時㩒字母盤以外嘅地方（互動格入面）= 收字母盤（呢一㩒唔做其他嘢）
+        if (live.wheel > 0 && event.target.closest('#live') && !event.target.closest(DIAL_PARTS)) {
+            ACTIONS.wheel();
+            renderLive();
+            return;
+        }
         const target = event.target.closest('[data-act]');
         const name = target && target.dataset.act;
         if (!name || !ACTIONS[name]) return;
@@ -2439,6 +2539,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ACTIONS[name](target);
         if (LIVE_ONLY.has(name)) renderLive(); // 只影響互動格嘅動作唔使成頁重畫（手機會慢）
         else render();
+    });
+    // 補一：Esc = 收字母盤
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || live.wheel === 0 || knobDrag.id !== null) return;
+        ACTIONS.wheel();
+        renderLive();
     });
     document.getElementById('showHit').addEventListener('change', (event) => { ui.showHit = event.target.checked; render(); });
     document.getElementById('showGap').addEventListener('change', (event) => { ui.showGap = event.target.checked; render(); });
