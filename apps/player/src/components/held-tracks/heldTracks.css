@@ -1,6 +1,9 @@
 /*
  * 歌單欄（設計稿第 19 版 trackPanel()）：淺色舞台上面直接寫黑字，冇黑色層。
  * 位置、字級喺幾何表 heldTracks；歌號嘅專輯色由元件畀（fill）。
+ * 歌名嘅淡色用 fill-opacity，唔用 opacity（T-118）：WebKit 畫半透明嘅 <text> 會先剪到字框，個框按第一個字體
+ *（'RB Slab Light'，只有 Latin 字）嘅高度計，後備字體嘅中文字高過佢，iPhone 上字頂就被剪走。
+ * 字只有 fill、冇 stroke，所以兩者睇落一樣。
  */
 
 /* 欄自己處理拖動：瀏覽器唔好當係捲頁或者縮放 */
@@ -17,7 +20,7 @@
     fill: var(--color-ink);
     font-family: var(--font-mixed);
     font-weight: 500;
-    opacity: 0.9;
+    fill-opacity: 0.9;
 }
 
 /* 未有音檔（D11、D70）：歌號同歌名變灰 */
@@ -26,7 +29,7 @@
 }
 
 .held-row--off .held-title {
-    opacity: 0.32;
+    fill-opacity: 0.32;
 }
 
 .held-empty {
