@@ -10,9 +10,14 @@
 }
 
 /*
- * 碟滑緊（T-118）：樣收埋，轉盤層有一份喺全部碟下面；個掣同 focus 框照留。
+ * 碟滑緊（T-118）：樣收埋，轉盤層有一份喺全部碟下面；個掣照留，focus 照留喺度。
  * 用 visibility（唔係 opacity）：唔開透明圖層，focus 唔受影響
  */
 .spindle[data-concealed='true'] > :not([data-part='hit']) {
     visibility: hidden;
+}
+
+/* S-295：虛線 focus 框都唔畫喺郁緊嘅碟上面；碟停定（最多 discChange）就出返 */
+.spindle[data-concealed='true']:focus-visible [data-part='hit'] {
+    stroke: none;
 }
