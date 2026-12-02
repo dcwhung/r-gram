@@ -172,6 +172,16 @@ describe('PHONE_LAYOUT', () => {
         expect(logo.x + logo.drift).toBe(838 + flag.x);
     });
 
+    // T-122：設計稿第 21 版 PRELOAD = { taglineSize: 28, taglineGap: 58 }、LOGO_WORDMARK = { from: 4 / 640, to: 635 / 640 }
+    //（logo-full.png 入面「RubberBand」字樣嘅左右邊；flagTagline.node.test 由 PNG 再量一次）
+    it('should carry the tagline under the logo of mockup version 21', () => {
+        expect(PHONE_LAYOUT.preload.tagline).toEqual({
+            size: 28,
+            gap: 58,
+            wordmark: { from: 4 / 640, to: 635 / 640 },
+        });
+    });
+
     // 冇 catalog 嘅錯誤同重試掣（設計稿冇畫，T-034 定）：喺進度線嘅位，唔撞「R Gram」；掣嘅感應範圍夠 44pt
     it('should keep the retry button clear of the app name with a 44pt touch area', () => {
         const { failure, name } = PHONE_LAYOUT.preload;

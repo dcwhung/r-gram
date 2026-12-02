@@ -12,8 +12,11 @@ const recorder = () => {
     const calls: { name: string; args: unknown[] }[] = [];
     const state: Record<string, unknown> = {};
     const ctx = new Proxy(state, {
-        get: (target, name: string) =>
-            name in target ? target[name] : (...args: unknown[]) => calls.push({ name, args }),
+        get: (target, name: string) => {
+            if (name === 'measureText') return () => ({ width: 28 });
+            if (name in target) return target[name];
+            return (...args: unknown[]) => calls.push({ name, args });
+        },
         set: (target, name: string, value) => {
             target[name] = value;
             return true;
@@ -42,5 +45,18 @@ describe('paintCloth', () => {
             name: 'drawImage',
             args: [LOGO, x - width / 2, y - height / 2, width, height],
         });
+    });
+
+    // T-122（D133）：副題同 logo 印喺同一塊布（WebGL texture 同 2D 都用呢張圖），logo 到咗先一齊畫
+    it('should print the tagline under the logo only once the logo has arrived', () => {
+        const before = recorder();
+        paintCloth(before.ctx, scene, null);
+        expect(before.calls.some((call) => call.name === 'fillText')).toBe(false);
+        const after = recorder();
+        paintCloth(after.ctx, scene, LOGO);
+        const names = after.calls.map((call) => call.name);
+        expect(names.indexOf('drawImage')).toBeLessThan(names.indexOf('fillText'));
+        const text = after.calls.filter((call) => call.name === 'fillText').map((c) => c.args[0]);
+        expect(text.join('')).toBe(scene.tagline.text);
     });
 });
