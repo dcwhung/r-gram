@@ -1,4 +1,9 @@
-import { glowColor, NEUTRAL_ACCENT, type CatalogDocument } from '@r-gram/catalog';
+import {
+    FAVOURITES_ALBUM_ID,
+    glowColor,
+    NEUTRAL_ACCENT,
+    type CatalogDocument,
+} from '@r-gram/catalog';
 import { COVER_VARIANT } from '../catalog/coverVariants';
 import {
     makeAlbum,
@@ -516,5 +521,27 @@ describe('homeView booklet', () => {
         ['nothing is loaded', home({ overlay: 'booklet' }), IDLE_PLAYBACK],
     ])('should have no booklet when %s', (_c, stage, state) => {
         expect(homeView(document, stage, state).booklet).toBeNull();
+    });
+});
+
+/* S-316（CR-013 D141 + 主 session 接受嘅規則）：冇收藏，但 ♥ 碟喺唱片機入面（播完而拎住另一隻碟）：♥ 格留住，細唱片機搵到佢 */
+describe('homeView heart disc in the machine', () => {
+    it('should keep the heart position while the Favourites disc is the loaded one', () => {
+        const document = withFavourites(sampleDocument(), []);
+        const ended = playback({
+            status: 'ended',
+            albumId: FAVOURITES_ALBUM_ID,
+            trackId: 'room-01',
+        });
+        const view = homeView(document, home({ viewAlbumId: 'room' }), ended);
+        expect(view.dial.hasHeart).toBe(true);
+        expect(view.mini?.face).toBe('favourites');
+    });
+
+    it('should have no heart position once nothing from it is loaded', () => {
+        const document = withFavourites(sampleDocument(), []);
+        expect(homeView(document, home({ viewAlbumId: 'room' }), IDLE_PLAYBACK).dial.hasHeart).toBe(
+            false,
+        );
     });
 });
