@@ -1,6 +1,7 @@
 /*
- * 旋鈕、指針、♥（設計稿第 18 版 knob()、favHeart()）。位置同角度寫喺 inline transform，CSS 只負責過場：
- * 指針轉動同 ♥ 滑出去字母盤用 discChange（0.5 秒），光圈淡入淡出用 chromeFade。減少動態效果時冇過場。
+ * 旋鈕、指針、♥（設計稿第 18 版 knob()、favHeart()；第 21 版 knobDrag）。位置同角度寫喺 inline transform，
+ * CSS 只負責過場：指針吸附、Esc 滑返同 ♥ 滑出去字母盤用 discChange（0.5 秒），光圈淡入淡出用 chromeFade。
+ * 擰緊（knob-move--live）指針即時跟手指。減少動態效果時冇過場。
  */
 .knob {
     cursor: grab;
@@ -45,8 +46,8 @@
         transition: transform var(--motion-scene-disc-change) cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* 第 20 版頭尾相接：跨過 ♥ 同第一隻碟之間，指針即刻由刻度尾跳返刻度頭（唔會轉成個刻度弧返去） */
-    .knob-move--jump {
+    /* 第 21 版（D131）：擰緊指針連續跟手指，唔使等過場；鬆手先用上面嘅過場吸附 */
+    .knob-move--live {
         transition: none;
     }
 

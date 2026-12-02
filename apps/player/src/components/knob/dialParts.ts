@@ -6,6 +6,9 @@
 /** 標記字母盤部分嘅屬性 */
 export const DIAL_PART = 'data-dial-part';
 
+/** 加落字母盤部分嘅 SVG 元素 */
+export const DIAL_PART_PROPS = { [DIAL_PART]: '' } as const;
+
 /** 碟名下面嘅歌單欄（components/held-tracks；設計稿 [data-scroll]） */
 const HELD_COLUMN = '[data-part="held-tracks"]';
 

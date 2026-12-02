@@ -5,6 +5,7 @@ import { DEF, ref } from '../metal/defIds';
 import { Icon } from '../icons/Icon';
 import { pressable } from '../pressable';
 import { px, ratio } from '../svgNumber';
+import { DIAL_PART_PROPS } from './dialParts';
 import { KNOB_SHAPE } from './knobShape';
 import './knob.css';
 
@@ -43,6 +44,7 @@ const Glyph = ({ lit }: { lit: boolean }) => (
  * 刻度最尾嘅 ♥（設計稿 favHeart()）：一㩒去 Favourites 碟；身處嗰隻碟時轉紅。
  * 平時細（刻度一格），喺刻度線外面；轉碟時沿同一個角度滑出去字母盤、放大（CSS 過場）。
  * ♥ 細，所以感應方格由旋鈕邊向外伸（唔同旋鈕重疊），轉碟時跟住心形。
+ * 屬於字母盤（D132）：字母盤開住時㩒 ♥ 照去 Favourites 碟，字母盤留住。
  */
 export const FavHeart = ({ layout, open, lit, onPress, covered = false }: FavHeartProps) => {
     const progress = open ? 1 : 0;
@@ -54,6 +56,7 @@ export const FavHeart = ({ layout, open, lit, onPress, covered = false }: FavHea
             aria-label={t('favourites.go')}
             aria-pressed={lit}
             aria-hidden={covered || undefined}
+            {...DIAL_PART_PROPS}
             {...pressable(onPress, covered, !covered)}
         >
             <g

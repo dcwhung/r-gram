@@ -87,8 +87,8 @@ const SECONDARY_BUTTON = 2;
 const { dialHoldMs } = MOTION.input;
 /** 輕㩒：㩒落放手之間嘅時間（短過 dialHoldMs） */
 const TAP_MS = 80;
-/** 指針角度比較：px() 留一位小數 */
-const DEG_DIGITS = 1;
+/** 指針角度比較：px() 留一位小數（四捨五入），比較到半度 */
+const DEG_DIGITS = 0;
 
 /** 㩒住旋鈕夠時間 */
 const hold = (knob: Element, point = at(0)) => {
