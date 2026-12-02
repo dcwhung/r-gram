@@ -22,5 +22,6 @@
 - 2026-11-27（T-060）：AC-10 Media Session 目標（TS「Media Session → MV 開住」）：`playback/sessionTargets.ts`（+ test）加入 scope：唱片／MV 兩個 port，只有目標寫得落真 Media Session，換目標寫返記住嘅 handler、metadata、狀態、位置；`mediaSession.ts` 上一首／下一首可以冇（MV = null）。Browser = `/tmp/…/scratchpad/qa-t060/mv.cjs`（`core`、`fav`、`ended`、`regress`）
 - 2026-11-27（T-115）：`audioEngine.ts`、`audioEngine.test.ts` 只改註解（引用 T-011 報告）；靜態 diff，冇 browser
 - 2026-11-27（T-082）：AC-11 `PlaybackController.positionSec`（getter，讀引擎真位置，唔通知；歌書每 0.1 秒讀）。Browser = `/tmp/…/scratchpad/qa-t072/tools/``booklet.cjs` AC-5（跟歌、拉進度、暫停時拉）
+- 2026-12-02（T-062）：AC-12 續播記錄（FS D12、D36 ①、D99 ③；TS `rgram.resume.v1`）：`playback/resume.ts`（`recordOf`、`createResumeWriter`：換歌／換狀態即刻寫、同一首播緊隔 5 秒；`ended`／`idle` 清走；讀寫全部 try/catch）；controller `restore()` 只換來源同隊列（唔掂引擎、唔開 Media Session、唔上網），第一下㩒由記低位置行完整落針（`cue(track, startSec)`、`begin()` 保留已知長度，S-296）；`playbackState` `restored`。Scope 加 `playback/resume.ts`、`resume.test.ts`、`playbackControllerResume.test.ts`、`testing/memoryResumeStorage.ts`。Browser = `/tmp/…/scratchpad/qa-t062/tools/``resume.cjs`
 - PWA gate: no（呢條鏈冇改 build 設定、manifest、SW）。Security / Data gate: no（URL 全部經 `mediaUrl()`）。Performance gate: no（冇 backend）
 - Out of scope（真機，U-24 ①②③⑤，P8）：iOS 落針有冇延遲、鎖機播完成隻碟、鎖屏暫停 → 等 → 播放、耳機掣、系統中斷（電話、Siri）、真網絡斷線；S-237、S-238（已接受）；MV 音訊（T-060、T-061）；續播位置（T-062）
