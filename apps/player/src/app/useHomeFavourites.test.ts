@@ -295,6 +295,28 @@ describe('useHome without favourites', () => {
         expect(discIds(home)).toEqual(REAL);
     });
 
+    // W-079（B）：擰緊期間唔收留住嘅 ♥ 碟（刻度唔會喺手指下面變闊），鬆手先收
+    it('should keep the ♥ disc while the knob is held and drop it once let go', () => {
+        const home = mount(['room-01']);
+        toFavourites(home);
+        act(() => home.store.remove('room-01'));
+        act(() => home.handlers()?.onTurnStart());
+        act(() => home.handlers()?.onKnobGrab?.(true));
+        act(() => home.handlers()?.onTurn(1));
+        expect(home.view()?.album?.id).toBe('room');
+        expect(home.view()?.dial.hasHeart).toBe(true);
+        expect(home.view()?.dial.current).toBe(1);
+        act(() => home.handlers()?.onKnobGrab?.(false));
+        expect(home.view()?.dial.hasHeart).toBe(false);
+        expect(home.view()?.dial.current).toBe(1);
+    });
+
+    it('should not bring back a ♥ disc that was not there when the knob was grabbed', () => {
+        const home = mount();
+        act(() => home.handlers()?.onKnobGrab?.(true));
+        expect(home.view()?.dial.hasHeart).toBe(false);
+    });
+
     // 其他分頁改收藏（storage 事件 → store）：規則一樣
     it('should bring the ♥ disc back when another tab favourites a song', () => {
         const home = mount();
