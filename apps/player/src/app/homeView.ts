@@ -43,7 +43,7 @@ export const spindleMode = (stage: StageState, playback: PlaybackState): Spindle
 
 /**
  * 打開歌單時框入面嘅歌（US-004）：載入嘅碟 = 播緊（暫停緊）嗰首（設計稿 SONG = 框入面嗰首，T-037）；
- * 未揀歌嘅碟 = 第一首播得嘅（設計稿第 19 版 openListFloating()；B-086 ②）
+ * 未揀歌嘅碟 = 第一首播得嘅（設計稿第 21 版 openList()；B-086 ②）
  */
 export const listFocusTrackId = (
     document: CatalogDocument,
@@ -204,15 +204,10 @@ const openFlags = (stage: StageState) => ({
 });
 
 /** 弧線歌單：設計稿第 19 版 ACTIONS.list = 主頁（冇開歌單、電視、歌書、字母盤），拎住另一隻碟都得 */
-const listParts = (
-    document: CatalogDocument,
-    album: CatalogAlbum | null,
-    stage: StageState,
-    playback: PlaybackState,
-) => ({
+const listParts = (document: CatalogDocument, album: CatalogAlbum | null, stage: StageState) => ({
     // 歌書、電視開住都唔得：碟面喺佢哋下面（T-072：㩒暗位 = 收返歌書）
     canOpenList: album !== null && stage.scene === 'home' && stage.overlay === null,
-    list: listView(document, stage, playback),
+    list: listView(document, stage),
     listTrack:
         stage.scene === 'list'
             ? (album?.tracks.find((track) => track.id === stage.selectedTrackId) ?? null)
@@ -231,9 +226,9 @@ const listAndFavourites = (
     document: CatalogDocument,
     album: CatalogAlbum | null,
     track: CatalogTrack | null,
-    state: { stage: StageState; playback: PlaybackState; favouriteIds: ReadonlySet<string> },
+    state: { stage: StageState; favouriteIds: ReadonlySet<string> },
 ) => {
-    const lists = listParts(document, album, state.stage, state.playback);
+    const lists = listParts(document, album, state.stage);
     return {
         ...lists,
         ...favouriteParts(document, album, lists.listTrack ?? track, state.favouriteIds),
@@ -267,6 +262,6 @@ export const homeView = (
         dial,
         ...choosing,
         ...heldParts(document, stage, playback, dial, choosing.holding),
-        ...listAndFavourites(document, album, track, { stage, playback, favouriteIds }),
+        ...listAndFavourites(document, album, track, { stage, favouriteIds }),
     };
 };

@@ -57,69 +57,32 @@
 }
 
 /*
- * 由歌單欄開（設計稿第 19 版 LIST_FLOAT；backlog B-086 ②）：見到嘅行由歌單欄嘅位飄去弧線（平移 + 縮放，
- * 原點 0 0，數值由元件畀），歌名由黑字變白字；暗層淡入；框線等一陣先由唱片夾伸出；歌單欄其餘嘅行淡出；
- * 左上資訊交叉淡入（TopGroup）。只用 backwards：過場完行返自己嘅透明度（捲動會變）。減少動態效果：冇
+ * 打開（D127；設計稿第 21 版 list-open，同歌書一樣）：暗層同左上白字（TopGroup 嘅 list-info-in）淡入、
+ * 框線由壓碟向左伸出、歌名由框入面沿弧線展開（ArcLine：以碟心做原點由 --spread 轉返原位）。
+ * 只喺打開嗰陣（arc-list--in）；只用 backwards：過場完行返自己嘅透明度（捲動會變）。減少動態效果：即時
  */
 @media (prefers-reduced-motion: no-preference) {
-    .arc-row-float {
-        transform-origin: 0 0;
-        animation: arc-row-float var(--motion-scene-list-row-float)
-            cubic-bezier(0.22, 0.75, 0.25, 1) var(--float-delay) backwards;
-    }
-
-    .arc-row-float .arc-title {
-        animation: arc-ink-to-paper var(--motion-scene-list-row-float) ease var(--float-delay)
-            backwards;
-    }
-
-    /*
-     * 第 20 版頭尾相接：接駁位另一邊嘅行同接駁位唔係由歌單欄飄落，框線伸出時原地由透明淡入
-     *（設計稿 listLayer() 嘅 --o0: 0、--d: frameDelay）
-     */
-    .arc-row-appear {
-        animation: arc-fade-in var(--motion-scene-list-row-float) ease
-            var(--motion-scene-list-frame-delay) backwards;
-    }
-
-    .arc-veil--in,
+    .arc-list--in .arc-veil,
     .list-info-in {
         animation: arc-fade-in var(--motion-scene-list-veil) ease backwards;
     }
 
-    .arc-frame-in {
+    .arc-list--in .arc-frame-motion {
         transform-origin: 0 0;
         animation: arc-frame-out var(--motion-scene-list-frame) cubic-bezier(0.2, 0.8, 0.3, 1)
-            var(--motion-scene-list-frame-delay) backwards;
+            backwards;
     }
 
-    .arc-ghosts {
-        animation: arc-fade-out var(--motion-scene-list-ghost-out) ease both;
+    .arc-list--in .arc-line {
+        animation: arc-line-fan var(--motion-scene-list-line-fan) cubic-bezier(0.2, 0.8, 0.3, 1)
+            var(--motion-scene-list-line-fan-delay) backwards;
     }
 }
 
+/* 減少動態效果：暗層下面嗰份黑字碟名唔使出（冇交叉淡入） */
 @media (prefers-reduced-motion: reduce) {
-    .arc-ghosts,
     .list-info-ghost {
         display: none;
-    }
-}
-
-@keyframes arc-row-float {
-    from {
-        transform: translate(var(--float-x), var(--float-y)) scale(var(--float-scale));
-        opacity: var(--float-from);
-    }
-
-    to {
-        transform: translate(0, 0) scale(1);
-        opacity: var(--float-to);
-    }
-}
-
-@keyframes arc-ink-to-paper {
-    from {
-        fill: var(--color-ink);
     }
 }
 
@@ -135,8 +98,9 @@
     }
 }
 
-@keyframes arc-fade-out {
-    to {
+@keyframes arc-line-fan {
+    from {
+        transform: rotate(var(--spread));
         opacity: 0;
     }
 }

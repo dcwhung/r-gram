@@ -91,7 +91,7 @@ describe('ArcTrackList', () => {
     it('should draw the white frame from the record weight to the left of the arc', () => {
         const { container } = renderList(view([row(1)]));
         const frame = container.querySelector('[data-part="arc-frame"]');
-        expect(frame?.parentElement).toHaveAttribute('transform', 'translate(859.6 1196)');
+        expect(frame?.closest('[transform]')).toHaveAttribute('transform', 'translate(859.6 1196)');
         expect(frame).toHaveAttribute('d', 'M0 -44H-481.6a44 44 0 0 0 0 88H0');
         expect(frame).toHaveAttribute('vector-effect', 'non-scaling-stroke');
     });
@@ -419,18 +419,18 @@ describe('ArcTrackList', () => {
 describe('ArcTrackList opening like the booklet', () => {
     const MANY = Array.from({ length: 12 }, (_, index) => row(index + 1));
     const { disc, arc } = PHONE_LAYOUT;
-    const lineOf = (container: HTMLElement, name: string) =>
+    const lineOf = (name: string) =>
         screen.getByRole('option', { name }).closest<SVGGElement>('.arc-line');
 
     it('should fan every row out of the frame along the arc', () => {
         const { container } = renderList(view(MANY), estimateTextWidth, true);
         expect(container.querySelector('[data-part="arc-list"]')).toHaveClass('arc-list--in');
-        const focus = lineOf(container, '第 1 首：歌 1');
+        const focus = lineOf('第 1 首：歌 1');
         expect(focus?.style.getPropertyValue('--spread')).toBe('0deg');
-        expect(lineOf(container, '第 2 首：歌 2')?.style.getPropertyValue('--spread')).toBe(
+        expect(lineOf('第 2 首：歌 2')?.style.getPropertyValue('--spread')).toBe(
             `${arc.stepDeg}deg`,
         );
-        expect(lineOf(container, '第 12 首：歌 12')?.style.getPropertyValue('--spread')).toBe(
+        expect(lineOf('第 12 首：歌 12')?.style.getPropertyValue('--spread')).toBe(
             `${-2 * arc.stepDeg}deg`,
         );
         expect(focus?.style.transformOrigin).toBe(`${disc.x}px ${disc.y}px`);

@@ -30,6 +30,8 @@ export interface ArcRowSpec {
 
 export interface ArcRowPose {
     index: number;
+    /** 離框幾多行（正 = 下面；捲動中途有小數）：打開時由框沿弧線轉出嚟（D127，--spread = k × stepDeg） */
+    k: number;
     /** 行嘅起點（歌號左邊，文字垂直置中） */
     x: number;
     y: number;
@@ -42,17 +44,12 @@ export interface ArcRowPose {
     bottom: number;
 }
 
-export interface ArcListRowPose extends ArcRowPose {
-    /** 喺接駁位另一邊（框上面嘅尾幾首、框下面嘅頭幾首）：由歌單欄開嗰陣唔飄落，原地淡入 */
-    wrapped: boolean;
-}
-
-/** 接駁位（點 + 短線）：位置、感應範圍上下邊、透明度 */
-export type ArcSeamPose = Pick<ArcRowPose, 'x' | 'y' | 'top' | 'bottom' | 'opacity'>;
+/** 接駁位（點 + 短線）：位置、離框幾多行、感應範圍上下邊、透明度 */
+export type ArcSeamPose = Pick<ArcRowPose, 'x' | 'y' | 'k' | 'top' | 'bottom' | 'opacity'>;
 
 export interface ArcRing {
     /** 見到嘅歌（由上到下） */
-    rows: ArcListRowPose[];
+    rows: ArcRowPose[];
     /** 接駁位；太遠或者冇歌 = null */
     seam: ArcSeamPose | null;
 }
@@ -89,6 +86,7 @@ const poseAt = (spec: ArcRowSpec, index: number, k: number, off: boolean): ArcRo
     const { x, y } = polar(spec.centre, spec.r, FOCUS_DEG - k * spec.stepDeg);
     return {
         index,
+        k,
         x,
         y,
         size: lerp(spec.restSize, spec.focusSize, near),
@@ -112,12 +110,12 @@ export const loopWindow = (count: number, side: number) => {
 const seamAt = (spec: ArcRowSpec, k: number): ArcSeamPose => {
     const { x, y } = polar(spec.centre, spec.r, FOCUS_DEG - k * spec.stepDeg);
     const opacity = lerp(spec.seamMin, 1, clamp01(1 - Math.abs(k) / spec.visible));
-    return { x, y, opacity, top: rowY(spec, k - HALF_ROW), bottom: rowY(spec, k + HALF_ROW) };
+    return { x, y, k, opacity, top: rowY(spec, k - HALF_ROW), bottom: rowY(spec, k + HALF_ROW) };
 };
 
 /**
  * 見到嘅歌（|k| ≤ visible，由上到下）同接駁位（設計稿第 20 版 listLayer()）。`isOff(index)` = 未有音檔（再淡一半）。
- * 由最近框嗰格（base）向上下數 loopWindow 行；過咗圈頭尾嘅行 = wrapped
+ * 由最近框嗰格（base）向上下數 loopWindow 行
  */
 export const arcRing = (
     count: number,
@@ -132,11 +130,10 @@ export const arcRing = (
     const result: ArcRing = { rows: [], seam: null };
     for (let j = -above; count > 0 && j <= below; j += 1) {
         const k = j - (at - base);
-        const slot = base + j;
-        const index = mod(slot, ring);
+        const index = mod(base + j, ring);
         if (Math.abs(k) > spec.visible) continue;
         if (index === count) result.seam = seamAt(spec, k);
-        else result.rows.push({ ...poseAt(spec, index, k, isOff(index)), wrapped: slot !== index });
+        else result.rows.push(poseAt(spec, index, k, isOff(index)));
     }
     return result;
 };

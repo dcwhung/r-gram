@@ -40,11 +40,15 @@ type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'upda
 /** 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布） */
 const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
-    const { faceRef, closeList } = useListOpener(spindleRef);
+    // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）
+    const opener = useListOpener(spindleRef, {
+        hasColumn: view.trackColumn !== null,
+        onOpenList: handlers.onOpenList,
+    });
     const booklet = useBookletClosing(view.bookletOpen, handlers.onBooklet);
     // 收返歌單（S-074、T-037）：focus 交返碟面；揀咗歌播：交畀唱片夾（播放／暫停）
     const listHandlers = {
-        onCloseList: closeList(handlers.onCloseList),
+        onCloseList: opener.closeList(handlers.onCloseList),
         onFocusListTrack: handlers.onFocusListTrack,
         onPlayListTrack: (trackId: string) =>
             focusSpindleAfter(() => handlers.onPlayListTrack(trackId))(),
@@ -62,15 +66,16 @@ const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
                     update={update}
                     chrome={handlers}
                     booklet={booklet}
+                    collapsing={opener.collapsing}
                 />
             }
             bottom={
                 <Turntable
                     layout={layout}
                     view={view}
-                    handlers={handlers}
+                    handlers={{ ...handlers, onOpenList: opener.openList }}
                     spindleRef={spindleRef}
-                    faceRef={faceRef}
+                    faceRef={opener.faceRef}
                 />
             }
         />

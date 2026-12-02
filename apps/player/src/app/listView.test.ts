@@ -2,7 +2,6 @@ import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
 import { makeAlbum, makeDocument, sampleDocument } from '../catalog/testing/catalogFixtures';
 import { FAVOURITES_ACCENT, withFavourites } from '../favourites/favouritesAlbum';
 import { listView } from './listView';
-import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
 
 const listOn = (viewAlbumId: string, selectedTrackId: string | null = null): StageState => ({
@@ -57,19 +56,8 @@ describe('listView', () => {
 
 /* D127：取消「歌名由歌單欄飄落弧線」：歌單唔再分由邊度開（設計稿第 21 版 openList()） */
 describe('listView opened from the track column', () => {
-    const loaded: PlaybackState = {
-        ...IDLE_PLAYBACK,
-        status: 'playing',
-        albumId: 'apollo-18',
-        trackId: 'apollo-18-01',
-    };
-
-    it.each([
-        ['nothing is loaded', listOn('apollo-18'), IDLE_PLAYBACK],
-        ['another disc is loaded (held disc)', listOn('room'), loaded],
-        ['the disc is the loaded one', listOn('apollo-18'), loaded],
-    ])('should open the same way whatever is loaded when %s', (_c, stage, playback) => {
-        expect(listView(sampleDocument(), stage, playback)).not.toHaveProperty('fromColumn');
+    it('should open the same way whatever is loaded', () => {
+        expect(listView(sampleDocument(), listOn('apollo-18'))).not.toHaveProperty('fromColumn');
     });
 
     // T-070、設計稿「Favourites 歌單」：歌號 = 收藏次序；未有音檔嘅歌變灰；Favourites 碟嘅紅色
