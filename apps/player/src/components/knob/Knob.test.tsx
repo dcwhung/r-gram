@@ -1,107 +1,26 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { MOTION } from '../../config/motion';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
 import { DIAL_PART } from './dialParts';
-import { Knob } from './Knob';
+import {
+    angleOf,
+    at,
+    DEG_DIGITS,
+    dialHoldMs,
+    FROM_DEG,
+    hold,
+    type KnobSetUp,
+    pointerDeg,
+    POSITIONS,
+    RADIUS_PX,
+    renderKnob,
+    SECOND,
+    STEP_DEG,
+    tap,
+    TO_DEG,
+} from './knobTesting';
 
-const POSITIONS = 22;
-const FROM_DEG = 185;
-const TO_DEG = 376.25;
-const STEP_DEG = (TO_DEG - FROM_DEG) / (POSITIONS - 1);
-/** 第 pos 格（可以有小數）嘅刻度角度 */
-const angleOf = (pos: number) => FROM_DEG + pos * STEP_DEG;
-/** 旋鈕感應圈喺螢幕上嘅位置：圓心 (200, 600)、半徑 50 px */
-const CENTRE = { x: 200, y: 600 };
-const RADIUS_PX = 50;
-
-const handlers = () => ({ onStart: vi.fn(), onTurn: vi.fn(), onEnd: vi.fn(), onCancel: vi.fn() });
-
-interface KnobSetUp {
-    current?: number;
-    open?: boolean;
-    covered?: boolean;
-}
-
-/** 旋鈕（連外面一個掣同一個屬於字母盤嘅掣，睇「㩒外面」） */
-const knobTree = (props: KnobSetUp, spies: ReturnType<typeof handlers>, extra?: ReactNode) => (
-    <svg>
-        <Knob
-            layout={LAYOUT}
-            positions={POSITIONS}
-            current={props.current ?? 10}
-            open={props.open ?? false}
-            accent="#c8442b"
-            glow="#ffd0c0"
-            valueText="KOMOREBI"
-            covered={props.covered}
-            {...spies}
-        />
-        {extra}
-    </svg>
-);
-
-const placeHit = (container: Element) => {
-    const hit = container.querySelector('[data-part="knob-hit"]') as Element;
-    hit.getBoundingClientRect = () =>
-        ({
-            left: CENTRE.x - RADIUS_PX,
-            top: CENTRE.y - RADIUS_PX,
-            width: RADIUS_PX * 2,
-            height: RADIUS_PX * 2,
-        }) as DOMRect;
-};
-
-const renderKnob = (props: KnobSetUp = {}, extra?: ReactNode) => {
-    const spies = handlers();
-    const view = render(knobTree(props, spies, extra));
-    placeHit(view.container);
-    const rerender = (next: KnobSetUp) => {
-        view.rerender(knobTree({ ...props, ...next }, spies, extra));
-        placeHit(view.container);
-    };
-    const pointer = () => view.container.querySelector('[data-part="knob-pointer"]') as SVGElement;
-    return {
-        ...view,
-        rerender,
-        spies,
-        pointer,
-        knob: screen.getByRole('slider', { hidden: true }),
-    };
-};
-
-/** 指針嘅角度（inline transform 入面嘅 rotate） */
-const pointerDeg = (pointer: SVGElement) =>
-    Number(/rotate\(([-\d.]+)deg\)/.exec(pointer.style.transform)?.[1]);
-
-/** 螢幕上離旋鈕中心 distance px、角度 deg 嘅一點 */
-const at = (deg: number, distance = RADIUS_PX * 2, pointerId = 1) => ({
-    clientX: CENTRE.x + distance * Math.cos((deg * Math.PI) / 180),
-    clientY: CENTRE.y + distance * Math.sin((deg * Math.PI) / 180),
-    pointerId,
-});
-/** 第二隻手指（另一個 pointerId） */
-const SECOND = 2;
 /** 滑鼠右掣 */
 const SECONDARY_BUTTON = 2;
-const { dialHoldMs } = MOTION.input;
-/** 輕㩒：㩒落放手之間嘅時間（短過 dialHoldMs） */
-const TAP_MS = 80;
-/** 指針角度比較：px() 留一位小數（四捨五入），比較到半度 */
-const DEG_DIGITS = 0;
-
-/** 㩒住旋鈕夠時間 */
-const hold = (knob: Element, point = at(0)) => {
-    fireEvent.pointerDown(knob, point);
-    act(() => vi.advanceTimersByTime(dialHoldMs));
-};
-
-/** 輕㩒旋鈕一下 */
-const tap = (knob: Element) => {
-    fireEvent.pointerDown(knob, at(0));
-    act(() => vi.advanceTimersByTime(TAP_MS));
-    fireEvent.pointerUp(knob, at(0));
-};
 
 describe('Knob', () => {
     // Technical Spec 實現注意事項 14：旋鈕 = role="slider" + aria-valuenow

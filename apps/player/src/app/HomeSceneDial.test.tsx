@@ -71,4 +71,17 @@ describe('HomeScene with the letter dial open', () => {
         expect(handlers.onFavourites).toHaveBeenCalledTimes(1);
         expect(handlers.onTurnEnd).not.toHaveBeenCalled();
     });
+
+    // CR-013 D140：字母盤圈係字母盤嘅一部分：輕㩒冇反應（唔收、唔換碟），下面嘅碟面同壓碟都冇收到
+    it('should neither close the dial nor change the disc when the ring is tapped', () => {
+        const { container, handlers } = renderChoosing();
+        const ring = container.querySelector('[data-part="dial-hit"]');
+        expect(ring).not.toBeNull();
+        press(ring as Element);
+        expect(handlers.onTurnEnd).not.toHaveBeenCalled();
+        expect(handlers.onTurn).not.toHaveBeenCalled();
+        expect(handlers.onTurnStart).not.toHaveBeenCalled();
+        expect(handlers.onSpindle).not.toHaveBeenCalled();
+        expect(handlers.onOpenList).not.toHaveBeenCalled();
+    });
 });
