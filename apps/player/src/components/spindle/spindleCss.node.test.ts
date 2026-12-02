@@ -21,4 +21,18 @@ describe('spindle.css', () => {
         expect(rule).toContain('visibility: hidden');
         expect(rule).not.toMatch(/opacity|display/);
     });
+
+    /*
+     * S-295（T-118）：碟滑緊時，唱片夾嘅虛線 focus 框都唔可以畫喺郁緊嘅碟上面：收埋（focus 照留喺唱片夾），
+     * 碟停定（最多 discChange）就出返
+     */
+    it('should not draw the focus frame of a concealed clamp over the sliding discs', () => {
+        const shown = declarationsOf(".spindle:focus-visible [data-part='hit']");
+        const concealed = declarationsOf(
+            ".spindle[data-concealed='true']:focus-visible [data-part='hit']",
+        );
+        expect(shown).toContain('stroke-dasharray');
+        expect(concealed).toContain('stroke: none');
+        expect(CSS.indexOf(concealed)).toBeGreaterThan(CSS.indexOf(shown));
+    });
 });
