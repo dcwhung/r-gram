@@ -116,6 +116,7 @@ describe('SmallButtons', () => {
                     layout={PHONE_LAYOUT}
                     glow="#24f96f"
                     hasSong
+                    hasLyrics
                     hasMv
                     bookletOpen={false}
                     mvOpen={false}
@@ -151,6 +152,7 @@ describe('SmallButtons', () => {
                     layout={PHONE_LAYOUT}
                     glow="#24f96f"
                     hasSong
+                    hasLyrics
                     hasMv={false}
                     bookletOpen={false}
                     mvOpen={false}

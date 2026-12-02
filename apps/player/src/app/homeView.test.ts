@@ -185,7 +185,9 @@ describe('homeView', () => {
 
     // D130：Favourites 碟一樣
     it('should show the elapsed and total time on the Favourites disc', () => {
-        const document = withFavourites(sampleDocument(), ['apollo-18-01']);
+        const document = withFavourites(sampleDocument(), [
+            { trackId: 'apollo-18-01', addedAt: 1 },
+        ]);
         const stage = home({ viewAlbumId: 'favourites' });
         const state = playback({ albumId: 'favourites', positionSec: 5, durationSec: 60 });
         expect(homeView(document, stage, state).timeText).toBe('0:05 / 1:00');
