@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { StageContext } from '../../stage/StageContext';
@@ -9,8 +9,8 @@ import { VinylLayerWarmup } from './VinylLayerWarmup';
 
 const PHONE = fitStage(393, 852);
 
-const fakeCache = (): VinylLayerCache & { prepare: ReturnType<typeof vi.fn> } => ({
-    prepare: vi.fn(),
+const fakeCache = () => ({
+    prepare: vi.fn<VinylLayerCache['prepare']>(),
     href: () => 'data:',
     subscribe: () => () => undefined,
 });
@@ -40,7 +40,11 @@ describe('VinylLayerWarmup', () => {
         vi.stubGlobal('cancelIdleCallback', cancelIdle);
         vi.stubGlobal('devicePixelRatio', 3);
     });
-    afterEach(() => vi.unstubAllGlobals());
+    // 先拆（拆嗰陣會叫 cancelIdleCallback），再還原 global
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
 
     it('should prepare both vinyl styles when the browser is idle, at the size the discs will use', () => {
         const cache = fakeCache();
