@@ -1,5 +1,12 @@
 import { RELEASE_CATEGORIES } from '@r-gram/catalog';
-import { DISC_LOOK, DISC_STYLE, discStyleFor, FAVOURITES_DISC, isVinyl } from './discStyle';
+import {
+    DISC_LOOK,
+    DISC_STYLE,
+    type DiscKind,
+    discStyleFor,
+    FAVOURITES_DISC,
+    isVinyl,
+} from './discStyle';
 
 /*
  * T-119（Functional Spec D123；設計稿第 21 版補一 DISC_RULE）：錄音室專輯 = 黑膠 + 圓標；其他類別 = 圖案黑膠；
@@ -22,7 +29,8 @@ describe('discStyleFor', () => {
     });
 
     it('should press every disc as the version 20 CD when the CD switch is on', () => {
-        [...RELEASE_CATEGORIES, FAVOURITES_DISC].forEach((kind) => {
+        const kinds: readonly DiscKind[] = [...RELEASE_CATEGORIES, FAVOURITES_DISC];
+        kinds.forEach((kind) => {
             expect(discStyleFor(kind, DISC_LOOK.CD)).toBe(DISC_STYLE.CD);
         });
     });

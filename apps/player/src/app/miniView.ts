@@ -5,6 +5,7 @@
 import type { CatalogDocument } from '@r-gram/catalog';
 import { findTrack } from '../catalog/selectors';
 import { discGlow } from '../favourites/favouritesAlbum';
+import type { DiscStyle } from '../components/disc/discStyle';
 import type { ArmPose } from '../components/tonearm/armPose';
 import type { DialEntry, DiscFaceKind } from './dialView';
 import type { PlaybackState } from '../playback/playbackState';
@@ -29,6 +30,8 @@ export interface MiniView {
     thumbUrl: string | null;
     /** Favourites 碟用自己嘅碟面（T-070） */
     face: DiscFaceKind;
+    /** 碟款，同轉盤嗰格一樣（D123） */
+    discStyle: DiscStyle;
 }
 
 /**
@@ -64,5 +67,6 @@ export const miniView = (
         coverUrl: disc.coverUrl,
         thumbUrl: disc.thumbUrl,
         face: disc.face,
+        discStyle: disc.discStyle,
     };
 };

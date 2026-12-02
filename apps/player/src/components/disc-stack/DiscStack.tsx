@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import type { DialEntry } from '../../app/dialView';
 import { orbitPose } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
-import { Disc } from '../disc/Disc';
+import { Disc, discHole } from '../disc/Disc';
 import { ringPath } from '../disc/ringPath';
 import { px, ratio } from '../svgNumber';
 import './discStack.css';
@@ -36,7 +36,7 @@ interface StackDiscProps {
 
 /** 一隻碟：位置同大細寫喺 inline transform（CSS 過場）；其他碟蓋一層白紗、用縮圖、唔接受 pointer */
 const StackDisc = ({ layout, entry, offset, open, spinning }: StackDiscProps) => {
-    const { disc, hub } = layout;
+    const { disc } = layout;
     const pose = orbitPose(layout, offset, open);
     const current = offset === 0;
     const style = {
@@ -55,17 +55,18 @@ const StackDisc = ({ layout, entry, offset, open, spinning }: StackDiscProps) =>
         >
             <Disc
                 r={disc.r}
-                hub={hub}
+                layout={layout}
+                discStyle={entry.discStyle}
                 coverUrl={current ? entry.coverUrl : null}
                 thumbUrl={entry.thumbUrl}
                 accent={entry.accent}
-                logo={entry.face === 'favourites' ? layout.favouritesLogo : null}
+                favourites={entry.face === 'favourites'}
                 spinning={current && spinning}
             />
             <path
                 className="stack-veil"
                 fillRule="evenodd"
-                d={ringPath(disc.r, disc.r * hub.clamp)}
+                d={ringPath(disc.r, disc.r * discHole(layout, entry.discStyle))}
                 fill="#fff"
                 style={{ opacity: pose.veil }}
             />

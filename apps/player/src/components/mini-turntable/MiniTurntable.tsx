@@ -51,11 +51,12 @@ const Machine = ({ layout, mini }: MachineProps) => {
             <g transform={at}>
                 <Disc
                     r={disc.r}
-                    hub={hub}
+                    layout={layout}
+                    discStyle={mini.discStyle}
                     coverUrl={mini.coverUrl}
                     thumbUrl={mini.thumbUrl}
                     accent={mini.accent}
-                    logo={mini.face === 'favourites' ? layout.favouritesLogo : null}
+                    favourites={mini.face === 'favourites'}
                     spinning={mini.spinning}
                 />
             </g>

@@ -15,6 +15,7 @@ export type {
 export type {
     ArcListLayout,
     ButtonId,
+    DiscStylesLayout,
     FavouritesLogoLayout,
     HeldTracksLayout,
     InfoLayout,
