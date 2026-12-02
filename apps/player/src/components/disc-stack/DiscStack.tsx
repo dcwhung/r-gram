@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type ReactNode, type TransitionEvent } from 'react';
 import type { DialEntry } from '../../app/dialView';
 import { orbitPose } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
@@ -16,8 +16,10 @@ interface DiscStackProps {
     open: boolean;
     /** 揀中嗰隻碟轉緊 */
     spinning: boolean;
-    /** 緊接喺揀中嗰隻碟後面畫嘅嘢（唱片夾：喺佢上面，但之後嘅碟滑入時蓋過佢） */
+    /** 緊接喺揀中嗰隻碟後面畫嘅嘢（唱片壓碟：喺佢上面，但之後嘅碟滑入時蓋過佢） */
     children?: ReactNode;
+    /** 揀中嗰隻碟嘅位置過場完咗（停定喺轉盤；T-119、S-299） */
+    onLanded?: () => void;
 }
 
 /**
@@ -26,16 +28,26 @@ interface DiscStackProps {
  */
 const SLOT_KEY = '#slot';
 
+const TRANSFORM = 'transform';
+
 interface StackDiscProps {
     layout: StageLayout;
     entry: DialEntry;
     offset: number;
     open: boolean;
     spinning: boolean;
+    onLanded?: () => void;
 }
 
+/** 只計呢隻碟自己嘅位置過場（唔計淡入淡出、白紗同入面嘅元素） */
+const landedHandler = (onLanded: (() => void) | undefined) =>
+    onLanded &&
+    ((event: TransitionEvent<SVGGElement>) => {
+        if (event.target === event.currentTarget && event.propertyName === TRANSFORM) onLanded();
+    });
+
 /** 一隻碟：位置同大細寫喺 inline transform（CSS 過場）；其他碟蓋一層白紗、用縮圖、唔接受 pointer */
-const StackDisc = ({ layout, entry, offset, open, spinning }: StackDiscProps) => {
+const StackDisc = ({ layout, entry, offset, open, spinning, onLanded }: StackDiscProps) => {
     const { disc } = layout;
     const pose = orbitPose(layout, offset, open);
     const current = offset === 0;
@@ -52,6 +64,7 @@ const StackDisc = ({ layout, entry, offset, open, spinning }: StackDiscProps) =>
             style={style}
             pointerEvents={current ? undefined : 'none'}
             aria-hidden={current ? undefined : true}
+            onTransitionEnd={current ? landedHandler(onLanded) : undefined}
         >
             <Disc
                 r={disc.r}
@@ -87,6 +100,7 @@ export const DiscStack = ({
     open,
     spinning,
     children,
+    onLanded,
 }: DiscStackProps) => {
     // 一列有 key 嘅兄弟：換碟時碟唔會重新 mount、唔會搬；slot（唱片夾）跟住而家隻碟重新 mount，佢喺轉盤中心，睇唔到
     return stackSlots(entries.length, current, layout.orbit.shown).flatMap(({ index, offset }) => {
@@ -100,6 +114,7 @@ export const DiscStack = ({
                 offset={offset}
                 open={open}
                 spinning={spinning}
+                onLanded={onLanded}
             />
         );
         return offset === 0

@@ -35,10 +35,14 @@ interface SpindleProps {
      */
     disabled?: boolean;
     /**
-     * 碟滑緊（T-118）：呢個唱片夾嘅樣收埋（轉盤層有一份喺全部碟下面，`SpindleArt`），但照㩒得、
-     * focus 同 focus 框照留（同一個元素，唔使重新 mount）
+     * 壓碟喺所有碟下面（T-118、D125）：呢個嘅樣收埋（轉盤層有一份，`SpindleArt`），但照㩒得、
+     * focus 照留（同一個元素，唔使重新 mount）
      */
     concealed?: boolean;
+    /** 新嘅碟滑緊去轉盤：focus 框唔畫喺郁緊嘅碟上面（S-295） */
+    sliding?: boolean;
+    /** 字母盤開住：壓碟淡出（感應圓同 focus 框唔淡；D125） */
+    faded?: boolean;
     /** 唱片壓碟（黑膠）定唱片夾（CD 開關）；預設跟碟款開關（D124） */
     hubKind?: HubKind;
     onPress: () => void;
@@ -86,7 +90,8 @@ export const SpindleArt = (props: SpindleArtProps) => {
  * 設計稿第 21 版補一 spindle()）。黑膠係中軸上嘅唱片壓碟，CD 開關係唱片夾；感應範圍同 focus 兩款一樣
  */
 export const Spindle = (props: SpindleProps) => {
-    const { layout, mode, disabled = false, concealed = false, onPress, ref } = props;
+    const { layout, mode, disabled = false, onPress, ref } = props;
+    const { concealed = false, sliding = false, faded = false } = props;
     return (
         <g
             ref={ref}
@@ -95,6 +100,8 @@ export const Spindle = (props: SpindleProps) => {
             // 平時唔出呢啲屬性（同設計稿移植嘅 markup 一致）
             aria-disabled={disabled || undefined}
             data-concealed={concealed || undefined}
+            data-sliding={sliding || undefined}
+            data-faded={faded || undefined}
             {...pressable(onPress, disabled)}
         >
             <circle
