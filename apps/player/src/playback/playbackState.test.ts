@@ -171,4 +171,16 @@ describe('playbackReducer restored', () => {
         });
         expect(state).toMatchObject({ status: 'playing', positionSec: 42 });
     });
+
+    // S-296：由記低嘅位置開始同一首：長度已知，進度圈唔使等 metadata
+    it('should keep a known length when starting at a given position', () => {
+        const state = playbackReducer(IDLE_PLAYBACK, {
+            type: 'start',
+            albumId: 'room',
+            trackId: 'room-02',
+            positionSec: 42,
+            durationSec: 200,
+        });
+        expect(state).toMatchObject({ positionSec: 42, durationSec: 200 });
+    });
 });

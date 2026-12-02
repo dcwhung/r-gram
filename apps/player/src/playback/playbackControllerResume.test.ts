@@ -131,6 +131,15 @@ describe('playbackController restore (D12, D36 ①)', () => {
         expect(element.muted).toBe(false);
     });
 
+    // S-296：落針期間（metadata 未到）進度圈唔好跌返 0，本機記錄亦唔好寫成冇長度
+    it('should keep the known length from the first tap until the metadata comes', () => {
+        const { storage, controller, state } = setup();
+        controller.restore(SOURCE, SAVED);
+        controller.toggle();
+        expect(state()).toMatchObject({ positionSec: 42, durationSec: 200 });
+        expect(saved(storage)).toMatchObject({ positionSec: 42, durationSec: 200 });
+    });
+
     it('should still start from the saved position after the MV was opened and closed', () => {
         const { element, controller, state } = setup();
         controller.restore(SOURCE, SAVED);
