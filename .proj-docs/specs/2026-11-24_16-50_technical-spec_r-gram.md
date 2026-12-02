@@ -1,10 +1,10 @@
 # Technical Spec：R Gram（播放端 PWA + 內容管理 Backend）
 
-**版本**：v1.12
-**日期**：2026-12-02 10:30（v1.11：2026-11-27 00:30；v1.10：2026-11-26 17:50；v1.9：2026-11-26 16:30；v1.8：2026-11-26 11:40；v1.7：2026-11-26 10:30；v1.6：2026-11-25 21:10；v1.5：2026-11-25 19:36；v1.4：2026-11-25 16:40；v1.3：2026-11-25 12:40；v1.2：2026-11-25 08:06；v1.1 Approved：2026-11-25 00:07；v1.1 補二：00:01；v1.1 補一：2026-11-24 23:52；v1.0：2026-11-24 16:50；v1.1 初稿：23:18）
-**作者**：Architect Agent（v1.2–v1.12：Project Manager Agent 跟 CR-003 至 CR-012 同步；v1.10 嘅播放架構嚟自 Architect 嘅 spike 報告；標明「由 T-xxx 定案」嘅技術細節留畀嗰個任務）
-**關聯 Functional Spec**：v1.14（v1.14 = CR-012：播放端設計稿第 21 版（連補一、補二）、續播、歌曲文字標籤段、主畫面 App 舞台高度；v1.13 = CR-011：舞台延伸到安全區外、頁面底色、MV 電視、收藏同播放嘅邊界、旗幟驗收、正式部署；v1.12 = CR-010：真機 spike 結果、打橫改返「請打直」、旋鈕取消、播放同 MV 音訊、Preload 旗幟、臨時測試 catalog、先做後端；v1.11 = CR-009：版本掣、手機打橫轉返、弧線歌單同旋鈕頭尾相接、播完最後一首、app icon 細尺寸（播放端設計稿第 20 版）；v1.10 = CR-008：揀碟同歌單欄（播放端設計稿第 19 版）、旋鈕、弧線歌單、更新、logo；v1.9 = CR-007：媒體 bucket 係唯一資料來源、`info.txt`、管理端 = 同步 + 文字框；v1.8 = CR-006：掃描係主要資料來源、初始資料只入專輯、歌號跟檔名、只有年份；v1.7 = CR-005 補充：播放端設計稿第 18 版確認；包括 CR-001 歌曲 credit、CR-002 播放端介面定稿、CR-003 管理端儲存即生效同歌曲文字框、CR-004 掃描範圍、媒體 bucket、資料夾命名、字體、內容資料、CR-005 兩張封面、封面放大、掃描以音檔做錨、左上長歌名、播緊時揀碟、字重）`2026-11-24_16-13_functional-spec_r-gram.md`
-**狀態**：**v1.12**（CR-012）。跟 Functional Spec v1.14 更新（見「CR-012 對技術設計的影響」）：碟款（`discStyleFor`、`DISC_STYLES`、`WEIGHT`、`SPINDLE_PIN`）、唱片壓碟同中軸、暗層窿、轉碟層次、唱臂切線（T-119）；旋鈕連續跟手指、拎走 `useSeamJump` 同碟疊循環、輕㩒開收、外面一下只收（T-120）；ⓘ、音量條、已播 / 全長、㩒碟面先收歌單欄、拎走 `LIST_FLOAT`（T-121）；Preload 副題（T-122）；續播 `rgram.resume.v1` 加 `durationSec`（T-062）；`fill-opacity` 規則同碟滑動時嘅中軸（T-118）；`parseSongText()` 標籤段、migration 0002、Worker 0.1.1；主畫面 App 舞台高度（100lvh）；`isLatin`；Bundle 字眼。今次冇改 code。**以下係 v1.11（CR-011）嘅狀態**：跟 Functional Spec v1.13 更新（見「CR-011 對技術設計的影響」）：舞台延伸到安全區外嘅合約（`safeRect`／`bleedRect`、覆蓋層範圍、淨空測試；T-117 進行中）；頁面底色跟場景（`6068c78`）；MV 電視：`.tv-veil` 用 `backdrop-filter`（取代 D105 嘅 MV 部分）、兩粒旋鈕嘅常數、被拒嘅自動播、鎖機暫停一次；收藏 `useKept()` 同 `refreshQueue`；播放邊界（D109 範圍、網絡錯誤、W-064、D110、隨機唔會播完）；旗幟實機 60.1 fps，驗收通過；正式部署改 Cloudflare Workers Builds（push 即部署兼套用 migration），唔再做 `deploy-api.yml`。原位加 ⚠️ CR-011：實現注意事項 13、「過場動畫」MV 電視一行、部署架構（CI/CD、`deploy-api.yml`、Secret、dashboard 第 6 項）、技術風險「旗幟 canvas」、「CR-010 → 模糊背景」同「冇設計嘅同步頁同部署準備」。今次冇改 code。**以下係 v1.10（CR-010）嘅狀態**：跟 Functional Spec v1.12 同 spike 報告（`reports/2026-11-26_17-10_spike-report_T-011.md`）更新（見「CR-010 對技術設計嘅影響」）：播放架構定案（`audioEngine` 介面同合約、controller 外部 store、開場「停喺 0」、Media Session 規則、`PlaybackStatus` 加 `error`；取代實現注意事項 1–4 同數據流 B）；MV 音訊只用 `GainNode`、一個 `<video>`、`audioSession`；模糊用 CSS `blur()`；旗幟改 WebGL（T-114）；手機打橫**撤回 D96**，T-039 嘅 `rotate-notice` 照用，真機量度留底；旋鈕取消（`useSeamJump`）；臨時測試 catalog（T-113）；冇設計嘅同步頁（`apps/admin`、`[assets]`、`ADMIN_EMAILS` 改 secret、private bucket 改名 `rb-discography-catalog`、Worker `https://r-gram-api.dcwhung.workers.dev`；T-116）；B-090 ① 實作對齊（版本掣經 prop、`info.update`、`update.applyLabel`、`UpdateNotice`、`updateBox.test.ts`；`rowStep` 已刪）。今次冇改 code。**以下係 v1.9（CR-009）嘅狀態**（入面「手機打橫轉返」已由 CR-010 撤回）：跟 Functional Spec v1.11 更新（見「CR-009 對技術設計嘅影響」）：版本掣（`useUpdateStatus`／`applyNow` 經 context 入 `TopGroup`，喺弧線歌單暗層下面；拎走 `update-prompt`、`data-trap-stop`）；手機打橫轉返（`quarterTurn`、舞台轉 ±90°、`fitStage` 對調闊高、安全區轉、`toStagePoint`；`useDragScroll` 要改、`useKnobTurn` 唔使改；拎走 `rotate-notice` 同 `Stage covered`）；弧線歌單圈（`ring = N + 1`、`loopWindow`、接駁位、圈上吸附、頭尾相接鍵盤、`LIST_FLOAT` 摺返行原地淡入）；旋鈕唔夾、`stackOffset`、碟疊次序；播完最後一首（`ended` → 3 秒 → `idle`）；favicon 16／32／48、maskable 192。對照 code 改正：「手機橫版」係舞台照 render 再蓋住（唔係「唔 render」）；`pwa/` 有七個檔。今次冇改 code。**以下係 v1.8（CR-008）嘅狀態**（入面實現注意事項 12 嘅提示部分已由 CR-009 取代）：跟 Functional Spec v1.10 更新（見「CR-008 對技術設計嘅影響」）：播放端揀碟嘅顯示規則（`showsColumn`、`trackChosen`、細掣、唱臂、細唱片機；場景 × 載入／拎住 × 字母盤表）；拎走 `playHeldTrack`、`startHeld`、歌單欄行嘅 focus 同 D57 例外；反轉「拎住嘅碟唔開弧線歌單」同「字母盤開住㩒碟面入歌單」；唱片夾 `playFirst`；`heldTracks.bottomIdle` 取代 `bottomHeld`；歌單欄飄落同飄落弧線嘅 motion token；淨空規則改寫；更新規則（取代實現注意事項 12）。另外「實作對齊」：`breakAt()`（B-070）、旋鈕 `slider`（B-077 ②）、S-173／S-174／S-176（B-080）、API-017／018／019／040／041 嘅回應、錯誤碼同操作數（B-081 ④）。只影響 `apps/player`（T-108）；Backend 只係文件回寫。今次冇改 code。**以下係 v1.7（CR-007）嘅狀態**：跟 Functional Spec v1.9 更新（見「CR-007 對技術設計嘅影響」）：媒體 bucket 係唯一來源，D1 係索引；專輯由資料夾名（`parseAlbumFolder()`）同 `info.txt`（`parseAlbumInfo()`）；曲目由 `info.txt`，冇音檔 = 灰色；`albums` 刪 `label`、`wheel_key`、`sort_order`，加 `info_etag`、`checks`，`folder` NOT NULL UNIQUE；`tracks` 刪 `subtitle`、手動指定、參考欄，加 `text_key`；內容檔刪 `label`、`subtitle`；全 bucket 同步（API-033、034、035）、封面結果（API-017）、寫返 bucket（API-018、019、040、041）；取消 API-011、013、014、015、020、021、022、024、030、031、032、043；初始資料 seed 拎走；已完成 code 嘅保留／改寫／拎走清單連任務 T-103–T-106。標 🅰️ 嘅對應 Functional Spec D66–D81 嘅 PM 建議，照建議做。今次冇改 code。**以下係 v1.6（CR-006）嘅狀態**（入面掃描、seed、歌號 API 嘅設計已由 CR-007 取代）：跟 Functional Spec v1.8 更新（見「CR-006 對技術設計嘅影響」）：掃描建立歌曲（API-030 加 `newTracks`、`audioMissing`；API-031 加 `create`、`clearAudio`）；歌號 = 檔名歌號、可以跳號，刪歌唔重編，API-023 取消，API-020 要 `no`、API-021 可以改 `no`；歌 id 建立時 `<albumId>-<NN>`、之後不變；`albums.release_date`、`albums.type` 刪走，`year` 直接輸入（API-011、API-013、內容檔）；seed（T-027）只入專輯；`.mp3`、手動指定音檔、`cover2.png` 定案；字體檔 `_fonts/lubalin-graph-book.otf`。列出已完成 code 要改嘅檔（新任務 T-101、T-102；T-025、T-027 改範圍）。標 🅰️ 嘅對應 Functional Spec D60–D62、D64、D65 同 D63 細項：PM 建議，照建議做。今次冇改 code。**以下係 v1.5（CR-005 補充：播放端設計稿第 18 版用戶 2026-11-25 已確認，source commit `4e739cd`）嘅狀態**：加「補充：播放端設計稿第 18 版確認嘅技術設計」：載入嘅碟（播放 store `albumId`）同顯示嘅碟（`viewAlbumId`）分開、衍生狀態 `holding`（拎住另一隻碟）、細唱片機元件、拎住嘅碟嘅歌單欄（欄內捲動）、版面數字入 `stage/layouts/phone.ts`、motion token `chromeFadeMs`、細唱片機出現時碟名闊度收窄；D51、22 格嘅數值定案。只影響 `apps/player`；Backend、API、資料庫、內容檔唔受影響。今次冇改 code。**以下係 v1.4（CR-005）嘅狀態**（入面「第 18 版數值等用戶確認」已由 v1.5 回答）：跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：類別短名同次序確認；封面細過 1200 由管理端放大（Worker 規則不變）；掃描以音檔做錨；第二張封面（`albums.cover2`／`thumb2`／`cover2_source_etag`、內容檔可選欄、API-013、掃描）；播放端每次開 app 隨機揀封面；左上歌名兩行；播緊時揀碟淡出淡入；字重唔模擬粗體（見「CR-005 對技術設計嘅影響」）。對應播放端設計稿第 18 版（commit `ae30893`）嘅數值**等用戶確認**；Functional Spec D44、D49、D54 兩個例外、D55 `cover2.png` 仍然待確認。**以下係 v1.3（CR-004）嘅狀態**（D43、D47、D48 已由 CR-005 回答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌；並回寫專輯、歌曲、封面 API 開發時定落嚟嘅細節（見「CR-004 對技術設計嘅影響」）。對應 Functional Spec D43（短名串法）、D44（`type` 欄）、D47、D48、D49 嘅部分**待用戶確認**；標「T-xxx 定案」嘅係技術做法。**以下係 v1.2（CR-003）嘅狀態，仍然有效**：跟用戶 2026-11-25 嘅 14 項決定（已確認）更新。對應 Functional Spec D30–D39 嘅設計：**用戶 2026-11-25 已確認 D30、D31、D32、D34、D36–D39**（「嗰 8 條跟建議」；D31 由已確認嘅決定 8 加 D32、D37 完全決定）；D33（儲存欄位）係技術決定，唔使用戶確認；D35（統計項目）等管理端設計稿第 2 版確認。**播放端設計稿第 17 版用戶 2026-11-25 已確認**（包埋第 16 版嘅內容；對應嘅技術設計見「播放端設計稿第 17 版嘅技術設計」）。管理端設計稿第 2 版同 Implementation Plan A-7、A-8 仍然等用戶確認，靠佢哋嘅任務唔開工。v1.1 用戶 2026-11-25 已確認。之後改動要行 Change Request
+**版本**：v1.13
+**日期**：2026-12-02 16:00（v1.12：2026-12-02 10:30；v1.11：2026-11-27 00:30；v1.10：2026-11-26 17:50；v1.9：2026-11-26 16:30；v1.8：2026-11-26 11:40；v1.7：2026-11-26 10:30；v1.6：2026-11-25 21:10；v1.5：2026-11-25 19:36；v1.4：2026-11-25 16:40；v1.3：2026-11-25 12:40；v1.2：2026-11-25 08:06；v1.1 Approved：2026-11-25 00:07；v1.1 補二：00:01；v1.1 補一：2026-11-24 23:52；v1.0：2026-11-24 16:50；v1.1 初稿：23:18）
+**作者**：Architect Agent（v1.2–v1.13：Project Manager Agent 跟 CR-003 至 CR-013 同步；v1.10 嘅播放架構嚟自 Architect 嘅 spike 報告；標明「由 T-xxx 定案」嘅技術細節留畀嗰個任務）
+**關聯 Functional Spec**：v1.15（v1.15 = CR-013：播放端設計稿第 22 版同補一：細唱片機狀態 icon、字母盤圈可以擰、冇收藏就冇 ♥ 碟、大唱片機 ↔ 細唱片機過場；v1.14 = CR-012：播放端設計稿第 21 版（連補一、補二）、續播、歌曲文字標籤段、主畫面 App 舞台高度；v1.13 = CR-011：舞台延伸到安全區外、頁面底色、MV 電視、收藏同播放嘅邊界、旗幟驗收、正式部署；v1.12 = CR-010：真機 spike 結果、打橫改返「請打直」、旋鈕取消、播放同 MV 音訊、Preload 旗幟、臨時測試 catalog、先做後端；v1.11 = CR-009：版本掣、手機打橫轉返、弧線歌單同旋鈕頭尾相接、播完最後一首、app icon 細尺寸（播放端設計稿第 20 版）；v1.10 = CR-008：揀碟同歌單欄（播放端設計稿第 19 版）、旋鈕、弧線歌單、更新、logo；v1.9 = CR-007：媒體 bucket 係唯一資料來源、`info.txt`、管理端 = 同步 + 文字框；v1.8 = CR-006：掃描係主要資料來源、初始資料只入專輯、歌號跟檔名、只有年份；v1.7 = CR-005 補充：播放端設計稿第 18 版確認；包括 CR-001 歌曲 credit、CR-002 播放端介面定稿、CR-003 管理端儲存即生效同歌曲文字框、CR-004 掃描範圍、媒體 bucket、資料夾命名、字體、內容資料、CR-005 兩張封面、封面放大、掃描以音檔做錨、左上長歌名、播緊時揀碟、字重）`2026-11-24_16-13_functional-spec_r-gram.md`
+**狀態**：**v1.13**（CR-013）。跟 Functional Spec v1.15 更新（見「CR-013 對技術設計的影響」）：細唱片機 icon（`MINI_ICON`，T-124）；字母盤環命中同環上拖 = 擰、輕㩒冇反應（T-125）；冇收藏就冇 ♥ 碟、刻度格數跟收藏、`scaleRespreadMs`（T-126）；唱片機替身層過場、`miniReturnMs`（T-127）；記錄碟面靜止層共用一張圖（`vinylLayer`、上限 1536、Preload 之後預先砌）；圖案黑膠數值更正（S-304）；診斷面板已拎走。今次冇改 code。**以下係 v1.12（CR-012）嘅狀態**：跟 Functional Spec v1.14 更新（見「CR-012 對技術設計的影響」）：碟款（`discStyleFor`、`DISC_STYLES`、`WEIGHT`、`SPINDLE_PIN`）、唱片壓碟同中軸、暗層窿、轉碟層次、唱臂切線（T-119）；旋鈕連續跟手指、拎走 `useSeamJump` 同碟疊循環、輕㩒開收、外面一下只收（T-120）；ⓘ、音量條、已播 / 全長、㩒碟面先收歌單欄、拎走 `LIST_FLOAT`（T-121）；Preload 副題（T-122）；續播 `rgram.resume.v1` 加 `durationSec`（T-062）；`fill-opacity` 規則同碟滑動時嘅中軸（T-118）；`parseSongText()` 標籤段、migration 0002、Worker 0.1.1；主畫面 App 舞台高度（100lvh）；`isLatin`；Bundle 字眼。今次冇改 code。**以下係 v1.11（CR-011）嘅狀態**：跟 Functional Spec v1.13 更新（見「CR-011 對技術設計的影響」）：舞台延伸到安全區外嘅合約（`safeRect`／`bleedRect`、覆蓋層範圍、淨空測試；T-117 進行中）；頁面底色跟場景（`6068c78`）；MV 電視：`.tv-veil` 用 `backdrop-filter`（取代 D105 嘅 MV 部分）、兩粒旋鈕嘅常數、被拒嘅自動播、鎖機暫停一次；收藏 `useKept()` 同 `refreshQueue`；播放邊界（D109 範圍、網絡錯誤、W-064、D110、隨機唔會播完）；旗幟實機 60.1 fps，驗收通過；正式部署改 Cloudflare Workers Builds（push 即部署兼套用 migration），唔再做 `deploy-api.yml`。原位加 ⚠️ CR-011：實現注意事項 13、「過場動畫」MV 電視一行、部署架構（CI/CD、`deploy-api.yml`、Secret、dashboard 第 6 項）、技術風險「旗幟 canvas」、「CR-010 → 模糊背景」同「冇設計嘅同步頁同部署準備」。今次冇改 code。**以下係 v1.10（CR-010）嘅狀態**：跟 Functional Spec v1.12 同 spike 報告（`reports/2026-11-26_17-10_spike-report_T-011.md`）更新（見「CR-010 對技術設計嘅影響」）：播放架構定案（`audioEngine` 介面同合約、controller 外部 store、開場「停喺 0」、Media Session 規則、`PlaybackStatus` 加 `error`；取代實現注意事項 1–4 同數據流 B）；MV 音訊只用 `GainNode`、一個 `<video>`、`audioSession`；模糊用 CSS `blur()`；旗幟改 WebGL（T-114）；手機打橫**撤回 D96**，T-039 嘅 `rotate-notice` 照用，真機量度留底；旋鈕取消（`useSeamJump`）；臨時測試 catalog（T-113）；冇設計嘅同步頁（`apps/admin`、`[assets]`、`ADMIN_EMAILS` 改 secret、private bucket 改名 `rb-discography-catalog`、Worker `https://r-gram-api.dcwhung.workers.dev`；T-116）；B-090 ① 實作對齊（版本掣經 prop、`info.update`、`update.applyLabel`、`UpdateNotice`、`updateBox.test.ts`；`rowStep` 已刪）。今次冇改 code。**以下係 v1.9（CR-009）嘅狀態**（入面「手機打橫轉返」已由 CR-010 撤回）：跟 Functional Spec v1.11 更新（見「CR-009 對技術設計嘅影響」）：版本掣（`useUpdateStatus`／`applyNow` 經 context 入 `TopGroup`，喺弧線歌單暗層下面；拎走 `update-prompt`、`data-trap-stop`）；手機打橫轉返（`quarterTurn`、舞台轉 ±90°、`fitStage` 對調闊高、安全區轉、`toStagePoint`；`useDragScroll` 要改、`useKnobTurn` 唔使改；拎走 `rotate-notice` 同 `Stage covered`）；弧線歌單圈（`ring = N + 1`、`loopWindow`、接駁位、圈上吸附、頭尾相接鍵盤、`LIST_FLOAT` 摺返行原地淡入）；旋鈕唔夾、`stackOffset`、碟疊次序；播完最後一首（`ended` → 3 秒 → `idle`）；favicon 16／32／48、maskable 192。對照 code 改正：「手機橫版」係舞台照 render 再蓋住（唔係「唔 render」）；`pwa/` 有七個檔。今次冇改 code。**以下係 v1.8（CR-008）嘅狀態**（入面實現注意事項 12 嘅提示部分已由 CR-009 取代）：跟 Functional Spec v1.10 更新（見「CR-008 對技術設計嘅影響」）：播放端揀碟嘅顯示規則（`showsColumn`、`trackChosen`、細掣、唱臂、細唱片機；場景 × 載入／拎住 × 字母盤表）；拎走 `playHeldTrack`、`startHeld`、歌單欄行嘅 focus 同 D57 例外；反轉「拎住嘅碟唔開弧線歌單」同「字母盤開住㩒碟面入歌單」；唱片夾 `playFirst`；`heldTracks.bottomIdle` 取代 `bottomHeld`；歌單欄飄落同飄落弧線嘅 motion token；淨空規則改寫；更新規則（取代實現注意事項 12）。另外「實作對齊」：`breakAt()`（B-070）、旋鈕 `slider`（B-077 ②）、S-173／S-174／S-176（B-080）、API-017／018／019／040／041 嘅回應、錯誤碼同操作數（B-081 ④）。只影響 `apps/player`（T-108）；Backend 只係文件回寫。今次冇改 code。**以下係 v1.7（CR-007）嘅狀態**：跟 Functional Spec v1.9 更新（見「CR-007 對技術設計嘅影響」）：媒體 bucket 係唯一來源，D1 係索引；專輯由資料夾名（`parseAlbumFolder()`）同 `info.txt`（`parseAlbumInfo()`）；曲目由 `info.txt`，冇音檔 = 灰色；`albums` 刪 `label`、`wheel_key`、`sort_order`，加 `info_etag`、`checks`，`folder` NOT NULL UNIQUE；`tracks` 刪 `subtitle`、手動指定、參考欄，加 `text_key`；內容檔刪 `label`、`subtitle`；全 bucket 同步（API-033、034、035）、封面結果（API-017）、寫返 bucket（API-018、019、040、041）；取消 API-011、013、014、015、020、021、022、024、030、031、032、043；初始資料 seed 拎走；已完成 code 嘅保留／改寫／拎走清單連任務 T-103–T-106。標 🅰️ 嘅對應 Functional Spec D66–D81 嘅 PM 建議，照建議做。今次冇改 code。**以下係 v1.6（CR-006）嘅狀態**（入面掃描、seed、歌號 API 嘅設計已由 CR-007 取代）：跟 Functional Spec v1.8 更新（見「CR-006 對技術設計嘅影響」）：掃描建立歌曲（API-030 加 `newTracks`、`audioMissing`；API-031 加 `create`、`clearAudio`）；歌號 = 檔名歌號、可以跳號，刪歌唔重編，API-023 取消，API-020 要 `no`、API-021 可以改 `no`；歌 id 建立時 `<albumId>-<NN>`、之後不變；`albums.release_date`、`albums.type` 刪走，`year` 直接輸入（API-011、API-013、內容檔）；seed（T-027）只入專輯；`.mp3`、手動指定音檔、`cover2.png` 定案；字體檔 `_fonts/lubalin-graph-book.otf`。列出已完成 code 要改嘅檔（新任務 T-101、T-102；T-025、T-027 改範圍）。標 🅰️ 嘅對應 Functional Spec D60–D62、D64、D65 同 D63 細項：PM 建議，照建議做。今次冇改 code。**以下係 v1.5（CR-005 補充：播放端設計稿第 18 版用戶 2026-11-25 已確認，source commit `4e739cd`）嘅狀態**：加「補充：播放端設計稿第 18 版確認嘅技術設計」：載入嘅碟（播放 store `albumId`）同顯示嘅碟（`viewAlbumId`）分開、衍生狀態 `holding`（拎住另一隻碟）、細唱片機元件、拎住嘅碟嘅歌單欄（欄內捲動）、版面數字入 `stage/layouts/phone.ts`、motion token `chromeFadeMs`、細唱片機出現時碟名闊度收窄；D51、22 格嘅數值定案。只影響 `apps/player`；Backend、API、資料庫、內容檔唔受影響。今次冇改 code。**以下係 v1.4（CR-005）嘅狀態**（入面「第 18 版數值等用戶確認」已由 v1.5 回答）：跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：類別短名同次序確認；封面細過 1200 由管理端放大（Worker 規則不變）；掃描以音檔做錨；第二張封面（`albums.cover2`／`thumb2`／`cover2_source_etag`、內容檔可選欄、API-013、掃描）；播放端每次開 app 隨機揀封面；左上歌名兩行；播緊時揀碟淡出淡入；字重唔模擬粗體（見「CR-005 對技術設計嘅影響」）。對應播放端設計稿第 18 版（commit `ae30893`）嘅數值**等用戶確認**；Functional Spec D44、D49、D54 兩個例外、D55 `cover2.png` 仍然待確認。**以下係 v1.3（CR-004）嘅狀態**（D43、D47、D48 已由 CR-005 回答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌；並回寫專輯、歌曲、封面 API 開發時定落嚟嘅細節（見「CR-004 對技術設計嘅影響」）。對應 Functional Spec D43（短名串法）、D44（`type` 欄）、D47、D48、D49 嘅部分**待用戶確認**；標「T-xxx 定案」嘅係技術做法。**以下係 v1.2（CR-003）嘅狀態，仍然有效**：跟用戶 2026-11-25 嘅 14 項決定（已確認）更新。對應 Functional Spec D30–D39 嘅設計：**用戶 2026-11-25 已確認 D30、D31、D32、D34、D36–D39**（「嗰 8 條跟建議」；D31 由已確認嘅決定 8 加 D32、D37 完全決定）；D33（儲存欄位）係技術決定，唔使用戶確認；D35（統計項目）等管理端設計稿第 2 版確認。**播放端設計稿第 17 版用戶 2026-11-25 已確認**（包埋第 16 版嘅內容；對應嘅技術設計見「播放端設計稿第 17 版嘅技術設計」）。管理端設計稿第 2 版同 Implementation Plan A-7、A-8 仍然等用戶確認，靠佢哋嘅任務唔開工。v1.1 用戶 2026-11-25 已確認。之後改動要行 Change Request
 
 **參考實作**：`dcwhung/903-player`（commit `38a6176`）。下面寫「同 903-player」嘅地方，即係做法已經喺嗰個 repo 行緊，可以直接參考對應檔案。
 
@@ -2463,7 +2463,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 項目 | 做法 |
 | --- | --- |
 | 揀碟款 | 純函數 `discStyleFor(album)`：類別 `album` 與 Favourites 碟 → `vinyl-label`；其他類別 → `picture-disc`；`cd` 只由一個設定開關選（預設關）。有 unit test（六個類別 + ♥ + 開關） |
-| 數值 | 入 `layouts/phone.ts`，以 `template.html` 為準：`DISC_STYLES`（`vinyl-label`：hole 0.026、label 1/3、grooves [0.37, 0.955]、edge 0.985；`picture-disc`：hole 0.026、cover 0.985、grooves [0.2, 0.955]、edge 0.985，加補二的深色碟邊 `PICTURE_RIM`（fill `#1b1b1d`、shine 0.22、outline `#000`））、`SPINDLE_PIN` 16、`WEIGHT`（radius 0.112、dimGap 2、top 0.86、ring 0.71、ringWidth 0.085、inlay 0.58、turned）；`hub` 只給 CD 開關 |
+| 數值 | 入 `layouts/phone.ts`，以 `template.html` 為準：`DISC_STYLES`（`vinyl-label`：hole 0.026、label 1/3、grooves [0.37, 0.955]、edge 0.985；`picture-disc`：hole 0.026、cover ~~0.985~~ **0.962**、grooves ~~[0.2, 0.955]~~ **[0.2, 0.945]**（⚠️ CR-013 更正，S-304）、edge 0.985，加補二的深色碟邊 `PICTURE_RIM`（fill `#1b1b1d`、shine 0.22、outline `#000`））、`SPINDLE_PIN` 16、`WEIGHT`（radius 0.112、dimGap 2、top 0.86、ring 0.71、ringWidth 0.085、inlay 0.58、turned）；`hub` 只給 CD 開關 |
 | 坑紋與反光 | 重用 Favourites 碟的 `gVinyl` defs（`svgId` 唯一）；反光畫在轉動群組以外（不跟碟轉），圓標與封面在轉動群組內 |
 | 中軸與壓碟 | `components/spindle` 改畫鋼中軸 + 車床鋁壓碟（滾花邊、深色嵌片）；▶ ❚❚ 與進度圈（`WEIGHT.ring`）在壓碟上；感應圓與 focus 不變；CD 開關畫回第 20 版唱片夾 |
 | 暗層的窿 | 弧線歌單暗層、歌書暗層的窿半徑 = 壓碟半徑 + `dimGap`；白色框線的右端跟住（取代 `hub.clear`） |
@@ -2481,7 +2481,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 擰 | pointer 角度 → 指針角度連續跟隨，夾在 [第一隻碟, ♥] 的刻度範圍內；`nearestIndex(angle)` 決定碟疊與左上碟名；鬆手吸附到最近一隻碟（transition 用現有 token；減少動態效果即時） |
 | 拿走 | `useSeamJump`（跨接駁位的跳）、`stackOffset()` 的循環（`STACK_LOOP`）；鍵盤不再頭尾相接。弧線歌單的 `loopWindow`、`ArcSeam` 不變 |
 | 開收 | pointerup 時：冇按夠 `dialHoldMs` 又冇移動夠 `turnThresholdPx` = 輕按 → 切換開收；按住或移動 = 開並開始擰；擰完鬆手不收 |
-| 按字母盤以外 | 字母盤開着時，外面的 pointerdown 由一層透明捕捉層接住：只收字母盤，事件不傳到下面（不觸發碟面、細掣、壓碟等） |
+| 按字母盤以外 | 字母盤開着時，外面的 pointerdown 由一層透明捕捉層接住：只收字母盤，事件不傳到下面（不觸發碟面、細掣、壓碟等）。⚠️ CR-013（D140）：排除字母盤環；環上拖 = 擰、輕㩒冇反應（見「CR-013 → 字母盤圈可以擰」） |
 | Esc | 取消：收字母盤，指針滑返開始那隻碟（D102 保留，用戶 2026-12-02）；冇接駁位，`useSeamJump` 拿走 |
 | 鍵盤 | Enter／Space 開收；方向鍵到頭就停；Home／End |
 | 測試 | 角度到索引的純函數（頭尾夾住）；輕按、按住、移動三條路；外面一下不觸發其他動作；Esc；減少動態效果 |
@@ -2551,7 +2551,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 判斷 | JS：`matchMedia('(display-mode: standalone)')` 或 `navigator.standalone`；CSS：`@media (display-mode: standalone)`（兩者一致化留在 backlog B-099 ②） |
 | 高度 | standalone：`max(innerHeight, probe)`，probe 是 `position: fixed; height: 100lvh` 的元素；`html, body` 用 100lvh；Safari 分頁的路徑一字不改 |
 | 穩定 | `viewportKey` 在 793 ↔ 852 跳動時不變，`useStageFit` 不再重新 render |
-| 診斷面板 | `apps/player/src/diag/**`（右上版本號 3 秒內按 5 下）、`main.tsx` 兩行、語言檔 `diag` 一段：臨時，用戶確認轉向正常後拿走（T-123）。✅ 2026-12-02 已拿走（T-123，用戶實機確認全螢幕、轉向後底部不閃） |
+| 診斷面板 | `apps/player/src/diag/**`（右上版本號 3 秒內按 5 下）、`main.tsx` 兩行、語言檔 `diag` 一段：臨時，用戶確認轉向正常後拿走（T-123）。✅ 2026-12-02 已拿走（T-123，用戶實機確認全螢幕、轉向後底部不閃）。⚠️ CR-013：已拎走（T-123，`f0dd9de`） |
 | 測試缺口 | probe 的 CSS 冇測試鎖住（backlog B-099 ①） |
 
 ### 碟名拉丁字（D138）
@@ -2587,6 +2587,86 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | D137 | 「主畫面 App 的舞台高度」（T-123 拆診斷面板） |
 | D138 | 「碟名拉丁字」 |
 
+## CR-013 對技術設計的影響
+
+對應 Functional Spec v1.15 §CR-013（播放端設計稿第 22 版與補一，用戶 2026-12-02 確認）。本節取代上文與之不一致的地方：「CR-012 → 旋鈕」的「按字母盤以外」一行（字母盤圈不算以外）；刻度與 ♥ 永遠在最尾的講法（「CR-003」刻度弧、`layouts/phone.ts` 的 `scale`）；「CR-005 補充」拿住另一隻碟的過場（`chromeFadeMs` 淡出淡入、細唱片機出現／消失）；「CR-012 → 碟款……」的圖案黑膠數值（S-304）。D102（Esc = 取消）不變。下面「現有的 code」對照 2026-12-02 branch `claude/charming-cannon-8yulp0`（`b2760d5`）。**本次冇改 code**；T-124 至 T-127 以本節的合約為準，細節由各任務定案。
+
+### 細唱片機狀態 icon（D139；T-124）
+
+| 項目 | 做法 |
+| --- | --- |
+| 數值 | 設計稿 `MINI_ICON`（size 18、gap 10、rise 0.36）入 `layouts/phone.ts` 的 `miniTurntable` |
+| 圖形 | ▶︎ ❚❚ ■ 三個 glyph（重用 `components/icons` 的形狀）；狀態跟 `miniView`（`playing`／`paused`／`ended`；載入失敗「未能播放」冇 icon，🅰️ 照設計稿只畫三種） |
+| 顏色 | 與 `info-block/EqBars` 同一個來源：播放中那隻碟的專輯色（Favourites 碟用 `FAVOURITES_GLOW`） |
+| 讀屏 | icon `aria-hidden`；字照讀 |
+| QA 鏈 | `player-holding` |
+
+### 字母盤圈可以擰（D140；T-125）
+
+**現有的 code**（T-120，合併 `b296e1a`）：`components/knob`（角度連續、`nearestIndex`、輕按／按住／移動三條路）；字母盤開着時 document capture 截住外面的 `pointerdown`、`pointerup`、`click`，只收字母盤。
+
+| 項目 | 做法 |
+| --- | --- |
+| 命中範圍 | 字母盤開着時，以旋鈕中心為圓心、字母盤圈內半徑至外半徑（`dialRing` 的 186–288）的環 = 可擰範圍（設計稿 `dialHit`） |
+| 在環上拖 | 與擰旋鈕共用同一個角度處理（手指相對旋鈕中心的角度；移動過 `turnThresholdPx` 才算拖）；到頭就停、鬆手吸附 |
+| 在環上輕按 | 冇反應（不收、不跳）；事件不傳到下面 |
+| 外面捕捉 | 排除旋鈕與環；其餘照舊只收字母盤 |
+| Esc | `useKnobTurn` 的取消（D102），不變 |
+| 測試 | 環的命中（內外半徑邊界）；環上拖等於擰；環上輕按冇反應；環外一下只收 |
+| QA 鏈 | `player-dial` |
+
+### 冇收藏就冇 ♥ 碟（D141；T-126）
+
+| 項目 | 做法 |
+| --- | --- |
+| 有冇 ♥ | 純函數 `hasFavouritesDisc(entries, shownAlbumId)`：收藏不為空，或者顯示中的是 Favourites 碟（取消最後一首時留住，轉走才收）。設計稿 `hasFavourites` |
+| 刻度 | 格數 = 真碟數（+ 1 如有 ♥）；起點與終點角度不變（`scale.from`、`scale.to`），格距 = 弧長 ÷ 格數（設計稿 `stAngle`、`scaleEnd`）；`dialShowsLetter` 用實際格數 |
+| 重新分佈 | 格數改變時刻度線、字母、指針以 `MOTION.scene.scaleRespreadMs`（400，新 token）轉去新角度；減少動態效果即時 |
+| 收起 | 冇 ♥ 時：♥ 刻度、♥ 掣、碟疊與 `wheelRow` 都冇 Favourites 一格；旋鈕、方向鍵、End 夾在最後一隻真碟 |
+| Favourites 碟 | `favouritesAlbum` 在冇收藏時不入轉盤列表（顯示中例外）；`resumePlan` 不變（冇收藏 → 第一隻碟） |
+| 其他分頁 | 收藏 store 的 `storage` 事件照觸發重新計算 |
+| QA 鏈 | `player-dial`、`player-favourites` |
+
+### 大唱片機與細唱片機的過場（D142；T-127）
+
+**現有的 code**：`app/holding`、`components/chrome-fade`、`app/MachineChrome`、`components/mini-turntable`：拿住時大唱片機零件以 `chromeFadeMs` 淡出、細唱片機出現；返回時細唱片機消失、零件淡入。
+
+| 項目 | 做法 |
+| --- | --- |
+| 去細唱片機 | 一個「唱片機替身」層（轉盤 + 播放中的碟 + 壓碟；設計稿 `machineGhost`、`startGoingMini`）由大唱片機位置以 `transform`（縮放 = `MINI.r / PLATTER.r`、平移到細唱片機圓心）在 `MOTION.scene.miniReturnMs`（500，新 token）內變成細唱片機；同時手上的碟由碟疊位置滑入正中（與碟疊滑動同一條路徑） |
+| 返回 | 完全倒轉：細唱片機放大返正中；手上的碟滑回碟疊位置並淡出；完了唱臂與左上歌名以 `chromeFadeMs` 淡入；三粒細掣不重新淡入（`returnToMachine`） |
+| 聲音與狀態 | 只是畫面；播放 store 不變 |
+| 減少動態效果 | 全部即時 |
+| 只郁 | `transform`、`opacity` |
+| QA 鏈 | `player-holding`、`player-core`（`MachineChrome`、`chrome-fade`） |
+
+### 碟面靜止層（已做；用戶「轉碟有少少頓」）
+
+**現有的 code**（合併 `4ab28d3`、`ef20678`；review 100 × 2）：`components/disc/{vinylLayer,VinylLayer,VinylLayerWarmup,vinylLayerCache,useVinylLayerRequest}.ts(x)`。
+
+| 項目 | 做法 |
+| --- | --- |
+| 共用一張圖 | 坑紋、碟邊、反光每款碟（`vinyl-label`、`picture-disc`）光柵化成一張圖，所有碟共用；不跟碟轉（坑紋旋轉對稱、反光本身固定）；轉動群組只剩圓標或封面 |
+| 大小 | 舞台縮放 × `devicePixelRatio`，上限 `maxRasterPx` 1536（S-307、S-308） |
+| 預先砌 | `VinylLayerWarmup`：Preload 的旗淡走之後，瀏覽器空閒時（`onIdle`）砌好兩款（S-313）；未砌好之前用同一份 SVG 的向量圖 |
+| 效果 | 樣與之前幾乎一樣（平均差 < 0.25 / 255）；用戶 iPhone 2026-12-02 確認轉碟流暢（Implementation Plan U-24 ⑤、review S-305 的真機量度） |
+
+### 實作對齊（字眼；不是新決定）
+
+| 地方 | 更正 |
+| --- | --- |
+| 「CR-012 → 碟款……」數值 | `picture-disc`：cover **0.962**、grooves **[0.2, 0.945]**（以 `template.html` 補二為準；code 已是這個值；review S-304） |
+| 「CR-012 → 主畫面 App 的舞台高度」診斷面板 | 已拿走（T-123，合併 `f0dd9de`） |
+
+### Functional Spec 對照（CR-013）
+
+| Functional Spec | 技術落點 |
+| --- | --- |
+| D139、FR-043 | 「細唱片機狀態 icon」（T-124） |
+| D140、D132、US-003 | 「字母盤圈可以擰」（T-125） |
+| D141、D19、D28、US-013 | 「冇收藏就冇 ♥ 碟」（T-126） |
+| D142、D52、US-005 | 「大唱片機與細唱片機的過場」（T-127） |
+
 ## 修訂記錄
 
 | 版本 | 日期 | 改動 |
@@ -2609,3 +2689,4 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | v1.10 | 2026-11-26 17:50 | 跟 Functional Spec v1.12（**CR-010**）同 Architect spike 報告（T-011，`12b259e`）更新：加「CR-010 對技術設計嘅影響」一節：spike 結果同採用做法；播放架構（分層、`AudioEngine` 型別同成員（同報告一樣）、成員合約、開場合約、`PlaybackState`／action、controller 補充規則（🅰️ D109 鎖機載入失敗跳過一次、D110 上一首 3 秒）、Media Session、唔放入引擎嘅嘢）；MV 音訊（`VideoEngine`、`MvAudio`、只用 gain、`audioSession`）；模糊 CSS `blur()`；旗幟 WebGL（T-114，驗收值）；手機打橫撤回 D96 同真機量度；旋鈕取消（`useSeamJump`）；臨時測試 catalog（T-113）；冇設計嘅同步頁同部署準備（`apps/admin`、同步 runner、封面處理、`[assets]`、`ADMIN_EMAILS` secret、`wrangler.toml` 值、用戶部署指引第 2 部分；T-116）；實作對齊 B-090 ①；技術風險；Functional Spec 對照。private bucket 名改 `rb-discography-catalog`（用戶 2026-11-26 開；舊名劃走）；Worker `https://r-gram-api.dcwhung.workers.dev`。原位加 ⚠️ CR-010：Tech Stack 兩行、組件圖、播放狀態、手機橫版、旗幟、模糊、數據流 B、安全設計（`ADMIN_EMAILS`、Secret）、瓶頸、部署（`[vars]`、build 變數、`deploy-api.yml`、dashboard 設定 1–7）、技術風險四行、實現注意事項 1–4、Functional Spec 對照、「CR-009 → 手機打橫轉返」（撤回）、「CR-009 → 版本掣」同弧線歌單鍵盤（實作對齊）、旋鈕。今次冇改 code |
 | v1.11 | 2026-11-27 00:30 | 跟 Functional Spec v1.13（**CR-011**）更新：加「CR-011 對技術設計的影響」一節：舞台延伸到安全區外嘅合約（`safeRect`／`bleedRect`、延伸量、覆蓋層範圍、感應範圍淨空測試、截圖比對對兩張預覽；T-117）；頁面底色（`global.css`，`6068c78`；`theme-color` 未改）；MV 電視（`.tv-veil` `backdrop-filter`、`TvVolumeKnob`、`TvSeekKnob`、`mvConfig.ts` 常數、W-068 `primed`、S-260、S-261、時長、`audioSession`、鎖機暫停一次）；收藏（`useKept()`、`refreshQueue`、`info.origin`、`FAVOURITES_GLOW`）；播放邊界（`skipFailed()`、隱藏時網絡錯誤、W-064、D110、隨機唔會播完、放低隻碟嘅 Media Session）；旗幟實機驗收；正式部署（Workers Builds、push 即部署、唔再做 `deploy-api.yml`、B-060 ② 已驗）；技術風險；Functional Spec 對照。原位加 ⚠️ CR-011：Tech Stack CI/CD、目錄 `.github/workflows`、Secret、`deploy-api.yml`、dashboard 第 6 項、技術風險旗幟、實現注意事項 13、「過場動畫」MV 電視、「CR-010 → 模糊背景」、「CR-010 → 冇設計嘅同步頁」嘅 `deploy-api.yml` 一行、「CR-010 → 技術風險」旗幟一行。今次冇改 code |
 | v1.12 | 2026-12-02 10:30 | 跟 Functional Spec v1.14（**CR-012**）更新：加「CR-012 對技術設計的影響」一節：碟款同唱片壓碟、中軸、暗層窿、轉碟層次、唱臂切線（T-119）；旋鈕（T-120）；左上資訊同㩒碟面（T-121）；Preload 副題（T-122；`flagWaveMs` 只係設計稿示意）；續播（T-062）；`fill-opacity` 規則同碟滑動時嘅中軸（T-118）；歌曲文字標籤段、migration 0002、Worker 0.1.1；主畫面 App 舞台高度同臨時診斷面板（T-123）；`isLatin`；實作對齊（Bundle、`rgram.resume.v1`）；技術風險；Functional Spec 對照。原位加 ⚠️ CR-012：本機資料 `rgram.resume.v1`、Bundle、`parseSongText()` 兩行、Migration、「CR-009 → 旋鈕同碟疊頭尾相接」、「CR-010 → 旋鈕取消」、`LIST_FLOAT`。今次冇改 code |
+| v1.13 | 2026-12-02 16:00 | 跟 Functional Spec v1.15（**CR-013**）更新：加「CR-013 對技術設計的影響」一節：細唱片機狀態 icon（T-124）、字母盤環可以擰（T-125）、冇收藏就冇 ♥ 碟同刻度重新分佈（T-126）、唱片機替身層過場（T-127）、碟面靜止層（已做）、實作對齊（S-304 數值、診斷面板）、Functional Spec 對照。原位加 ⚠️ CR-013：「CR-012 → 碟款」數值、「CR-012 → 旋鈕」按字母盤以外、「CR-012 → 主畫面 App 舞台高度」診斷面板。今次冇改 code |

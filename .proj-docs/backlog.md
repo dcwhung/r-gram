@@ -28,8 +28,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-029 | Review T-032 / T-033（Observation） | 主頁上冇任何動作改到 `selectedTrackId`：自動播下一首（US-006）之後左上要換歌名，要加一個動作，或者左上改由播放 store 計 | T-035、T-038 |
 | B-030 | Review T-032 / T-033（Observation） | `closeList` 之後 `selectedTrackId` 係最後捲到嗰首，可以同播緊嗰首唔同：唱片夾同「第 nn 首」要跟 `currentTrackId` | T-035、T-038 |
 | B-031 | Review T-032 / T-033（Observation） | 感應範圍係圓形（設計稿 `hitRect` 係方形）：外框 44 × 44 px 合規，方形四角㩒唔中。停用嘅掣仍然喺 Tab 次序入面（刻意，有註解）。進度 0 時進度圈喺 12 點有一點（設計稿一樣）。三樣都係記錄，真機試過有問題先改 | T-039（真機 / 無障礙檢查） |
-| B-032 | Review T-032 / T-033（Observation） | Technical Spec「轉動嘅碟用獨立合成層」喺單一 SVG 入面保證唔到：真機預覽（Implementation Plan R-005）順手量轉碟時嘅 fps；唔夠就將隻碟抽出嚟做獨立一層。⚠️ CR-010：spike 主頁碟唔轉，未量 | T-038 完成後用戶真機核對（Implementation Plan U-24 ⑤） |
-| B-034 | QA S1 player-core（Observation） | App 一開就停喺 Favourites 碟而又冇 `previousAlbumId` 時，㩒 ♥ 冇反應（spec 只寫「再㩒返回之前嗰隻碟」）。續播要決定：還原上一隻碟，定係用一隻預設碟 | ~~T-038（續播 T-062）~~ ⚠️ CR-012：由 Functional Spec D135 覆蓋（碟冇咗、Favourites 冇收藏 = 第一隻碟；返去 Favourites 碟時 ♥ 返首歌原本嗰隻碟）；**T-062 QA 過咗就刪呢行** |
 | B-035 | Review T-031（S-045） | 播放端（Vercel）同 Worker（Cloudflare）唔同 origin：`ETag` 唔係 CORS 預設可讀嘅 response header，播放端讀到嘅永遠係 null（而家冇嘢用佢，行為冇影響）。對外 catalog 要加 `Access-Control-Expose-Headers: ETag` 同 `Vary: Origin`；播放端唔會自己帶 `If-None-Match`（避免 preflight），Worker 唔可以靠佢 | T-026（`serve.ts`） |
 | B-036 | Review T-031（S-047） | 未有 `apps/player/.env.example` 列出 `VITE_CATALOG_URL`；production build 漏咗呢個變數時，第一次開 app 嘅用戶會見到一粒永遠唔成功嘅重試掣。加 `.env.example`；`vite.config.ts` 喺 production build 冇設定時警告，或者 Preload 將 `notConfigured` 分開處理 | T-034（Preload）、T-041（部署）；`.env.example`：T-044（連 `VITE_SLAB_FONT_URL`） |
 | B-037 | QA S1 player-catalog（Minor） | 注入一個 `read` 會 throw 嘅 store，`loadCatalog` 會 reject（真嘅 `createCatalogStore` 唔會 throw，唔影響任何驗收條件）。喺 `CatalogStore` 介面寫明唔可以 throw，或者 `fallBack` 包 try。另：`CATALOG_FETCH_TIMEOUT_MS` 8 秒係開發時定嘅，Technical Spec 只寫「有逾時」，下次 CR 補數值 | T-034（下次改 `src/catalog`） |
@@ -81,7 +79,17 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-097 | Review／QA T-072、T-082（S-278、S-283；owner 未答嘅三項） | ① S-283：一行歌詞斷成 10 列或以上時，白框左邊圓角去到細掣嗰欄（12 列 x ≈ 97，喺 ⓘ 後面；掣仍然喺上面、㩒得）→ 建議上限改 9 列或者限制圓角半徑。② S-278：Technical Spec 寫歌書係「獨立 chunk」，實際冇分 → 下次 CR「實作對齊」。③ 用戶未答（已同用戶講，冇意見就照而家）：「尚未有歌詞」「未能載入歌詞」兩句字眼；㩒冇時間標記嘅歌詞欄唔會收歌書；長行換行時框高即刻變、字 0.3 秒移動嘅短暫重疊。④ 真機：觸控拖歌詞欄嘅手感、返前台後歌詞即刻追返、VoiceOver、0.1 秒讀位置嘅耗電 | ① 有空先做；~~② 下次 CR~~ ⚠️ CR-012：② 已寫入 Technical Spec「實作對齊」；③ 等用戶；④ U-24 |
 | B-098 | Review／QA 歌曲文字標籤段修正（W-076 方案 A、S-286、S-288、S-289、S-290；下次 CR 文件） | ① W-076 方案 A：`text_source_etag` 記埋 parser 規則版本，以後改規則唔使靠 migration 0002 呢類清 ETag。② S-286：migration 同佢嘅測試分開 commit（可接受）。③ S-288：`rereadSongTexts.test` 已由 QA 歸入 `api-sync`。④ S-289：補 S-285 三個邊界測試（隱藏字元夾空格、隱藏字元後有空格先到標籤、「值照原文」）。⑤ S-290：第一行「零寬字元 + 曲：A」時 `readTitle` 唔報 `TITLE_REQUIRED`（舊行為）。⑥ 下次 CR：Functional Spec D31（標籤段跳過空行、歌詞第一行以曲／詞／編／監開頭會當 credit 嘅副作用、同一標籤隔空行兩次 → `DUPLICATE_LABEL`）、Technical Spec `parseSongText()` 規則、`formatSongText` 例外、刪 `LABEL_AFTER_BLANK_LINE`、加 migration 0002、Worker 0.1.1；B-038 關閉。⑦ 守則：QA 跑 `wrangler dev` 要 set `CLOUDFLARE_CF_FETCH_ENABLED=false`（今次兩次試連 Cloudflare 攞 `cf.json`，被取消） | ①④⑤ 有空先做；~~⑥ 下次 CR~~ ⚠️ CR-012：⑥ 已寫入 Functional Spec D136、Technical Spec「CR-012 → 歌曲文字標籤段」；⑦ 已記低 |
 | B-099 | Review／QA 主畫面 app 舞台高度修正（S-291、S-292；臨時診斷面板） | ① S-291：量全螢幕高度嘅 probe CSS（`position: fixed`、`100vh`／`100lvh`）冇測試鎖住。② S-292：JS 認 `display-mode: standalone` 或者 `navigator.standalone`，CSS 只認 `display-mode`；建議 JS 喺 `<html>` 設 `data-standalone`，CSS 跟佢。③ 臨時診斷面板 `apps/player/src/diag/**`（右上版本號 3 秒內㩒 5 下）：用戶真機確認完就刪（`src/diag`、`main.tsx` 兩行、語言檔 `diag` 一段）。④ 下次 CR：記低 iOS 主畫面 app 用 `100lvh` 做舞台高度嘅決定 | ①② 有空先做；③ → **T-123**（等 U-24 ⑩）；~~④ 下次 CR~~ ⚠️ CR-012：④ 已寫入 Functional Spec D137 |
-| B-100 | Review T-062、T-118（S-294） | `LyricLineView.tsx` 嘅 `.lyric-line` 用 `style.opacity`（有 transition），套喺 `--font-mixed` 嘅 `<text>` 群組上：WebKit 可能同 T-118 一樣將中文字頂剪走。真機睇（Implementation Plan U-24 ⑨）；會剪就改用會繼承落 `<text>` 嘅 `fill-opacity`（transition 照用得），加 node CSS 測試 | U-24 ⑨ 之後 |
+
+## CR-013 關閉或者轉咗去任務嘅項目（2026-12-02；下次整理可以刪走呢段）
+
+CR-013（Functional Spec v1.15、Technical Spec v1.13、Implementation Plan v1.12）：播放端設計稿第 22 版同補一；CR-012 任務完成；用戶實機確認。
+
+| # | 結果 |
+| --- | --- |
+| B-032（轉碟 fps） | 關閉：碟面靜止層共用一張圖（`4ab28d3`、`ef20678`）之後，用戶 2026-12-02 iPhone 確認轉碟流暢（U-24 ⑤） |
+| B-034（Favourites 碟冇 `previousAlbumId`） | 關閉：Functional Spec D135；T-062 QA S1 pass（`qa/2026-12-02_09-06_qa_T-062_T-118.md`），合併 `21722bc` |
+| B-100（S-294 `LyricLineView` 中文字頂） | 關閉：用戶 2026-12-02 iPhone 確認中文字頂冇被裁（U-24 ⑨）；之後真機再見到就重開 |
+| Review S-304（Technical Spec 圖案黑膠數值） | Technical Spec v1.13 更正（0.962、[0.2, 0.945]） |
 
 ## CR-012 關閉或者轉咗去任務嘅項目（2026-12-02；下次整理可以刪走呢段）
 
