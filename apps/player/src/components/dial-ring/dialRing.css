@@ -57,6 +57,14 @@
             transform var(--motion-scene-dial-key) cubic-bezier(0.25, 1.4, 0.5, 1),
             opacity var(--motion-scene-dial-key-fade) ease;
     }
+
+    /* D141：有冇 ♥ 碟一變，字母同刻度線一齊轉去新位置（唔逐個遲、唔回彈；inline 嘅 transition-delay 喺呢度蓋過） */
+    .dial-ring[data-respread='true'] .dial-key {
+        transition:
+            transform var(--motion-scene-scale-respread) cubic-bezier(0.4, 0, 0.2, 1),
+            opacity var(--motion-scene-dial-key-fade) ease;
+        transition-delay: 0ms !important;
+    }
 }
 
 /* 減少動態效果：延遲都唔要（inline 嘅 transition-delay 喺呢度蓋過） */

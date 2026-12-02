@@ -3,9 +3,11 @@ import { act, renderHook } from '@testing-library/react';
 import {
     makeAlbum,
     makeDocument,
+    memoryStorage,
     sampleDocument,
     withSecondCover,
 } from '../catalog/testing/catalogFixtures';
+import { createFavouritesStore } from '../favourites/store';
 import { testPlayback } from '../playback/testing/testPlayback';
 import { createTestMv } from '../mv/testing/testMv';
 import { useHome } from './useHome';
@@ -112,8 +114,13 @@ describe('useHome turning the knob', () => {
         expect(result.current.stage).toMatchObject({ scene: 'home', viewAlbumId: 'apollo-18' });
     });
 
+    // CR-013 D141：有收藏先有 ♥ 格
     it('should go to the Favourites disc at the ♥ position', () => {
-        const { result } = renderHook(() => useHome(sampleDocument(), testPlayback()));
+        const favourites = createFavouritesStore({ storage: memoryStorage(), now: () => 1 });
+        favourites.add('room-01');
+        const { result } = renderHook(() =>
+            useHome(sampleDocument(), testPlayback(), undefined, favourites),
+        );
         turn(result).start();
         turn(result, 2).to();
         expect(result.current.stage.viewAlbumId).toBe('favourites');

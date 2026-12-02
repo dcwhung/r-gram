@@ -2,6 +2,7 @@ import { act, createEvent, fireEvent, render, screen } from '@testing-library/re
 import { MOTION } from '../config/motion';
 import { useState } from 'react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
+import { withFavourites } from '../favourites/favouritesAlbum';
 import { estimateTextWidth } from '../utils/textMeasure';
 import { HomeScene } from './HomeScene';
 import { type HomeView, homeView } from './homeView';
@@ -99,16 +100,23 @@ describe('HomeScene choosing a disc', () => {
     const part = (container: HTMLElement, name: string) =>
         container.querySelector(`[data-part="${name}"]`);
 
+    // CR-013 D141：冇收藏 = 冇 ♥ 格，刻度只有真碟
     it('should show the knob pointing at the disc on screen', () => {
         render(scene(viewOf('room')));
         const knob = screen.getByRole('slider', { name: '選擇唱片' });
         expect(knob).toHaveAttribute('aria-valuenow', '1');
         expect(knob).toHaveAttribute('aria-valuetext', 'ROOM');
-        expect(knob).toHaveAttribute('aria-valuemax', '2');
+        expect(knob).toHaveAttribute('aria-valuemax', '1');
     });
 
-    it('should offer the ♥ button for the Favourites disc', () => {
-        render(scene(viewOf('room')));
+    it('should offer the ♥ button for the Favourites disc once there is a favourite', () => {
+        const document = withFavourites(sampleDocument(), [{ trackId: 'room-01', addedAt: 1 }]);
+        const stage: StageState = { ...INITIAL_STAGE, scene: 'home', viewAlbumId: 'room' };
+        render(scene(homeView(document, stage, IDLE_PLAYBACK)));
+        expect(screen.getByRole('slider', { name: '選擇唱片' })).toHaveAttribute(
+            'aria-valuemax',
+            '2',
+        );
         fireEvent.click(screen.getByRole('button', { name: '前往「我的收藏」' }));
         expect(handlers.onFavourites).toHaveBeenCalled();
     });

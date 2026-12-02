@@ -65,10 +65,13 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         expect(buttonKnobGap(layout)).toBeGreaterThanOrEqual(clearance.controlGap);
     });
 
-    it.each(ALBUM_COUNTS)(
-        'should keep the zone around the bottom-left screw free of controls with %i albums',
-        (albums) => {
-            expect(screwGap(layout, positionsFor(albums))).toBeGreaterThanOrEqual(
+    // CR-013 D141：有冇 ♥ 格（冇收藏時真碟鋪滿成條弧）都要過
+    it.each(
+        ALBUM_COUNTS.flatMap((albums) => [true, false].map((heart) => [albums, heart] as const)),
+    )(
+        'should keep the zone around the bottom-left screw free of controls with %i albums (♥ %s)',
+        (albums, heart) => {
+            expect(screwGap(layout, positionsFor(albums, heart))).toBeGreaterThanOrEqual(
                 clearance.screwZone,
             );
         },

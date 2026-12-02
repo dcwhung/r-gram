@@ -247,7 +247,7 @@ export const homeView = (
     const album = stage.viewAlbumId ? findAlbum(document, stage.viewAlbumId) : null;
     const track = loadedTrack(album, stage, playback);
     const pose = armPose(stage, playback);
-    const dial = dialView(document, stage, covers);
+    const dial = dialView(document, stage, covers, loadedAlbumOf(playback));
     const choosing = choosingView(stage, playback, pose, audible);
     return {
         album,

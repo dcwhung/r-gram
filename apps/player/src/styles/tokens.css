@@ -73,6 +73,7 @@
     --motion-scene-dial-key-fade: 180ms;
     --motion-scene-dial-plate-fade: 220ms;
     --motion-scene-chrome-fade: 320ms;
+    --motion-scene-scale-respread: 400ms;
     --motion-scene-column-row-in: 460ms;
     --motion-scene-column-collapse: 240ms;
     --motion-scene-list-veil: 300ms;

@@ -4,6 +4,8 @@ import { KnobScale } from './KnobScale';
 
 const FROM_DEG = 185;
 const TO_DEG = 376.25;
+/** 角度比較：px() 留一位小數（四捨五入），比較到半度 */
+const DEG_DIGITS = 0;
 
 const ticks = (positions: number, current: number, heartShown?: boolean) => [
     ...render(
@@ -49,7 +51,7 @@ describe('KnobScale', () => {
         expect(all[0]?.style.transform).toBe(
             `translate(${LAYOUT.knob.x}px, ${LAYOUT.knob.y}px) rotate(${FROM_DEG}deg)`,
         );
-        expect(degOf(all[21])).toBeCloseTo(TO_DEG, 1);
+        expect(degOf(all[21])).toBeCloseTo(TO_DEG, DEG_DIGITS);
         expect(all[1]).toHaveAttribute('d', `M${LAYOUT.scale.inner} 0H${LAYOUT.scale.outer}`);
     });
 
@@ -57,16 +59,16 @@ describe('KnobScale', () => {
     describe('without the heart', () => {
         it('should spread the real discs over the whole arc', () => {
             const all = ticks(21, 10, false);
-            expect(degOf(all[0])).toBeCloseTo(FROM_DEG, 1);
-            expect(degOf(all[20])).toBeCloseTo(TO_DEG, 1);
-            expect(degOf(all[10])).toBeCloseTo(FROM_DEG + (TO_DEG - FROM_DEG) / 2, 1);
+            expect(degOf(all[0])).toBeCloseTo(FROM_DEG, DEG_DIGITS);
+            expect(degOf(all[20])).toBeCloseTo(TO_DEG, DEG_DIGITS);
+            expect(degOf(all[10])).toBeCloseTo(FROM_DEG + (TO_DEG - FROM_DEG) / 2, DEG_DIGITS);
         });
 
         it('should hide the heart tick at the end of the arc, ready to come back', () => {
             const all = ticks(21, 10, false);
             expect(all).toHaveLength(22);
             expect(all[21]).toHaveAttribute('data-shown', 'false');
-            expect(degOf(all[21])).toBeCloseTo(TO_DEG, 1);
+            expect(degOf(all[21])).toBeCloseTo(TO_DEG, DEG_DIGITS);
             expect(all[20]).toHaveAttribute('data-shown', 'true');
         });
 

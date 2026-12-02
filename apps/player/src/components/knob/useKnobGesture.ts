@@ -68,7 +68,7 @@ const angleOf = (knob: KnobOnScreen, event: PointerEvent) => {
     return Math.hypot(dx, dy) < knob.deadPx ? null : Math.atan2(dy, dx) * RAD_TO_DEG;
 };
 
-/** 刻度由第一隻碟去 ♥ 嘅角度 */
+/** 刻度由第一隻碟去最後一格（♥；冇收藏時最後一隻真碟，D141）嘅角度 */
 export const rangeOf = ({ layout, positions }: KnobTurnOptions): TurnRange => ({
     fromDeg: scaleAngle(layout, 0, positions),
     toDeg: scaleAngle(layout, Math.max(0, positions - 1), positions),

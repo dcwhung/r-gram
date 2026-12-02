@@ -2,50 +2,26 @@ import type { CSSProperties } from 'react';
 import { polar, scaleAngle } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { isLatin } from '../../utils/isLatin';
-import { ringPath } from '../disc/ringPath';
+import { useRespread } from '../knob/useRespread';
 import { px, ratio } from '../svgNumber';
 import { dialShowsLetter } from './dialLetters';
+import { DialPlate } from './DialPlate';
 import { DIAL_SHAPE } from './dialShape';
 import { dialKeyDelayMs } from './dialTiming';
 import './dialRing.css';
 
 interface DialRingProps {
     layout: StageLayout;
-    /** 每格嘅標記（最尾係 ♥，唔畫：♥ 掣自己會滑出嚟） */
+    /** 每格嘅標記（有 ♥ 時最尾係 ♥，唔畫：♥ 掣自己會滑出嚟） */
     keys: readonly string[];
     current: number;
     open: boolean;
     accent: string;
+    /** 最尾一格係 ♥（冇收藏 = 冇，D141：每格都係真碟） */
+    hasHeart?: boolean;
 }
 
 const ORIGIN = { x: 0, y: 0 };
-
-interface PlateProps {
-    layout: StageLayout;
-    current: number;
-    positions: number;
-    open: boolean;
-    accent: string;
-}
-const { mark, rim } = DIAL_SHAPE;
-
-/** 揀中嗰格嘅專輯色弧（♥ 嗰格冇） */
-const Mark = ({ layout, deg, accent }: { layout: StageLayout; deg: number; accent: string }) => {
-    const radius = layout.dial.outer - mark.inset;
-    const from = polar(ORIGIN, radius, deg - mark.halfDeg);
-    const to = polar(ORIGIN, radius, deg + mark.halfDeg);
-    const d = `M${px(from.x)} ${px(from.y)}A${radius} ${radius} 0 0 1 ${px(to.x)} ${px(to.y)}`;
-    return (
-        <path
-            data-part="dial-mark"
-            d={d}
-            fill="none"
-            stroke={accent}
-            strokeWidth={mark.width}
-            strokeLinecap="round"
-        />
-    );
-};
 
 /** 一格嘅位置同過場：打開時由旋鈕邊彈出去字母圈，順時針逐個遲少少；收返倒轉 */
 const keyStyle = (
@@ -81,55 +57,40 @@ const Letter = ({ text, on, layout }: { text: string; on: boolean; layout: Stage
     );
 };
 
-/** 半透明底盤（見到下面嘅轉盤同碟）+ 揀中格嘅專輯色弧 */
-const DialPlate = ({ layout, current, positions, open, accent }: PlateProps) => {
-    const { dial } = layout;
-    const style = { transform: `scale(${open ? 1 : dial.plateFrom})`, opacity: open ? 1 : 0 };
-    return (
-        <g data-part="dial-plate" className="dial-plate" data-open={open} style={style}>
-            <path
-                className="dial-plate-face"
-                fillRule="evenodd"
-                d={ringPath(dial.outer, dial.inner)}
-                strokeWidth={DIAL_SHAPE.plateEdge}
-            />
-            {[dial.outer + rim.gap, dial.inner - rim.gap].map((r) => (
-                <circle
-                    key={r}
-                    className="dial-plate-rim"
-                    r={r}
-                    fill="none"
-                    strokeWidth={rim.width}
-                />
-            ))}
-            {current !== positions - 1 && (
-                <Mark
-                    layout={layout}
-                    deg={scaleAngle(layout, current, positions)}
-                    accent={accent}
-                />
-            )}
-        </g>
-    );
-};
-
 /**
  * 轉碟時環繞旋鈕嘅字母盤（設計稿 dialRing()；Functional Spec D28）：半透明底盤、揀中格嘅專輯色弧、
  * 每格一個字母或者細點（dialShowsLetter）。打開：底盤由旋鈕邊向外擴（回彈），字母順時針逐個彈出；收返倒轉。
- * 純裝飾（讀屏由旋鈕嘅 slider 讀），唔接受 pointer。
+ * 有冇 ♥ 碟一變（D141），字母用 scaleRespread 一齊轉去新位置（`data-respread`）。
+ * 純裝飾（讀屏由旋鈕嘅 slider 讀），唔接受 pointer；擰嘅感應範圍喺旋鈕入面（DialHit，D140）。
  */
-export const DialRing = ({ layout, keys, current, open, accent }: DialRingProps) => {
-    const { dial, knob } = layout;
+export const DialRing = ({
+    layout,
+    keys,
+    current,
+    open,
+    accent,
+    hasHeart = true,
+}: DialRingProps) => {
+    const { knob } = layout;
     const positions = keys.length;
+    const respreading = useRespread(positions);
+    const onHeart = hasHeart && current === positions - 1;
     return (
         <g
             data-part="dial-ring"
+            className="dial-ring"
+            data-respread={respreading}
             aria-hidden="true"
             pointerEvents="none"
             transform={`translate(${knob.x} ${knob.y})`}
         >
-            <DialPlate {...{ layout, current, positions, open, accent }} />
-            {keys.slice(0, -1).map((text, pos) => (
+            <DialPlate
+                layout={layout}
+                open={open}
+                accent={accent}
+                markDeg={onHeart ? null : scaleAngle(layout, current, positions)}
+            />
+            {(hasHeart ? keys.slice(0, -1) : keys).map((text, pos) => (
                 <g
                     key={pos}
                     data-part="dial-key"
@@ -140,7 +101,7 @@ export const DialRing = ({ layout, keys, current, open, accent }: DialRingProps)
                     {dialShowsLetter(layout, pos, current, positions) ? (
                         <Letter text={text} on={pos === current} layout={layout} />
                     ) : (
-                        <circle data-part="dial-dot" className="dial-dot" r={dial.dotR} />
+                        <circle data-part="dial-dot" className="dial-dot" r={layout.dial.dotR} />
                     )}
                 </g>
             ))}

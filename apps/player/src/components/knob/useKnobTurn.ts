@@ -1,7 +1,7 @@
 /*
  * 擰旋鈕（Functional Spec D131、D132、D102；Technical Spec「CR-012 → 旋鈕」）：
  * pointer 手勢（useKnobGesture）、㩒外面只收（useOutsideTap）、鍵盤同 Esc。
- * 唔再頭尾相接：指針、方向鍵、碟疊到第一隻碟同 ♥ 就停（T-110 嘅 useSeamJump 拎走）。
+ * 唔再頭尾相接：指針、方向鍵、碟疊到刻度頭尾（第一隻碟、♥ 或者冇收藏時最後一隻真碟）就停（T-110 嘅 useSeamJump 拎走）。
  */
 import { type KeyboardEvent, type RefObject, useEffect } from 'react';
 import { keyTarget } from './knobTurn';
