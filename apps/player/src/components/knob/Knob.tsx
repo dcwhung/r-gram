@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { t } from '../../i18n/t';
 import { hitSizeUnits, scaleAngle } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
@@ -21,6 +22,8 @@ interface KnobProps extends KnobTurnOptions {
     covered?: boolean;
     /** 最尾一格係 ♥（冇收藏 = 冇，D141） */
     heartShown?: boolean;
+    /** 旋鈕本身（slider）：♥ 收埋時 focus 交返嚟（S-317） */
+    ref?: Ref<SVGGElement>;
 }
 
 const { face, pointer, glow: glowRing } = KNOB_SHAPE;
@@ -83,20 +86,16 @@ const KnobGlow = ({
  */
 export const Knob = (props: KnobProps) => {
     const { layout, positions, current, open, accent, glow, valueText, covered = false } = props;
+    const { heartShown, ref: sliderRef } = props;
     const { hitRef, liveDeg, handlers } = useKnobTurn(props);
     const respread = useRespread(positions);
     const { knob } = layout;
     return (
         <>
-            <KnobScale
-                layout={layout}
-                positions={positions}
-                current={current}
-                accent={accent}
-                heartShown={props.heartShown}
-            />
+            <KnobScale {...{ layout, positions, current, accent, heartShown }} />
             <KnobGlow knob={knob} open={open} glow={glow} />
             <g
+                ref={sliderRef}
                 className="knob"
                 role="slider"
                 tabIndex={covered ? -1 : 0}

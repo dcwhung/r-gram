@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { t } from '../../i18n/t';
 import { heartHitPoint, heartPoint, hitSizeUnits } from '../../stage/geometry';
 import type { Point, StageLayout } from '../../stage/layouts';
@@ -7,6 +8,7 @@ import { pressable } from '../pressable';
 import { px, ratio } from '../svgNumber';
 import { DIAL_PART_PROPS } from './dialParts';
 import { KNOB_SHAPE } from './knobShape';
+import { useFocusHandoff } from './useFocusHandoff';
 import './knob.css';
 
 interface FavHeartProps {
@@ -20,6 +22,8 @@ interface FavHeartProps {
     covered?: boolean;
     /** 有 ♥ 碟（D141：冇收藏 = 收埋：淡出、㩒唔到、Tab 唔到、讀屏唔讀） */
     shown?: boolean;
+    /** 收埋嗰陣佢有 focus：交畀呢個元素（旋鈕；S-317） */
+    focusOnHide?: RefObject<SVGElement | null>;
 }
 
 const { heart } = KNOB_SHAPE;
@@ -51,12 +55,14 @@ const Glyph = ({ lit }: { lit: boolean }) => (
  */
 export const FavHeart = (props: FavHeartProps) => {
     const { layout, open, lit, onPress, covered = false, shown = true } = props;
+    const heartRef = useFocusHandoff<SVGGElement>(shown, props.focusOnHide);
     const unreachable = covered || !shown;
     const progress = open ? 1 : 0;
     const half = hitSizeUnits(layout) / 2;
     const scale = open ? 1 : layout.scale.heart / heart.full;
     return (
         <g
+            ref={heartRef}
             className="fav-heart"
             aria-label={t('favourites.go')}
             aria-pressed={lit}
