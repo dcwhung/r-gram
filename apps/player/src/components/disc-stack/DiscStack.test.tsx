@@ -254,7 +254,7 @@ describe('DiscStack', () => {
             rerender(stackAt(8, withHeart(false)));
             act(() => vi.advanceTimersByTime(MOTION.scene.chromeFadeMs));
             expect(heart(container)?.style.opacity).toBe('1');
-            expect(heart(container)).not.toHaveAttribute('pointer-events');
+            expect(heart(container)).toHaveAttribute('data-absent', 'false');
         });
     });
 });

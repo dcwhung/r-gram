@@ -33,12 +33,12 @@ interface DialControlsProps {
  * 弧線歌單、歌書（T-072）嘅暗層蓋住旋鈕同 ♥：㩒唔到、Tab 唔到。
  */
 export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
-    const { entries, current, open, hasHeart } = view.dial;
+    const { entries, current, open, hasHeart, positions } = view.dial;
     return (
         <>
             <DialRing
                 layout={layout}
-                keys={entries.map((entry) => entry.key)}
+                keys={entries.slice(0, positions).map((entry) => entry.key)}
                 current={current}
                 open={open}
                 accent={view.accent}
@@ -46,7 +46,7 @@ export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
             />
             <Knob
                 layout={layout}
-                positions={entries.length}
+                positions={positions}
                 current={current}
                 open={open}
                 accent={view.accent}

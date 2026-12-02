@@ -160,9 +160,9 @@ const pressMv = (context: HomeContext) => {
     mv.open(track);
 };
 
-/** 旋鈕指住第 position 格：轉去嗰格嘅碟（♥ 格 = Favourites 碟）；格外嘅數唔理 */
+/** 旋鈕指住第 position 格：轉去嗰格嘅碟（♥ 格 = Favourites 碟）；格外嘅數（連收埋嘅 ♥ 碟）唔理 */
 const turnTo = ({ view, dispatch }: HomeContext, position: number) => {
-    const entry = view.dial.entries[position];
+    const entry = position < view.dial.positions ? view.dial.entries[position] : undefined;
     if (entry) dispatch({ type: 'selectAlbum', albumId: entry.albumId });
 };
 

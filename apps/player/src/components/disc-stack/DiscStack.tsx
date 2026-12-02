@@ -7,6 +7,7 @@ import { ringPath } from '../disc/ringPath';
 import { px, ratio } from '../svgNumber';
 import './discStack.css';
 import { stackSlots } from './stackOrder';
+import { useFadingOut } from './useFadingOut';
 
 interface DiscStackProps {
     layout: StageLayout;
@@ -46,24 +47,30 @@ const landedHandler = (onLanded: (() => void) | undefined) =>
         if (event.target === event.currentTarget && event.propertyName === TRANSFORM) onLanded();
     });
 
-/** 一隻碟：位置同大細寫喺 inline transform（CSS 過場）；其他碟蓋一層白紗、用縮圖、唔接受 pointer */
+/**
+ * 一隻碟：位置同大細寫喺 inline transform（CSS 過場）；其他碟蓋一層白紗、用縮圖、唔接受 pointer。
+ * 收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
+ */
 const StackDisc = ({ layout, entry, offset, open, spinning, onLanded }: StackDiscProps) => {
     const { disc } = layout;
     const pose = orbitPose(layout, offset, open);
     const current = offset === 0;
+    const absent = entry.absent ?? false;
     const style = {
         transform: `translate(${px(pose.x)}px, ${px(pose.y)}px) scale(${ratio(pose.r / disc.r)})`,
-        opacity: pose.opacity,
+        opacity: absent ? 0 : pose.opacity,
     };
+    const reachable = current && !absent;
     return (
         <g
             data-part="stack-disc"
             data-album={entry.albumId}
             data-current={current}
+            data-absent={absent}
             className="stack-disc"
             style={style}
-            pointerEvents={current ? undefined : 'none'}
-            aria-hidden={current ? undefined : true}
+            pointerEvents={reachable ? undefined : 'none'}
+            aria-hidden={reachable ? undefined : true}
             onTransitionEnd={current ? landedHandler(onLanded) : undefined}
         >
             <Disc
@@ -102,10 +109,12 @@ export const DiscStack = ({
     children,
     onLanded,
 }: DiscStackProps) => {
+    const fading = useFadingOut(entries);
     // 一列有 key 嘅兄弟：換碟時碟唔會重新 mount、唔會搬；slot（唱片夾）跟住而家隻碟重新 mount，佢喺轉盤中心，睇唔到
     return stackSlots(entries.length, current, layout.orbit.shown).flatMap(({ index, offset }) => {
         const entry = entries[index];
-        if (!entry) return [];
+        // 收埋咗嘅碟（W-078）只喺淡出期間畫
+        if (!entry || (entry.absent && !fading.has(entry.albumId))) return [];
         const disc = (
             <StackDisc
                 key={entry.albumId}

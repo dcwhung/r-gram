@@ -39,6 +39,11 @@ export interface DialEntry {
     face: DiscFaceKind;
     /** 碟款（D123）：按類別；♥ 係紅色圓標黑膠 */
     discStyle: DiscStyle;
+    /**
+     * 唔喺刻度上面（冇收藏嘅 ♥ 碟，D141）：只喺碟疊入面淡出（W-078；設計稿 discs() 嘅 absent）；
+     * 旋鈕、字母盤、刻度唔計佢
+     */
+    absent?: boolean;
 }
 
 export interface DialView {
@@ -49,6 +54,8 @@ export interface DialView {
     open: boolean;
     /** 最尾一格係 ♥（Favourites 碟）；冇 = 真碟鋪滿成條刻度弧、♥ 掣收埋（D141） */
     hasHeart: boolean;
+    /** 刻度格數 = `entries` 頭幾隻（冇 ♥ 時唔包最尾收埋嘅 ♥ 碟） */
+    positions: number;
 }
 
 const albumEntry = (
@@ -96,11 +103,11 @@ export const dialView = (
 ): DialView => {
     const favourites = albumTracks(document, FAVOURITES_ALBUM_ID);
     const hasHeart = keepHeart || hasFavouritesDisc(favourites, stage.viewAlbumId, loadedAlbumId);
-    const entries = [
-        ...dialAlbums(document).map((album) => albumEntry(document, album, covers)),
-        ...(hasHeart ? [heartEntry()] : []),
-    ];
+    const real = dialAlbums(document).map((album) => albumEntry(document, album, covers));
+    // ♥ 碟永遠排最尾（設計稿 WHEEL_ROW）；冇 ♥ 格時標住唔喺度，等碟疊淡出佢
+    const entries = [...real, hasHeart ? heartEntry() : { ...heartEntry(), absent: true }];
     const current = entries.findIndex((entry) => entry.albumId === stage.viewAlbumId);
     const open = stage.scene === 'discChange';
-    return { entries, current: Math.max(current, 0), open, hasHeart };
+    const positions = hasHeart ? entries.length : real.length;
+    return { entries, current: Math.max(current, 0), open, hasHeart, positions };
 };
