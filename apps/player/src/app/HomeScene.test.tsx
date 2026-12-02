@@ -513,6 +513,15 @@ describe('HomeScene tapping the disc face', () => {
         expect(container.querySelector('.held-collapse')).toBeNull();
     });
 
+    // W-077（設計稿第 21 版 template.html:2136 `showsColumn && !panelCollapse`）：碟上面嘅淺色層同歌單欄一齊淡走
+    it('should fade the light scrim over the disc out together with the collapsing column', () => {
+        const { container } = render(scene(viewOf('room')));
+        const scrim = () => container.querySelector('[data-part="held-scrim"]');
+        expect(scrim()).toHaveAttribute('data-hidden', 'false');
+        tapFace(container);
+        expect(scrim()).toHaveAttribute('data-hidden', 'true');
+    });
+
     it('should open the list at once on the disc that is playing (no column)', () => {
         const { container } = render(scene(viewOf('apollo-18', null, {}, PLAYING)));
         tapFace(container);
