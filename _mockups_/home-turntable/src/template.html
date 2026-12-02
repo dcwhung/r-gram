@@ -7,6 +7,13 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 22 版 補三（2026-12-02，等確認）：用戶錄影見到擰碟時全大嘅碟「縮埋一齊」（過場時 translate 直線插值，幾步一齊行會切過弧線中心）——
+      ① 碟沿弧線行（orbitTransform：translate(弧心) rotate(θ) translate(半徑) rotate(−θ) scale；CSS 逐個 function 插值，中間每格都喺弧線上），
+         開／收字母盤、換碟、返去大唱片機時拎住隻碟滑走都係。
+      ② 擰緊旋鈕（或者字母盤圓）時碟疊連續跟手指（stackPos = 指針角度喺相鄰兩隻碟之間插值），唔再一格一格跳；鬆手沿弧線吸附最近一隻。
+         字母盤開住時方向鍵逐隻轉，一樣沿弧線。減少動態效果：即時。
+      ③ 數字：ORBIT.scale 1、step 56°（不變：全大鄰碟中心離而家隻碟 2·1000·sin28° ≈ 939 ≥ 700 + 233，圓標同壓碟唔會俾遮住）；
+         r 1000、a0 −48、spread 0.9、veil 0.42 不變；碟疊兩頭淡出：前 1 隻、後 2 隻（showBefore / showAfter，同以前一樣）。
     第 22 版 補二（2026-12-02，用戶已定）：用戶喺 iPhone 試完之後決定——
       ① 字母盤開住時成個圓都係擰碟範圍（dialHit：旋鈕、刻度同字母圈之間嘅空位、字母圈，去到 DIAL.outer）：圓入面任何位置拖 = 擰碟
          （手指圍住旋鈕中心嘅角度，連續，鬆手吸附，字母盤留住）；淨係㩒一下：旋鈕本身照舊開／收，圓入面其他位置冇反應；圓以外照舊只係收；Esc 取消。
@@ -150,6 +157,8 @@ svg.live [data-anim="machine"] { transition: transform var(--motion-mini-return)
 @keyframes heldAway { from { transform: var(--from); opacity: 1; } to { transform: var(--to); opacity: 0; } }
 /* 第 21 版：擰旋鈕時指針跟手指（冇 transition）；鬆手先用 transition 吸附去最近一隻碟 */
 svg.live[data-knob-drag="true"] [data-anim="pointer"] { transition: none; }
+/* 第 22 版補三：擰緊旋鈕時碟疊連續跟手指（冇 transition）；鬆手先沿弧線吸附 */
+svg.live[data-knob-drag="true"] [data-anim^="disc-"], svg.live[data-knob-drag="true"] [data-anim^="veil-"] { transition: none; }
 svg.live [data-anim="clampfade"] { transition: opacity var(--motion-chrome-fade) ease; }
 svg.live[data-playing="false"] .eq-bar { animation: none; }
 @media (prefers-reduced-motion: reduce) { svg.live [data-anim] { transition: none; } }
@@ -242,6 +251,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 22 版 補三（2026-12-02，等你確認）：</b>擰碟時碟沿住弧線行（好似旋轉木馬），唔會再擠埋一齊；擰緊旋鈕時碟疊連續跟住手指，鬆手先吸附最近一隻碟。碟大細同位置不變（全大，每隻相隔 56°）。</p>
     <p class="lede"><b>第 22 版 補二（2026-12-02，用戶已定）：</b>① 字母盤開住時，成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈）都可以拖嚟擰碟；㩒圓入面一下冇反應，只有㩒旋鈕本身先開／收；圓以外照舊收。② 揀碟時旁邊啲碟同而家隻碟一樣大，淨係沿弧線滑。</p>
     <p class="lede"><b>第 22 版 補一（2026-12-02，已確認（用戶 2026-12-02））：</b>用戶已確認：取消最後一首時人喺 ♥ 碟，♥ 碟留到轉走為止；返去大唱片機時細掣唔閃走。<b>已確認（用戶 2026-12-02）：</b>① 去細唱片機改做返去嘅倒轉：大唱片機縮去右上角，手上隻碟滑入正中（互動格試：播緊歌、開字母盤、轉去另一隻碟）。② 細唱片機「已播完」前面加 ■。③ 冇收藏時真碟鋪滿成條刻度弧，收藏第一首就重新分佈、最尾加 ♥（頁頂「收藏」切換，互動格見到刻度轉位）。</p>
     <p class="lede"><b>第 22 版（2026-12-02，已確認（用戶 2026-12-02））：</b>① 右上角細唱片機嘅「播放中」／「已暫停」前面加細 icon（▶ ／ ❚❚，同左上音量條同色）。② 字母盤開住時，喺字母盤圈上面拖都可以擰（同拖旋鈕一樣）；㩒圈一下冇反應。③ 未有收藏就冇 ♥ 碟：刻度去到最後一隻真碟，♥ 同 ♥ 掣收埋；頁頂「收藏」可以切換（見「冇收藏就冇 ♥ 碟」）。④ 㩒細唱片機返去大唱片機有過場：細唱片機放大返正中，手上隻碟滑走（喺互動格試：播緊歌、擰去另一隻碟、㩒右上角細唱片機）。</p>
@@ -652,7 +662,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const ARM = { x: 900, y: 330, len: 640, base: 92, park: 176, play: 99, bend: -1 };
     // 轉碟時其他碟沿弧線排（弧線沿用 v16）；而家隻碟留喺轉盤上面，因為唱片夾固定喺轉盤正中
     // 第 22 版補二（用戶 2026-12-02）：揀碟時碟疊入面每隻碟都同而家隻碟一樣大（scale 0.72 → 1），淨係沿弧線滑，快擰都唔會見到碟縮細；step 30 → 56：全大嘅鄰碟中心要離而家隻碟 ≥ 碟半徑 + 圓標半徑（700 + 233），圓標同唱片壓碟先唔會俾鄰碟遮住
-    const ORBIT = { r: 1000, a0: -48, step: 56, scale: 1, veil: 0.42, spread: 0.9 };
+    const ORBIT = { r: 1000, a0: -48, step: 56, scale: 1, veil: 0.42, spread: 0.9, showBefore: 1, showAfter: 2 }; // showBefore / showAfter：字母盤開住時前後見到幾多隻
     // 左下角控件：大旋鈕（轉碟）喺畫面左邊同轉盤邊嘅正中間；三粒細掣喺佢上面垂直一排
     const COLUMN_X = 112;
     const KNOB_Y = 1784;
@@ -1130,16 +1140,27 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /* 第 21 版：旋鈕同碟疊唔再頭尾相接（用戶 2026-12-02；拎走第 20 版嘅 STACK_LOOP）：到第一隻碟同 ♥ 就停。
        弧線歌單（LIST_LOOP）照舊頭尾相接 */
     const stackOffset = (i, st) => i - selectedIndex(st);
-    /** 第 i 隻碟喺轉碟進度 st.wheel 時嘅位置：而家隻碟留喺轉盤；其他碟沿弧線由遠處滑入 */
+    /*
+     * 第 22 版補三（用戶 2026-12-02，錄影見到碟「縮埋一齊」）：每隻碟嘅位置寫做「圍住弧線中心轉 θ」：
+     * translate(弧心) rotate(θ) translate(半徑, 0) rotate(−θ) scale(s)。CSS transition 逐個 function 插值，
+     * 所以過場中間每一格都喺弧線上面（以前 translate 直線插值，幾步一齊行時會切過弧線中心，碟擠埋一齊）。
+     * 而家隻碟都喺弧線上面（θ = a0 嗰點就係轉盤中心），所以同一條公式。
+     */
+    const ORBIT_PIVOT = polar(DISC.x, DISC.y, -ORBIT.r, ORBIT.a0);
+    const orbitTransform = (angle, scale) =>
+        `translate(${n(ORBIT_PIVOT[0])}px, ${n(ORBIT_PIVOT[1])}px) rotate(${n(angle * 100) / 100}deg) translate(${ORBIT.r}px, 0px) rotate(${n(-angle * 100) / 100}deg) scale(${scale.toFixed(4)})`;
+    /** 第 22 版補三：碟疊嘅位置（可以係小數）：擰緊旋鈕時連續跟手指（st.stackPos），否則 = 而家隻碟 */
+    const stackPosOf = (st) => st.stackPos ?? selectedIndex(st);
+    /** 第 i 隻碟喺轉碟進度 st.wheel、碟疊位置 stackPosOf(st) 時嘅樣：角度、透明度、白層 */
     const discPose = (i, st) => {
-        const offset = stackOffset(i, st);
-        if (offset === 0) return { x: DISC.x, y: DISC.y, r: DISC.r, opacity: 1, veil: 0 };
+        const offset = i - stackPosOf(st);
         const w = st.wheel;
-        const [px, py] = polar(DISC.x, DISC.y, -ORBIT.r, ORBIT.a0);
         const angle = ORBIT.a0 + offset * ORBIT.step * (1 + (1 - w) * ORBIT.spread);
-        const [x, y] = polar(px, py, ORBIT.r, angle);
-        const shown = offset >= -1 && offset <= 2;
-        return { x, y, r: DISC.r * ORBIT.scale, opacity: shown ? clamp01(w * 2.5) : 0, veil: ORBIT.veil };
+        const away = clamp01(Math.abs(offset)); // 0 = 喺轉盤上面，1 = 喺碟疊
+        const edge = clamp01(Math.min(offset + ORBIT.showBefore + 1, ORBIT.showAfter + 1 - offset)); // 碟疊兩頭淡出
+        const opacity = edge * Math.max(1 - away, clamp01(w * 2.5));
+        const scale = (DISC.r * lerp(1, ORBIT.scale, away)) / ART;
+        return { transform: orbitTransform(angle, scale), opacity, veil: n(ORBIT.veil * away * 100) / 100 };
     };
 
     /**
@@ -1160,7 +1181,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const absent = entry.album === 'favourites' && !hasFavourites(st); // 第 22 版：冇收藏就冇 ♥ 碟
             const pickable = fid === 'live' && st.wheel === 1 && !current && !absent && offset >= -1 && offset <= 2;
             const art = discArt(entry.cover, `clip-${fid}-${i}`, { spin: current && (fid === 'live' ? Boolean(st.song) : isPlaying(st) && !st.wheel), delayMs: st.armFresh ? ARM_IN_MS : 0, style });
-            const pos = `transform: translate(${n(pose.x)}px, ${n(pose.y)}px) scale(${(pose.r / ART).toFixed(4)}); opacity: ${absent ? 0 : n(pose.opacity)}`;
+            const pos = `transform: ${pose.transform}; opacity: ${absent ? 0 : n(pose.opacity)}`;
             return (
                 `<g data-anim="disc-${i}" style="${pos}"${current || pickable ? '' : ' pointer-events="none"'}>` +
                 `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}">${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
@@ -1289,10 +1310,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 返去大唱片機時，手上拎住嗰隻碟（st.heldGhost）由轉盤位置滑去碟疊（左上，前一隻碟嘅位）兼淡走 */
     const heldGhost = (st, fid) => {
         if (!st.heldGhost) return '';
-        const [px, py] = polar(DISC.x, DISC.y, -ORBIT.r, ORBIT.a0);
-        const [x, y] = polar(px, py, ORBIT.r, ORBIT.a0 - ORBIT.step * 2);
-        const from = `translate(${DISC.x}px, ${DISC.y}px) scale(${(DISC.r / ART).toFixed(4)})`;
-        const to = `translate(${n(x)}px, ${n(y)}px) scale(${((DISC.r * ORBIT.scale) / ART).toFixed(4)})`;
+        // 補三：沿弧線滑走（同碟疊一樣用 orbitTransform，keyframes 逐個 function 插值）
+        const from = orbitTransform(ORBIT.a0, DISC.r / ART);
+        const to = orbitTransform(ORBIT.a0 - ORBIT.step * 2, (DISC.r * ORBIT.scale) / ART);
         const art = discArt(ALBUMS[st.heldGhost].cover, `clip-${fid}-held`, { style: discStyleFor(st, st.heldGhost) });
         return `<g class="held-away" style="--from: ${from}; --to: ${to}; transform: ${to}; opacity: 0" pointer-events="none">${art}</g>`;
     };
@@ -2672,6 +2692,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return wheelRow(st).reduce((best, entry) => (Math.abs(stAngle(st, entry.pos) - deg) < Math.abs(stAngle(st, best.pos) - deg) ? entry : best));
     };
     const openDial = () => { if (live.wheel === 0) ACTIONS.wheel(); };
+    /** 第 22 版補三：指針角度 → 碟疊位置（小數）：喺相鄰兩隻碟嘅刻度角度之間線性插值；去到頭尾就停 */
+    const stackPosAt = (deg) => {
+        const st = liveView();
+        const points = wheelRow(st).map((entry) => [stAngle(st, entry.pos), WHEEL_ROW.indexOf(entry)]);
+        if (deg <= points[0][0]) return points[0][1];
+        for (let k = 1; k < points.length; k += 1) {
+            const [a0, i0] = points[k - 1];
+            const [a1, i1] = points[k];
+            if (deg <= a1) return i0 + ((deg - a0) / (a1 - a0)) * (i1 - i0);
+        }
+        return points.at(-1)[1];
+    };
     liveSvg.addEventListener('pointerdown', (event) => {
         const onKnob = Boolean(event.target.closest('[data-act="wheel"]'));
         const onRing = Boolean(event.target.closest('[data-dial="circle"]')) && live.wheel === 1; // 第 22 版補二：成個圓都擰得（旋鈕本身除外）
@@ -2701,6 +2733,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const pointer = Math.max(SCALE.from, Math.min(SCALE.to, knobDrag.from + knobDrag.turned)); // 第 22 版補一：冇收藏時最後一隻真碟喺弧尾，一樣停喺度
         knobDrag.turned = pointer - knobDrag.from;
         live.pointerDeg = pointer;
+        live.stackPos = stackPosAt(pointer); // 補三：碟疊連續跟手指
         turnTo(nearestDisc(pointer).album);
         renderLive();
     });
@@ -2712,6 +2745,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         delete liveSvg.dataset.knobDrag;
         if (knobDrag.moved) {
             live.pointerDeg = null; // 吸附最近一隻碟（指針用 transition 轉過去）
+            live.stackPos = null; // 補三：碟疊沿弧線吸附
             // 補一（用戶 2026-12-02）：擰完鬆手字母盤留住；同輕㩒打開之後一樣，再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收
         } else if (!knobDrag.held && !knobDrag.fromRing) {
             ACTIONS.wheel(); // 輕㩒旋鈕一下：開／收字母盤（第 22 版：㩒字母盤圈一下冇反應）
@@ -2738,6 +2772,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ACTIONS[name](target);
         if (LIVE_ONLY.has(name)) renderLive(); // 只影響互動格嘅動作唔使成頁重畫（手機會慢）
         else render();
+    });
+    // 第 22 版補三：字母盤開住時方向鍵逐隻碟轉（沿弧線過場）
+    document.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+        if (!step || live.wheel === 0 || knobDrag.id !== null) return;
+        event.preventDefault();
+        const row = wheelRow(liveView());
+        const at = row.findIndex((entry) => entry.album === live.album);
+        const next = row[Math.max(0, Math.min(row.length - 1, at + step))];
+        Object.assign(live, { pointerDeg: null, stackPos: null });
+        turnTo(next.album);
+        renderLive();
     });
     // 補一：Esc = 收字母盤
     document.addEventListener('keydown', (event) => {
