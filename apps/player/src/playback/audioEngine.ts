@@ -34,9 +34,12 @@ export type EngineEvent =
     | { type: 'error'; trackId: string; reason: EngineErrorReason };
 
 export interface AudioEngine {
-    /** 只可以喺用戶手勢入面同步叫：設 src、muted、play()；一出 playing 就停喺 0 等 land() */
-    cue(track: EngineTrack): void;
-    /** 唱針放低：由 0 出聲；預備未完成就記住，一出 playing 即刻出聲 */
+    /**
+     * 只可以喺用戶手勢入面同步叫：設 src、muted、play()；一出 playing 就停喺 startSec（冇 = 0）等 land()。
+     * startSec：重開 app 回到上次嘅位置（D12）
+     */
+    cue(track: EngineTrack, startSec?: number): void;
+    /** 唱針放低：由 cue 嘅開始位置出聲；預備未完成就記住，一出 playing 即刻出聲 */
     land(): void;
     /** 即刻出聲播 track（冇開場）：鎖屏上一首／下一首、畫面隱藏時 */
     playNow(track: EngineTrack): void;
@@ -92,6 +95,8 @@ class Engine implements AudioEngine {
     /** 想出聲（play 咗而未暫停）：卡住先算數 */
     private wantsSound = false;
     private pendingSeek: number | null = null;
+    /** cue 嘅開始位置：預備完停喺度，落針由度出聲 */
+    private startSec = 0;
     private retries = 0;
     private lastTime = 0;
     private overdue = false;
@@ -125,8 +130,9 @@ class Engine implements AudioEngine {
         return Number.isFinite(duration) && duration > 0 ? duration : null;
     }
 
-    cue(track: EngineTrack): void {
+    cue(track: EngineTrack, startSec = 0): void {
         this.load(track, 'priming');
+        this.startSec = Math.max(0, startSec);
         this.element.muted = true;
         this.playElement();
     }
@@ -227,6 +233,7 @@ class Engine implements AudioEngine {
         this.track = track;
         this.landPending = false;
         this.pendingSeek = null;
+        this.startSec = 0;
         this.retries = 0;
         this.heard = false;
         this.reloadOnPlay = false;
@@ -263,18 +270,18 @@ class Engine implements AudioEngine {
         this.emit({ type: 'playing', trackId });
     }
 
-    /** 預備完：停喺 0、取消靜音（seek 喺開場入面做完，落針嗰下只係 play()） */
+    /** 預備完：停喺開始位置、取消靜音（seek 喺開場入面做完，落針嗰下只係 play()） */
     private holdAtStart(): void {
         this.internalPause = !this.element.paused;
         this.element.pause();
-        this.element.currentTime = 0;
+        this.element.currentTime = this.startSec;
         this.element.muted = false;
         this.phase = 'primed';
     }
 
-    /** 預備未完已經落針：唔 pause，由 0 出聲 */
+    /** 預備未完已經落針：唔 pause，由開始位置出聲 */
     private goLive(trackId: string): void {
-        this.element.currentTime = 0;
+        this.element.currentTime = this.startSec;
         this.element.muted = false;
         this.phase = 'live';
         this.landPending = false;

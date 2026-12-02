@@ -17,17 +17,43 @@ import { type Favourites, useFavourites, useFavouritesQueue } from './useFavouri
 import { INITIAL_STAGE, type StageAction, stageReducer, type StageState } from './stageReducer';
 import type { HomeHandlers } from './Turntable';
 import { mvTrackOf } from './mvTrack';
+import { resumePlan } from './resumePlan';
 import { type TvParts, tvParts, useMvController, useTvClosed } from './useTv';
 
 /**
  * 開 app 時嘅場景：一開始已經有 catalog（測試、hook 直接用）就由第一隻碟嘅主頁開始；
- * 冇就停喺 Preload，等 Preload 載入完叫 `finishPreload()`（T-034；重開 app 回復上次嘅碟同歌係 D12 嘅任務）。
+ * 冇就停喺 Preload，等 Preload 載入完叫 `finishPreload()`（T-034；重開 app 回到上次嘅碟同歌喺嗰度做，D12）。
  */
 export const initialStage = (catalog: CatalogDocument | null): StageState => {
     const first = catalog?.albums[0];
     return first
         ? stageReducer(INITIAL_STAGE, { type: 'preloadDone', albumId: first.id })
         : INITIAL_STAGE;
+};
+
+/**
+ * Preload 載入完（T-034）：離開 Preload。重開 app 回到上次嘅碟同歌（D12、T-062；`resumePlan`）：
+ * 歌載入但唔播、唱臂泊位、唔開鎖屏（D36 ①）；回唔到（冇記錄、碟冇咗、Favourites 碟冇收藏）= 第一隻碟。
+ * `document` 要係加咗 Favourites 碟嗰份
+ */
+const launchHome = (
+    document: CatalogDocument,
+    covers: CoverVariants,
+    player: PlaybackController,
+    dispatch: Dispatch<StageAction>,
+) => {
+    const record = player.saved();
+    const plan = resumePlan(document, record);
+    const albumId = plan?.albumId ?? dialAlbums(document)[0]?.id;
+    if (!albumId) return;
+    const source = record && plan?.trackId ? playbackSource(document, albumId, covers) : null;
+    const restored = record !== null && source !== null && player.restore(source, record);
+    dispatch({
+        type: 'preloadDone',
+        albumId,
+        trackId: restored ? record.trackId : undefined,
+        previousAlbumId: plan?.previousAlbumId,
+    });
 };
 
 interface HomeContext {
@@ -214,8 +240,8 @@ export interface Home extends TvParts {
     view: HomeView | null;
     handlers: HomeHandlers | null;
     /**
-     * Preload 載入完：離開 Preload，開第一隻碟（review S-078：catalog 遲過 Preload 開始先到都得）。
-     * 未有 catalog 就乜都唔做
+     * Preload 載入完：離開 Preload，開上次嘅碟同歌（D12）或者第一隻碟（review S-078：catalog 遲過 Preload
+     * 開始先到都得）。未有 catalog 就乜都唔做
      */
     finishPreload: () => void;
     /** 而家播到邊（秒，引擎嘅真位置；歌書跟歌行用，T-082） */
@@ -257,12 +283,11 @@ export const useHome = (
     const covers = useCoverVariants(catalog, random);
     useFavouritesQueue(player, loaded, favourites.document, covers);
     usePrefetchOtherArt(catalog, stage.viewAlbumId, covers);
-    const finishPreload = useCallback(() => {
-        const first = catalog ? dialAlbums(catalog)[0] : undefined;
-        if (first) dispatch({ type: 'preloadDone', albumId: first.id });
-    }, [catalog]);
-    const clock = useCallback(() => player.positionSec, [player]);
     const { document } = favourites;
+    const finishPreload = useCallback(() => {
+        if (document) launchHome(document, covers, player, dispatch);
+    }, [document, covers, player]);
+    const clock = useCallback(() => player.positionSec, [player]);
     const base = { stage, playback, covers, finishPreload, clock };
     if (!document) return { ...base, view: null, handlers: null, tv: null, tvHandlers: null };
     const view = homeView(document, stage, playback, covers, mode, audible, favourites.ids);

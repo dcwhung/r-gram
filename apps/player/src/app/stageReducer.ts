@@ -38,7 +38,10 @@ export interface StageState {
 }
 
 export type StageAction =
-    | { type: 'preloadDone'; albumId: string; trackId?: string }
+    /**
+     * Preload 完：開一隻碟。重開 app（D12）可以帶住回復嘅歌，同埋 Favourites 碟嘅 ♥ 返去邊（B-034）
+     */
+    | { type: 'preloadDone'; albumId: string; trackId?: string; previousAlbumId?: string | null }
     | { type: 'openDiscChange' }
     | { type: 'selectAlbum'; albumId: string }
     | { type: 'closeDiscChange' }
@@ -134,11 +137,19 @@ const returnToLoaded: Handler<'returnToLoaded'> = (state, { loadedAlbumId }) => 
     };
 };
 
+const preloadDone: Handler<'preloadDone'> = (state, { albumId, trackId, previousAlbumId }) =>
+    state.scene === 'preload'
+        ? {
+              ...state,
+              scene: 'home',
+              viewAlbumId: albumId,
+              selectedTrackId: trackId ?? null,
+              previousAlbumId: previousAlbumId ?? null,
+          }
+        : state;
+
 const HANDLERS: { [T in StageAction['type']]: Handler<T> } = {
-    preloadDone: (state, { albumId, trackId }) =>
-        state.scene === 'preload'
-            ? { ...state, scene: 'home', viewAlbumId: albumId, selectedTrackId: trackId ?? null }
-            : state,
+    preloadDone,
     openDiscChange,
     selectAlbum: (state, { albumId }) =>
         state.scene === 'discChange' ? viewAlbum(state, albumId) : state,

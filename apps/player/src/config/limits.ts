@@ -63,3 +63,9 @@ export const STALL_MAX_RETRIES = 2;
  * Plan T-038 P6）。正好呢個數或者以下 = 上一首
  */
 export const PREVIOUS_RESTART_S = 3;
+
+/**
+ * 續播記錄（Functional Spec D12；T-062）：同一首歌播緊時，位置最多隔幾多秒先寫一次本機（唔好每格畫面寫）。
+ * 換歌、暫停、停低即刻寫。Spec 冇定數值：重開 app 最多差幾秒，聽唔出；寫 localStorage 次數少
+ */
+export const RESUME_SAVE_INTERVAL_S = 5;
