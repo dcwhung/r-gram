@@ -1,5 +1,6 @@
 import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
 import { COVER_VARIANT } from '../catalog/coverVariants';
+import { DISC_STYLE } from '../components/disc/discStyle';
 import { sampleDocument, withSecondCover } from '../catalog/testing/catalogFixtures';
 import { FAVOURITES_ACCENT, withFavourites } from '../favourites/favouritesAlbum';
 import { t } from '../i18n/t';
@@ -68,6 +69,19 @@ describe('dialView', () => {
             face: 'favourites',
         });
         expect(entries.slice(0, -1).every((entry) => entry.face === 'cover')).toBe(true);
+    });
+
+    // T-119（D123）：碟款按類別：錄音室專輯黑膠 + 圓標、其他類別圖案黑膠、♥ 紅色圓標黑膠
+    it('should press each disc in the style of its category', () => {
+        const document = sampleDocument();
+        const [, room] = document.albums;
+        if (room) room.category = 'ep';
+        const styles = dialView(document, stage()).entries.map((entry) => entry.discStyle);
+        expect(styles).toEqual([
+            DISC_STYLE.VINYL_LABEL,
+            DISC_STYLE.PICTURE_DISC,
+            DISC_STYLE.VINYL_LABEL,
+        ]);
     });
 
     it('should keep a single heart position when the document carries the Favourites disc', () => {

@@ -3,6 +3,7 @@ import type { MiniView } from '../../app/miniView';
 import { miniLabelX } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth } from '../../utils/textMeasure';
+import { DISC_STYLE } from '../disc/discStyle';
 import { MiniTurntable } from './MiniTurntable';
 
 const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
@@ -18,6 +19,7 @@ const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
     coverUrl: 'https://api.example/img/komorebi-cover.webp',
     thumbUrl: 'https://api.example/img/komorebi-thumb.webp',
     face: 'cover',
+    discStyle: DISC_STYLE.VINYL_LABEL,
     ...overrides,
 });
 
@@ -192,4 +194,13 @@ describe('MiniTurntable', () => {
         expect(part('favourites-face')).not.toBeNull();
         expect(renderMini().part('favourites-face')).toBeNull();
     });
+
+    // T-119（D123）：細唱片機上面嘅碟按載入嗰隻碟嘅類別
+    it.each([DISC_STYLE.VINYL_LABEL, DISC_STYLE.PICTURE_DISC])(
+        'should press the loaded disc as a %s',
+        (discStyle) => {
+            const { part } = renderMini(mini({ discStyle }));
+            expect(part('disc-art')).toHaveAttribute('data-style', discStyle);
+        },
+    );
 });

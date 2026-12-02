@@ -7,6 +7,7 @@ import {
     withSecondCover,
 } from '../catalog/testing/catalogFixtures';
 import { FAVOURITES_ACCENT, FAVOURITES_GLOW, withFavourites } from '../favourites/favouritesAlbum';
+import { DISC_STYLE } from '../components/disc/discStyle';
 import { KNOB_SHAPE } from '../components/knob/knobShape';
 import { armPose, homeView, listFocusTrackId, spindleMode } from './homeView';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
@@ -314,6 +315,11 @@ describe('homeView mini turntable', () => {
             coverUrl: 'https://api.example/catalog/v1/img/apollo-18-cover2.webp',
             thumbUrl: 'https://api.example/catalog/v1/img/apollo-18-thumb2.webp',
         });
+    });
+
+    // T-119（D123）：細唱片機上面嘅碟同大唱片機一樣按類別（apollo-18 係錄音室專輯 = 黑膠 + 圓標）
+    it('should press the loaded disc of the mini turntable in the style of its category', () => {
+        expect(mini(holdingRoom, playback())?.discStyle).toBe(DISC_STYLE.VINYL_LABEL);
     });
 
     it('should show the paused label, a lifted needle and a still disc when the user paused', () => {

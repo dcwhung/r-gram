@@ -210,6 +210,33 @@ describe('PHONE_LAYOUT', () => {
         expect(PHONE_LAYOUT.favouritesLogo).toEqual({ width: 0.36, centreY: 0.46, aspect: 0.8203 });
     });
 
+    /*
+     * T-119：設計稿第 21 版補一、補二 DISC_STYLES = { 'vinyl-label': { hole: 0.026, label: 1 / 3, grooves: [0.37, 0.955],
+     * edge: 0.985 }, 'picture-disc': { hole: 0.026, cover: 0.962, grooves: [0.2, 0.945], edge: 0.985 } }、
+     * PICTURE_RIM = { fill: '#1b1b1d', shine: 0.22, outline: '#000' }
+     */
+    it('should carry the two vinyl disc styles of mockup version 21 addendum 2', () => {
+        expect(PHONE_LAYOUT.discStyles).toEqual({
+            vinylLabel: { hole: 0.026, label: 1 / 3, grooves: [0.37, 0.955], edge: 0.985 },
+            pictureDisc: {
+                hole: 0.026,
+                cover: 0.962,
+                grooves: [0.2, 0.945],
+                edge: 0.985,
+                rim: { fill: '#1b1b1d', shine: 0.22, outline: '#000' },
+            },
+        });
+    });
+
+    // T-119：設計稿第 21 版補一 FAV_LABEL（紅色圓標上嘅 logo：闊 = 圓標半徑 × 0.6、中心喺下面 × 0.63）
+    it('should carry the logo on the red Favourites label of the mockup', () => {
+        expect(PHONE_LAYOUT.favouritesLabel).toEqual({
+            width: 0.6,
+            centreY: 0.63,
+            aspect: 0.8203,
+        });
+    });
+
     // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、
     // dimLayer() 0.8、ARC.frame 92、focusFrame() 圓頭前面 6、線粗 3
     it('should carry the booklet of the mockup', () => {

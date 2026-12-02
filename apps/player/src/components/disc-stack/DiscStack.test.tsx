@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
+import { DISC_STYLE } from '../disc/discStyle';
 import { DiscStack } from './DiscStack';
 
 const entry = (albumId: string): DialEntry => ({
@@ -11,6 +12,7 @@ const entry = (albumId: string): DialEntry => ({
     coverUrl: `https://img.example/${albumId}.webp`,
     thumbUrl: `https://img.example/${albumId}-thumb.webp`,
     face: albumId === 'j' ? 'favourites' : 'cover',
+    discStyle: albumId === 'e' ? DISC_STYLE.PICTURE_DISC : DISC_STYLE.VINYL_LABEL,
 });
 const ENTRIES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(entry);
 
@@ -62,6 +64,20 @@ const discIds = (container: HTMLElement) =>
 
 /* 設計稿 discs()：其他碟沿弧線排，右邊嗰張永遠最頂（按次序畫）；唱片夾緊接喺而家隻碟後面 */
 describe('DiscStack', () => {
+    // T-119（D123）：轉碟時兩款碟可以同時出現，各按自己嘅類別；白紗跟碟孔（黑膠嘅細孔）
+    it('should press every disc in its own style and veil it up to its own hole', () => {
+        const container = renderStack();
+        const styleOf = (album: string) =>
+            container
+                .querySelector(`[data-album="${album}"] [data-part="disc-art"]`)
+                ?.getAttribute('data-style');
+        expect(styleOf('e')).toBe(DISC_STYLE.PICTURE_DISC);
+        expect(styleOf('f')).toBe(DISC_STYLE.VINYL_LABEL);
+        const veil = container.querySelector('[data-album="g"] .stack-veil');
+        const hole = LAYOUT.disc.r * LAYOUT.discStyles.vinylLabel.hole;
+        expect(veil?.getAttribute('d')).toContain(`M-${hole} 0`);
+    });
+
     it('should draw the discs around the current one in dial order', () => {
         expect(discIds(renderStack())).toEqual(['d', 'e', 'f', 'g', 'h', 'i']);
     });
