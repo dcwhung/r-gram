@@ -66,22 +66,18 @@ describe('DiscStack', () => {
         expect(discIds(renderStack())).toEqual(['d', 'e', 'f', 'g', 'h', 'i']);
     });
 
-    // T-110 第 20 版：碟疊頭尾相接（設計稿 stackOffset()）：第一隻碟前面係最尾嗰隻（♥），♥ 後面係第一、二隻碟
-    it('should loop round the ends of the dial', () => {
-        expect(discIds(renderStack({ current: 0 }))).toEqual(['i', 'j', 'a', 'b', 'c', 'd']);
-        expect(discIds(renderStack({ current: 9 }))).toEqual(['h', 'i', 'j', 'a', 'b', 'c']);
+    // CR-012 D131（設計稿第 21 版）：碟疊唔再頭尾相接：第一隻碟前面冇碟，♥ 後面冇碟
+    it('should stop at the ends of the dial', () => {
+        expect(discIds(renderStack({ current: 0 }))).toEqual(['a', 'b', 'c', 'd']);
+        expect(discIds(renderStack({ current: 9 }))).toEqual(['h', 'i', 'j']);
     });
 
-    // 設計稿 discs()：按離而家隻碟幾遠排，♥ 之後嘅第一隻碟畫喺 ♥ 上面，滑入去「下一隻」嘅位
-    it('should draw the first disc on top of ♥ as the next one, with the slot right after ♥', () => {
+    it('should put the slot right after ♥ with nothing drawn on top of it', () => {
         const container = renderStack({ current: 9 });
         const current = container.querySelector('[data-current="true"]');
         expect(current?.getAttribute('data-album')).toBe('j');
         expect(current?.nextElementSibling).toHaveAttribute('data-part', 'slot');
-        const first = container.querySelector<SVGElement>('[data-album="a"]');
-        const next = renderStack({ current: 4 }).querySelector<SVGElement>('[data-album="f"]');
-        expect(first?.style.transform).toBe(next?.style.transform);
-        expect(first?.style.opacity).toBe('1');
+        expect(current?.nextElementSibling?.nextElementSibling).toBeNull();
     });
 
     it('should put the slot (the spindle) right after the current disc', () => {
@@ -95,8 +91,8 @@ describe('DiscStack', () => {
     it.each([
         ['back', 5, 4],
         ['forward', 5, 6],
-        ['forward past ♥', 9, 0],
-        ['back past the first disc', 0, 9],
+        ['forward onto ♥', 8, 9],
+        ['back onto the first disc', 1, 0],
     ])('should keep every disc element in place when turning one step %s', (_, from, to) => {
         expect(reinsertedDiscs(from, to)).toEqual([]);
     });
@@ -143,33 +139,17 @@ describe('DiscStack', () => {
         expect(other).toHaveAttribute('aria-hidden', 'true');
     });
 
-    /*
-     * S-217（已接受嘅限制，stackOrder.ts）：條目（連 ♥）≤ 5 時畫嘅範圍包住成個圈，前面嗰隻（−1，見到）一步之後
-     * 變去後面（+3），排喺最尾 → React 搬佢喺 DOM 嘅位，佢嘅過場冇咗（即刻消失，唔係邊滑邊淡）。
-     * ≥ 7 時永遠唔使搬（真 catalog 22 個）。呢個測試寫低呢條界線：改咗次序規則要留意
-     */
-    describe('small catalogues (accepted limit)', () => {
-        const entriesOf = (count: number) => ENTRIES.slice(0, count);
-        const movedOnSomeStep = (count: number) =>
-            entriesOf(count).some((_, current) =>
-                [1, -1].some(
-                    (step) =>
-                        reinsertedDiscs(current, (current + step + count) % count, entriesOf(count))
-                            .length > 0,
-                ),
-            );
-
-        it('should move the disc in front to the back of the DOM with five entries or fewer', () => {
-            const count = 5;
-            expect(reinsertedDiscs(0, 1, entriesOf(count))).toEqual([
-                entriesOf(count)[count - 1]?.albumId,
-            ]);
-            expect(movedOnSomeStep(4)).toBe(true);
-        });
-
-        it.each([7, 8, 10])('should never move a disc node with %d entries', (count) => {
-            expect(movedOnSomeStep(count)).toBe(false);
-        });
+    // 冇頭尾相接：碟少都唔使搬碟喺 DOM 嘅位（S-217 嘅限制冇咗）
+    it.each([2, 3, 5])('should never move a disc node with %d entries', (count) => {
+        const entries = ENTRIES.slice(0, count);
+        const moved = entries.some((_, current) =>
+            [1, -1].some((step) => {
+                const next = current + step;
+                if (next < 0 || next >= count) return false;
+                return reinsertedDiscs(current, next, entries).length > 0;
+            }),
+        );
+        expect(moved).toBe(false);
     });
 
     // T-070：♥ 格（呢度係最尾嗰隻 j）用 Favourites 碟面，其他碟用封面
