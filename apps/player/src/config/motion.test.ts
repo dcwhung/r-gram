@@ -86,6 +86,12 @@ describe('motion tokens', () => {
         expect(scene.columnCollapseMs).toBeLessThanOrEqual(FEEDBACK_MAX_MS);
     });
 
+    // T-127（D142）：設計稿第 22 版補一 MOTION.miniReturnMs：大唱片機 ↔ 細唱片機過場（同 discChangeMs 一樣長）
+    it('should move between the big and the mini turntable over the mockup duration', () => {
+        expect(MOTION.scene.miniReturnMs).toBe(500);
+        expect(MOTION.scene.miniReturnMs).toBe(MOTION.scene.discChangeMs);
+    });
+
     // D127：取消「歌名由歌單欄飄落弧線」（第 19 版 LIST_FLOAT）
     it.each(['listRowFloatMs', 'listRowStaggerMs', 'listFrameDelayMs', 'listGhostOutMs'])(
         'should no longer carry the list float token %s',

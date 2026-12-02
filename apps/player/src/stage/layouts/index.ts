@@ -20,6 +20,7 @@ export type {
     HeldTracksLayout,
     InfoLayout,
     LayoutId,
+    MiniIconLayout,
     MiniTurntableLayout,
     Point,
     PreloadLayout,

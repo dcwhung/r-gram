@@ -1,0 +1,59 @@
+/*
+ * 大唱片機 ↔ 細唱片機嘅過場（T-127；Functional Spec D142；設計稿第 22 版補一 machineShrink、heldAway、
+ * 返去嘅 [data-anim="machine"] transition）：去 = 唱片機替身縮去細唱片機；返 = 倒轉放大（曲線係去嗰條嘅倒轉；
+ * 㩒細唱片機 = 真嘅唱片機，字母盤開住轉返 = 替身），手上隻碟嘅替身滑去碟疊兼淡走。全部 miniReturnMs，只郁 transform、opacity；減少動態效果冇動畫（亦唔會畫替身）
+ */
+
+/* 㩒細唱片機返去（設計稿 data-returning="prep"）：成部唱片機由細唱片機位置放大，入面嘅碟即時到位（唔滑） */
+.machine[data-growing='true'] .stack-disc,
+.machine[data-growing='true'] .stack-veil {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .machine-ghost[data-direction='shrinking'] {
+        animation: machine-shrink var(--motion-scene-mini-return) cubic-bezier(0.7, 0, 0.7, 0.3)
+            both;
+    }
+
+    .machine-ghost[data-direction='growing'],
+    .machine[data-growing='true'] {
+        animation: machine-grow var(--motion-scene-mini-return) cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    }
+
+    .held-ghost {
+        animation: held-away var(--motion-scene-mini-return) cubic-bezier(0.4, 0, 0.7, 1) both;
+    }
+}
+
+@keyframes machine-shrink {
+    from {
+        transform: none;
+    }
+
+    to {
+        transform: var(--ghost-mini);
+    }
+}
+
+@keyframes machine-grow {
+    from {
+        transform: var(--ghost-mini);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@keyframes held-away {
+    from {
+        transform: var(--held-from);
+        opacity: 1;
+    }
+
+    to {
+        transform: var(--held-to);
+        opacity: 0;
+    }
+}

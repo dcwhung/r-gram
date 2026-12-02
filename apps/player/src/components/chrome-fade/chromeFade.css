@@ -7,4 +7,9 @@
     .chrome-fade {
         transition: opacity var(--motion-scene-chrome-fade) ease;
     }
+
+    /* T-127：由替身做過場嘅一組（轉盤、細唱片機）即時出現／消失 */
+    .chrome-fade[data-instant='true'] {
+        transition: none;
+    }
 }

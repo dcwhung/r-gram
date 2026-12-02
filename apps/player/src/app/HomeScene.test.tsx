@@ -332,12 +332,17 @@ describe('HomeScene holding another disc', () => {
     });
 
     // FR-040：返去載入嘅碟唔行開場：唱臂即時喺落針位（小燈著），之後淡入
+    // T-127（D142）：唱臂等唱片機放大返正中（miniReturnMs）先淡入；期間已經即時到位，唔行開場
     it('should put the tonearm straight on the loaded disc when going back, with no lead-in', () => {
+        vi.useFakeTimers();
         const { container, rerender } = render(scene(holding()));
         rerender(scene(viewOf('apollo-18', null, {}, PLAYING)));
-        expect(part(container, 'chrome-arm')).toHaveAttribute('data-hidden', 'false');
+        expect(part(container, 'chrome-arm')).toHaveAttribute('data-hidden', 'true');
         expect(part(container, 'arm')).toHaveAttribute('data-instant', 'true');
+        act(() => vi.advanceTimersByTime(MOTION.scene.miniReturnMs));
+        expect(part(container, 'chrome-arm')).toHaveAttribute('data-hidden', 'false');
         expect(bigArm(container, 'led-glow')).not.toBeNull();
+        vi.useRealTimers();
     });
 
     // T-049 會行呢條路：拎住嘅碟放入唱片機（載入嘅碟變咗）= 由泊位行完整開場

@@ -30,7 +30,9 @@ describe('PHONE_LAYOUT', () => {
 
     // T-048：設計稿第 18 版 MINI = { x: 930, y: 322, r: 120, labelGap: 28, hitPad: 300, label: 24, title: 36,
     // titleMin: 24, titleStep: 2, labelDy: −62, titleDy: −14, titleLeft: 330 }（B-083 ④，設計稿 bcfc0fc）：
-    // 兩行字推上咗喺歌單第一行上面，歌名向左用到 330；「播放中」字距 4（miniTurntable()）
+    // 兩行字推上咗喺歌單第一行上面，歌名向左用到 330；「播放中」字距 4（miniTurntable()）。
+    // T-124（D139）：第 22 版補一 MINI_ICON = { size: 18, gap: 10, rise: 0.36 } 同 miniStateIcon() 嘅形狀
+    //（▶ 闊 0.86、❚❚ 每條闊 0.3 隔 0.22、■ 邊長 0.86，圓角 1.5）
     it('should carry the mini turntable of the mockup', () => {
         expect(PHONE_LAYOUT.miniTurntable).toEqual({
             x: 930,
@@ -40,6 +42,16 @@ describe('PHONE_LAYOUT', () => {
             hitPad: 300,
             label: { size: 24, dy: -62, spacing: 4 },
             title: { size: 36, dy: -14, minSize: 24, step: 2, left: 330 },
+            icon: {
+                size: 18,
+                gap: 10,
+                rise: 0.36,
+                play: 0.86,
+                bar: 0.3,
+                barGap: 0.22,
+                stop: 0.86,
+                corner: 1.5,
+            },
         });
     });
 

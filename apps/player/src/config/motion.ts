@@ -42,6 +42,11 @@ export const MOTION = {
          * transitionend 為準；聽唔到就喺滑動時間之後再等呢段先當停定（T-119）
          */
         discLandSlackMs: 250,
+        /**
+         * 大唱片機 ↔ 細唱片機（D142；設計稿第 22 版補一 MOTION.miniReturnMs，同 discChangeMs 一樣長）：去 = 轉盤、
+         * 載入嘅碟、壓碟縮去右上角，手上隻碟由碟疊滑入；返 = 倒轉，完咗唱臂同左上歌名先用 chromeFade 淡入
+         */
+        miniReturnMs: 500,
         /** 歌單欄出現（字母盤開住）：每行由右上飄落兼淡入（設計稿第 19 版 PANEL_FLOAT.duration） */
         columnRowInMs: 460,
         /** 每行遲幾耐出發（行多就縮短：成欄攤開唔超過 columnRowSpreadMs） */

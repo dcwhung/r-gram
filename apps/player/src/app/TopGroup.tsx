@@ -33,6 +33,8 @@ interface TopGroupProps {
     booklet: BookletClosing;
     /** 㩒咗碟面：歌單欄收緊起，收埋先開弧線歌單（D127；useListOpener） */
     collapsing: boolean;
+    /** 細唱片機即時出現／消失（T-127：去同返由唱片機替身做過場） */
+    miniInstant?: boolean;
 }
 
 export interface UpdateAction {
@@ -78,6 +80,7 @@ export const TopGroup = (props: TopGroupProps) => {
                     measure={measure}
                     onPress={onReturnToLoaded}
                     covered={view.listOpen}
+                    instant={props.miniInstant}
                 />
             )}
             {entering && <ListInfoGhost layout={layout} view={view} measure={measure} />}
