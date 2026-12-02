@@ -2,6 +2,7 @@ import { createVinylLayerCache, rasterizeSvg, svgDataUrl } from './vinylLayerCac
 
 const MARKUP = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>';
 const OTHER = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"/>';
+const SIZE = 1024;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /*
@@ -11,18 +12,28 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 describe('createVinylLayerCache', () => {
     it('should give the vector image until the raster is ready, then the raster', async () => {
         const cache = createVinylLayerCache(() => Promise.resolve('blob:raster'));
-        cache.prepare(MARKUP);
+        cache.prepare({ markup: MARKUP, size: SIZE });
         expect(cache.href(MARKUP)).toBe(svgDataUrl(MARKUP));
         await flush();
         expect(cache.href(MARKUP)).toBe('blob:raster');
     });
 
+    // S-307：光柵大細跟裝置（由 request 帶入）
+    it('should rasterise at the size the request asks for', async () => {
+        const rasterize = vi.fn(() => Promise.resolve('blob:raster'));
+        createVinylLayerCache(rasterize).prepare({ markup: MARKUP, size: SIZE });
+        await flush();
+        expect(rasterize).toHaveBeenCalledWith(MARKUP, SIZE);
+    });
+
     it('should rasterise each layer once however many discs ask for it', async () => {
         const rasterize = vi.fn(() => Promise.resolve('blob:raster'));
         const cache = createVinylLayerCache(rasterize);
-        [MARKUP, MARKUP, OTHER, MARKUP].forEach((markup) => cache.prepare(markup));
+        [MARKUP, MARKUP, OTHER, MARKUP].forEach((markup) =>
+            cache.prepare({ markup: markup, size: SIZE }),
+        );
         await flush();
-        cache.prepare(MARKUP);
+        cache.prepare({ markup: MARKUP, size: SIZE });
         expect(rasterize).toHaveBeenCalledTimes(2);
     });
 
@@ -30,18 +41,18 @@ describe('createVinylLayerCache', () => {
         const cache = createVinylLayerCache(() => Promise.resolve('blob:raster'));
         const listener = vi.fn();
         const unsubscribe = cache.subscribe(listener);
-        cache.prepare(MARKUP);
+        cache.prepare({ markup: MARKUP, size: SIZE });
         await flush();
         expect(listener).toHaveBeenCalledTimes(1);
         unsubscribe();
-        cache.prepare(OTHER);
+        cache.prepare({ markup: OTHER, size: SIZE });
         await flush();
         expect(listener).toHaveBeenCalledTimes(1);
     });
 
     it('should keep the vector image when rasterising fails', async () => {
         const cache = createVinylLayerCache(() => Promise.reject(new Error('no canvas')));
-        cache.prepare(MARKUP);
+        cache.prepare({ markup: MARKUP, size: SIZE });
         await flush();
         expect(cache.href(MARKUP)).toBe(svgDataUrl(MARKUP));
     });
