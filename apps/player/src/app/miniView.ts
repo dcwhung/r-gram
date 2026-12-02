@@ -2,9 +2,9 @@
  * 細唱片機（純函數；Functional Spec FR-043、D58；Technical Spec「補充：第 18 版」）：拎住另一隻碟時喺右上角照播
  * 載入嘅碟。碟面、歌名、唱臂姿勢全部跟載入嘅碟（播放狀態），唔跟畫面上嘅碟。
  */
-import { type CatalogDocument, FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
+import type { CatalogDocument } from '@r-gram/catalog';
 import { findTrack } from '../catalog/selectors';
-import { discGlow, FAVOURITES_GLOW } from '../favourites/favouritesAlbum';
+import { discGlow } from '../favourites/favouritesAlbum';
 import type { DiscStyle } from '../components/disc/discStyle';
 import type { ArmPose } from '../components/tonearm/armPose';
 import type { DialEntry, DiscFaceKind } from './dialView';
@@ -43,7 +43,7 @@ export interface MiniView {
     discStyle: DiscStyle;
     /** 字前面嘅 icon；「未能播放」冇（U-28 🅰️：設計稿只畫三種） */
     icon: MiniIcon | null;
-    /** icon 嘅顏色：同左上音量條，真專輯 = 專輯色；Favourites 碟 = 著燈色（D139） */
+    /** icon 嘅顏色：同左上音量條（D139；W-080）：碟嘅專輯色，Favourites 碟 = FAVOURITES_ACCENT */
     iconColour: string;
 }
 
@@ -89,6 +89,6 @@ export const miniView = (
         face: disc.face,
         discStyle: disc.discStyle,
         icon: iconOf(playback),
-        iconColour: disc.albumId === FAVOURITES_ALBUM_ID ? FAVOURITES_GLOW : disc.accent,
+        iconColour: disc.accent,
     };
 };
