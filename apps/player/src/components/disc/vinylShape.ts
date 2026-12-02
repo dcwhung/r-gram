@@ -22,6 +22,9 @@ export const VINYL_SHAPE = {
         opacity: 0.14,
         thinFrom: 2,
         thinBoost: 1.6,
+        /** 模糊（設計稿 fSheen：stdDeviation 16；濾鏡範圍向外多 30 %） */
+        blur: 16,
+        filterMargin: 30,
     },
     /** 圖案黑膠：封面上嘅坑紋同反光淡啲，封面先睇得清 */
     picture: { grooves: 0.55, sheen: 0.8 },
@@ -37,8 +40,6 @@ export const VINYL_SHAPE = {
     favouritesLabel: '#b3192f',
 } as const;
 
-/** 設計稿 n()：透明度用兩位小數（先乘 100 再取一位） */
-const PERCENT = 100;
-const ONE_DECIMAL = 10;
-export const opacityOf = (value: number): number =>
-    Math.round(value * PERCENT * ONE_DECIMAL) / ONE_DECIMAL / PERCENT;
+/** 設計稿 n(v × 100) / 100：透明度到千分位（一次除，唔會出 0.22399999999999998） */
+const THOUSANDTHS = 1000;
+export const opacityOf = (value: number): number => Math.round(value * THOUSANDTHS) / THOUSANDTHS;

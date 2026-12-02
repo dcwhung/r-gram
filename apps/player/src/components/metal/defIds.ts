@@ -11,7 +11,6 @@ export const DEF = {
     shadow: 'rg-shadow',
     shadowLarge: 'rg-shadow-large',
     glow: 'rg-glow',
-    sheenBlur: 'rg-sheen-blur',
     lathe: 'rg-lathe',
 } as const;
 

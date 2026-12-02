@@ -5,7 +5,9 @@ import { DISC_ART_RADIUS as ART } from './discArt';
 import type { DiscArtProps } from './discArtTypes';
 import { DiscCover } from './DiscCover';
 import { ringPath } from './ringPath';
-import { Grooves, HoleEdge, VinylSheen } from './VinylParts';
+import { DISC_STYLE } from './discStyle';
+import { VinylLayer } from './VinylLayer';
+import { HoleEdge } from './VinylParts';
 import { VINYL_SHAPE } from './vinylShape';
 
 /**
@@ -37,7 +39,7 @@ const Label = ({ layout, cover, favourites }: DiscArtProps) => {
 export const VinylLabelArt = (props: DiscArtProps) => {
     const style = props.layout.discStyles.vinylLabel;
     const clipId = useSvgId('disc-clip');
-    const { edgeColour, outline: labelLine } = VINYL_SHAPE.label;
+    const { outline: labelLine } = VINYL_SHAPE.label;
     const labelR = ART * style.label;
     return (
         <>
@@ -46,13 +48,6 @@ export const VinylLabelArt = (props: DiscArtProps) => {
             </clipPath>
             <g clipPath={`url(#${clipId})`}>
                 <circle data-part="vinyl-base" r={ART} fill={ref(DEF.vinyl)} />
-                <Grooves r={ART} range={style.grooves} />
-                <circle
-                    r={px((ART * (style.edge + 1)) / 2)}
-                    fill="none"
-                    stroke={edgeColour}
-                    strokeWidth={px(ART * (1 - style.edge))}
-                />
                 <Label {...props} />
                 <circle
                     r={px(labelR - labelLine.inset)}
@@ -61,7 +56,8 @@ export const VinylLabelArt = (props: DiscArtProps) => {
                     strokeOpacity={labelLine.opacity}
                     strokeWidth={labelLine.width}
                 />
-                <VinylSheen r={ART} from={style.grooves[0]} />
+                {/* 坑紋、碟邊、反光：一張共用嘅圖，喺圓標上面、唔跟圓標轉（S-305） */}
+                <VinylLayer styles={props.layout.discStyles} style={DISC_STYLE.VINYL_LABEL} />
             </g>
             <circle
                 r={ART}

@@ -5,8 +5,12 @@ import { DISC_STYLE } from './discStyle';
 import { VINYL_LAYER, vinylLayerMarkup } from './vinylLayer';
 
 const { discStyles } = PHONE_LAYOUT;
-const parse = (markup: string) =>
-    new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+/** 放入呢份 document（jest-dom 嘅 matcher 只認同一個 window 嘅元素） */
+const parse = (markup: string) => {
+    const host = document.createElement('div');
+    host.innerHTML = markup;
+    return host.firstElementChild as Element;
+};
 const layerOf = (style: typeof DISC_STYLE.VINYL_LABEL | typeof DISC_STYLE.PICTURE_DISC) =>
     parse(vinylLayerMarkup(discStyles, style));
 

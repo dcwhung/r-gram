@@ -148,9 +148,11 @@ describe('DiscStack', () => {
     it('should give the current disc its cover over its thumbnail, and the others thumbnails only', () => {
         const container = renderStack();
         const hrefs = (albumId: string) =>
-            [...container.querySelectorAll(`[data-album="${albumId}"] image`)].map((image) =>
-                image.getAttribute('href'),
-            );
+            [
+                ...container.querySelectorAll(
+                    `[data-album="${albumId}"] [data-part="cover"] image`,
+                ),
+            ].map((image) => image.getAttribute('href'));
         expect(hrefs('f')).toEqual([
             'https://img.example/f-thumb.webp',
             'https://img.example/f.webp',
