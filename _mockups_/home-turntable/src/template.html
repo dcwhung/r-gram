@@ -7,6 +7,11 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 22 版 補二（2026-12-02，用戶已定）：用戶喺 iPhone 試完之後決定——
+      ① 字母盤開住時成個圓都係擰碟範圍（dialHit：旋鈕、刻度同字母圈之間嘅空位、字母圈，去到 DIAL.outer）：圓入面任何位置拖 = 擰碟
+         （手指圍住旋鈕中心嘅角度，連續，鬆手吸附，字母盤留住）；淨係㩒一下：旋鈕本身照舊開／收，圓入面其他位置冇反應；圓以外照舊只係收；Esc 取消。
+         刻度線同旋鈕光圈唔再接收㩒。
+      ② 揀碟時碟疊每隻碟都同而家隻碟一樣大（ORBIT.scale 0.72 → 1），淨係沿弧線滑；快擰唔會見到碟縮細。ORBIT.step 30 → 56（全大嘅鄰碟中心要離而家隻碟 ≥ 700 + 233，而家隻碟嘅圓標先唔會俾遮住；結果係左邊同右下各露一隻鄰碟）；ORBIT.r、a0、veil、spread 不變。
     第 22 版 補一（2026-12-02，已確認（用戶 2026-12-02））：用戶對第 22 版嘅答覆；第 22 版同補一全部已確認（用戶 2026-12-02）。
       第 22 版、補一：用戶 2026-12-02 確認——
         • 取消最後一首時人喺 ♥ 碟：♥ 碟留住、顯示「尚未收藏歌曲」，轉走先收埋（第 22 版 ③ 嘅建議）。
@@ -237,6 +242,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 22 版 補二（2026-12-02，用戶已定）：</b>① 字母盤開住時，成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈）都可以拖嚟擰碟；㩒圓入面一下冇反應，只有㩒旋鈕本身先開／收；圓以外照舊收。② 揀碟時旁邊啲碟同而家隻碟一樣大，淨係沿弧線滑。</p>
     <p class="lede"><b>第 22 版 補一（2026-12-02，已確認（用戶 2026-12-02））：</b>用戶已確認：取消最後一首時人喺 ♥ 碟，♥ 碟留到轉走為止；返去大唱片機時細掣唔閃走。<b>已確認（用戶 2026-12-02）：</b>① 去細唱片機改做返去嘅倒轉：大唱片機縮去右上角，手上隻碟滑入正中（互動格試：播緊歌、開字母盤、轉去另一隻碟）。② 細唱片機「已播完」前面加 ■。③ 冇收藏時真碟鋪滿成條刻度弧，收藏第一首就重新分佈、最尾加 ♥（頁頂「收藏」切換，互動格見到刻度轉位）。</p>
     <p class="lede"><b>第 22 版（2026-12-02，已確認（用戶 2026-12-02））：</b>① 右上角細唱片機嘅「播放中」／「已暫停」前面加細 icon（▶ ／ ❚❚，同左上音量條同色）。② 字母盤開住時，喺字母盤圈上面拖都可以擰（同拖旋鈕一樣）；㩒圈一下冇反應。③ 未有收藏就冇 ♥ 碟：刻度去到最後一隻真碟，♥ 同 ♥ 掣收埋；頁頂「收藏」可以切換（見「冇收藏就冇 ♥ 碟」）。④ 㩒細唱片機返去大唱片機有過場：細唱片機放大返正中，手上隻碟滑走（喺互動格試：播緊歌、擰去另一隻碟、㩒右上角細唱片機）。</p>
     <p class="lede"><b>第 21 版 補二（2026-12-02，用戶已確認，連補一）：</b>圖案黑膠加一圈深色碟邊，淺色封面（例如 ¿Frank?）喺白色底都見到碟嘅輪廓。Favourites 碟維持紅色圓標黑膠 + logo；字母盤開住時㩒字母盤以外只係收字母盤。</p>
@@ -645,7 +651,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const PLATTER = { r: 716 }; // 淺色車床鋁面；碟放上去只見到外面一圈
     const ARM = { x: 900, y: 330, len: 640, base: 92, park: 176, play: 99, bend: -1 };
     // 轉碟時其他碟沿弧線排（弧線沿用 v16）；而家隻碟留喺轉盤上面，因為唱片夾固定喺轉盤正中
-    const ORBIT = { r: 1000, a0: -48, step: 30, scale: 0.72, veil: 0.42, spread: 0.9 };
+    // 第 22 版補二（用戶 2026-12-02）：揀碟時碟疊入面每隻碟都同而家隻碟一樣大（scale 0.72 → 1），淨係沿弧線滑，快擰都唔會見到碟縮細；step 30 → 56：全大嘅鄰碟中心要離而家隻碟 ≥ 碟半徑 + 圓標半徑（700 + 233），圓標同唱片壓碟先唔會俾鄰碟遮住
+    const ORBIT = { r: 1000, a0: -48, step: 56, scale: 1, veil: 0.42, spread: 0.9 };
     // 左下角控件：大旋鈕（轉碟）喺畫面左邊同轉盤邊嘅正中間；三粒細掣喺佢上面垂直一排
     const COLUMN_X = 112;
     const KNOB_Y = 1784;
@@ -1560,8 +1567,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const { x, y, r } = KNOB;
         const { accent, glow } = ALBUMS[st.album];
         const top = r - 11;
-        let out = knobScale(st);
-        out += `<circle data-anim="knobglow" cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="${glow}" stroke-width="5" filter="url(#fGlow)" style="opacity: ${n(clamp01(st.wheel * 1.5))}"/>`;
+        let out = `<g pointer-events="none">${knobScale(st)}</g>`; // 補二：刻度線唔接收㩒，交畀下面嘅擰碟範圍
+        out += `<circle data-anim="knobglow" cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="${glow}" stroke-width="5" filter="url(#fGlow)" style="opacity: ${n(clamp01(st.wheel * 1.5))}" pointer-events="none"/>`;
         let body = shadow(x, y, r, { dx: 7, dy: 13, opacity: 0.36 });
         body += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gCyl)" stroke="#5f5f5f" stroke-width="1.2"/>`;
         body += `<circle cx="${x}" cy="${y}" r="${r - 5}" fill="none" stroke="#6b6b6b" stroke-opacity=".7" stroke-width="9" stroke-dasharray="3 4.2"/>`; // 滾花
@@ -1638,11 +1645,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
 
     /*
-     * 第 22 版（用戶 2026-12-02）：字母盤開住時，成個字母盤圈都係旋鈕嘅一部分——喺圈上面拖 = 擰旋鈕（手指圍住旋鈕中心嘅角度，同拖旋鈕一樣）；
-     * 淨係㩒一下（冇拖）冇反應：唔收字母盤、唔跳碟。只有字母盤開到盡先收手勢（開緊／收緊時穿透落下面）。♥ 畫喺圈上面，照㩒得
+     * 第 22 版（用戶 2026-12-02）：字母盤開住時，字母盤都係旋鈕嘅一部分。
+     * 第 22 版補二（用戶 2026-12-02，iPhone 試過）：成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈，去到字母圈外邊 DIAL.outer）都係擰碟範圍：
+     * 喺圓入面任何位置拖 = 擰旋鈕（手指圍住旋鈕中心嘅角度，連續，鬆手吸附，字母盤留住）；淨係㩒一下：旋鈕本身照舊開／收，圓入面其他位置冇反應。
+     * 旋鈕畫喺呢個圓上面（㩒旋鈕先係旋鈕）；♥ 都喺上面，照㩒得。只有字母盤開到盡先收手勢（開緊／收緊時穿透落下面）
      */
     const dialHit = (st) =>
-        `<path data-anim="dialhit" data-dial="ring" fill-rule="evenodd" d="${ringPath(DIAL.outer, DIAL.inner)}" transform="translate(${KNOB.x} ${KNOB.y})" fill="transparent" style="opacity: 1"${st.wheel === 1 ? '' : ' pointer-events="none"'}/>`;
+        `<circle data-anim="dialhit" data-dial="circle" cx="${KNOB.x}" cy="${KNOB.y}" r="${DIAL.outer}" fill="transparent" style="opacity: 1"${st.wheel === 1 ? '' : ' pointer-events="none"'}/>`;
 
     /* ---------- 歌書（㩒 i）：曲詞編監 + 沿碟弧線嘅同步歌詞。歌詞係佔位，唔係真歌詞 ---------- */
     const LYRICS = ['歌詞第一行（佔位）', '歌詞第二行（佔位）', '歌詞第三行（佔位）', '正在播放的一行', '歌詞第五行（佔位）', '歌詞第六行（佔位）', '歌詞第七行（佔位）'];
@@ -2643,7 +2652,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 補一（用戶 2026-12-02）：鬆手之後字母盤留住；收字母盤 = 再輕㩒旋鈕、㩒字母盤以外嘅地方、或者 Esc（輕㩒打開之後都一樣）。
      */
     /** 字母盤開住時，呢啲係「字母盤嘅一部分」：㩒佢哋唔會收字母盤 */
-    const DIAL_PARTS = '[data-act="wheel"], [data-dial="ring"], [data-act="turn"], [data-act="favourites"], [data-scroll]';
+    const DIAL_PARTS = '[data-act="wheel"], [data-dial="circle"], [data-act="turn"], [data-act="favourites"], [data-scroll]';
     const KNOB_DEAD_ZONE = 18; // 手指喺旋鈕中心附近：角度唔準，唔計
     const knobDrag = { id: null, x: 0, y: 0, lastDeg: null, turned: 0, from: 0, held: false, moved: false, timer: 0, swallowClick: false };
     // 補一：旋鈕手勢完咗之後瀏覽器仲會送一個 click（目標可能唔係旋鈕）：唔好當「㩒字母盤以外」收字母盤
@@ -2665,7 +2674,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const openDial = () => { if (live.wheel === 0) ACTIONS.wheel(); };
     liveSvg.addEventListener('pointerdown', (event) => {
         const onKnob = Boolean(event.target.closest('[data-act="wheel"]'));
-        const onRing = Boolean(event.target.closest('[data-dial="ring"]')) && live.wheel === 1; // 第 22 版：字母盤圈都擰得
+        const onRing = Boolean(event.target.closest('[data-dial="circle"]')) && live.wheel === 1; // 第 22 版補二：成個圓都擰得（旋鈕本身除外）
         if ((!onKnob && !onRing) || live.list || live.mv || knobDrag.id !== null) return;
         event.preventDefault();
         liveSvg.setPointerCapture(event.pointerId); // 手指離開旋鈕都照轉
