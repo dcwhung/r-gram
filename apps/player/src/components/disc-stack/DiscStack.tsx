@@ -75,7 +75,7 @@ const StackDisc = ({ layout, entry, offset, open, spinning }: StackDiscProps) =>
 
 /**
  * 轉盤上面嘅碟（設計稿 discs()、discPose()）：揀中嗰隻留喺轉盤；轉碟時其他碟沿弧線滑入，疊喺上面，
- * 右邊嗰張永遠最頂。第 20 版頭尾相接（stackOrder）：♥ 之後係第一隻碟，按離揀中嗰隻幾遠由底畫到頂。
+ * 右邊嗰張永遠最頂。第 21 版（D131）唔再頭尾相接（stackOrder）：按刻度次序由底畫到頂，♥ 後面、第一隻碟前面冇碟。
  * 每隻碟以專輯 id 做 key：轉碟時同一隻碟由弧線滑去轉盤（唔會重新 mount），唔喺範圍入面嘅碟唔畫；
  * 換碟時新嚟嘅封面由 0° 開始（B-033）。
  */

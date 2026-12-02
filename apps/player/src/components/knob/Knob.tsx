@@ -4,6 +4,7 @@ import type { StageLayout } from '../../stage/layouts';
 import { DEF, ref } from '../metal/defIds';
 import { Metal, Shadow } from '../metal/Metal';
 import { px } from '../svgNumber';
+import { DIAL_PART_PROPS } from './dialParts';
 import { KNOB_SHAPE } from './knobShape';
 import { KnobScale } from './KnobScale';
 import { type KnobTurnOptions, useKnobTurn } from './useKnobTurn';
@@ -53,18 +54,21 @@ const KnobBody = ({ knob }: Pick<StageLayout, 'knob'>) => (
     </>
 );
 
-/** 指針（專輯色）：轉去而家嗰格嘅角度（CSS 過場）；`jump` = 跨過 ♥ 同第一隻碟之間，即刻跳過去 */
+/**
+ * 指針（專輯色）：轉去而家嗰格嘅角度（CSS 過場：鬆手吸附、Esc 滑返開始嗰隻碟）；
+ * `live` = 擰緊，指針即時跟手指（冇過場，D131）
+ */
 const KnobPointer = ({
     knob,
     angle,
     accent,
-    jump,
-}: Pick<StageLayout, 'knob'> & { angle: number; accent: string; jump: boolean }) => {
+    live,
+}: Pick<StageLayout, 'knob'> & { angle: number; accent: string; live: boolean }) => {
     const top = knob.r - face.inset;
     return (
         <g
             data-part="knob-pointer"
-            className={jump ? 'knob-move knob-move--jump' : 'knob-move'}
+            className={live ? 'knob-move knob-move--live' : 'knob-move'}
             style={{ transform: `translate(${knob.x}px, ${knob.y}px) rotate(${px(angle)}deg)` }}
         >
             <path
@@ -99,12 +103,12 @@ const KnobGlow = ({
 
 /**
  * 大旋鈕（設計稿 knob()）：滾花邊 + 車床面；指針（專輯色）指住而家嗰隻碟；轉碟中外圈著燈。
- * 拖住打圈揀碟、鍵盤方向鍵揀碟（useKnobTurn）；`role="slider"`（Technical Spec 實現注意事項 14）。
- * 第 20 版頭尾相接：擰過 ♥ 就返第一隻碟，指針由刻度尾即刻跳返刻度頭（knobTurn、knob-move--jump）。
+ * 輕㩒開收字母盤、拖住打圈揀碟（指針連續跟手指，到第一隻碟同 ♥ 就停）、鍵盤揀碟（useKnobTurn；D131、D132）；
+ * `role="slider"`（Technical Spec 實現注意事項 14）。屬於字母盤（DIAL_PART：㩒佢唔算㩒外面）。
  */
 export const Knob = (props: KnobProps) => {
     const { layout, positions, current, open, accent, glow, valueText, covered = false } = props;
-    const { hitRef, jump, handlers } = useKnobTurn(props);
+    const { hitRef, liveDeg, handlers } = useKnobTurn(props);
     const { knob } = layout;
     return (
         <>
@@ -120,6 +124,7 @@ export const Knob = (props: KnobProps) => {
                 aria-valuemax={positions - 1}
                 aria-valuenow={current}
                 aria-valuetext={valueText}
+                {...DIAL_PART_PROPS}
                 {...handlers}
             >
                 <circle
@@ -133,9 +138,9 @@ export const Knob = (props: KnobProps) => {
                 <KnobBody knob={knob} />
                 <KnobPointer
                     knob={knob}
-                    angle={scaleAngle(layout, current, positions)}
+                    angle={liveDeg ?? scaleAngle(layout, current, positions)}
                     accent={accent}
-                    jump={jump}
+                    live={liveDeg !== null}
                 />
             </g>
         </>

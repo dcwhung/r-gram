@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { px } from '../svgNumber';
 import { heartHitPoint, heartPoint } from '../../stage/geometry';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
+import { DIAL_PART } from './dialParts';
 import { FavHeart } from './FavHeart';
 
 const renderHeart = (props: { open?: boolean; lit?: boolean } = {}) => {
@@ -24,6 +25,11 @@ const translateOf = (element: Element | null) =>
 
 /* 設計稿 favHeart()：刻度最尾嘅 ♥；平時喺刻度線外面，轉碟時沿同一個角度滑出去字母盤；身處 Favourites 碟時轉紅 */
 describe('FavHeart', () => {
+    // CR-012 D132：♥ 屬於字母盤：字母盤開住時㩒佢唔算「㩒外面」
+    it('should mark itself as a part of the dial', () => {
+        expect(renderHeart().button).toHaveAttribute(DIAL_PART);
+    });
+
     it('should be a button that goes to the Favourites disc', () => {
         const { button, onPress } = renderHeart();
         expect(button).toHaveAttribute('aria-label', '前往「我的收藏」');
