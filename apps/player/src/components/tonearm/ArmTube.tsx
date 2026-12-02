@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { StageLayout } from '../../stage/layouts';
 import { DEF, ref } from '../metal/defIds';
 import { px } from '../svgNumber';
-import { ARM_SHAPE } from './armShape';
+import { ARM_SHAPE, armCurve, headAngleDeg } from './armShape';
 
 /** 配重同佢連去軸心嗰一截 */
 const Counterweight = ({ base, tube }: { base: number; tube: number }) => {
@@ -81,12 +81,10 @@ interface ArmTubeProps extends Pick<StageLayout['arm'], 'length' | 'base' | 'ben
 
 /** 配重 + 臂管（直身，近針頭先順滑彎入）+ 針頭殼位置。以軸心為原點，向右伸出 */
 export const ArmTube = ({ length, base, bend, lifted, children }: ArmTubeProps) => {
-    const { tube, path, collar, head } = ARM_SHAPE;
+    const { tube, collar } = ARM_SHAPE;
     const width = Math.max(tube.minWidth, base * tube.width);
-    const headX = length - head.inset;
-    const headY = bend * head.drop;
-    const control = `${px(headX - path.curveLead)} 0`;
-    const d = `M0 0H${px(length * path.straight)}Q${control} ${px(headX)} ${px(headY)}`;
+    const { straightTo, control, end } = armCurve({ length, bend });
+    const d = `M0 0H${px(straightTo)}Q${px(control.x)} ${px(control.y)} ${px(end.x)} ${px(end.y)}`;
     return (
         <>
             <Counterweight base={base} tube={width} />
@@ -99,7 +97,10 @@ export const ArmTube = ({ length, base, bend, lifted, children }: ArmTubeProps) 
                 rx={collar.corner}
                 fill="#4d4d4d"
             />
-            <g transform={`translate(${px(headX)} ${px(headY)}) rotate(${bend * head.turnDeg})`}>
+            {/* D126：針頭殼跟彎管尾嘅切線 */}
+            <g
+                transform={`translate(${px(end.x)} ${px(end.y)}) rotate(${px(headAngleDeg({ length, bend }))})`}
+            >
                 {children}
             </g>
         </>

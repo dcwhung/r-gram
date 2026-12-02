@@ -1,3 +1,5 @@
+import type { Point, StageLayout } from '../../stage/layouts';
+
 /*
  * 唱臂嘅形狀（設計稿 tonearm()）。軸心、臂長、底座半徑、角度同彎向喺幾何表 `arm`；呢度係零件本身嘅比例同細部尺寸。
  * 「× base」= 以底座半徑做 1，「× tube」= 以臂管粗做 1，「× length」= 以臂長做 1；其餘係設計單位或者度。
@@ -28,8 +30,10 @@ export const ARM_SHAPE = {
     path: { straight: 0.76, curveLead: 20 },
     /** 臂管上面嘅套環：位置（× length）、闊；頂邊同高（× tube）；圓角 */
     collar: { at: 0.42, width: 14, y: -0.62, height: 1.24, corner: 3 },
-    /** 針頭殼喺臂尾嘅位置：離臂尾幾遠；彎入幾多、轉幾多度（後兩個乘 arm.bend） */
-    head: { inset: 58, drop: 30, turnDeg: 24 },
+    /**
+     * 針頭殼喺臂尾嘅位置：離臂尾幾遠；彎入幾多（乘 arm.bend）。角度唔寫死：跟彎管尾嘅切線（headAngleDeg；T-119）
+     */
+    head: { inset: 58, drop: 30 },
     /** 以下四項喺針頭殼自己嘅座標入面。連去針頭嗰條線：兩個 y 乘 −arm.bend（喺彎向嘅另一邊） */
     wire: { x1: 22, y1: 15, x2: 44, y2: 42, width: 5 },
     shell: { x: -6, y: -19, width: 66, height: 38, corner: 6 },
@@ -39,3 +43,27 @@ export const ARM_SHAPE = {
     /** 配重同針頭殼外框嘅線粗 */
     outline: 1.5,
 } as const;
+
+type ArmLength = Pick<StageLayout['arm'], 'length' | 'bend'>;
+
+/**
+ * 臂管嘅路徑（設計稿第 21 版 ARM_CURVE）：由軸心直身去到 `straightTo`，再一條二次曲線經 `control` 彎去針頭殼 `end`
+ *（以軸心為原點，向右伸出）
+ */
+export const armCurve = ({ length, bend }: ArmLength) => {
+    const { path, head } = ARM_SHAPE;
+    const end: Point = { x: length - head.inset, y: bend * head.drop };
+    return {
+        straightTo: length * path.straight,
+        control: { x: end.x - path.curveLead, y: 0 },
+        end,
+    };
+};
+
+const RAD_TO_DEG = 180 / Math.PI;
+
+/** 針頭殼角度（度；D126、設計稿 armHeadDeg()）：二次曲線喺終點嘅切線 = 控制點指向終點，針頭同彎管成一直線 */
+export const headAngleDeg = (arm: ArmLength): number => {
+    const { control, end } = armCurve(arm);
+    return Math.atan2(end.y - control.y, end.x - control.x) * RAD_TO_DEG;
+};

@@ -1251,7 +1251,7 @@ exports[`part markup for the phone layout > should draw the tonearm parked exact
         y="-11.4"
       />
       <g
-        transform="translate(582 -30) rotate(-24)"
+        transform="translate(582 -30) rotate(-56.3)"
       >
         <path
           d="M22 15L44 42"
@@ -1458,7 +1458,7 @@ exports[`part markup for the phone layout > should draw the tonearm paused with 
         y="-11.4"
       />
       <g
-        transform="translate(582 -30) rotate(-24)"
+        transform="translate(582 -30) rotate(-56.3)"
       >
         <path
           d="M22 15L44 42"
@@ -1665,7 +1665,7 @@ exports[`part markup for the phone layout > should draw the tonearm playing exac
         y="-11.4"
       />
       <g
-        transform="translate(582 -30) rotate(-24)"
+        transform="translate(582 -30) rotate(-56.3)"
       >
         <path
           d="M22 15L44 42"
