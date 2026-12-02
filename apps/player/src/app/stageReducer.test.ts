@@ -34,6 +34,17 @@ describe('stageReducer', () => {
             expect(state.selectedTrackId).toBe('komorebi-07');
         });
 
+        // B-034（T-062）：重開 app 停喺 Favourites 碟，♥ 要返得去一隻真專輯
+        it('should remember the disc ♥ returns to when resuming on the Favourites disc', () => {
+            const state = stageReducer(INITIAL_STAGE, {
+                type: 'preloadDone',
+                albumId: 'favourites',
+                previousAlbumId: 'komorebi',
+            });
+            expect(state.previousAlbumId).toBe('komorebi');
+            expect(stageReducer(state, { type: 'toggleFavourites' }).viewAlbumId).toBe('komorebi');
+        });
+
         it.each<StageAction>([
             { type: 'openDiscChange' },
             { type: 'openList' },
