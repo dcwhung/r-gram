@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { MiniView } from '../../app/miniView';
+import { MINI_ICON, type MiniView } from '../../app/miniView';
 import { miniLabelX } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth } from '../../utils/textMeasure';
@@ -20,6 +20,8 @@ const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
     thumbUrl: 'https://api.example/img/komorebi-thumb.webp',
     face: 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
+    icon: MINI_ICON.PLAYING,
+    iconColour: '#2f8f57',
     ...overrides,
 });
 
@@ -211,4 +213,71 @@ describe('MiniTurntable', () => {
             expect(part('disc-art')).toHaveAttribute('data-style', discStyle);
         },
     );
+
+    /*
+     * T-124（D139；設計稿第 22 版補一 miniStateIcon()）：「播放中」／「已暫停」／「已播完」前面嘅 icon，
+     * 右邊 = 字嘅左邊再隔 gap（10）；中心比字嘅 baseline 高 label × rise（24 × 0.36）；大細 18
+     */
+    describe('state icon', () => {
+        const { miniTurntable: shape } = PHONE_LAYOUT;
+        const labelFont = { family: 'cjk', size: 24, weight: 400, spacing: 4 } as const;
+        const iconRight = (label: string) =>
+            miniLabelX(PHONE_LAYOUT) - estimateTextWidth(label, labelFont) - shape.icon.gap;
+        const centreY = shape.y + shape.label.dy - shape.label.size * shape.icon.rise;
+        const icon = (part: (name: string) => SVGElement | null) => part('mini-icon');
+
+        it('should draw a play triangle before 播放中 in the icon colour', () => {
+            const { part } = renderMini();
+            const node = icon(part);
+            expect(node).toHaveAttribute('data-icon', MINI_ICON.PLAYING);
+            expect(node).toHaveAttribute('fill', '#2f8f57');
+            // 播放中 = 3 × (24 + 4) = 84 → 右邊 782 − 84 − 10 = 688；中心 260 − 8.64 = 251.36
+            expect(iconRight('播放中')).toBe(688);
+            expect(node?.querySelector('path')).toHaveAttribute(
+                'd',
+                'M672.5 242.4L688 251.4L672.5 260.4z',
+            );
+            expect(centreY).toBeCloseTo(251.36);
+        });
+
+        it('should draw two pause bars before 已暫停', () => {
+            const { part } = renderMini(
+                mini({ paused: true, icon: MINI_ICON.PAUSED, armPose: 'lifted' }),
+            );
+            const bars = icon(part)?.querySelectorAll('rect');
+            expect(icon(part)).toHaveAttribute('data-icon', MINI_ICON.PAUSED);
+            expect(bars).toHaveLength(2);
+            // 右邊嗰條：x = 688 − 18 × 0.3；左邊嗰條再向左 18 × (0.3 + 0.22)
+            expect(bars?.[0]).toHaveAttribute('x', '682.6');
+            expect(bars?.[1]).toHaveAttribute('x', '673.2');
+            expect(bars?.[0]).toHaveAttribute('height', '18');
+            expect(bars?.[0]).toHaveAttribute('rx', '1.5');
+        });
+
+        it('should draw a stop square before 已播完', () => {
+            const { part } = renderMini(
+                mini({ paused: true, ended: true, icon: MINI_ICON.ENDED, armPose: 'parked' }),
+            );
+            const square = icon(part)?.querySelector('rect');
+            expect(icon(part)).toHaveAttribute('data-icon', MINI_ICON.ENDED);
+            expect(square).toHaveAttribute('x', '672.5');
+            expect(square).toHaveAttribute('width', '15.5');
+            expect(square).toHaveAttribute('height', '15.5');
+        });
+
+        // U-28 🅰️：「未能播放」冇 icon
+        it('should draw no icon when the loaded song failed', () => {
+            const { part } = renderMini(mini({ paused: true, failed: true, icon: null }));
+            expect(icon(part)).toBeNull();
+        });
+
+        // A3：icon 唔讀；掣嘅名不變
+        it('should hide the icon from screen readers and keep the button name', () => {
+            const { part } = renderMini();
+            expect(icon(part)).toHaveAttribute('aria-hidden', 'true');
+            expect(
+                screen.getByRole('button', { name: '返回播放中的唱片：我永遠記得' }),
+            ).toBeInTheDocument();
+        });
+    });
 });
