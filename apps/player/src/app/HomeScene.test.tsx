@@ -568,3 +568,63 @@ describe('HomeScene with the MV TV', () => {
         expect(screen.queryByRole('group', { name: 'MV 電視' })).toBeNull();
     });
 });
+
+/*
+ * T-118（用戶 2026-12-02：「㩒實向右下轉會出現一刻中心軸 overlap 下一隻碟」）：碟滑緊嘅時候，所有碟都喺
+ * 轉盤同唱片夾上面。唱片夾喺轉盤層（全部碟下面）畫一份淨係睇嘅；真嗰個（㩒得、有 focus）留喺原位但透明，
+ * 唔會重新 mount，focus 唔會冇咗。碟停定就返原狀（唱片夾喺而家隻碟上面）
+ */
+describe('HomeScene clamp while the discs slide', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const turning = (albumId: string) => viewOf(albumId, null, { scene: 'discChange' });
+    const under = (container: HTMLElement) =>
+        container.querySelector('[data-part="spindle-under"]');
+    const realClamp = (container: HTMLElement) => container.querySelector('.spindle');
+    const precedes = (first: Element | null, second: Element | null) =>
+        Boolean(
+            first &&
+            second &&
+            first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+
+    it('should draw the clamp under every disc while they slide, then put it back on the disc', () => {
+        const { container, rerender } = render(scene(turning('apollo-18')));
+        expect(under(container)).toBeNull();
+        rerender(scene(turning('room')));
+        const copy = under(container);
+        const discs = [...container.querySelectorAll('[data-part="stack-disc"]')];
+        expect(copy).toHaveAttribute('aria-hidden', 'true');
+        expect(copy).toHaveAttribute('pointer-events', 'none');
+        expect(precedes(container.querySelector('[data-part="platter-fade"]'), copy)).toBe(true);
+        discs.forEach((disc) => expect(precedes(copy, disc)).toBe(true));
+        expect(realClamp(container)).toHaveAttribute('data-concealed', 'true');
+        act(() => vi.advanceTimersByTime(MOTION.scene.discChangeMs));
+        expect(under(container)).toBeNull();
+        expect(realClamp(container)).not.toHaveAttribute('data-concealed');
+        const current = container.querySelector('[data-part="stack-disc"][data-current="true"]');
+        expect(current?.nextElementSibling).toBe(realClamp(container));
+    });
+
+    it('should keep the same clamp element (and its focus) until the discs have landed', () => {
+        const { container, rerender } = render(scene(viewOf('apollo-18')));
+        rerender(scene(viewOf('room')));
+        const clamp = realClamp(container) as SVGGElement;
+        act(() => clamp.focus());
+        act(() => vi.advanceTimersByTime(MOTION.scene.discChangeMs));
+        expect(realClamp(container)).toBe(clamp);
+        expect(document.activeElement).toBe(clamp);
+    });
+
+    it('should leave the clamp on the disc when motion is reduced', () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        const { container, rerender } = render(scene(turning('apollo-18')));
+        rerender(scene(turning('room')));
+        expect(under(container)).toBeNull();
+        expect(realClamp(container)).not.toHaveAttribute('data-concealed');
+    });
+});
