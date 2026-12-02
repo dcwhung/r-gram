@@ -7,6 +7,16 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 22 版 補一（2026-12-02）：用戶對第 22 版嘅答覆。
+      第 22 版、補一：用戶 2026-12-02 確認——
+        • 取消最後一首時人喺 ♥ 碟：♥ 碟留住、顯示「尚未收藏歌曲」，轉走先收埋（第 22 版 ③ 嘅建議）。
+        • 返去大唱片機時三粒細掣唔閃走（本身已經喺度），淨係唱臂同左上歌名淡入。
+      以下等確認——
+        ① 去細唱片機改做返去嘅倒轉（startGoingMini、machineGhost、MOTION.miniReturnMs）：大唱片機（轉盤 + 播緊嗰隻碟）縮去右上角，
+           手上隻碟由碟疊滑入正中；唱臂同左上歌名喺字母盤打開時已經淡走。返去照舊係佢嘅倒轉。減少動態效果即時。
+        ② 細唱片機「已播完」前面加 ■（同 ▶ ❚❚ 同色）。
+        ③ 冇收藏時真碟鋪滿成條刻度弧（stAngle：起點同終點同有 ♥ 一樣，格距唔同）；收藏第一首就重新分佈、最尾加 ♥
+           （刻度線、字母、指針用 MOTION.scaleRespreadMs 轉去新位；減少動態效果即時）。取代第 22 版 ③「格距不變、少一格」。
     第 22 版（2026-12-02，等用戶確認）：用戶 2026-12-02 四點要求（第 21 版補二嘅決定全部保留）——
       ① 細唱片機「播放中」／「已暫停」前面加細 icon（MINI_ICON），同左上音量條同一隻色（播緊嗰隻碟嘅專輯色）：播放中 = ▶，已暫停 = ❚❚。
       ② 字母盤開住時，成個字母盤圈都擰得（dialHit）：喺圈上面拖 = 擰旋鈕（手指圍住旋鈕中心嘅角度）；㩒一下冇反應（唔收、唔跳）。
@@ -121,6 +131,14 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
+/* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
+svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+    svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
+}
+@keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
+/* 第 22 版補一：刻度線重新分佈（有收藏 ↔ 冇收藏） */
+svg.live [data-anim^="tick-"] { transition: transform var(--motion-scale-respread) cubic-bezier(.4, 0, .2, 1), opacity var(--motion-scale-respread) ease; }
 svg.live [data-anim="machine"] { transition: transform var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1); }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .held-away { animation: heldAway var(--motion-mini-return) cubic-bezier(.4, 0, .7, 1) both; }
@@ -220,6 +238,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 22 版 補一（2026-12-02）：</b>用戶已確認：取消最後一首時人喺 ♥ 碟，♥ 碟留到轉走為止；返去大唱片機時細掣唔閃走。<b>等你確認：</b>① 去細唱片機改做返去嘅倒轉：大唱片機縮去右上角，手上隻碟滑入正中（互動格試：播緊歌、開字母盤、轉去另一隻碟）。② 細唱片機「已播完」前面加 ■。③ 冇收藏時真碟鋪滿成條刻度弧，收藏第一首就重新分佈、最尾加 ♥（頁頂「收藏」切換，互動格見到刻度轉位）。</p>
     <p class="lede"><b>第 22 版（2026-12-02，等你確認）：</b>① 右上角細唱片機嘅「播放中」／「已暫停」前面加細 icon（▶ ／ ❚❚，同左上音量條同色）。② 字母盤開住時，喺字母盤圈上面拖都可以擰（同拖旋鈕一樣）；㩒圈一下冇反應。③ 未有收藏就冇 ♥ 碟：刻度去到最後一隻真碟，♥ 同 ♥ 掣收埋；頁頂「收藏」可以切換（見「冇收藏就冇 ♥ 碟」）。④ 㩒細唱片機返去大唱片機有過場：細唱片機放大返正中，手上隻碟滑走（喺互動格試：播緊歌、擰去另一隻碟、㩒右上角細唱片機）。</p>
     <p class="lede"><b>第 21 版 補二（2026-12-02，用戶已確認，連補一）：</b>圖案黑膠加一圈深色碟邊，淺色封面（例如 ¿Frank?）喺白色底都見到碟嘅輪廓。Favourites 碟維持紅色圓標黑膠 + logo；字母盤開住時㩒字母盤以外只係收字母盤。</p>
     <p class="lede"><b>第 21 版 補一（2026-12-02，用戶已確認）：</b>① 碟款按類別：錄音室專輯用「黑膠 + 圓標」，其他類別（迷你專輯、精選、現場、原聲、單曲）用「圖案黑膠」；CD 留做開關（頁頂「碟款」）。Favourites 碟暫時係紅色圓標黑膠。② Play 掣改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓住一個車床鋁唱片壓碟（滾花邊），▶ ❚❚ 喺壓碟中間。③ 歌單／歌書暗層個窿收細到壓碟咁大。④ 旋鈕擰完鬆手，字母盤留住；再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收。</p>
@@ -260,8 +279,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     <p class="lede">取代第 20 版「旋鈕頭尾相接」。<b>⑦</b> 指針連續跟住手指嘅角度轉（唔再一格一格跳），碟疊同左上碟名跟住「最近嗰隻碟」變；鬆手指針吸附去最近一隻碟。擰到第一隻碟（刻度頭）或者 ♥（刻度尾，永遠最後）就停，再擰都唔會跳去另一頭；碟疊都唔再頭尾相接。弧線歌單（㩒碟面嗰個）照舊頭尾相接。<b>⑧</b> 輕㩒旋鈕一下 = 打開字母盤（開住就收返）；㩒住一陣照樣打開。<b>補一：擰完鬆手字母盤留住</b>（指針吸附最近一隻碟）；再輕㩒旋鈕、㩒字母盤以外嘅地方或者 Esc 先收。<b>互動格而家可以真係拖住旋鈕打圈。</b></p>
     <div class="grid" id="knobGrid"></div>
 
-    <h2>冇收藏就冇 ♥ 碟（第 22 版，等你確認）</h2>
-    <p class="lede">未收藏任何歌：唔顯示 ♥（Favourites）碟。刻度去到最後一隻真碟就完（格距不變，只係少咗最尾 ♥ 嗰格），刻度尾嘅 ♥ 同旋鈕旁邊嘅 ♥ 掣都收埋，擰到最後一隻真碟就停。收藏第一首歌，♥ 就出返；全部取消就再收埋。頁頂「收藏」可以切換成頁睇。<b>要你決定：</b>取消最後一首嗰陣，人正喺 ♥ 碟上面——建議 ♥ 碟留住（顯示「尚未收藏歌曲」，刻度尾嘅 ♥ 都留住），轉走先收埋，唔好即刻將人彈去第一隻碟（下面第四格）。開 app 續播返去一隻空嘅 ♥ 碟（T-062）已經會改去第一隻碟，唔變。</p>
+    <h2>冇收藏就冇 ♥ 碟（第 22 版；補一改咗刻度）</h2>
+    <p class="lede"><b>補一（等你確認）：</b>冇收藏時真碟鋪滿成條刻度弧（起點同終點同有 ♥ 時一樣），所以兩種情況格距唔同；收藏第一首，刻度重新平均分佈，最尾加返 ♥ 一格（刻度線同字母轉去新位置，0.4 秒；減少動態效果即時）。<b>已確認：</b>取消最後一首時人喺 ♥ 碟，♥ 碟留到轉走為止（第四格）。以下係第 22 版原本嘅說明（「格距不變」已經由補一取代）：未收藏任何歌：唔顯示 ♥（Favourites）碟。刻度去到最後一隻真碟就完（格距不變，只係少咗最尾 ♥ 嗰格），刻度尾嘅 ♥ 同旋鈕旁邊嘅 ♥ 掣都收埋，擰到最後一隻真碟就停。收藏第一首歌，♥ 就出返；全部取消就再收埋。頁頂「收藏」可以切換成頁睇。<b>要你決定：</b>取消最後一首嗰陣，人正喺 ♥ 碟上面——建議 ♥ 碟留住（顯示「尚未收藏歌曲」，刻度尾嘅 ♥ 都留住），轉走先收埋，唔好即刻將人彈去第一隻碟（下面第四格）。開 app 續播返去一隻空嘅 ♥ 碟（T-062）已經會改去第一隻碟，唔變。</p>
     <div class="grid" id="favGrid"></div>
 
     <h2>播完最後一首（第 20 版，用戶 2026-11-26 已確認）</h2>
@@ -524,6 +543,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         listLineFanDelayMs: 60,
         eqBarMs: [430, 360, 520], // 新（loop）：音量條每條跳一下嘅時間（三條唔同步）
         flagWaveMs: 2600, // 新（loop）：Preload logo 同「來自香港的樂隊」飄一個來回（示意；正式 app 係布料旗）
+        scaleRespreadMs: 400, // 新（第 22 版補一）：收藏第一首／全部取消時刻度重新分佈
         miniReturnMs: 500, // 新（第 22 版）：㩒細唱片機返去大唱片機：細唱片機由右上角放大返正中、手上隻碟滑走（同 discChangeMs 一樣長）
     };
     const DIAL_HOLD_MS = 180; // input.dialHoldMs：㩒住幾耐開字母盤
@@ -646,6 +666,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const hasFavourites = (st) => (st.favourites ?? ui.favourites) || st.album === 'favourites';
     /** 刻度最後一格：有 ♥ = ♥ 嗰格；冇 = 最後一隻真碟 */
     const scaleEnd = (st) => (hasFavourites(st) ? HEART_POS : HEART_POS - 1);
+    /*
+     * 第 22 版補一（用戶 2026-12-02）：冇收藏時真碟都鋪滿成條刻度弧（起點同終點同有 ♥ 時一樣），所以兩種情況嘅格距唔同；
+     * 收藏第一首：刻度重新平均分佈，最尾多返 ♥ 一格（刻度線、字母、指針用 MOTION.scaleRespreadMs 轉去新位置；減少動態效果即時）
+     */
+    const stAngle = (st, pos) => Math.min(SCALE.to, scaleAngle(pos, scaleEnd(st) + 1));
     /** 而家揀得嘅碟（冇收藏就冇 ♥） */
     const wheelRow = (st) => WHEEL_ROW.filter((entry) => entry.album !== 'favourites' || hasFavourites(st));
     // 轉碟時環繞旋鈕嘅字母盤：字母喺刻度對出，同一個角度
@@ -1221,7 +1246,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     /*
      * 第 22 版：細唱片機「播放中」／「已暫停」前面加細 icon（用戶 2026-12-02）：同左上歌名前面嘅音量條同一隻色（播緊嗰隻碟嘅專輯色）。
-     * icon 講而家嘅狀態（同隔籬啲字一樣）：播放中 = ▶，已暫停 = ❚❚；已播完冇 icon（見 open question）。
+     * icon 講而家嘅狀態（同隔籬啲字一樣）：播放中 = ▶，已暫停 = ❚❚；第 22 版補一：已播完 = ■。
      * size = icon 高度；gap = icon 同字之間；rise = icon 中心比字嘅 baseline 高幾多（字級嘅比例）
      */
     const MINI_ICON = { size: 18, gap: 10, rise: 0.36 };
@@ -1230,6 +1255,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (state === 'playing') {
             const w = h * 0.86;
             return `<path data-mini-icon="playing" d="M${n(right - w)} ${n(cy - h / 2)}L${n(right)} ${n(cy)}L${n(right - w)} ${n(cy + h / 2)}z" fill="${color}"/>`;
+        }
+        if (state === 'ended') { // 第 22 版補一：已播完 = ■（同 ▶ ❚❚ 同色）
+            return `<rect data-mini-icon="ended" x="${n(right - h * 0.86)}" y="${n(cy - h * 0.43)}" width="${n(h * 0.86)}" height="${n(h * 0.86)}" rx="1.5" fill="${color}"/>`;
         }
         if (state !== 'paused') return '';
         const barW = h * 0.3;
@@ -1240,6 +1268,17 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const miniMachineTransform = () => {
         const k = MINI.r / PLATTER.r;
         return `translate(${n(MINI.x - DISC.x * k)}px, ${n(MINI.y - DISC.y * k)}px) scale(${k.toFixed(4)})`;
+    };
+    /** 第 22 版補一：去細唱片機時，大唱片機（轉盤 + 播緊嗰隻碟 + 唱片壓碟，冇唱臂）由正中縮去細唱片機嘅位置 */
+    const machineGhost = (st, fid) => {
+        if (!st.goingMini || !st.goingFrom) return '';
+        const style = discStyleFor(st, st.goingFrom);
+        const to = miniMachineTransform();
+        return (
+            `<g class="machine-shrink" style="--to: ${to}; transform: ${to}" pointer-events="none">${platter()}` +
+            `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${discArt(ALBUMS[st.goingFrom].cover, `clip-${fid}-going`, { style })}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(style, hubRadius(style))}</g></g>`
+        );
     };
     /** 返去大唱片機時，手上拎住嗰隻碟（st.heldGhost）由轉盤位置滑去碟疊（左上，前一隻碟嘅位）兼淡走 */
     const heldGhost = (st, fid) => {
@@ -1486,12 +1525,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const knobScale = (st) => {
         const { accent } = ALBUMS[st.album];
         let out = '';
-        for (let pos = 0; pos <= scaleEnd(st); pos += 1) { // 連 ♥ 嗰格都有刻度線；第 22 版：冇收藏就去到最後一隻真碟
+        // 第 22 版補一：每條刻度線係一個旋轉嘅組（data-anim），刻度重新分佈時轉去新角度；冇收藏時 ♥ 嗰條收埋喺弧尾
+        for (let pos = 0; pos <= HEART_POS; pos += 1) {
             const long = pos % 4 === 0;
             const on = pos === currentPos(st);
-            const [x1, y1] = polar(KNOB.x, KNOB.y, SCALE.inner, scaleAngle(pos));
-            const [x2, y2] = polar(KNOB.x, KNOB.y, on || long ? SCALE.long : SCALE.outer, scaleAngle(pos));
-            out += `<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" stroke="${on ? accent : '#77777a'}" stroke-width="${on ? 5 : long ? 2.6 : 1.6}" stroke-linecap="round"/>`;
+            const style = `transform: translate(${KNOB.x}px, ${KNOB.y}px) rotate(${n(stAngle(st, pos))}deg); opacity: ${pos <= scaleEnd(st) ? 1 : 0}`;
+            out += `<g data-anim="tick-${pos}" style="${style}"><g data-swap="tick-${pos}"><path d="M${SCALE.inner} 0H${on || long ? SCALE.long : SCALE.outer}" stroke="${on ? accent : '#77777a'}" stroke-width="${on ? 5 : long ? 2.6 : 1.6}" stroke-linecap="round"/></g></g>`;
         }
         return out;
     };
@@ -1522,14 +1561,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const { x, y, r } = KNOB;
         const { accent, glow } = ALBUMS[st.album];
         const top = r - 11;
-        let out = `<g data-swap="scale">${knobScale(st)}</g>`;
+        let out = knobScale(st);
         out += `<circle data-anim="knobglow" cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="${glow}" stroke-width="5" filter="url(#fGlow)" style="opacity: ${n(clamp01(st.wheel * 1.5))}"/>`;
         let body = shadow(x, y, r, { dx: 7, dy: 13, opacity: 0.36 });
         body += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gCyl)" stroke="#5f5f5f" stroke-width="1.2"/>`;
         body += `<circle cx="${x}" cy="${y}" r="${r - 5}" fill="none" stroke="#6b6b6b" stroke-opacity=".7" stroke-width="9" stroke-dasharray="3 4.2"/>`; // 滾花
         body += metal(x, y, top, { rot: 24, bevel: 0.07, withShadow: false });
         // 第 21 版：擰緊時指針連續跟手指嘅角度（st.pointerDeg，限喺刻度頭尾之間）；鬆手吸附返而家嗰隻碟
-        const pointerDeg = st.pointerDeg ?? scaleAngle(currentPos(st));
+        const pointerDeg = st.pointerDeg ?? stAngle(st, currentPos(st));
         body += `<g data-anim="pointer" style="transform: translate(${x}px, ${y}px) rotate(${n(pointerDeg)}deg)"><g data-swap="pointer"><path d="M${n(top * 0.42)} 0H${n(top - 9)}" stroke="${accent}" stroke-width="8" stroke-linecap="round"/></g></g>`;
         out += `<g data-act="wheel" role="button" aria-label="${st.wheel > 0.5 ? T.changeDiscDone : T.changeDisc}">${body}</g>`;
         return out;
@@ -1573,8 +1612,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         // 底盤：半透明，見到下面嘅轉盤同碟
         let plate = `<path fill-rule="evenodd" d="${ringPath(DIAL.outer, DIAL.inner)}" fill="#fbfbf9" fill-opacity=".6" stroke="#fff" stroke-opacity=".9" stroke-width="5"/>`;
         plate += `<circle r="${DIAL.outer + 3}" fill="none" stroke="#a8a8a4" stroke-width="1.5"/><circle r="${DIAL.inner - 3}" fill="none" stroke="#a8a8a4" stroke-width="1.5"/>`;
-        const [ax1, ay1] = polar(0, 0, DIAL.outer - 12, scaleAngle(current) - 4.5);
-        const [ax2, ay2] = polar(0, 0, DIAL.outer - 12, scaleAngle(current) + 4.5);
+        const [ax1, ay1] = polar(0, 0, DIAL.outer - 12, stAngle(st, current) - 4.5);
+        const [ax2, ay2] = polar(0, 0, DIAL.outer - 12, stAngle(st, current) + 4.5);
         const mark = DIAL_KEYS[current] === '♥' ? '' : `<path d="M${n(ax1)} ${n(ay1)}A${DIAL.outer - 12} ${DIAL.outer - 12} 0 0 1 ${n(ax2)} ${n(ay2)}" fill="none" stroke="${accent}" stroke-width="7" stroke-linecap="round"/>`;
         const plateStyle = `transform: scale(${lerp(DIAL_MOTION.plateFrom, 1, w).toFixed(3)}); opacity: ${n(clamp01(w * 2.5))}; transition-timing-function: ${opening ? 'cubic-bezier(.3, 1.3, .5, 1)' : 'cubic-bezier(.5, 0, .8, .4)'}`;
         let out = `<g data-anim="dialplate" style="${plateStyle}">${plate}<g data-swap="dialmark">${mark}</g></g>`;
@@ -1582,13 +1621,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             if (key === '♥') return;
             const on = pos === current;
             const k = dialKeyProgress(pos, w);
-            const [x, y] = polar(0, 0, DIAL.letters * lerp(DIAL_MOTION.keyFrom, 1, k), scaleAngle(pos));
+            const [x, y] = polar(0, 0, DIAL.letters * lerp(DIAL_MOTION.keyFrom, 1, k), stAngle(st, pos));
             const latin = isLatin(key);
             const size = (on ? DIAL.current : DIAL.other) * (latin ? 1 : 0.82);
             const lastKey = SCALE.positions - 2;
             const delay = opening ? (pos / lastKey) * DIAL_MOTION.openStaggerMs : ((lastKey - pos) / lastKey) * DIAL_MOTION.closeStaggerMs;
             const style = `transform: translate(${n(x)}px, ${n(y)}px) scale(${lerp(DIAL_MOTION.keyFrom, 1, k).toFixed(3)}); opacity: ${n(k)}; transition-delay: ${Math.round(delay)}ms`;
-            if (!dialShowsLetter(pos, current, SCALE.positions)) {
+            if (!dialShowsLetter(pos, current, scaleEnd(st) + 1)) {
                 out += `<g data-anim="dialkey-${pos}" style="${style}"><g data-swap="dialkey-${pos}">${dialDot()}</g></g>`;
                 return;
             }
@@ -2222,6 +2261,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<g data-anim="platter" style="opacity: ${away ? 0 : 1}">${platter()}</g>`,
             discs(st, fid),
             '</g>',
+            `<g data-swap="machineghost">${machineGhost(st, fid)}</g>`,
             `<g data-anim="scrim" style="opacity: ${showsColumn(st) && !st.panelCollapse ? 1 : 0}" pointer-events="none">${listScrim(fid)}${screws()}</g>`, // 第 21 版：歌單欄收起時淺色層一齊淡走 // 螺絲喺淡出層上面再畫一次，唔好俾佢遮淡
             updateButton(st),
             dialRing(st),
@@ -2229,7 +2269,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             knob(st),
             favHeart(st),
             `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}>${tonearm(st)}</g>`,
-            `<g data-anim="mini" style="opacity: ${away ? 1 : 0}"${away ? '' : ' pointer-events="none"'}><g data-swap="mini">${miniTurntable(st, fid)}</g></g>`,
+            `<g data-anim="mini" style="opacity: ${away && !st.goingMini ? 1 : 0}"${away && !st.goingMini ? '' : ' pointer-events="none"'}><g data-swap="mini">${miniTurntable(st, fid)}</g></g>`,
         ].join('');
         const buttons = `<g data-anim="buttons" style="opacity: ${buttonsFade}"${buttonsFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="buttons">${BUTTONS.map((b) => button(b, st)).join('')}</g></g>`;
         // 第 18 版：揀碟時（同換碟嗰下）歌名嗰部分同唱臂、細掣一齊淡出；碟名留低，跟住旋鈕指住嘅碟變
@@ -2369,7 +2409,27 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     let followTimer = 0;
 
+    let liveAway = false;
+    let goingTimer = 0;
+    /**
+     * 第 22 版補一（用戶 2026-12-02）：去細唱片機 = 返去大唱片機嘅倒轉：大唱片機（轉盤 + 播緊嗰隻碟）用同一個時長
+     *（MOTION.miniReturnMs）縮去右上角細唱片機嘅位置，手上隻碟由碟疊滑入正中（碟本身嘅過場）；唱臂同左上歌名喺字母盤打開時已經淡走。
+     * 縮到位先換成真嘅細唱片機（連唱臂）。減少動態效果：即時
+     */
+    const startGoingMini = () => {
+        clearTimeout(goingTimer);
+        liveSvg.dataset.going = 'true';
+        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum });
+        goingTimer = setTimeout(() => {
+            Object.assign(live, { goingMini: false, goingFrom: null });
+            renderLive();
+            requestAnimationFrame(() => { delete liveSvg.dataset.going; }); // 細唱片機即時出現，之後先恢復 transition
+        }, MOTION.miniReturnMs);
+    };
     const renderLive = () => {
+        const away = Boolean(liveView().away);
+        if (away && !liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini();
+        liveAway = away;
         const st = liveView();
         const html = scene(st, 'live');
         const signature = `${live.booklet}|${live.bookClosing}|${live.list}|${live.mv}|${live.mvClosing}|${live.armSeq}`; // 歌書 / 歌單 / 電視開關要成格重畫，其他都做動畫
@@ -2421,6 +2481,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         liveSvg.dataset.returning = 'prep';
         liveSvg.dataset.armInstant = 'true';
         Object.assign(live, { album: live.songAlbum, wheel: 0, listScroll: 0, booklet: false, swapping: true, returning: true, machineAt: 'mini', heldGhost: held });
+        renderLive();
+        liveSvg.getBoundingClientRect(); // 補一：即刻計一次樣式，等起點（細唱片機位置、冇 transition）一定生效先開始放大
         requestAnimationFrame(() => requestAnimationFrame(() => {
             liveSvg.dataset.returning = 'true';
             live.machineAt = null;
@@ -2597,7 +2659,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const delta = mod(to - from, 360);
         return delta > 180 ? delta - 360 : delta;
     };
-    const nearestDisc = (deg) => wheelRow(liveView()).reduce((best, entry) => (Math.abs(scaleAngle(entry.pos) - deg) < Math.abs(scaleAngle(best.pos) - deg) ? entry : best));
+    const nearestDisc = (deg) => {
+        const st = liveView();
+        return wheelRow(st).reduce((best, entry) => (Math.abs(stAngle(st, entry.pos) - deg) < Math.abs(stAngle(st, best.pos) - deg) ? entry : best));
+    };
     const openDial = () => { if (live.wheel === 0) ACTIONS.wheel(); };
     liveSvg.addEventListener('pointerdown', (event) => {
         const onKnob = Boolean(event.target.closest('[data-act="wheel"]'));
@@ -2605,7 +2670,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if ((!onKnob && !onRing) || live.list || live.mv || knobDrag.id !== null) return;
         event.preventDefault();
         liveSvg.setPointerCapture(event.pointerId); // 手指離開旋鈕都照轉
-        Object.assign(knobDrag, { id: event.pointerId, x: event.clientX, y: event.clientY, lastDeg: pointerAngle(event), turned: 0, from: scaleAngle(currentPos(liveView())), held: false, moved: false, fromRing: onRing });
+        Object.assign(knobDrag, { id: event.pointerId, x: event.clientX, y: event.clientY, lastDeg: pointerAngle(event), turned: 0, from: stAngle(liveView(), currentPos(liveView())), held: false, moved: false, fromRing: onRing });
         if (onRing) return; // 圈上面：冇「㩒住開」（字母盤已經開咗）
         knobDrag.timer = setTimeout(() => {
             knobDrag.held = true;
@@ -2625,7 +2690,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (deg !== null && knobDrag.lastDeg !== null) knobDrag.turned += turnDelta(knobDrag.lastDeg, deg);
         knobDrag.lastDeg = deg;
         // 到頭就停：轉過咗頭嘅角度唔儲起，一反方向擰指針即刻跟返
-        const pointer = Math.max(SCALE.from, Math.min(scaleAngle(scaleEnd(liveView())), knobDrag.from + knobDrag.turned)); // 第 22 版：冇收藏就停喺最後一隻真碟
+        const pointer = Math.max(SCALE.from, Math.min(SCALE.to, knobDrag.from + knobDrag.turned)); // 第 22 版補一：冇收藏時最後一隻真碟喺弧尾，一樣停喺度
         knobDrag.turned = pointer - knobDrag.from;
         live.pointerDeg = pointer;
         turnTo(nearestDisc(pointer).album);
@@ -2713,8 +2778,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /* 第 22 版：有收藏／冇收藏（冇收藏 = 冇 ♥ 碟）。favourites 指定咗，唔跟頁頂嘅切換 */
     const FAV_VIEWS = [
         ['有收藏', '刻度最尾一格係 ♥，旋鈕旁邊有 ♥ 掣', { album: 'komorebi', song: true, wheel: 0, favourites: true }],
-        ['冇收藏', '刻度去到最後一隻真碟就完；冇 ♥、冇 ♥ 掣', { album: 'komorebi', song: true, wheel: 0, favourites: false }],
-        ['冇收藏：揀碟中', '字母盤上面都冇 ♥；擰到最後一隻真碟就停，碟疊後面冇 ♥ 碟', { album: 'we-are-rubberband', song: false, wheel: 1, favourites: false }],
+        ['冇收藏', '補一：真碟鋪滿成條刻度弧（格距大啲）；冇 ♥、冇 ♥ 掣', { album: 'komorebi', song: true, wheel: 0, favourites: false }],
+        ['冇收藏：揀碟中', '字母盤上面都冇 ♥；字母跟住刻度鋪滿成條弧；擰到最後一隻真碟（弧尾）就停，碟疊後面冇 ♥ 碟', { album: 'we-are-rubberband', song: false, wheel: 1, favourites: false }],
+        ['有收藏：揀碟中（對比）', '同上一格同一隻碟：多咗 ♥ 一格，其他字母同刻度靠攏少少', { album: 'we-are-rubberband', song: false, wheel: 1, favourites: true }],
         ['取消最後一首時人喺 ♥ 碟（建議）', '♥ 碟留住，顯示「尚未收藏歌曲」，刻度尾嘅 ♥ 都留住；轉去其他碟之後先收埋', { album: 'favourites', song: false, wheel: 0, empty: true, favourites: false }],
     ];
     /* 第 21 版：旋鈕跟手指、到頭就停（取代第 20 版「旋鈕頭尾相接」嘅兩格） */
@@ -2765,8 +2831,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /* 第 22 版：頁頂「有收藏／冇收藏」：冇收藏 = 冇 ♥ 碟（刻度、♥ 掣、碟疊都冇）；成頁重畫 */
     document.querySelectorAll('input[name="favState"]').forEach((input) => input.addEventListener('change', (event) => {
         ui.favourites = event.target.value === 'yes';
-        liveSignature = '';
-        render();
+        render(); // 互動格做動畫：刻度重新分佈、♥ 淡入淡出
         renderUpdateDemos();
         renderLoopCards();
         playPanelDemo();
