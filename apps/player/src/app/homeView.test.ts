@@ -172,6 +172,20 @@ describe('homeView', () => {
         expect(view.timeText).toBe('0:41');
     });
 
+    // S-310：長度唔係正數（0、NaN、Infinity）都當未知，只出已播（唔會出「0:41 / 0:00」或者「NaN」）
+    it.each([0, Number.NaN, Number.POSITIVE_INFINITY])(
+        'should show only the elapsed time when the length is %s',
+        (durationSec) => {
+            const view = homeView(
+                sampleDocument(),
+                home(),
+                playback({ positionSec: 41, durationSec }),
+            );
+            expect(view.timeText).toBe('0:41');
+            expect(view.progress).toBe(0);
+        },
+    );
+
     // D130 + D135（T-062）：重開 app 續播嘅歌記住長度，未播都顯示全長
     it('should show the remembered length of a restored song', () => {
         const restored = playback({

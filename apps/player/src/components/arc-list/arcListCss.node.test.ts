@@ -26,6 +26,13 @@ describe('arcList.css opening', () => {
         expect(declarationsOf(selector)).toContain(`var(${token})`);
     });
 
+    // S-311：鎖住歌名展開嗰條規則：selector、keyframes 名、時長、delay 同 backwards
+    it('should fan the rows with arc-line-fan while the list opens', () => {
+        expect(declarationsOf('.arc-list--in .arc-line {')).toMatch(
+            /animation:\s*arc-line-fan\s+var\(--motion-scene-list-line-fan\)[^;]*var\(--motion-scene-list-line-fan-delay\)\s+backwards/,
+        );
+    });
+
     it('should start the rows after the fan delay and turn them about the disc centre', () => {
         expect(declarationsOf('.arc-list--in .arc-line')).toContain(
             'var(--motion-scene-list-line-fan-delay)',
