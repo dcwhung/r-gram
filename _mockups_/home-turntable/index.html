@@ -7,7 +7,9 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
-    第 21 版 補一（2026-12-02，等用戶確認）：用戶對第 21 版嘅答覆——
+    第 21 版 補二（2026-12-02，已確認）：用戶 2026-12-02 確認第 21 版、補一同補二。Favourites 碟維持紅色圓標黑膠 + logo；
+      字母盤開住時㩒字母盤以外 = 只係收字母盤（唔做其他嘢）；圖案黑膠加一圈深色碟邊（PICTURE_RIM），淺色封面喺白色底都見到碟嘅輪廓。
+    第 21 版 補一（2026-12-02，用戶已確認）：用戶對第 21 版嘅答覆——
       ① 碟款按類別：錄音室專輯（category album）= vinyl-label；其他類別（迷你專輯、精選、現場、原聲、單曲）= picture-disc；
          cd 留做開關。Favourites 碟暫時用紅色圓標黑膠（等確認）。頁頂預設「按類別」；「碟款比較」改做示範規則。
       ② 唱片夾改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓一個唱片壓碟（車床鋁、滾花邊、少少反光），▶ ❚❚ 喺壓碟中間嘅黑色嵌片上；
@@ -15,7 +17,7 @@
       ③ 歌單／歌書暗層中間個窿收細到壓碟大細（HUB.dimGap），唔會再見到一圈；白色框線接住個窿。
       ④ 旋鈕：擰完鬆手字母盤唔再收；同輕㩒打開之後一樣，再輕㩒旋鈕、㩒字母盤以外嘅地方或者 Esc 先收。㩒住同輕㩒不變。
       ⑤ 音量條同 Preload 飄動速度：用戶接受，不變。
-    第 21 版（2026-12-02，等用戶確認）：用戶 2026-12-02 十點要求——
+    第 21 版（2026-12-02，用戶 2026-12-02 已確認）：用戶 2026-12-02 十點要求——
       ① 碟款：改用黑膠碟，CD 留做後備。DISC_STYLE 三款（vinyl-label 黑膠 + 圓標：封面縮做碟芯圓標，約碟半徑 1/3；
          picture-disc 圖案黑膠：封面鋪滿成隻碟，面上有坑紋同反光；cd：第 20 版原樣）；碟孔同中軸跟款式（黑膠細孔剛好套住轉盤中軸）；
          頁頂可以切換，另有「碟款比較」一格。坑紋同反光沿用 Favourites 黑色碟（gVinyl）。
@@ -202,8 +204,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 21 版 補一（2026-12-02，等你確認）：</b>① 碟款按類別：錄音室專輯用「黑膠 + 圓標」，其他類別（迷你專輯、精選、現場、原聲、單曲）用「圖案黑膠」；CD 留做開關（頁頂「碟款」）。Favourites 碟暫時係紅色圓標黑膠。② Play 掣改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓住一個車床鋁唱片壓碟（滾花邊），▶ ❚❚ 喺壓碟中間。③ 歌單／歌書暗層個窿收細到壓碟咁大。④ 旋鈕擰完鬆手，字母盤留住；再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收。</p>
-    <p class="lede"><b>第 21 版（2026-12-02，等你確認）：十點修改。</b>① 碟改用黑膠碟，CD 留做後備：頁頂「碟款」可以切換三款（黑膠 + 圓標／圖案黑膠／CD），下面「碟款比較」並排睇主頁同轉碟。② 唱臂針頭殼跟住彎管嘅方向，成條線順落去。③ 㩒碟面：歌單欄先收起，收埋先開弧線歌單（唔再「飄落」）。④ 首歌冇歌詞：i 掣變灰（下面「歌曲冇歌詞」一格）。⑤ 左上歌名前面嘅音量條播緊時會跳，暫停就停。⑥ 歌號嗰行加全長：「第 07 首 · 0:41 / 4:31」。⑦ 旋鈕唔再頭尾相接：指針跟住手指轉，鬆手吸附最近一隻碟；到第一隻碟同 ♥ 就停（弧線歌單照舊頭尾相接）。⑧ 旋鈕輕㩒一下 = 開／收字母盤；㩒住一陣照樣開。⑨ 轉碟時所有碟都喺唱片夾上面（唱片夾淡出）。⑩ Preload：logo 下面加「來自香港的樂隊」，闊度同英文 RubberBand 一樣，同 logo 一齊飄。</p>
+    <p class="lede"><b>第 21 版 補二（2026-12-02，用戶已確認，連補一）：</b>圖案黑膠加一圈深色碟邊，淺色封面（例如 ¿Frank?）喺白色底都見到碟嘅輪廓。Favourites 碟維持紅色圓標黑膠 + logo；字母盤開住時㩒字母盤以外只係收字母盤。</p>
+    <p class="lede"><b>第 21 版 補一（2026-12-02，用戶已確認）：</b>① 碟款按類別：錄音室專輯用「黑膠 + 圓標」，其他類別（迷你專輯、精選、現場、原聲、單曲）用「圖案黑膠」；CD 留做開關（頁頂「碟款」）。Favourites 碟暫時係紅色圓標黑膠。② Play 掣改做唱片機樣：轉盤中軸穿過碟嘅細孔，上面壓住一個車床鋁唱片壓碟（滾花邊），▶ ❚❚ 喺壓碟中間。③ 歌單／歌書暗層個窿收細到壓碟咁大。④ 旋鈕擰完鬆手，字母盤留住；再輕㩒旋鈕、㩒字母盤以外或者 Esc 先收。</p>
+    <p class="lede"><b>第 21 版（2026-12-02，用戶已確認）：十點修改。</b>① 碟改用黑膠碟，CD 留做後備：頁頂「碟款」可以切換三款（黑膠 + 圓標／圖案黑膠／CD），下面「碟款比較」並排睇主頁同轉碟。② 唱臂針頭殼跟住彎管嘅方向，成條線順落去。③ 㩒碟面：歌單欄先收起，收埋先開弧線歌單（唔再「飄落」）。④ 首歌冇歌詞：i 掣變灰（下面「歌曲冇歌詞」一格）。⑤ 左上歌名前面嘅音量條播緊時會跳，暫停就停。⑥ 歌號嗰行加全長：「第 07 首 · 0:41 / 4:31」。⑦ 旋鈕唔再頭尾相接：指針跟住手指轉，鬆手吸附最近一隻碟；到第一隻碟同 ♥ 就停（弧線歌單照舊頭尾相接）。⑧ 旋鈕輕㩒一下 = 開／收字母盤；㩒住一陣照樣開。⑨ 轉碟時所有碟都喺唱片夾上面（唱片夾淡出）。⑩ Preload：logo 下面加「來自香港的樂隊」，闊度同英文 RubberBand 一樣，同 logo 一齊飄。</p>
     <p class="lede"><b>第 20 版（2026-11-26 用戶已確認）：有新版本嘅提示、頭尾相接、播完最後一首。</b>唔再另外出一粒「已有新版本／立即更新」；右上角版本號變成一粒掣：透明底、膠囊形框線、橙黃字，純色一明一暗，㩒 = 重新載入更新；永遠喺暗層下面。（版本掣第 4 稿用戶已確認。）另外：手機打橫時畫面唔跟住轉，app 自己將畫面轉返直向（唔再出「請將裝置轉為直向」）；弧線歌單同旋鈕頭尾相接；播完最後一首隔 3 秒變返未揀歌（見下面幾格）。接駁位用「點 + 短線」，唔加碟名。</p>
     <p class="lede"><b>第 19 版（2026-11-26 用戶逐點定案）：揀碟同歌單。</b>① 歌單欄（碟名下面嗰欄）純睇：行唔㩒得，只可以捲。未揀歌（開 app 冇歌、揀完碟鬆手、手上拎住另一隻碟）或者字母盤開住就出；揀咗歌就收。② 揀歌一律㩒碟面開弧線歌單：歌單欄收起，歌名飄落弧線；㩒暗位收返，歌單欄出返。③ 唱片夾一定有 play：未揀歌時㩒 = 播呢隻碟第一首。④ 字母盤開住 = 冇細掣，鬆手 = 有細掣；有細唱片機或者未鬆手 = 冇唱臂。⑤ 歌單欄由右上逐行飄落；快擰途中唔顯示，停定先出；鬆手時底部縮短讓位畀三粒細掣（唱臂可以疊喺歌單上面）。⑥ 細唱片機旁邊嘅字推上，長歌名先縮字再「…」；播完會寫「已播完」、唱針離開碟。⑦ 旋鈕要㩒住一陣或者開始擰先開；弧線歌單嘅行唔㩒得。</p>
     <p class="lede"><b>第 18 版（已確認）。</b>① 字母盤改用實際資料：21 隻碟 + ♥ = 22 格，次序按類型（專輯、迷你專輯、精選、現場、原聲、單曲）再按編號；因為多過 17 隻碟，由第一日起就係「每 3 個出一個字母，其餘用細點」。② 左上歌名太長：先縮字（44 → 最細 32）；最細字都放唔落就斷做兩行，歌號同時間嗰行位置不變；兩行都放唔落先用「…」。③ 播緊時揀碟（模擬真實情況：唱片機照播，人行開去拎第二隻碟睇，揀啱先放入機播）：一擰旋鈕，唱臂、左下三粒細掣同左上歌名淡出，隻碟停轉，聲照播；擰到另一隻碟，左上碟名跟住變，唱片機縮去右上角照播（碟照轉），旁邊寫住播緊邊首。碟名下面即刻列出嗰隻碟嘅歌單（冇黑色層：黑字，字級比「播放中」大一級，隻碟左邊蓋一層半透明嘅底色；歌多可以上下捲）。鬆手喺另一隻碟 = 手上拎住嗰隻碟：冇轉盤、冇唱臂；㩒歌單其中一行 = 放入唱片機播嗰首（原本首歌先停）；㩒右上角細唱片機 = 返去播緊嗰隻碟。轉返播緊嗰隻碟鬆手，唱臂、細掣同歌名淡入返、碟再轉。</p>
@@ -222,7 +225,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         </span>
     </div>
 
-    <h2 style="margin-top:0">碟款按類別（第 21 版 補一，等你確認）</h2>
+    <h2 style="margin-top:0">碟款按類別（第 21 版 補一、補二，用戶已確認）</h2>
     <p class="lede"><b>補一（用戶 2026-12-02）：</b>錄音室專輯（例：KOMOREBI）= 黑膠 + 圓標；其他類別（例：迷你專輯 ¿Frank?）= 圖案黑膠；CD 留做開關（第三欄）。轉碟時兩款碟可以同時出現（例：¿Frank? 旁邊嘅 KOMOREBI 係圓標、呢度係圖案）。兩款黑膠都用新嘅唱片壓碟做 play 掣；CD 開關仍然用舊唱片夾。以下係第 21 版原本嘅說明。</p>
     <p class="lede">用戶 2026-12-02：改用黑膠碟，CD 留做後備。三款並排：上面係主頁（播緊），中間係轉碟中，下面係成隻碟。<b>黑膠 + 圓標</b>：黑色碟面有坑紋同反光，封面縮做碟芯圓標（約碟半徑 1/3），唱片夾好似唱片壓碟咁壓喺圓標中間。<b>圖案黑膠</b>：封面鋪滿成隻碟，面上有坑紋同反光，冇透明膠圈。<b>CD</b>：第 20 版原樣。黑膠兩款嘅碟孔細（剛好套住轉盤中軸）；CD 嘅碟孔大（= 唱片夾）。反光唔跟碟轉（光源固定），圓標同封面跟碟轉。</p>
     <div class="grid" id="discStyleGrid"></div>
@@ -232,7 +235,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     <div class="demo-bar"><span class="lede" id="loopDemoNote" style="margin:0">自動示範：由第 10 首捲落去，過接駁位返去第 1 首，再捲返上去</span></div>
     <div class="grid" id="loopGrid"><article class="card"><h3>自動示範</h3><p class="tag">來回捲過接駁位</p><svg class="stage demo" id="loopDemo" viewBox="0 0 1080 1920" role="img" aria-label="弧線歌單頭尾相接示範"></svg></article></div>
 
-    <h2>旋鈕：跟手指轉、鬆手吸附、到頭就停（第 21 版，等你確認）</h2>
+    <h2>旋鈕：跟手指轉、鬆手吸附、到頭就停（第 21 版，用戶已確認）</h2>
     <p class="lede">取代第 20 版「旋鈕頭尾相接」。<b>⑦</b> 指針連續跟住手指嘅角度轉（唔再一格一格跳），碟疊同左上碟名跟住「最近嗰隻碟」變；鬆手指針吸附去最近一隻碟。擰到第一隻碟（刻度頭）或者 ♥（刻度尾，永遠最後）就停，再擰都唔會跳去另一頭；碟疊都唔再頭尾相接。弧線歌單（㩒碟面嗰個）照舊頭尾相接。<b>⑧</b> 輕㩒旋鈕一下 = 打開字母盤（開住就收返）；㩒住一陣照樣打開。<b>補一：擰完鬆手字母盤留住</b>（指針吸附最近一隻碟）；再輕㩒旋鈕、㩒字母盤以外嘅地方或者 Esc 先收。<b>互動格而家可以真係拖住旋鈕打圈。</b></p>
     <div class="grid" id="knobGrid"></div>
 
@@ -464,8 +467,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const SPINDLE_PIN = 16;
     /*
+     * 第 21 版 補二（用戶 2026-12-02 確認）：圖案黑膠加一圈深色碟邊，淺色封面（例如 ¿Frank?）喺白色底都睇到碟嘅輪廓。
+     * 碟邊由封面邊（DISC_STYLES['picture-disc'].cover）去到碟邊；fill = 深色黑膠，shine = 碟邊上面一條幼光（左上光源）
+     */
+    const PICTURE_RIM = { fill: '#1b1b1d', shine: 0.22, outline: '#000' };
+    /*
      * 第 21 版 補一：碟款按類別（用戶 2026-12-02）。category = 內容資料嘅類別（album = 錄音室專輯）。
-     * Favourites 碟暫時用紅色圓標黑膠（等用戶確認）。ui.discStyle = 'by-category' 時跟呢條規則；揀咗單一款就全部用嗰款（CD = 後備開關）
+     * Favourites 碟用紅色圓標黑膠（用戶 2026-12-02 確認）。ui.discStyle = 'by-category' 時跟呢條規則；揀咗單一款就全部用嗰款（CD = 後備開關）
      */
     const DISC_RULE = { album: 'vinyl-label', favourites: 'vinyl-label', other: 'picture-disc' };
     /*
@@ -475,7 +483,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const WEIGHT = { radius: 0.112, dimGap: 2, top: 0.86, ring: 0.71, ringWidth: 0.085, inlay: 0.58, turned: [0.8, 0.76, 0.66] };
     const DISC_STYLES = {
         'vinyl-label': { name: '黑膠 + 圓標', hole: 0.026, label: 1 / 3, grooves: [0.37, 0.955], edge: 0.985 },
-        'picture-disc': { name: '圖案黑膠', hole: 0.026, cover: 0.985, grooves: [0.2, 0.955], edge: 0.985 },
+        'picture-disc': { name: '圖案黑膠', hole: 0.026, cover: 0.962, grooves: [0.2, 0.945], edge: 0.985 },
         cd: { name: 'CD（後備）', hole: HUB.clamp },
     };
     /*
@@ -1027,16 +1035,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         out += `<circle r="${r}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="1.5"/>`;
         return out + holeEdge(r * S.hole);
     };
-    /** 圖案黑膠：封面鋪滿成隻碟（跟碟轉），面上有淡啲嘅坑紋同反光；碟邊一圈透明膠；細碟孔 */
+    /** 圖案黑膠：封面鋪滿成隻碟（跟碟轉），面上有淡啲嘅坑紋同反光；碟邊一圈深色黑膠（補二，PICTURE_RIM）；細碟孔 */
     const pictureDiscArt = (kind, id, spin, delayMs) => {
         const r = ART;
         const S = DISC_STYLES['picture-disc'];
         const cover = r * S.cover;
         let out = `<clipPath id="${id}"><path clip-rule="evenodd" d="${ringPath(cover, r * S.hole)}"/></clipPath>`;
         out += `<g clip-path="url(#${id})">${spinGroup(COVERS[kind](r), spin, delayMs)}${grooves(r, S.grooves, 0.55)}${vinylSheen(r, S.grooves[0], 0.8)}<circle r="${n(cover)}" fill="url(#gSheen)"/></g>`;
-        // 碟邊透明膠（同 CD 嘅透明膠圈同一個做法）
-        out += `<circle r="${n((r + cover) / 2)}" fill="none" stroke="rgb(150,154,162)" stroke-opacity=".38" stroke-width="${n(r - cover)}"/>`;
-        out += `<circle r="${r}" fill="none" stroke="#777" stroke-opacity=".6" stroke-width="1.2"/>`;
+        // 補二：碟邊一圈深色黑膠（取代透明膠邊），淺色封面都見到碟嘅輪廓
+        out += `<circle r="${n((r + cover) / 2)}" fill="none" stroke="${PICTURE_RIM.fill}" stroke-width="${n(r - cover)}"/>`;
+        out += `<circle r="${n((r + cover) / 2)}" fill="none" stroke="url(#gSheen)" stroke-opacity="${PICTURE_RIM.shine}" stroke-width="${n((r - cover) / 2)}"/>`;
+        out += `<circle r="${n(cover)}" fill="none" stroke="${PICTURE_RIM.outline}" stroke-opacity=".35" stroke-width="1.2"/>`;
+        out += `<circle r="${r}" fill="none" stroke="${PICTURE_RIM.outline}" stroke-opacity=".7" stroke-width="1.5"/>`;
         return out + holeEdge(r * S.hole);
     };
     const DISC_ART = { 'vinyl-label': vinylLabelArt, 'picture-disc': pictureDiscArt, cd: cdArt };
@@ -2171,7 +2181,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         `<svg class="stage square" viewBox="0 0 ${WHOLE.size} ${WHOLE.size}" role="img" aria-label="${label}"><rect width="${WHOLE.size}" height="${WHOLE.size}" fill="url(#gStage)"/>` +
         `<g transform="translate(${WHOLE.size / 2} ${WHOLE.size / 2}) scale(${WHOLE.r / ART})">${discArt(kind, id, { style })}${hubCap(style, hubRadius(style, ART))}</g></svg>`;
     const wholeDisc = () =>
-        `<article class="card"><h3>Favourites 碟全貌</h3><p class="tag">補一：按類別時係紅色圓標黑膠（logo 喺壓碟下面，等你確認）；揀咗單一款就跟嗰款（圖案黑膠同 CD = 黑色碟，全個 logo 喺碟芯下面）</p>` +
+        `<article class="card"><h3>Favourites 碟全貌</h3><p class="tag">按類別時係紅色圓標黑膠 + logo（logo 喺壓碟下面；用戶 2026-12-02 確認）；揀咗單一款就跟嗰款（圖案黑膠同 CD = 黑色碟，全個 logo 喺碟芯下面）</p>` +
         `${wholeDiscSvg('favourites', 'clip-whole', discStyleFor({}, 'favourites'), 'Favourites 碟全貌')}</article>`;
 
     /*
