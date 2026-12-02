@@ -87,6 +87,33 @@ describe('HeldTrackList', () => {
         expect(hit).toHaveAttribute('width', String(right + rowReach));
     });
 
+    /*
+     * T-118：iPhone 見到中文歌名頂被切。欄嘅 clipPath 同淡出 mask 喺欄頂起計，第一行中線離欄頂半行；
+     * 鎖住：上下各留成個字級（中文字身最多一個字級高），clip 同 mask 一樣大，歌名本身冇 opacity
+     *（WebKit 會將半透明嘅字剪到 Latin 字體嘅字框，中文字頂就冇咗；淡色用 fill-opacity，見 heldTracks.css）
+     */
+    it('should keep a whole font size of room around every title inside the clip and the fade', () => {
+        const { container, room } = renderList(held(LONG));
+        const clip = container.querySelector('[data-part="held-clip"] rect');
+        const mask = container.querySelector('mask');
+        const { size } = PHONE_LAYOUT.heldTracks;
+        const clipTop = Number(clip?.getAttribute('y'));
+        expect(clipTop).toBe(top);
+        expect(mask).toHaveAttribute('y', String(clipTop));
+        expect(mask).toHaveAttribute('height', clip?.getAttribute('height'));
+        const titles = [...container.querySelectorAll('[data-part="held-title"]')];
+        const shown = titles.filter((title) => Number(title.getAttribute('y')) < top + room());
+        shown.forEach((title) => {
+            const centre = Number(title.getAttribute('y'));
+            expect(centre - size).toBeGreaterThanOrEqual(clipTop);
+            expect(title).not.toHaveAttribute('opacity');
+            expect(title.getAttribute('style') ?? '').not.toContain('opacity');
+        });
+        expect(Number(shown.at(-1)?.getAttribute('y')) + size).toBeLessThanOrEqual(
+            top + room() + pitch,
+        );
+    });
+
     // D11、D70：冇音檔 = 灰色
     it('should grey out a track without audio', () => {
         const { container } = renderList(held([row(1, false), row(2)]));

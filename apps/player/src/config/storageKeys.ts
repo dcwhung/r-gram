@@ -13,6 +13,12 @@ export const FAVOURITES_STORAGE_KEY = 'rgram.favourites.v1';
 export const PLAY_MODE_STORAGE_KEY = 'rgram.playMode.v1';
 
 /**
+ * `{ albumId, trackId, positionSec, durationSec, source }`：重開 app 回到上次載入嘅碟、歌同位置
+ *（Functional Spec D12；playback/resume.ts）。播完最後一首或者放低隻碟就清走（D99 ③）
+ */
+export const RESUME_STORAGE_KEY = 'rgram.resume.v1';
+
+/**
  * sessionStorage（只限呢個分頁）：上次因為新版而 reload 嘅時間（毫秒）。PWA 更新防 loop 用
  *（Technical Spec 實現注意事項 12；pwa/reloadGuard.ts）
  */

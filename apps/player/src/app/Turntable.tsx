@@ -1,10 +1,11 @@
 import type { RefObject } from 'react';
 import { ChromeFade } from '../components/chrome-fade/ChromeFade';
 import { DiscStack } from '../components/disc-stack/DiscStack';
+import { useDiscSliding } from '../components/disc-stack/useDiscSliding';
 import { HeldScrim } from '../components/held-tracks/HeldScrim';
 import { Screws } from '../components/metal/Screws';
 import { Platter } from '../components/platter/Platter';
-import { Spindle } from '../components/spindle/Spindle';
+import { Spindle, SpindleArt } from '../components/spindle/Spindle';
 import { useArmLeadIn } from '../components/tonearm/useArmLeadIn';
 import { useSwapInstant } from '../components/tonearm/useSwapInstant';
 import { DESIGN_HEIGHT } from '../stage/fitStage';
@@ -48,9 +49,10 @@ interface TurntableProps {
 }
 
 /**
- * 緊接喺而家隻碟後面：唱片夾，再上面係碟面嘅感應範圍（中間留返唱片夾嘅位；T-037，只喺開得歌單時先有）
+ * 緊接喺而家隻碟後面：唱片夾，再上面係碟面嘅感應範圍（中間留返唱片夾嘅位；T-037，只喺開得歌單時先有）。
+ * 碟滑緊（`sliding`，T-118）：唱片夾嘅樣收埋（轉盤層嗰份喺碟下面），個掣照喺度
  */
-const Hub = ({ layout, view, handlers, spindleRef, faceRef }: TurntableProps) => (
+const Hub = ({ layout, view, handlers, spindleRef, faceRef, sliding }: HubProps) => (
     <>
         <Spindle
             ref={spindleRef}
@@ -60,12 +62,30 @@ const Hub = ({ layout, view, handlers, spindleRef, faceRef }: TurntableProps) =>
             accent={view.accent}
             // 電視開住時唱片夾喺電視後面（T-060）、字母盤開住時（B-086 ④），useHome 唔理；停用令讀屏用戶知（S-073）
             disabled={view.mvOpen || view.dial.open}
+            concealed={sliding}
             onPress={handlers.onSpindle}
         />
         {view.canOpenList && (
             <DiscFace ref={faceRef} layout={layout} onPress={handlers.onOpenList} />
         )}
     </>
+);
+
+type HubProps = TurntableProps & { sliding: boolean };
+
+/**
+ * 碟滑緊（轉碟、字母盤開收；T-118，用戶 2026-12-02）：所有碟都喺轉盤同唱片夾上面。唱片夾嘅樣畫喺轉盤層、
+ * 全部碟下面（淨係睇；靜止時隔住碟孔見到佢）；碟停定就返去而家隻碟上面（Hub）
+ */
+const SpindleUnder = ({ layout, view }: Pick<TurntableProps, 'layout' | 'view'>) => (
+    <g data-part="spindle-under" aria-hidden="true" pointerEvents="none">
+        <SpindleArt
+            layout={layout}
+            mode={view.spindle}
+            progress={view.progress}
+            accent={view.accent}
+        />
+    </g>
 );
 
 /**
@@ -78,6 +98,7 @@ const Hub = ({ layout, view, handlers, spindleRef, faceRef }: TurntableProps) =>
 export const Turntable = ({ layout, view, handlers, spindleRef, faceRef }: TurntableProps) => {
     const instant = useSwapInstant(view.album?.id ?? null) || view.armHidden;
     const leadIn = useArmLeadIn(view.armPose, instant);
+    const sliding = useDiscSliding(view.dial.current, view.dial.open);
     const lowerScrews = layout.screws.points.filter(isLowerHalf);
     return (
         <>
@@ -87,6 +108,7 @@ export const Turntable = ({ layout, view, handlers, spindleRef, faceRef }: Turnt
             <ChromeFade part="platter-fade" hidden={view.holding}>
                 <Platter disc={layout.disc} platter={layout.platter} />
             </ChromeFade>
+            {sliding && <SpindleUnder layout={layout} view={view} />}
             {/* 碟等唱針放低之後先轉（leadIn） */}
             <DiscStack
                 layout={layout}
@@ -101,6 +123,7 @@ export const Turntable = ({ layout, view, handlers, spindleRef, faceRef }: Turnt
                     handlers={handlers}
                     spindleRef={spindleRef}
                     faceRef={faceRef}
+                    sliding={sliding}
                 />
             </DiscStack>
             <HeldScrim layout={layout} shown={view.trackColumn !== null} screws={lowerScrews} />

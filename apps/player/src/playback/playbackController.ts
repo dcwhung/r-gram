@@ -32,6 +32,13 @@ import {
     refreshQueue,
     withMode,
 } from './queue';
+import {
+    createResumeWriter,
+    readResume,
+    type ResumeRecord,
+    type ResumeStorage,
+    type ResumeWriter,
+} from './resume';
 import { SessionSync } from './sessionSync';
 
 /** 一首歌原本嗰隻碟（Media Session 嘅碟名同封面） */
@@ -67,7 +74,8 @@ export interface PlaybackControllerDeps {
     reduceMotion?: () => boolean;
     /** 畫面隱藏（鎖機）：由泊位開始都冇開場，即刻出聲（`playNow`） */
     isHidden?: () => boolean;
-    storage?: ModeStorage | null;
+    /** 播放模式同續播記錄（D12）；冇畀 = 瀏覽器嘅 localStorage；null = 唔記（測試） */
+    storage?: PlayerStorage | null;
     /** 鎖屏（Media Session）；冇畀 = 瀏覽器嗰個（冇就 null） */
     session?: MediaSessionPort | null;
 }
@@ -75,8 +83,18 @@ export interface PlaybackControllerDeps {
 export interface PlaybackController {
     subscribe(listener: () => void): () => void;
     getSnapshot(): PlayerSnapshot;
-    /** 用戶手勢入面同步叫：由泊位開始播（唱臂開場，唱針放低先出聲） */
-    start(source: PlaybackSource, trackId: string): void;
+    /**
+     * 用戶手勢入面同步叫：由泊位開始播（唱臂開場，唱針放低先出聲）。
+     * startSec：由邊度開始（重開 app 回到上次嘅位置；冇 = 0）
+     */
+    start(source: PlaybackSource, trackId: string, startSec?: number): void;
+    /** 本機記低嘅續播記錄（D12）；冇、壞咗、讀唔到 = null */
+    saved(): ResumeRecord | null;
+    /**
+     * 重開 app 回到上次嘅歌（D12、D36 ①）：載入但唔出聲、唔開鎖屏、唱臂泊位；第一下 play 由記低嘅位置行完整開場。
+     * 已經有歌、或者嗰首唔喺來源度 = 唔做嘢（回 false）
+     */
+    restore(source: PlaybackSource, record: ResumeRecord): boolean;
     /**
      * 載入嘅碟換咗歌單（Favourites 碟播緊時收藏有變，T-070）：之後嘅自動下一首、上／下一首跟新歌單；
      * 而家嗰首照播。唔係載入嘅碟 = 唔做嘢
@@ -106,10 +124,21 @@ export interface PlaybackController {
 
 type Timer = ReturnType<typeof setTimeout>;
 
+/** 由邊度開始播，同已知嘅長度（未知 = null） */
+interface StartPoint {
+    positionSec: number;
+    durationSec: number | null;
+}
+
+const FROM_THE_TOP: StartPoint = { positionSec: 0, durationSec: null };
+
+/** 播放模式同續播記錄共用嘅本機儲存 */
+export type PlayerStorage = ModeStorage & ResumeStorage;
+
 const browserHidden = () =>
     typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
-const browserStorage = (): ModeStorage | null => {
+const browserStorage = (): PlayerStorage | null => {
     try {
         return globalThis.localStorage ?? null;
     } catch {
@@ -127,8 +156,9 @@ class Controller implements PlaybackController {
     private readonly random: () => number;
     private readonly reduceMotion: () => boolean;
     private readonly isHidden: () => boolean;
-    private readonly storage: ModeStorage | null;
+    private readonly storage: PlayerStorage | null;
     private readonly session: SessionSync;
+    private readonly resumeWriter: ResumeWriter;
     /** D109：而家嗰首係自動下一首（或者跳過去嗰首），未出過聲 */
     private autoUnplayed = false;
     /** D109：今輪已經跳過一次（出咗聲先清） */
@@ -140,6 +170,7 @@ class Controller implements PlaybackController {
         this.reduceMotion = deps.reduceMotion ?? prefersReducedMotion;
         this.isHidden = deps.isHidden ?? browserHidden;
         this.storage = deps.storage === undefined ? browserStorage() : deps.storage;
+        this.resumeWriter = createResumeWriter(this.storage);
         const mode = readPlayMode(this.storage);
         this.snapshot = { playback: IDLE_PLAYBACK, mode, audible: false };
         this.queue = createQueue([], mode, null, this.random);
@@ -167,23 +198,54 @@ class Controller implements PlaybackController {
         return this.snapshot.playback;
     }
 
-    start(source: PlaybackSource, trackId: string): void {
-        const track = source.tracks.find((candidate) => candidate.id === trackId);
+    start(source: PlaybackSource, trackId: string, startSec = 0): void {
+        this.begin(source, trackId, { positionSec: startSec, durationSec: null });
+    }
+
+    /** 開始播（start、重新開始）；`at`：由邊度開始，同已知嘅長度（S-296：落針期間進度圈唔使跌返 0） */
+    private begin(source: PlaybackSource, trackId: string, at: StartPoint): void {
+        const track = this.load(source, trackId);
         if (!track) return;
-        this.source = source;
-        const ids = source.tracks.map((candidate) => candidate.id);
-        this.queue = createQueue(ids, this.snapshot.mode, trackId, this.random);
+        const startSec = at.positionSec;
         this.clearLanding();
         this.silence();
         this.chosenByListener();
-        this.dispatch({ type: 'start', albumId: source.albumId, trackId });
+        this.dispatch({ type: 'start', albumId: source.albumId, trackId, ...at });
         this.session.track(source, trackId);
         if (this.isHidden()) {
             this.engine.playNow(track);
+            if (startSec > 0) this.engine.seek(startSec);
             return;
         }
-        this.engine.cue(track);
+        this.engine.cue(track, startSec);
         this.afterLeadIn(() => this.engine.land());
+    }
+
+    saved(): ResumeRecord | null {
+        return readResume(this.storage);
+    }
+
+    restore(source: PlaybackSource, record: ResumeRecord): boolean {
+        if (this.playback.status !== 'idle' || !this.load(source, record.trackId)) return false;
+        const { trackId, positionSec, durationSec } = record;
+        this.dispatch({
+            type: 'restored',
+            albumId: source.albumId,
+            trackId,
+            positionSec,
+            durationSec,
+        });
+        return true;
+    }
+
+    /** 換來源同隊列（由 trackId 開始）；嗰首唔喺來源度 = null，乜都唔變 */
+    private load(source: PlaybackSource, trackId: string): SourceTrack | null {
+        const track = source.tracks.find((candidate) => candidate.id === trackId);
+        if (!track) return null;
+        this.source = source;
+        const ids = source.tracks.map((candidate) => candidate.id);
+        this.queue = createQueue(ids, this.snapshot.mode, trackId, this.random);
+        return track;
     }
 
     refresh(source: PlaybackSource): void {
@@ -202,7 +264,7 @@ class Controller implements PlaybackController {
     }
 
     resume(): void {
-        const { status, pauseReason, trackId } = this.playback;
+        const { status, pauseReason, trackId, positionSec, durationSec } = this.playback;
         if (status === 'paused' && pauseReason === 'user') {
             this.dispatch({ type: 'resumed' });
             this.engine.play();
@@ -210,7 +272,8 @@ class Controller implements PlaybackController {
             // 熄咗電視之後再播：由泊位行開場，唱針放低先繼續（C8、FR-040）
             this.dispatch({ type: 'resumed' });
             this.afterLeadIn(() => this.engine.play());
-        } else if (status === 'paused' || status === 'error') this.restart(trackId);
+        } else if (status === 'paused') this.restart(trackId, { positionSec, durationSec });
+        else if (status === 'error') this.restart(trackId);
         else if (status === 'ended') this.restart(firstTrack(this.queue));
     }
 
@@ -289,8 +352,9 @@ class Controller implements PlaybackController {
         this.session.track(this.source, track.id);
     }
 
-    private restart(trackId: string | null): void {
-        if (this.source && trackId) this.start(this.source, trackId);
+    /** 由泊位重新開始；`at`：被拒或者重開 app（`restore`）= 由記低嘅位置，長度照留 */
+    private restart(trackId: string | null, at: StartPoint = FROM_THE_TOP): void {
+        if (this.source && trackId) this.begin(this.source, trackId, at);
     }
 
     private trackOf(trackId: string | null): SourceTrack | null {
@@ -397,6 +461,7 @@ class Controller implements PlaybackController {
         const next = playbackReducer(this.playback, action);
         if (next === this.playback) return;
         this.snapshot = { ...this.snapshot, playback: next };
+        this.resumeWriter.note(next);
         this.notify();
     }
 

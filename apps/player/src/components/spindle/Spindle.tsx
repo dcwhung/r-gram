@@ -34,6 +34,11 @@ interface SpindleProps {
      * 字母盤開住時（B-086 ④）
      */
     disabled?: boolean;
+    /**
+     * 碟滑緊（T-118）：呢個唱片夾嘅樣收埋（轉盤層有一份喺全部碟下面，`SpindleArt`），但照㩒得、
+     * focus 同 focus 框照留（同一個元素，唔使重新 mount）
+     */
+    concealed?: boolean;
     onPress: () => void;
     /** 收返歌單之後 focus 返呢度（S-074） */
     ref?: Ref<SVGGElement>;
@@ -73,34 +78,46 @@ const Face = ({
     </>
 );
 
+type SpindleArtProps = Pick<SpindleProps, 'layout' | 'mode' | 'progress' | 'accent'>;
+
+/** 唱片夾嘅樣（陰影 + 夾面）：真嘅唱片夾同碟滑緊時轉盤層嗰份（T-118）共用 */
+export const SpindleArt = ({ layout, mode, progress, accent }: SpindleArtProps) => {
+    const { disc, hub } = layout;
+    const r = disc.r * hub.clamp;
+    return (
+        <>
+            <Shadow cx={disc.x} cy={disc.y} r={r} {...SPINDLE_SHAPE.shadow} />
+            <g data-part="clamp" transform={`translate(${disc.x} ${disc.y})`}>
+                <Face r={r} mode={mode} progress={progress} accent={accent} />
+            </g>
+        </>
+    );
+};
+
 /**
  * 唱片機中軸嘅唱片夾：固定喺轉盤正中，唔跟碟郁；play / pause 喺佢上面
  *（Functional Spec CR-002「唱片夾同碟」；設計稿 spindle()）。
  */
 export const Spindle = (props: SpindleProps) => {
-    const { layout, mode, progress, accent, disabled = false, onPress, ref } = props;
-    const { disc, hub } = layout;
-    const r = disc.r * hub.clamp;
+    const { layout, mode, disabled = false, concealed = false, onPress, ref } = props;
     return (
         <g
             ref={ref}
             className="spindle"
             aria-label={t(LABEL[mode])}
-            // 平時唔出呢個屬性（同設計稿移植嘅 markup 一致）
+            // 平時唔出呢啲屬性（同設計稿移植嘅 markup 一致）
             aria-disabled={disabled || undefined}
+            data-concealed={concealed || undefined}
             {...pressable(onPress, disabled)}
         >
             <circle
                 data-part="hit"
-                cx={disc.x}
-                cy={disc.y}
+                cx={layout.disc.x}
+                cy={layout.disc.y}
                 r={px(spindleHitRadius(layout))}
                 fill="transparent"
             />
-            <Shadow cx={disc.x} cy={disc.y} r={r} {...SPINDLE_SHAPE.shadow} />
-            <g data-part="clamp" transform={`translate(${disc.x} ${disc.y})`}>
-                <Face r={r} mode={mode} progress={progress} accent={accent} />
-            </g>
+            <SpindleArt {...props} />
         </g>
     );
 };
