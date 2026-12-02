@@ -1,8 +1,7 @@
 import type { MiniView } from '../../app/miniView';
 import { t } from '../../i18n/t';
-import { miniHitBox, miniLabelX, miniScale, miniTitleMaxWidth } from '../../stage/geometry';
+import { miniHitBox, miniScale } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
-import { fitText } from '../../utils/fitText';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { ChromeFade } from '../chrome-fade/ChromeFade';
 import { Disc } from '../disc/Disc';
@@ -11,18 +10,8 @@ import { pressable } from '../pressable';
 import { HubCap } from '../spindle/HubCap';
 import { px, ratio } from '../svgNumber';
 import { Tonearm } from '../tonearm/Tonearm';
+import { captionKeys, MiniCaption } from './MiniCaption';
 import './miniTurntable.css';
-
-/** 「播放中」／「已暫停」／「已播完」同成粒掣嘅名 */
-const captionKeys = ({ paused, ended, failed }: MiniView) => {
-    if (ended) return { label: 'miniTurntable.ended', back: 'miniTurntable.backEnded' } as const;
-    // S-242：載入失敗用同左上一樣嘅字（US-004），唔寫「已暫停」
-    if (failed) return { label: 'track.failed', back: 'miniTurntable.backFailed' } as const;
-    if (paused) return { label: 'miniTurntable.paused', back: 'miniTurntable.backPaused' } as const;
-    return { label: 'miniTurntable.playing', back: 'miniTurntable.backPlaying' } as const;
-};
-
-const TITLE_WEIGHT = 700;
 
 interface MiniTurntableProps {
     layout: StageLayout;
@@ -67,50 +56,6 @@ const Machine = ({ layout, mini }: MachineProps) => {
     );
 };
 
-type CaptionProps = MachineProps & Pick<MiniTurntableProps, 'measure'>;
-
-/**
- * 兩行字靠右對齊喺碟左邊、歌單第一行上面：「播放中」／「已暫停」，下面係歌名。歌名向左用到 `title.left`
- *（W-045，B-083 ④），放唔落就縮字，再唔得先「…」；完整歌名喺掣嘅無障礙名
- */
-const Caption = ({ layout, mini, measure }: CaptionProps) => {
-    const { miniTurntable: shape } = layout;
-    const x = miniLabelX(layout);
-    const fitted = fitText(mini.title, {
-        size: shape.title.size,
-        minSize: shape.title.minSize,
-        step: shape.title.step,
-        maxWidth: miniTitleMaxWidth(layout),
-        measure: (text, size) =>
-            measure(text, { family: 'cjk', size, weight: TITLE_WEIGHT, spacing: 0 }),
-    });
-    return (
-        <>
-            <text
-                data-part="mini-label"
-                className="mini-label"
-                x={x}
-                y={shape.y + shape.label.dy}
-                textAnchor="end"
-                fontSize={shape.label.size}
-                letterSpacing={shape.label.spacing}
-            >
-                {t(captionKeys(mini).label)}
-            </text>
-            <text
-                data-part="mini-title"
-                className="mini-title"
-                x={x}
-                y={shape.y + shape.title.dy}
-                textAnchor="end"
-                fontSize={fitted.size}
-            >
-                {fitted.text}
-            </text>
-        </>
-    );
-};
-
 /**
  * 右上角細唱片機（設計稿第 18 版 miniTurntable()；Functional Spec FR-043、D58）：拎住另一隻碟時照播載入嘅碟。
  * 成組（連兩行字）係一粒掣，㩒 = 返去載入嘅碟。唔顯示時淡出（chromeFade），唔接受 pointer、唔入 Tab 次序。
@@ -136,7 +81,7 @@ export const MiniTurntable = (props: MiniTurntableProps) => {
                     fill="transparent"
                 />
                 <Machine layout={layout} mini={mini} />
-                <Caption layout={layout} mini={mini} measure={measure} />
+                <MiniCaption layout={layout} mini={mini} measure={measure} />
             </g>
         </ChromeFade>
     );

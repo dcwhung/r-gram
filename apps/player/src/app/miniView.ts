@@ -2,13 +2,22 @@
  * 細唱片機（純函數；Functional Spec FR-043、D58；Technical Spec「補充：第 18 版」）：拎住另一隻碟時喺右上角照播
  * 載入嘅碟。碟面、歌名、唱臂姿勢全部跟載入嘅碟（播放狀態），唔跟畫面上嘅碟。
  */
-import type { CatalogDocument } from '@r-gram/catalog';
+import { type CatalogDocument, FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
 import { findTrack } from '../catalog/selectors';
-import { discGlow } from '../favourites/favouritesAlbum';
+import { discGlow, FAVOURITES_GLOW } from '../favourites/favouritesAlbum';
 import type { DiscStyle } from '../components/disc/discStyle';
 import type { ArmPose } from '../components/tonearm/armPose';
 import type { DialEntry, DiscFaceKind } from './dialView';
 import type { PlaybackState } from '../playback/playbackState';
+
+/** 細唱片機嘅字前面嘅 icon（T-124；設計稿第 22 版補一 miniStateIcon()）：▶ 播放中、❚❚ 已暫停、■ 已播完 */
+export const MINI_ICON = {
+    PLAYING: 'playing',
+    PAUSED: 'paused',
+    ENDED: 'ended',
+} as const;
+
+export type MiniIcon = (typeof MINI_ICON)[keyof typeof MINI_ICON];
 
 export interface MiniView {
     /** 拎住另一隻碟先顯示；唔顯示時照畫（淡出），但唔接受 pointer、唔入 Tab 次序 */
@@ -32,6 +41,10 @@ export interface MiniView {
     face: DiscFaceKind;
     /** 碟款，同轉盤嗰格一樣（D123） */
     discStyle: DiscStyle;
+    /** 字前面嘅 icon；「未能播放」冇（U-28 🅰️：設計稿只畫三種） */
+    icon: MiniIcon | null;
+    /** icon 嘅顏色：同左上音量條，真專輯 = 專輯色；Favourites 碟 = 著燈色（D139） */
+    iconColour: string;
 }
 
 /**
@@ -41,6 +54,13 @@ export interface MiniView {
 export const loadedArmPose = (playback: PlaybackState): ArmPose => {
     if (playback.status === 'playing') return 'playing';
     return playback.status === 'paused' && playback.pauseReason === 'user' ? 'lifted' : 'parked';
+};
+
+/** 狀態 icon 跟字（D139、D58 ①）：播完 ■、播緊 ▶、其他停低 ❚❚；載入失敗冇 */
+const iconOf = ({ status }: PlaybackState): MiniIcon | null => {
+    if (status === 'error') return null;
+    if (status === 'ended') return MINI_ICON.ENDED;
+    return status === 'playing' ? MINI_ICON.PLAYING : MINI_ICON.PAUSED;
 };
 
 /** 冇歌載入 = null；碟面用轉盤嗰格（Favourites 碟係 ♥ 格），所以封面同開 app 揀中嗰張一致 */
@@ -68,5 +88,7 @@ export const miniView = (
         thumbUrl: disc.thumbUrl,
         face: disc.face,
         discStyle: disc.discStyle,
+        icon: iconOf(playback),
+        iconColour: disc.albumId === FAVOURITES_ALBUM_ID ? FAVOURITES_GLOW : disc.accent,
     };
 };

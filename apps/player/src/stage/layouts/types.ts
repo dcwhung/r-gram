@@ -154,6 +154,23 @@ export interface MiniTurntableLayout extends Point {
     hitPad: number;
     label: { size: number; dy: number; spacing: number };
     title: { size: number; dy: number; minSize: number; step: number; left: number };
+    icon: MiniIconLayout;
+}
+
+/**
+ * 細唱片機嘅狀態 icon（T-124；設計稿第 22 版補一 MINI_ICON、miniStateIcon()）：高 `size`；右邊喺字嘅左邊再隔 `gap`；
+ * 中心比字嘅 baseline 高 `rise` 個字級。▶ 闊 size × `play`；❚❚ 每條闊 size × `bar`、兩條隔 size × `barGap`；
+ * ■ 邊長 size × `stop`；直條同方塊嘅圓角 `corner`
+ */
+export interface MiniIconLayout {
+    size: number;
+    gap: number;
+    rise: number;
+    play: number;
+    bar: number;
+    barGap: number;
+    stop: number;
+    corner: number;
 }
 
 /**

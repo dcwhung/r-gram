@@ -37,6 +37,20 @@ const MINI = {
     hitPad: 300,
     label: { size: 24, dy: -62, spacing: 4 },
     title: { size: 36, dy: -14, minSize: 24, step: 2, left: 330 },
+    /*
+     * T-124（D139）：「播放中」／「已暫停」／「已播完」前面嘅 icon，照設計稿第 22 版補一 MINI_ICON 同 miniStateIcon()：
+     * 高 18、同字隔 10、中心比字嘅 baseline 高 0.36 個字級；▶ 闊 0.86、❚❚ 每條闊 0.3 隔 0.22、■ 邊長 0.86（× 高）
+     */
+    icon: {
+        size: 18,
+        gap: 10,
+        rise: 0.36,
+        play: 0.86,
+        bar: 0.3,
+        barGap: 0.22,
+        stop: 0.86,
+        corner: 1.5,
+    },
 } as const;
 const MINI_TITLE_GAP = 20;
 
