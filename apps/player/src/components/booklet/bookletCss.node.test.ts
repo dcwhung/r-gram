@@ -34,6 +34,18 @@ describe('booklet.css', () => {
         expect(CSS.replace(motionBlock(), '')).not.toMatch(/transition:/);
     });
 
+    /*
+     * S-293（T-118 跟進）：冇時間標記嘅歌詞用混排字體（第一個係只有 Latin 字嘅 'RB Slab Light'）。
+     * WebKit 將半透明嘅 <text> 剪到第一個字體嘅字框，中文字頂會冇咗：淡色用 fill-opacity（設計稿 0.9）
+     */
+    it('should tint the plain lyrics with fill-opacity, never opacity', () => {
+        const rules = [...CSS.matchAll(/\.booklet-plain-text\s*\{([^}]*)\}/g)].map(
+            ([, body]) => body ?? '',
+        );
+        expect(rules.join('')).toContain('fill-opacity: 0.9');
+        rules.forEach((body) => expect(body).not.toMatch(/(^|[\s;])opacity\s*:/));
+    });
+
     // 暗層攞到鍵盤 focus（=「關閉歌書」）：畫虛線（SVG outline 喺 Safari 唔可靠）
     it('should draw a dashed line around the focused veil', () => {
         expect(CSS).toMatch(/\.booklet-veil:focus-visible\s*\{[^}]*stroke-dasharray/);
