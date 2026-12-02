@@ -1,9 +1,9 @@
 # Implementation Plan：R Gram（播放端 PWA + 內容管理 Backend）
 
-**版本**：v1.10
-**日期**：2026-11-27 00:30（v1.9：2026-11-26 17:50；v1.8：2026-11-26 16:30；v1.7：2026-11-26 11:40；v1.6：2026-11-26 10:30；v1.5：2026-11-25 21:10；v1.4：2026-11-25 19:36；v1.3：2026-11-25 16:40；v1.2：2026-11-25 12:40；v1.1：2026-11-25 08:06；v1.0：2026-11-25 00:07）
-**狀態**：v1.10（CR-011）。用戶 2026-11-26 至 27 嘅實機決定同回報（Functional Spec v1.13 §CR-011；Technical Spec v1.11）：新增 **T-117** 舞台延伸到安全區外（1.5，**進行中**，branch `feature/t117-stage-bleed`；設計來源 = 兩張預覽，Preview-First 例外）；**T-038 ✅**（U-24 ①②③ 實機無問題）、**T-114 ✅**（U-24 ⑥ 實機 60.1 fps）、**T-116 ✅**（用戶以 Cloudflare Workers Builds 部署：push 即部署兼套用 migration；U-5 ✅）；**T-060、T-061**：review 100，**QA 進行中**（新鏈 `player-mv`），決定寫入 D113–D117；**T-115** 已實作（`chore/t115-remove-spike`），等 MV QA 完先合併；T-070 決定寫入 D118–D120；T-028 🅰️ 唔做 `deploy-api.yml`（U-6 唔再需要）；T-041 剩拎走 T-113（Vercel 已改讀 Worker）。風險 R-027、R-028、R-029、R-031 關閉，R-030 減低，加 R-033、R-034。加 U-24 ⑧（T-117 實機）、U-26（CR-011 預設，唔阻）。工作量 128.5 → 130.25。**以下係 v1.9（CR-010）嘅狀態**（入面 T-038、T-114、T-116 進行中、U-5、等部署、`deploy-api.yml` 已由 CR-011 更新）：Spike 完成（T-010、T-011 ✅；U-2 ✅；報告 `reports/2026-11-26_17-10_spike-report_T-011.md`），用戶 2026-11-26 嘅決定同報告嘅結論（Functional Spec v1.12 §CR-010；Technical Spec v1.10）：手機打橫 D96 撤回、改返「請打直」→ **T-111 取消**（−1.5）；旋鈕取消規則（已做）；播放做法定案 → **T-038 可以開工**（2.5 → 3.25，**進行中**）；MV 只用 gain → T-061 1.5 → 1.25、T-060 一個 `<video>`；旗幟約 5 fps → 新 **T-114**（WebGL，2.5，可以開工）；新 **T-115**（拆 spike 頁，0.25，等 T-114）；臨時測試 catalog 新 **T-113**（0.5，已合併，review／QA 未做）；先做後端 → 新 **T-116**（冇設計嘅同步頁同部署準備，2.75，**進行中**），T-051 2.5 → 1.75、T-055 2.5 → 1.25、T-028 0.5 → 0.25。用戶：U-3 ✅（private bucket 叫 **`rb-discography-catalog`**、D1 `r-gram`）、U-4 ✅（OAuth client；redirect URI `https://r-gram-api.dcwhung.workers.dev/auth/google/callback` 等用戶確認登記咗）；加 U-24（真機核對清單）、U-25（CR-010 預設，唔阻）。風險：R-001、R-003、R-026 關閉，R-002、R-004、R-005、R-006 減低或者改寫，加 R-027–R-032。工作量 125.25 → 128.5。**以下係 v1.8（CR-009）嘅狀態**（入面 T-111 已由 CR-010 取消）：用戶 2026-11-26（CR-008 之後）嘅決定，喺**播放端設計稿第 20 版**確認（commit `a335587`；Functional Spec v1.11 §CR-009）：版本掣取代更新提示、手機打橫畫面唔跟住轉（取代「請打直」）、弧線歌單同旋鈕頭尾相接、播完最後一首 3 秒後變返未揀歌、app icon 細尺寸。新增 **T-109**（版本掣，1，**進行中**）、**T-110**（弧線歌單同旋鈕頭尾相接，2，**進行中**）、**T-111**（手機打橫轉返，1.5，等 T-110）、**T-112**（app icon 細尺寸同 maskable 192，0.5，**進行中**）；T-038 加播完最後一首（2 → 2.5）、T-010 加打橫一項（1.5 → 1.75）、T-040 加第 20 版嘅格（2.5 → 3）、T-045 第 20 版（+0.5，已做）。**U-7 完成**（Vercel project 已開，播放端 `https://rgram.vercel.app`；A-7 唔再需要）；U-1 剩低 ② CORS 同 ④ 測試檔（KOMOREBI，`album-11-komorebi`）；T-010 只等 U-1 ②④。加 R-026（iOS 打橫）、U-23（CR-009 PM 建議）。工作量 117.5 → 125.25。**以下係 v1.7（CR-008）嘅狀態**：用戶 2026-11-26 逐點定案播放端揀碟同歌單欄，確認**播放端設計稿第 19 版**（commit `ca8c52a`；Functional Spec v1.10 §CR-008）：歌單欄純睇、幾時出（字母盤開住或者顯示緊嘅碟未揀歌）、揀歌一律經碟面 → 弧線歌單 → 唱片夾、唱片夾未揀歌 = 播第一首、細掣同唱臂嘅顯示規則、歌單欄飄落同縮短、拎住時播完「已播完」。新增 **T-108**（揀碟歌單欄第 19 版，Frontend，3，**進行中**）；T-038、T-040（2 → 2.5）、T-045（第 19 版 +0.5，已做）、T-037、T-048、T-049 加備注；R-021 關閉；加 U-22（CR-008 待用戶確認嘅實作對齊，唔阻）。旋鈕㩒住先開、弧線歌單行唔㩒得、細唱片機嘅字、更新規則、logo、app icon 已喺 T-037／T-039 嘅修正做咗，今次只係寫入 spec。工作量 113 → 117.5。**以下係 v1.6（CR-007）嘅狀態**：用戶 2026-11-26 改咗管理端方向（Functional Spec v1.9 §CR-007）：**媒體 bucket 係唯一資料來源**；專輯由資料夾名同 `info.txt`；管理端 = 掃描（新增更新自動、移除確認先做、檢查結果）+ 兩個文字框（寫返 bucket）。Backend 新增 **T-103**（`info.txt` 同資料夾名 parser，1）、**T-104**（資料模型同內容檔、拎走人手寫入 API 同 seed，2）、**T-105**（全 bucket 同步，3）、**T-106**（寫返 bucket、封面結果 endpoint，1.5）；T-099 併入 T-106（取消）；管理端：T-050 出第 4 版（commit `8fb28a7`，等用戶確認，+1）、T-052 3 → 2、T-053 4.5 → 1.5、新增 **T-055**（掃描畫面，2.5）；T-083 只留播音檔對時（1.5 → 0.5）。工作量 106 → 113；另外已做而作廢約 4 人日。管理端任務綁第 4 版，**等用戶確認（U-8）**。新增 U-20（CR-007 PM 建議）、U-21（app icon，另一個 session 設計緊）。**以下係 v1.5（CR-006）嘅狀態**（入面 T-025、T-027 嘅範圍已由 CR-007 取代）：**U-16、U-17 完成**：用戶 2026-11-25 答咗：字體檔 `_fonts/lubalin-graph-book.otf`；`.mp3` 同手動指定音檔照建議；**掃描係主要資料來源**，初始資料只入 21 張專輯，歌由掃描建立；「類型」由類別帶出（D44）；專輯只有年份（D63；S-119 解決）；`cover2.png` 照收。已完成嘅 Backend 要跟進：新增 **T-101**（年份、刪 `releaseDate`／`type`，1）同 **T-102**（歌號跟檔名、可以跳號、歌 id 跟歌號，1）；T-025 改為掃描建立歌曲（3 → 3.5）；T-027 只入專輯（1.5 → 0.5）；T-050 再補畫（+0.5）、T-052 改欄位（估算不變）、T-053 掃描結果加兩類、歌號欄（4 → 4.5）。工作量 102.5 → 106。Functional Spec D60–D62、D64、D65 同 D63、D59 嘅細項係 PM 建議，照建議做（U-19，唔阻）。**以下係 v1.4（CR-005 補充：播放端設計稿第 18 版確認）嘅狀態**：**U-18 完成**：用戶 2026-11-25 確認第 18 版（第 ③ 點改咗幾輪，source commit `4e739cd`），T-045 完成；播放端設計稿唔再阻任何任務。第 ③ 點（有歌載入時揀碟 = 拎另一隻碟睇：細唱片機、歌單欄）令 T-036 變大，拆出 **T-048**（拎住另一隻碟、細唱片機，1.5）同 **T-049**（拎住嘅碟嘅歌單欄，2）；T-037 只做載入嘅碟／冇歌載入時揀中嘅碟嘅弧線歌單；T-040 加第 18 版嘅格（1.5 → 2）；全部播放端任務嘅 Mockup Binding 改為 HT 第 18 版。工作量 97.5 → 102.5。**以下係 v1.3 嘅狀態**（入面「等第 18 版確認（U-18）」已解除）：v1.3（CR-005）。跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：D43、D47 確認；封面細過 1200 由管理端放大（D50）；掃描以音檔做錨（D54）；左上歌名兩行（D51）；播緊時揀碟淡出淡入（D52）；字重唔模擬粗體（D53）；兩張封面、每次開 app 隨機揀（D55、D56）。新增 T-045（播放端設計稿第 18 版，已出，commit `ae30893`，等用戶確認）、T-046、T-047、T-100；T-099 改範圍。U-14 完成；U-15 大部分答咗，剩低嘅併入 U-17。**以下係 v1.2 嘅狀態**（入面 D43、D47、D48、W-018、播緊時轉碟已答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌。CR-004 仍然未確認：Functional Spec D43（類別短名串法）、D44（「類型」欄）、D47（轉盤初始次序）、D48（封面尺寸）、D49（文字檔新增歌曲），同兩條播放端問題（D23 左上歌名放唔落、播緊時轉碟嘅唱臂），見 U-15。**以下係 v1.1 嘅狀態，仍然有效**：v1.0 用戶 2026-11-25 批准；v1.1 跟用戶同日嘅 14 項決定更新。**2026-11-25：Functional Spec D30–D39 用戶已確認**（「嗰 8 條跟建議」；D33 係技術決定，D35 等管理端設計稿第 2 版確認），U-12 完成。**2026-11-25：播放端設計稿第 17 版用戶已確認**（「用框入面斷行，第 17 版確認」；包埋第 16 版嘅內容），U-11 完成。仍然未確認：管理端設計稿第 2 版（U-8，連 D35）、本文件 A-7、A-8、spike 測試碟
-**關聯 Spec**：Functional Spec v1.13（CR-001 至 CR-011）；Technical Spec v1.11；Spike 報告 `reports/2026-11-26_17-10_spike-report_T-011.md`
+**版本**：v1.11
+**日期**：2026-12-02 10:30（v1.10：2026-11-27 00:30；v1.9：2026-11-26 17:50；v1.8：2026-11-26 16:30；v1.7：2026-11-26 11:40；v1.6：2026-11-26 10:30；v1.5：2026-11-25 21:10；v1.4：2026-11-25 19:36；v1.3：2026-11-25 16:40；v1.2：2026-11-25 12:40；v1.1：2026-11-25 08:06；v1.0：2026-11-25 00:07）
+**狀態**：v1.11（CR-012）。用戶 2026-12-02 確認**播放端設計稿第 21 版、補一、補二**（Functional Spec v1.14 §CR-012；Technical Spec v1.12）：新增 **T-119** 碟款、唱片壓碟、中軸、暗層窿、唱臂角度（2.5）、**T-120** 旋鈕跟手指同開收（1.5；T-110 嘅旋鈕部分作廢）、**T-121** ⓘ、音量條、已播 / 全長、㩒碟面先收歌單欄（1.75）、**T-122** Preload 副題（0.75）、**T-123** 拆臨時診斷面板（0.25，等用戶確認轉向）；記錄已做嘅 **T-118**（中文字頂被裁、碟滑動時中軸；0.5）同 **T-062** 續播（`fix/t062-t118`：review 100，**QA 進行中**）；歌曲文字標籤段修正（Worker 0.1.1、migration 0002）同主畫面 App 舞台高度修正已完成。管理端設計稿**第 5 版 + 補一**已交（用戶 2026-12-02 答咗三項）：**U-8** 改為等第 5 版（剩登入畫面 A／B／C 揀款），確認之後另開 CR 改管理端 spec。加 U-24 ⑨⑩、U-27；加 R-035。工作量 130.25 → 139.5。**以下係 v1.10（CR-011）嘅狀態**：用戶 2026-11-26 至 27 嘅實機決定同回報（Functional Spec v1.13 §CR-011；Technical Spec v1.11）：新增 **T-117** 舞台延伸到安全區外（1.5，**進行中**，branch `feature/t117-stage-bleed`；設計來源 = 兩張預覽，Preview-First 例外）；**T-038 ✅**（U-24 ①②③ 實機無問題）、**T-114 ✅**（U-24 ⑥ 實機 60.1 fps）、**T-116 ✅**（用戶以 Cloudflare Workers Builds 部署：push 即部署兼套用 migration；U-5 ✅）；**T-060、T-061**：review 100，**QA 進行中**（新鏈 `player-mv`），決定寫入 D113–D117；**T-115** 已實作（`chore/t115-remove-spike`），等 MV QA 完先合併；T-070 決定寫入 D118–D120；T-028 🅰️ 唔做 `deploy-api.yml`（U-6 唔再需要）；T-041 剩拎走 T-113（Vercel 已改讀 Worker）。風險 R-027、R-028、R-029、R-031 關閉，R-030 減低，加 R-033、R-034。加 U-24 ⑧（T-117 實機）、U-26（CR-011 預設，唔阻）。工作量 128.5 → 130.25。**以下係 v1.9（CR-010）嘅狀態**（入面 T-038、T-114、T-116 進行中、U-5、等部署、`deploy-api.yml` 已由 CR-011 更新）：Spike 完成（T-010、T-011 ✅；U-2 ✅；報告 `reports/2026-11-26_17-10_spike-report_T-011.md`），用戶 2026-11-26 嘅決定同報告嘅結論（Functional Spec v1.12 §CR-010；Technical Spec v1.10）：手機打橫 D96 撤回、改返「請打直」→ **T-111 取消**（−1.5）；旋鈕取消規則（已做）；播放做法定案 → **T-038 可以開工**（2.5 → 3.25，**進行中**）；MV 只用 gain → T-061 1.5 → 1.25、T-060 一個 `<video>`；旗幟約 5 fps → 新 **T-114**（WebGL，2.5，可以開工）；新 **T-115**（拆 spike 頁，0.25，等 T-114）；臨時測試 catalog 新 **T-113**（0.5，已合併，review／QA 未做）；先做後端 → 新 **T-116**（冇設計嘅同步頁同部署準備，2.75，**進行中**），T-051 2.5 → 1.75、T-055 2.5 → 1.25、T-028 0.5 → 0.25。用戶：U-3 ✅（private bucket 叫 **`rb-discography-catalog`**、D1 `r-gram`）、U-4 ✅（OAuth client；redirect URI `https://r-gram-api.dcwhung.workers.dev/auth/google/callback` 等用戶確認登記咗）；加 U-24（真機核對清單）、U-25（CR-010 預設，唔阻）。風險：R-001、R-003、R-026 關閉，R-002、R-004、R-005、R-006 減低或者改寫，加 R-027–R-032。工作量 125.25 → 128.5。**以下係 v1.8（CR-009）嘅狀態**（入面 T-111 已由 CR-010 取消）：用戶 2026-11-26（CR-008 之後）嘅決定，喺**播放端設計稿第 20 版**確認（commit `a335587`；Functional Spec v1.11 §CR-009）：版本掣取代更新提示、手機打橫畫面唔跟住轉（取代「請打直」）、弧線歌單同旋鈕頭尾相接、播完最後一首 3 秒後變返未揀歌、app icon 細尺寸。新增 **T-109**（版本掣，1，**進行中**）、**T-110**（弧線歌單同旋鈕頭尾相接，2，**進行中**）、**T-111**（手機打橫轉返，1.5，等 T-110）、**T-112**（app icon 細尺寸同 maskable 192，0.5，**進行中**）；T-038 加播完最後一首（2 → 2.5）、T-010 加打橫一項（1.5 → 1.75）、T-040 加第 20 版嘅格（2.5 → 3）、T-045 第 20 版（+0.5，已做）。**U-7 完成**（Vercel project 已開，播放端 `https://rgram.vercel.app`；A-7 唔再需要）；U-1 剩低 ② CORS 同 ④ 測試檔（KOMOREBI，`album-11-komorebi`）；T-010 只等 U-1 ②④。加 R-026（iOS 打橫）、U-23（CR-009 PM 建議）。工作量 117.5 → 125.25。**以下係 v1.7（CR-008）嘅狀態**：用戶 2026-11-26 逐點定案播放端揀碟同歌單欄，確認**播放端設計稿第 19 版**（commit `ca8c52a`；Functional Spec v1.10 §CR-008）：歌單欄純睇、幾時出（字母盤開住或者顯示緊嘅碟未揀歌）、揀歌一律經碟面 → 弧線歌單 → 唱片夾、唱片夾未揀歌 = 播第一首、細掣同唱臂嘅顯示規則、歌單欄飄落同縮短、拎住時播完「已播完」。新增 **T-108**（揀碟歌單欄第 19 版，Frontend，3，**進行中**）；T-038、T-040（2 → 2.5）、T-045（第 19 版 +0.5，已做）、T-037、T-048、T-049 加備注；R-021 關閉；加 U-22（CR-008 待用戶確認嘅實作對齊，唔阻）。旋鈕㩒住先開、弧線歌單行唔㩒得、細唱片機嘅字、更新規則、logo、app icon 已喺 T-037／T-039 嘅修正做咗，今次只係寫入 spec。工作量 113 → 117.5。**以下係 v1.6（CR-007）嘅狀態**：用戶 2026-11-26 改咗管理端方向（Functional Spec v1.9 §CR-007）：**媒體 bucket 係唯一資料來源**；專輯由資料夾名同 `info.txt`；管理端 = 掃描（新增更新自動、移除確認先做、檢查結果）+ 兩個文字框（寫返 bucket）。Backend 新增 **T-103**（`info.txt` 同資料夾名 parser，1）、**T-104**（資料模型同內容檔、拎走人手寫入 API 同 seed，2）、**T-105**（全 bucket 同步，3）、**T-106**（寫返 bucket、封面結果 endpoint，1.5）；T-099 併入 T-106（取消）；管理端：T-050 出第 4 版（commit `8fb28a7`，等用戶確認，+1）、T-052 3 → 2、T-053 4.5 → 1.5、新增 **T-055**（掃描畫面，2.5）；T-083 只留播音檔對時（1.5 → 0.5）。工作量 106 → 113；另外已做而作廢約 4 人日。管理端任務綁第 4 版，**等用戶確認（U-8）**。新增 U-20（CR-007 PM 建議）、U-21（app icon，另一個 session 設計緊）。**以下係 v1.5（CR-006）嘅狀態**（入面 T-025、T-027 嘅範圍已由 CR-007 取代）：**U-16、U-17 完成**：用戶 2026-11-25 答咗：字體檔 `_fonts/lubalin-graph-book.otf`；`.mp3` 同手動指定音檔照建議；**掃描係主要資料來源**，初始資料只入 21 張專輯，歌由掃描建立；「類型」由類別帶出（D44）；專輯只有年份（D63；S-119 解決）；`cover2.png` 照收。已完成嘅 Backend 要跟進：新增 **T-101**（年份、刪 `releaseDate`／`type`，1）同 **T-102**（歌號跟檔名、可以跳號、歌 id 跟歌號，1）；T-025 改為掃描建立歌曲（3 → 3.5）；T-027 只入專輯（1.5 → 0.5）；T-050 再補畫（+0.5）、T-052 改欄位（估算不變）、T-053 掃描結果加兩類、歌號欄（4 → 4.5）。工作量 102.5 → 106。Functional Spec D60–D62、D64、D65 同 D63、D59 嘅細項係 PM 建議，照建議做（U-19，唔阻）。**以下係 v1.4（CR-005 補充：播放端設計稿第 18 版確認）嘅狀態**：**U-18 完成**：用戶 2026-11-25 確認第 18 版（第 ③ 點改咗幾輪，source commit `4e739cd`），T-045 完成；播放端設計稿唔再阻任何任務。第 ③ 點（有歌載入時揀碟 = 拎另一隻碟睇：細唱片機、歌單欄）令 T-036 變大，拆出 **T-048**（拎住另一隻碟、細唱片機，1.5）同 **T-049**（拎住嘅碟嘅歌單欄，2）；T-037 只做載入嘅碟／冇歌載入時揀中嘅碟嘅弧線歌單；T-040 加第 18 版嘅格（1.5 → 2）；全部播放端任務嘅 Mockup Binding 改為 HT 第 18 版。工作量 97.5 → 102.5。**以下係 v1.3 嘅狀態**（入面「等第 18 版確認（U-18）」已解除）：v1.3（CR-005）。跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：D43、D47 確認；封面細過 1200 由管理端放大（D50）；掃描以音檔做錨（D54）；左上歌名兩行（D51）；播緊時揀碟淡出淡入（D52）；字重唔模擬粗體（D53）；兩張封面、每次開 app 隨機揀（D55、D56）。新增 T-045（播放端設計稿第 18 版，已出，commit `ae30893`，等用戶確認）、T-046、T-047、T-100；T-099 改範圍。U-14 完成；U-15 大部分答咗，剩低嘅併入 U-17。**以下係 v1.2 嘅狀態**（入面 D43、D47、D48、W-018、播緊時轉碟已答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌。CR-004 仍然未確認：Functional Spec D43（類別短名串法）、D44（「類型」欄）、D47（轉盤初始次序）、D48（封面尺寸）、D49（文字檔新增歌曲），同兩條播放端問題（D23 左上歌名放唔落、播緊時轉碟嘅唱臂），見 U-15。**以下係 v1.1 嘅狀態，仍然有效**：v1.0 用戶 2026-11-25 批准；v1.1 跟用戶同日嘅 14 項決定更新。**2026-11-25：Functional Spec D30–D39 用戶已確認**（「嗰 8 條跟建議」；D33 係技術決定，D35 等管理端設計稿第 2 版確認），U-12 完成。**2026-11-25：播放端設計稿第 17 版用戶已確認**（「用框入面斷行，第 17 版確認」；包埋第 16 版嘅內容），U-11 完成。仍然未確認：管理端設計稿第 2 版（U-8，連 D35）、本文件 A-7、A-8、spike 測試碟
+**關聯 Spec**：Functional Spec v1.14（CR-001 至 CR-012）；Technical Spec v1.12；Spike 報告 `reports/2026-11-26_17-10_spike-report_T-011.md`
 **負責人**：Project Manager + Architect Agent
 
 ## Context
@@ -157,6 +157,23 @@ Functional Spec 原本嘅分期（M0–M9）係 CR-002 之前寫嘅，有三處�
 
 新任務編號：全表最後用過嘅係 T-112。**T-113 已經喺 commit 用咗**（臨時測試 catalog），所以 spike 報告講嘅「T-113 旗幟」改做 **T-114**、「T-114 拆 spike 頁」改做 **T-115**；同步頁係 **T-116**。
 
+### v1.11（CR-012）改咗乜
+
+用戶 2026-12-02 確認播放端設計稿第 21 版、補一、補二；之前已做嘅修正（續播、中文字頂、歌曲文字標籤段、主畫面 App 舞台高度）一併寫入 spec（Functional Spec v1.14 §CR-012；Technical Spec v1.12「CR-012 對技術設計的影響」）。
+
+| 範圍 | 改動 |
+| --- | --- |
+| 新增（可以開工） | **T-119** 碟款同唱片壓碟（2.5）、**T-120** 旋鈕（1.5）、**T-121** 左上資訊同㩒碟面（1.75）、**T-122** Preload 副題（0.75）；**T-123** 拆臨時診斷面板（0.25，等 U-24 ⑩）。Mockup Binding：HT 第 21 版補二 |
+| 記錄（已做） | **T-118**（新編號；歌單欄碟名同歌書純文字改 `fill-opacity`、碟滑動時中軸喺碟下面；0.5；同 T-062 一齊 review 100、QA 進行中）；**T-062** 續播（`rgram.resume.v1` 加 `durationSec`；揾唔到時嘅去向；QA 進行中）；歌曲文字標籤段修正（合併 `12c9c4e`；Worker 0.1.1、migration 0002）；主畫面 App 舞台高度（合併 `79b1ff9`）；臨時診斷面板（合併 `8d70f13`） |
+| 作廢 | T-110 嘅旋鈕同碟疊頭尾相接（`useSeamJump`、`STACK_LOOP`；約 0.75，唔再計）；弧線歌單頭尾相接照用 |
+| 管理端 | 設計稿**第 5 版**（`640c406`）+ 補一（`2331dc4`）已交；用戶 2026-12-02 答：掃描結果「點改」一個開關全部展開、專輯頁黑膠圓標用封面圖、儲存／取消 icon 加短字；**登入畫面 A／B／C 未揀**。U-8 改為等第 5 版；管理端 spec 唔喺 CR-012 改（見 U-8 列出嘅行）；B-089 喺第 5 版確認時關閉 |
+| 風險 | 加 R-035（旋鈕重做同 T-110 共用嘅檔） |
+| 工作量 | 130.25 → 139.5（+9.25，見「工作量估算」） |
+| 新嘅依賴 | T-119 要 T-118 合併（中軸副本）；T-120 要 T-110（✅，改佢嘅檔）；T-121 要 T-108、T-037（✅）同 T-038（✅ `durationSec`）；T-122 要 T-114（✅）；T-123 要 U-24 ⑩。T-119、T-120、T-121 都掂 `apps/player` 嘅主頁檔：建議 T-119 → T-121 順序做，T-120 可以並行（檔案唔重疊：`components/knob`、`disc-stack`） |
+| 要用戶做／答 | U-8（登入畫面揀款）；U-24 ⑨（歌詞行中文字頂，S-294）、⑩（主畫面 App 轉向，確認後拆診斷面板）；U-27（CR-012 預設，唔阻） |
+
+新任務編號：全表最後用過嘅係 T-117；T-118 已喺 branch 用咗（`fix/t062-t118`），新任務由 **T-119** 起。
+
 ### v1.10（CR-011）改咗乜
 
 用戶 2026-11-26 至 27 喺 iPhone 實機試完播放、收藏、MV 同旗幟，再要求舞台延伸到安全區外；後端已由用戶正式部署（Functional Spec v1.13 §CR-011；Technical Spec v1.11「CR-011 對技術設計的影響」）。
@@ -203,6 +220,10 @@ Functional Spec 原本嘅分期（M0–M9）係 CR-002 之前寫嘅，有三處�
 | review 90 → 覆核 **100**（`reviews/2026-11-26_23-28_review_T-060_T-061.md`；修正 W-068、S-259 至 S-261、S-263，合併 `edf3064`）；QA **S1 pass**（`qa/2026-11-27_00-16_qa_T-060_T-061.md`；新鏈 `player-mv`）（v1.10） | **T-060** MV 電視、**T-061** 電視旋鈕（合併 `d36d9f2`），連 coordinator 小修 `6068c78`（頁面底色跟場景，D112）。用戶實機：靜音撥掣開咗有聲、聲畫同步、升起同模糊順、鎖屏控制得、鎖機暫停一次（iOS 行為，接受）；用戶接受 W-069 同兩粒旋鈕（Functional Spec D113–D117）。S-262 → T-117；S-265 未入 backlog |
 | ✅ 完成（2026-11-27；review 95 → 覆核 100：`reviews/2026-11-27_01-05_review_T-117_T-115.md`，修正 W-072、W-073、S-272；QA **S1 pass**：`qa/2026-11-27_01-41_qa_T-117_T-115.md`） | **T-115** 拆 spike 頁（`ceadbb1` test、`ccfef95` chore；merge `d0cdb81`） |
 | ✅ 完成（2026-11-27；review 95 → 覆核 100：`reviews/2026-11-27_01-05_review_T-117_T-115.md`，修正 W-072、W-073、S-272；QA **S1 pass**：`qa/2026-11-27_01-41_qa_T-117_T-115.md`） | **T-117** 舞台延伸到安全區外；另外碟名字款修正（`isLatin` 認排版標點，`cff211a`、`61b1f38`、`15a3868`；backlog B-096 ③ 下次 CR 寫入 spec） |
+| review **100**（`reviews/2026-12-02_08-19_review_T-062_T-118.md`；S-293、S-295–S-298 已修）；**QA 進行中**（v1.11） | **T-062** 續播（重開 app 回到碟、歌、位置，暫停）、**T-118** 中文字頂被裁同碟滑動時嘅中軸（branch `fix/t062-t118`，`7c94c3a`）。S-294 等真機（U-24 ⑨） |
+| ✅ 完成（v1.11；review 95 → 覆核 100：`reviews/2026-11-27_12-35_review_song-text-credit-gap.md`；QA S1 + S2 pass：`qa/2026-11-27_12-55_qa_song-text-credit-gap.md`；合併 `12c9c4e`） | 歌曲文字標籤段（D136；冇任務編號，0.5）：Worker 0.1.1、migration 0002；用戶照安全步驟同步 |
+| ✅ 完成（v1.11；review 100：`reviews/2026-11-27_14-37_review_standalone-viewport.md`；QA S1 pass：`qa/2026-11-27_14-43_qa_standalone-viewport.md`；合併 `79b1ff9`） | 主畫面 App 舞台高度（D137；冇任務編號，連臨時診斷面板 `8d70f13` 共 0.75）；診斷面板 → T-123 |
+| 可以開工（v1.11） | **T-119**、**T-120**、**T-121**、**T-122**（HT 第 21 版補二）；T-119 等 T-118 合併；T-123 等 U-24 ⑩ |
 | 等（v1.9） | **T-115**（等 T-114 + U-24 ⑥）；T-060（等 T-038）→ T-061；T-051、T-055（等 U-8 第 4 版 + T-116）；T-041（等 T-116 部署、拎走 T-113、`main`）。⚠️ **v1.10**：T-115 已實作、等 MV QA 完先合併；T-060 → T-061 已合併（見下面）；T-041 只等拎走 T-113 同 `main` |
 | 可以開工 | ⚠️ v1.9：見上面兩行。⚠️ v1.8：T-040 嘅第 20 版格等 T-109、T-110。⚠️ v1.7：播放端：T-108 ✅ 完成（2026-11-26）；T-040 嘅第 19 版格可以做。⚠️ v1.6：Backend：**T-103**（即刻）→ T-104 → T-105 → T-106（T-099 取消）。播放端不變。⚠️ v1.5：Backend：**T-101、T-102**（即刻）→ T-025（要 T-102）、T-027（要 T-101）；T-099（要 T-100）。~~Backend：T-025（要 T-098、T-100；連 CR-005）；之後 T-027（要 T-097、T-098、T-026；唔再等 D48）；T-099（要 T-100）。~~播放端：T-034、T-036、T-037、T-039、T-040、T-046、T-047；之後 T-048（要 T-036）、T-049（要 T-048、T-037） |
 | 仍然受阻 | ⚠️ v1.9：T-038 唔再受阻（T-011 ✅）；Phase E 嘅設計畫面（U-8）。⚠️ v1.8：~~T-038（等 spike T-011）~~；**T-010 只等 U-1 ②（CORS）④（KOMOREBI 測試檔）**（U-7 ✅、測試碟 ✅）。之前：~~T-038（等 spike T-011 同測試碟；T-010 要 U-1、U-7）~~；Phase E（U-8：第 4 版）；T-028、T-041（`main`，A-8） |
@@ -328,12 +349,18 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | T-049 | **拎住嘅碟嘅歌單欄**（CR-005 第 18 版確認；Functional Spec FR-044、D57）：`components/held-tracks/`（一欄行：歌號專輯色、歌名黑字、灰色行唔㩒得、長歌名「…」用 T-037 嘅共用截短函數、空碟「尚未有歌曲」／「尚未收藏歌曲」）；純函數 `columnLayout.ts`（可捲距離、行 y、頂底淡出、位置條；unit test）；欄內捲動（拖動、滾輪、鍵盤；拖過唔當㩒；換碟歸零）；頂底淡出 mask、**左邊**位置條；半透明層（舞台底色，左到右 `TRACKLIST.scrimOpacity` → 0）；旋鈕開住欄較短（`bottomOpen`）、行未㩒得，鬆手之後欄較長（`bottomHeld`）；新 action `playHeldTrack` → 播放 store `start`（舊歌停、隻碟落轉盤、唱臂由泊位行完整開場）；`layouts/phone.ts` 加 `heldTracks`；`clearance.test.ts` 加欄底避開字母盤同刻度、D57 例外清單；完成後量歌號對比（開放問題）。**CR-006**：顯示 `track.no`（可以跳號，D60） | feature | Frontend | mockup: HT 第 18 版「播緊時揀碟：轉到另一隻碟」「播緊時，手上拎住另一隻碟」「長歌單（30 首）」+ 互動格（`TRACKLIST`、`trackPanel`、`listScrim`） | 2 | T-048、T-037 | P0 | **新（v1.4，由 T-036 拆出）**。真正出聲由 T-038 接（同一個 `start` 路徑）。✅ 完成（review 80；QA S1 pass，鏈 `player-holding`）。⚠️ **CR-008**：「㩒一行即播」（`playHeldTrack`、`startHeld`、行 focus 同鍵盤、D57 例外）同 `bottomHeld` 作廢（約 0.5 人日，已用咗）；欄本身、捲動、位置條、半透明層、`columnLayout` 保留；改動喺 T-108 |
 | T-108 | **揀碟歌單欄第 19 版**（CR-008；Functional Spec D82–D90、FR-005、FR-043、FR-044；Technical Spec「CR-008 對技術設計嘅影響」）：① 歌單欄純睇：拎走 `playHeldTrack`、`startHeld`、`onPlayHeldTrack`、行嘅掣／focus／鍵盤（`rowFocus.ts`）、`heldTracks.play` 字串、D57 例外清單；拖動同滾輪照捲。② `trackChosen`、`showsColumn`（冇歌載入、拎住、字母盤開住都出；弧線歌單同 MV 開住收起；㩒暗位收返之後出返）。③ `openList` 守衛反轉（`holding` 照開；`discChange` 唔開）；由歌單欄開時歌名飄落弧線（`LIST_FLOAT`）。④ 唱片夾永遠有圖案；`playFirst(view)`（第一首有音檔；冇就唔做嘢；拎住時舊歌停、隻碟入機、完整開場）；字母盤開住唔做嘢。⑤ 三粒細掣（字母盤開住冇、鬆手有；未揀歌時歌書、MV 停用）、大唱臂（有細唱片機或者字母盤開住冇）。⑥ `PANEL_FLOAT`（逐行飄落、停定 140 ms 先出）、鬆手縮短（`bottomHeld` → `bottomIdle` 1290；讓出嘅行 `chromeFadeMs` 淡出、細掣淡入）、泊位唱臂疊住欄頭；新 motion token 連鎖數值測試；減少動態效果即時。⑦ 細唱片機「已播完」、唱針離開碟、歌單欄唔收（用播放 store 嘅「播完」狀態；真播完由 T-038 接）。⑧ 細唱片機嘅字（已做）核對第 19 版數值。淨空規則改寫（Technical Spec 五條）；`StageSvg` 圖層次序對設計稿；i18n「已播完」 | feature | Frontend | mockup: **HT 第 19 版**「未揀歌嘅主頁」「播緊時，手上拎住另一隻碟」「拎住另一隻碟，播緊嗰隻碟播完咗」「拎住另一隻碟：播緊嘅歌名好長／超長」+ 互動格（`showsColumn()`、`trackPanel`、`panelMetrics`、`PANEL_FLOAT`、`LIST_FLOAT`、`spindle`、`miniTurntable`） | 3 | T-037、T-048、T-049（全部 ✅） | P0 | **新（CR-008）**；**進行中**（主 session 2026-11-26 開工）。改到嘅 QA 鏈：`player-holding`、`player-list`、`player-home`、`player-dial`、`player-core`、`player-foundation`。驗收標準見下面 |
 | T-109 | **版本掣**（CR-009；Functional Spec D95、US-011、FR-009；Technical Spec「CR-009 → 版本掣」）：有新版本等緊（`useUpdateStatus` = `waiting`）時右上版本號變成掣：透明底、膠囊形框線、橙黃 `#f09a00` 字（slab 26），成粒掣不透明度 1 ↔ 0.2、1.4 秒（motion token；減少動態效果常亮）；㩒（或者 Enter／Space）= `applyNow()`（唔經 30 秒防 loop）；喺 `TopGroup` 入面排喺弧線歌單暗層之前（暗層下面），`covered`（弧線歌單、歌書、MV）時唔㩒得、唔入 Tab 次序；~~`UpdatePort` 經 context 入舞台；`layouts/phone.ts` 加 `updatePill`、顏色 token；`clearance.test.ts` 感應範圍 ≥ 44pt、唔撞細唱片機；拎走 `components/update-prompt`、`data-trap-stop`、三條舊字串（換 `update.buttonLabel`）~~（⚠️ v1.9 跟 code，backlog B-090 ①：更新動作經 prop `update` 由 `App` → `HomeScene` → `TopGroup`；版面 key `info.update`（量真字）、`--color-update`；淨空測試喺 `components/update-button/updateBox.test.ts`；掣名 `update.applyLabel`；舞台外有讀屏用嘅 `UpdateNotice`（`update.available`）；只拎走 `update.apply`）；拎走 `components/update-prompt`、`data-trap-stop`；順手改 backlog B-085 ② 兩個舊註解 | feature | Frontend | mockup: **HT 第 20 版**「有新版本：版本號變成閃動嘅掣」四格（`VERSION`、`UPDATE_PILL`、`updateButton()`、CSS `versionGlow`） | 1 | T-039、T-108（全部 ✅） | P0 | **新（CR-009）**；**進行中**（developer 2026-11-26 開工）。QA 鏈：`player-pwa`、`player-home`（亦掂 `player-holding` 嘅 `TopGroup`、`player-list` 嘅 `useListFocus`、`player-foundation`）。驗收標準見下面 |
-| T-110 | **弧線歌單同旋鈕頭尾相接**（CR-009；Functional Spec D97、D98、FR-004、FR-005；Technical Spec「CR-009 → 弧線歌單頭尾相接」「旋鈕同碟疊頭尾相接」）：① 弧線歌單：圈 = N + 1（接駁位）；捲動位置唔夾、顯示摺返；`loopWindow`（上 min(4, ⌊N/2⌋)、下 min(4, N − 上)）；接駁位元件（點 + 專輯色短線，最淡 0.45，`aria-hidden`）；圈上吸附（跳過接駁位、灰色行）；方向鍵頭尾相接（~~`rowStep` 頭尾相接版，歌單欄唔用~~ ⚠️ v1.9 跟 code：`rowStep.ts` 已刪，用 `arcScroll.ts` 嘅 `stepRing()`／`nextRingIndex()`；歌單欄用 `useColumnScroll`）；一首歌、冇歌、Favourites；`LIST_FLOAT` 摺返行同接駁位原地淡入。② 旋鈕：`moveTurn` 唔夾、`turnedPosition`／方向鍵 `mod`（Home／End 不變）；指針即時跳。③ 碟疊：`stackOffset`、循環窗口、按循環距離畫（「下一隻」喺上面） | feature | Frontend | mockup: **HT 第 20 版**「弧線歌單頭尾相接」（自動示範 + 三格）、「旋鈕頭尾相接」兩格（`LIST_LOOP`、`loopWindow()`、`loopSeam()`、`listRowOf()`、`stackOffset()`、`STACK_LOOP`） | 2 | T-036、T-037、T-108（全部 ✅） | P0 | **新（CR-009）**；**進行中**（developer 2026-11-26 開工）。QA 鏈：`player-list`、`player-dial`（亦掂 `player-foundation` 嘅 `layouts/phone.ts`）。驗收標準見下面 |
+| T-110 | **弧線歌單同旋鈕頭尾相接**（CR-009；Functional Spec D97、D98、FR-004、FR-005；Technical Spec「CR-009 → 弧線歌單頭尾相接」「旋鈕同碟疊頭尾相接」）：① 弧線歌單：圈 = N + 1（接駁位）；捲動位置唔夾、顯示摺返；`loopWindow`（上 min(4, ⌊N/2⌋)、下 min(4, N − 上)）；接駁位元件（點 + 專輯色短線，最淡 0.45，`aria-hidden`）；圈上吸附（跳過接駁位、灰色行）；方向鍵頭尾相接（~~`rowStep` 頭尾相接版，歌單欄唔用~~ ⚠️ v1.9 跟 code：`rowStep.ts` 已刪，用 `arcScroll.ts` 嘅 `stepRing()`／`nextRingIndex()`；歌單欄用 `useColumnScroll`）；一首歌、冇歌、Favourites；`LIST_FLOAT` 摺返行同接駁位原地淡入。② 旋鈕：`moveTurn` 唔夾、`turnedPosition`／方向鍵 `mod`（Home／End 不變）；指針即時跳。③ 碟疊：`stackOffset`、循環窗口、按循環距離畫（「下一隻」喺上面） | feature | Frontend | mockup: **HT 第 20 版**「弧線歌單頭尾相接」（自動示範 + 三格）、「旋鈕頭尾相接」兩格（`LIST_LOOP`、`loopWindow()`、`loopSeam()`、`listRowOf()`、`stackOffset()`、`STACK_LOOP`） | 2 | T-036、T-037、T-108（全部 ✅） | P0 | **新（CR-009）**；**進行中**（developer 2026-11-26 開工）。QA 鏈：`player-list`、`player-dial`（亦掂 `player-foundation` 嘅 `layouts/phone.ts`）。驗收標準見下面。⚠️ **v1.11（CR-012）**：旋鈕同碟疊頭尾相接（`useSeamJump`、`STACK_LOOP`）作廢，由 T-120 拎走；弧線歌單頭尾相接照用（D97） |
 | T-111 | **手機打橫轉返**（CR-009；Functional Spec D96、US-015、FR-018、C11；Technical Spec「CR-009 → 手機打橫轉返」）：`isPhoneLandscape` 時唔再出「請打直」，將舞台反方向轉 ±90°（`quarterTurn(screen.orientation.angle)`，讀唔到當 90）；`fitStage` 用對調咗嘅闊高；`safeArea` 加 left／right、跟住轉；`stage/rotation.ts` `toStagePoint()`，`useDragScroll` 改用舞台直方向座標；`useKnobTurn` 加打橫測試（唔使改）；拎走 `components/rotate-notice`、`Stage` 嘅 `covered`、`rotate.notice`；改 `deviceClass.ts`、`manifest.ts` 註解（`orientation: portrait` 保留）。真機驗證喺 T-010 ⑥（spike）同用戶喺 rgram.vercel.app 試 | feature | Frontend | none-required（畫面同直向一樣；用 HT 第 20 版嘅直向格做截圖比對） | ~~1.5~~ 0 | T-110 | P0 | ❌ **取消（CR-010，D96 撤回）**：用戶 2026-11-26 喺 iPhone 試完 spike ⑥ 唔接受系統轉向嘅過場，揀「改返出『請打直』」。未合併嘅 branch `feature/t111-landscape`（7 個 commit）留底參考；已用咗大約一個鐘，唔再計。`rotate-notice` 照用。以下係之前嘅寫法：**新（CR-009）**；**等 T-110**（同一批手勢檔）。QA 鏈：`player-pwa`、`player-foundation`、手勢檔（`player-list` 嘅 `components/scroll`、`player-dial` 嘅 `useKnobTurn`）、`player-core`（`App.tsx`）。驗收標準見下面 |
 | T-112 | **app icon 細尺寸同 maskable 192**（CR-009 決定 8；Functional Spec D100、D94；Technical Spec「CR-009 → App icon 細尺寸」）：由 `_mockups_/app-icon/export/d-black-disc/` 抄 `icon-16.png`、`icon-32.png`、`icon-48.png`（簡化版）、`icon-maskable-192.png` 入 `public/icons/`；`APP_ICONS`、manifest `icons`（加 maskable 192）、`iconLinks()`（favicon 16／32／48，拎走 192 做 favicon）；`manifest.node.test.ts` 驗檔案存在同尺寸 | feature | Frontend | design source: `_mockups_/app-icon/export/d-black-disc/`（設計稿 `_mockups_/app-icon/index.html` 第 7 版，已確認） | 0.5 | T-039（✅） | P1 | **新（CR-009）**；**進行中**（developer 2026-11-26 開工）。QA 鏈：`player-pwa`。管理端頂條 icon 唔喺呢度（backlog B-089，T-051） |
 | T-113 | **臨時測試 catalog**（CR-010 決定 7；Functional Spec D107；Technical Spec「CR-010 → 臨時測試 catalog」）：`scripts/dev/build-test-catalog.mjs` 由參考 seed 生成 `apps/player/public/test-catalog/catalog.json`（21 張專輯、291 首歌、冇封面、音檔 key 跟資料夾規則）；唔入 precache；Vercel 用 `VITE_CATALOG_URL=/test-catalog/catalog.json`。**臨時**：T-041 之前拎走 | chore | Frontend | none-required | 0.5 | T-031、T-104（✅） | P1 | **新（CR-010）**；**已合併**（`66b65fd` test、`771783d` chore、merge `379828f`）；review 同 QA 未做（輕量）。QA 鏈：未有（`scripts/dev` 唔喺任何鏈；建議歸 `repo-scaffold`，`public/test-catalog` 歸 `player-catalog`）。用戶照指引設 Vercel 變數：未確認 |
 | T-114 | **Preload 旗幟用 WebGL**（CR-010 決定 6；Functional Spec D106、US-001、FR-001；Technical Spec「CR-010 → Preload 旗幟用 WebGL」；spike 報告 §1.2 ⑤ 方案 B，報告入面叫「T-113」）：`components/flag/flagGl.ts`（布料圖 texture 一次、網格 buffer 每格 `bufferSubData`、光暗喺 fragment shader；GLSL 常數由 `flagMesh.ts` 嘅 `WAVES`／`HOIST`／`LIFT`／`SHADE`／`LIGHT` 生成）；`useFlagAnimation` 揀 renderer（WebGL → 2D 靜止一格）；`webglcontextlost` → 靜止一格；減少動態效果靜止一格；`FlagCanvas` DPR 上限、`flagScene`、版面表、Preload 時間線不變 | feature | Frontend | design source: 而家 2D 旗幟（v16，樣唔變；截圖比對） | 2.5 | T-034（✅） | P0 | ✅ **完成（2026-11-26；review 100、QA S1 pass；⚠️ v1.10：U-24 ⑥ 實機重量兩個模式平均 60.1 fps、最慢一格 17 ms、掉格 0 %，A1 達到）**。**新（CR-010）**。估算：renderer 1、shader 同常數生成 0.5、後備同 context lost 0.25、測試 0.5、真機量度同調整 0.25。QA 鏈：`player-startup`。驗收標準見下面 |
 | T-117 | **舞台延伸到安全區外**（CR-011 決定 1；Functional Spec D111、FR-039；Technical Spec「CR-011 → 舞台延伸到安全區外」；backlog B-094、B-014；review S-262）：`fitStage` 分 `safeRect`／`bleedRect`（版面位置零改變，加延伸量）；舞台底色同貼底嘅圖（碟、轉盤、字母盤、碟疊）畫到螢幕最頂同最底；覆蓋層（弧線歌單暗層、碟疊遮罩、電視淡白層同模糊、「請打直」、Preload 黑底；歌書暗層喺 T-072 照同一規則）覆蓋成個螢幕；掣、字、感應範圍留喺安全區（淨空測試）；闊畫面只上下延伸；封面不變 | feature | Frontend | preview: `.proj-docs/specs/assets/cr-011/stage-bleed-home.png`、`.proj-docs/specs/assets/cr-011/stage-bleed-dial.png`（D111，Preview-First 例外；設計稿冇安全區）+ HT 第 20 版（版面數值不變） | 1.5 | T-060、T-061（✅ 已合併；電視淡白層）、T-039（✅） | P1 | **新（CR-011）**；**進行中**（branch `feature/t117-stage-bleed`）。估算：`fitStage` 同舞台容器 0.5、覆蓋層 0.25、淨空同截圖測試 0.5、Safari 分頁嘗試同真機調整 0.25。QA 鏈：QA 時定（建議 `player-foundation`（`src/stage`）+ 受影響覆蓋層嘅鏈）。驗收標準見下面；完成後用戶實機（U-24 ⑧） |
+| T-118 | **中文字頂被裁、碟滑動時中軸**（bug；CR-012 記錄）：① 歌單欄碟名同歌書純文字歌詞改用 `fill-opacity`（WebKit 將 `opacity` 層剪到第一個字款嘅字框，中文字頂被裁）② 碟滑動時中軸只喺轉盤層畫（唱片夾 `data-concealed`，focus 框收埋） | fix | Frontend | none-required（bug） | 0.5 | T-108、T-110（✅） | P0 | **新編號（CR-012）**；已實作（`fix/t062-t118`），review 100，**QA 進行中**（`player-holding`、`player-booklet`、`player-home`、`player-dial`）。S-294（`LyricLineView`）等真機 U-24 ⑨ |
+| T-119 | **碟款、唱片壓碟、中軸、唱臂角度**（CR-012；Functional Spec D123–D126；Technical Spec「CR-012 → 碟款、唱片壓碟、中軸、唱臂」）：`discStyleFor()`（錄音室專輯 vinyl-label、其他 picture-disc、♥ 紅圓標、CD 開關）；`DISC_STYLES`、`SPINDLE_PIN`、`WEIGHT` 入 `layouts/phone.ts`；坑紋同反光（反光唔轉）；補二深色碟邊；中軸 + 唱片壓碟（▶ ❚❚、進度圈）；歌單／歌書暗層窿 = 壓碟 + 2；字母盤開住時壓碟淡出、喺碟疊下面；針頭殼跟彎管切線 | feature | Frontend | mockup: HT 第 21 版補二「碟款按類別」「碟款比較」「播緊」「歌單」「轉碟」 | 2.5 | T-118 合併 | P0 | **新（CR-012）**；可以開工（等 T-118 合併）。估算：碟款同 defs 1、壓碟同中軸 0.75、暗層窿同層次 0.25、唱臂 0.25、測試同截圖 0.25。QA 鏈：`player-core`、`player-dial`、`player-home`（暗層窿：`player-list`、`player-booklet`）。驗收標準見下面 |
+| T-120 | **旋鈕：連續跟手指、到頭就停、輕㩒開收、鬆手留住**（CR-012；Functional Spec D131、D132；Technical Spec「CR-012 → 旋鈕」）：角度連續、`nearestIndex`、鬆手吸附；拎走 `useSeamJump` 同碟疊循環；輕㩒 = 開／收，㩒住 180 ms／郁 6 px 照開；擰完字母盤留住；㩒字母盤以外只收；Esc = 完成；鍵盤到頭停 | feature | Frontend | mockup: HT 第 21 版補一「旋鈕：跟手指轉、鬆手吸附、到頭就停」互動格 | 1.5 | T-110（✅） | P0 | **新（CR-012）**；可以開工。估算：角度同吸附 0.5、開收同外面捕捉層 0.5、拎走循環 0.25、測試 0.25。QA 鏈：`player-dial` |
+| T-121 | **左上資訊同㩒碟面**（CR-012；Functional Spec D127–D130；Technical Spec「CR-012 → 左上資訊與按碟面」）：冇歌詞 ⓘ 變灰（`aria-disabled`、「此曲沒有歌詞」）；音量條 CSS 假跳動（`eqBarMs`）；「第 nn 首 · 已播 / 全長」；㩒碟面歌單欄先收起（`columnCollapseMs`）再開弧線歌單，拎走 `LIST_FLOAT` | feature | Frontend | mockup: HT 第 21 版「歌曲冇歌詞」「播緊」「㩒碟面」互動格 | 1.75 | T-108、T-037、T-038（✅）；建議喺 T-119 之後 | P0 | **新（CR-012）**；可以開工。估算：ⓘ 0.25、音量條 0.5、已播／全長 0.25、㩒碟面 0.75。QA 鏈：`player-home`、`player-list`、`player-holding` |
+| T-122 | **Preload 副題「來自香港的樂隊」**（CR-012；Functional Spec D133；Technical Spec「CR-012 → Preload 副題」）：`paintCloth` 喺 logo 下面畫字（語言檔），闊度對齊「RubberBand」字樣；WebGL 同 2D 靜止一格都有 | feature | Frontend | mockup: HT 第 21 版 Preload | 0.75 | T-114（✅） | P1 | **新（CR-012）**；可以開工。QA 鏈：`player-startup` |
+| T-123 | **拆臨時診斷面板**（CR-012；backlog B-099 ③）：`apps/player/src/diag/**`、`main.tsx` 兩行、語言檔 `diag` 一段 | chore | Frontend | none-required | 0.25 | 用戶確認主畫面 App 轉向正常（U-24 ⑩） | P1 | **新（CR-012）**；等 U-24 ⑩。QA 鏈：QA 時定（`src/diag` 未歸鏈；`main.tsx` 屬 `player-pwa`） |
 
 **T-108 驗收標準**（Functional Spec §CR-008 決定 1–8）
 
@@ -485,6 +512,59 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | A9 | 用戶實機（U-24 ⑧）：主畫面 App 一定要得；Safari 分頁盡力（畫唔到嘅地方由頁面底色填，D112），結果記低 |
 | 通用 | 同 T-109；`npm run lint`、`npm run typecheck`、`npm test`、`npm run build -w apps/player` 全綠；PWA gate pass |
 
+**T-119 驗收標準**（Functional Spec D123–D126）
+
+| # | 驗收標準 |
+| --- | --- |
+| A1 | `discStyleFor()`：`album` → vinyl-label；`ep`／`best`／`live`／`ost`／`single` → picture-disc；♥ → 紅色圓標連 logo；CD 開關 → 第 20 版外觀同唱片夾（unit test） |
+| A2 | 數值同設計稿一致（`DISC_STYLES`、`SPINDLE_PIN`、`WEIGHT`）；淨空測試照過 |
+| A3 | 反光唔跟碟轉；圓標同封面跟碟轉；補二深色碟邊 |
+| A4 | 壓碟四個狀態（未揀歌、歌單、播緊、暫停）同進度圈；感應範圍同 focus 不變 |
+| A5 | 歌單、歌書暗層窿 = 壓碟 + 2；框線接住 |
+| A6 | 字母盤開住：壓碟淡出、喺所有碟下面；收起淡入；減少動態效果即時 |
+| A7 | 針頭殼角度由彎管切線計（測試鎖住約 −56°）；`partsMarkup` snapshot 更新 |
+| A8 | 截圖對 HT 第 21 版補二「碟款按類別」「播緊」「歌單」「轉碟」 |
+| 通用 | 同 T-109 |
+
+**T-120 驗收標準**（Functional Spec D131、D132）
+
+| # | 驗收標準 |
+| --- | --- |
+| A1 | 指針連續跟手指；到第一隻碟同 ♥ 就停；鬆手吸附最近一隻碟 |
+| A2 | 碟疊同鍵盤唔再頭尾相接；`useSeamJump`、`STACK_LOOP` 拎走；弧線歌單照舊頭尾相接（`player-list` 測試照過） |
+| A3 | 輕㩒開／收；㩒住 180 ms 或者郁 6 px 開兼開始擰；擰完鬆手字母盤留住 |
+| A4 | 字母盤開住時㩒外面：只收字母盤，下面嘅碟面、細掣、壓碟冇反應（測試） |
+| A5 | Esc = 完成（拎住指針嗰隻碟）；Enter／Space 開收 |
+| A6 | 減少動態效果：吸附即時 |
+| 通用 | 同 T-109 |
+
+**T-121 驗收標準**（Functional Spec D127–D130）
+
+| # | 驗收標準 |
+| --- | --- |
+| A1 | `track.lyrics === null` → ⓘ `aria-disabled`、讀「此曲沒有歌詞」；有歌詞照開歌書 |
+| A2 | 音量條：播緊跳（三條唔同步，`eqBarMs`）；暫停、未揀歌、字母盤開住、減少動態效果靜止 |
+| A3 | 「第 nn 首 · m:ss / m:ss」；長度未知只出已播；文字經語言檔 |
+| A4 | 有歌單欄：先收起（240 ms），收埋先開弧線歌單；冇歌單欄即刻開；`LIST_FLOAT` 相關檔同 token 拎走 |
+| A5 | 截圖對 HT 第 21 版「歌曲冇歌詞」「播緊」；減少動態效果即時 |
+| 通用 | 同 T-109 |
+
+**T-122 驗收標準**（Functional Spec D133）
+
+| # | 驗收標準 |
+| --- | --- |
+| A1 | logo 下面「來自香港的樂隊」（語言檔），細字灰白，總闊度同「RubberBand」字樣一樣（容許 2 %） |
+| A2 | WebGL 版同 logo 一齊飄；2D 靜止一格、冇 WebGL、減少動態效果都有字 |
+| A3 | Preload 時間線同 fps 唔變（T-114 嘅截圖比對同 fps 量度照過） |
+| 通用 | 同 T-109 |
+
+**T-123 驗收標準**
+
+| # | 驗收標準 |
+| --- | --- |
+| A1 | `src/diag` 冇咗；`main.tsx`、語言檔冇 `diag`；右上版本號㩒 5 下冇反應 |
+| A2 | lint、typecheck、test、build 全綠；PWA gate pass |
+
 ### Phase E — 管理端 UI
 
 | 任務 | 描述 | 類型 | Agent | Mockup Binding | 人日 | 依賴 | 優先級 | CR-003 |
@@ -503,7 +583,7 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-060 | MV 電視：機身、升起 / 開機 / 熄機 / 收埋過場、▶ ❚❚ ■、收返後唔自動續播（唱臂喺泊位）；`videoEngine`；高身手機嘅擺位 | feature | Frontend | mockup: HT「MV 電視」「MV 收返之後」 | 2.5 | T-038 | P1 | ⚠️ **CR-010（v1.9）**：`videoEngine` 照 Technical Spec「CR-010 → MV 音訊」：成個 app **一個** `<video>`（`crossOrigin="anonymous"`、`playsInline`；`createMediaElementSource` 每個 element 只可以一次），手勢入面 `cue`、開機 `reveal`；電視開住時 Media Session 嘅目標轉去 `mv`（handler 去 `videoEngine`、metadata = 歌名 + 「MV」），收埋轉返 `record`。估算不變。⚠️ **v1.10（CR-011）**：已合併（`d36d9f2`、修正 `edf3064`）；review 90 → 覆核 **100**；**QA 進行中**（新鏈 `player-mv`）。決定：模糊 `backdrop-filter`（D113）、細項（🅰️ D116）、實機結果（D117） |
 | T-061 | 電視旋鈕：音量（~~特徵檢測 → Web Audio → 靜音開關~~ ⚠️ CR-010：**只用 `GainNode`**：音量 + 靜音 = gain 0（記住音量）；唔用 `video.volume`、`video.muted`；MV 路徑設 `navigator.audioSession.type = 'playback'`（🅰️ D104）；冇 `AudioContext` = 旋鈕 `aria-disabled`）、快轉 / 倒轉 | feature | Frontend | mockup: HT「MV 電視」 | 1.25 | T-060、T-011（✅） | P1 | ⚠️ **CR-010（v1.9）**：少咗兩條後備路，1.5 → 1.25。完成後用戶真機核對側邊靜音撥掣（U-24 ④）。⚠️ **v1.10（CR-011）**：同 T-060（review 100，QA 進行中）；旋鈕操作用戶接受（D114、D115，唔出 mockup）；U-24 ④ ✅（靜音撥掣開咗有聲） |
-| T-062 | Media Session（鎖屏 / 耳機）同續播（記住碟、歌、位置） | feature | Frontend | none-required | 1 | T-038 | P1 | ⚠️ **CR-010（v1.9）**：Media Session 嘅建立同規則已移入 T-038（controller 擁有，spike 報告 §2.6）；呢度剩續播（記住碟、歌、位置；D99 ③ 播完唔記）同耳機掣核對。估算暫時不變，T-038 完成後再睇（可能減到 0.5） |
+| T-062 | Media Session（鎖屏 / 耳機）同續播（記住碟、歌、位置） | feature | Frontend | none-required | 1 | T-038 | P1 | ⚠️ **CR-010（v1.9）**：Media Session 嘅建立同規則已移入 T-038（controller 擁有，spike 報告 §2.6）；呢度剩續播（記住碟、歌、位置；D99 ③ 播完唔記）同耳機掣核對。估算暫時不變，T-038 完成後再睇（可能減到 0.5）。⚠️ **v1.11（CR-012）**：已實作（`fix/t062-t118`）；review 100；**QA 進行中**。記錄加 `durationSec`；歌揾唔到 = 嗰隻碟未揀歌、碟揾唔到或者 Favourites 冇收藏 = 第一隻碟；`restore` 唱臂留泊位；`ended` 清走（Functional Spec D135）。QA 過咗就完成，backlog B-034 一齊關 |
 
 ### Phase G — 收藏、播放模式、歌書
 
@@ -589,6 +669,7 @@ Phase L（P2 項目）而家唔拆。
 | R-032 | v1.9：只驗咗一部 iPhone（iOS 18.7）：舊 iOS（16、17）同 Android Chrome 未驗 | 中 | 中 | 產品唔靠 1b 嘅窗口（照解鎖）；`audioSession`、`setPositionState` 特徵檢測；S3 發佈前搵一部 Android 同（如有）一部 iOS 16／17 行一次 U-24 清單（🅰️ Q6） | 用戶／QA |
 | R-033 | v1.10（CR-011）：Cloudflare Workers Builds：push 即部署 Worker 兼套用 migration（Functional Spec D122、R-30）：未經 review／QA 嘅 commit 或者有錯嘅 migration 即刻上正式環境 | 中 | 中 | push 前 review + QA（`.claude/CLAUDE.md`）；`check:deploy` 先行；T-028 嘅 D1 時間點還原清單；🅰️ migration 只加新檔、唔改已套用嘅檔 | 主 session／DevOps |
 | R-034 | v1.10（CR-011）：Safari 分頁入面固定唔捲動嘅頁面未必畫到工具列後面（T-117） | 中 | 低 | 主畫面 App 先保證；畫唔到嘅地方由頁面底色（D112）填；用戶實機（U-24 ⑧） | Frontend／用戶 |
+| R-035 | v1.11（CR-012）：T-120 改 T-110 嘅旋鈕同碟疊檔，可能整壞共用嘅弧線歌單頭尾相接 | 中 | 中 | 只拎走 `useSeamJump`、`STACK_LOOP`；`player-list` 嘅頭尾相接測試照跑（T-120 A2） | Frontend／QA |
 
 ---
 
@@ -653,6 +734,11 @@ CR-010：T-010、T-011、U-2（✅）→ T-038（進行中）─┬─ T-060 →
 CR-011：T-060、T-061（✅ QA S1 pass）→ T-115（✅ 合併 `d0cdb81`）
         T-060、T-061、T-039（✅）→ T-117（進行中）→ U-24 ⑧
         T-116（✅ 部署，Workers Builds）→ T-041（只等拎走 T-113 同 `main`）
+CR-012：T-118（QA 進行中）→ T-119 ─→ T-121
+        T-110（✅）→ T-120（可以並行）
+        T-114（✅）→ T-122
+        U-24 ⑩ → T-123
+        管理端：第 5 版登入揀款（U-8）→ 另開 CR 改管理端 spec → T-051…
 ```
 
 ⚠️ v1.9：T-038、T-114、T-116 互相唔依賴，可以並行（T-038 同 T-114 都喺 `apps/player`，但檔案唔重疊：`src/playback`、`app/useHome` vs `components/flag`）；T-115 等 T-114 量完。⚠️ v1.8：T-109、T-110、T-112 互相唔依賴，可以並行（T-109 同 T-110 都掂 `layouts/phone.ts`，合併時要留意）；T-111 排喺 T-110 之後（同一批手勢檔）。可以並行嘅三條線：**Backend**（CR-007：T-103 → T-104 → T-105 → T-106；CR-006：T-101、T-102 起，之後 T-025、T-027；~~CR-004：T-098、T-097 起，之後 T-025、T-027~~）、**播放端**（T-034、T-036、T-037、T-046、T-047 起，之後 T-048 → T-049）、**Mockup 確認**（T-050 補畫 → U-8；U-11 已完成）。佢哋只共用 `packages/catalog`。
@@ -668,7 +754,7 @@ CR-011：T-060、T-061（✅ QA S1 pass）→ T-115（✅ 合併 `d0cdb81`）
 | U-5 | Worker secret：`GOOGLE_CLIENT_SECRET`、`SESSION_SECRET`；⚠️ v1.9 加 **`ADMIN_EMAILS`**（白名單 email，唔入公開 repo） | T-116（第一次部署，用戶喺自己電腦照指引第 2 部分行） | ✅ **2026-11-26 完成**（⚠️ v1.10：三個 secret 喺 Cloudflare dashboard；部署用 Workers Builds，唔係手動行） |
 | U-6 | GitHub secret：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。⚠️ v1.9：手動部署**唔使**；`deploy-api.yml`（T-028）先要 | T-028 | ⚠️ **v1.10：唔再需要**（Workers Builds；🅰️ 唔做 `deploy-api.yml`） |
 | U-7 | ✅ **2026-11-26 完成**：用戶開咗 Vercel project、連咗 repo；播放端網址 **`https://rgram.vercel.app`**。repo 嘅預設 branch 就係 session branch（`claude/charming-cannon-8yulp0`），所以 Vercel 自動用佢（A-7 唔再需要）。✅ 用戶 2026-11-26 回覆「攪晒」：網站開到、`VITE_FONT_URL` 已設（呢個 session 去唔到 vercel.app，冇自己驗證；T-041 照樣檢查一次）。以下係之前嘅寫法：~~**仍然未做**。~~ Vercel 開 project 連 repo（`VITE_CATALOG_URL` 可以到 T-041 先設；CR-006：連 `VITE_FONT_URL` = `<MEDIA_BASE>_fonts/lubalin-graph-book.otf`）。**決定 13：提前到 T-010 之前**，spike 頁放喺度；用邊條 branch 部署見 A-7 | T-010、T-041 | **Phase B 開始前**（之前係 Phase D 尾） |
-| U-8 | ⚠️ **CR-007：確認管理端設計稿第 4 版**（`_mockups_/admin/`，commit `8fb28a7`）：CD 展示架、hi-fi 機面板（四個指針錶 = 統計，Functional Spec D35、D80）、掃描結果分組、專輯頁（`info.txt` 文字框、唯讀欄、封面兩格、灰色行、歌曲文字框）、冇 `info.txt` 嘅專輯頁。一齊確認第 4 版已經話咗畀用戶知嘅做法：專輯色只由 `cover.jpg` 自動抽；歌名以 `info.txt` 為準、檔名對唔上只出檢查結果；冇 `info.txt` 嘅資料夾照加、用 id 做名；掃描結果嘅分組同移除剔選；音檔冇咗確認移除之後歌變灰、歌詞同 MV 唔再顯示。之前：~~確認管理端設計稿第 2 版（連 CR-004 至 CR-006 補畫）~~（第 3 版 `29309fd` 用戶 2026-11-26 睇過，由 CR-007 取代） | T-051、T-052、T-053、T-055 | 而家（第 4 版已出） |
+| U-8 | ⚠️ **CR-007：確認管理端設計稿第 4 版**（`_mockups_/admin/`，commit `8fb28a7`）：CD 展示架、hi-fi 機面板（四個指針錶 = 統計，Functional Spec D35、D80）、掃描結果分組、專輯頁（`info.txt` 文字框、唯讀欄、封面兩格、灰色行、歌曲文字框）、冇 `info.txt` 嘅專輯頁。一齊確認第 4 版已經話咗畀用戶知嘅做法：專輯色只由 `cover.jpg` 自動抽；歌名以 `info.txt` 為準、檔名對唔上只出檢查結果；冇 `info.txt` 嘅資料夾照加、用 id 做名；掃描結果嘅分組同移除剔選；音檔冇咗確認移除之後歌變灰、歌詞同 MV 唔再顯示。之前：~~確認管理端設計稿第 2 版（連 CR-004 至 CR-006 補畫）~~（第 3 版 `29309fd` 用戶 2026-11-26 睇過，由 CR-007 取代） | T-051、T-052、T-053、T-055 | 而家（第 4 版已出）。⚠️ **v1.11（CR-012）**：第 4 版由**第 5 版**（`640c406`）+ 補一（`2331dc4`）取代，2026-12-02 已交。用戶已答：掃描結果「點改」一個開關全部展開；專輯頁黑膠圓標用封面圖；儲存／取消 = icon + 短字。**仲要用戶揀登入畫面 A／B／C**。確認之後另開 CR，會改嘅 Functional Spec 行（v1.13 行號，管理端設計師提供）：l.1435（同步「開始」）、l.1437（刪除先列出）、l.1444（介面文字例子）、l.1494／l.3037（檢查結果、FR-130）、l.1518–1525（管理端畫面：登入、設計稿）、l.3030（FR-122 外觀）、l.814／l.3000（D45、FR-041 字體）、l.1980（管理端頂條 icon）；backlog B-089 喺確認時關閉 |
 | U-9 | 確認 P-7 各裝置 mockup | Phase I–K | 各自出稿後 |
 | U-10 | 高清 / 向量 RubberBand logo（冇就用現有圖） | T-034、T-070 | 唔阻開發 |
 | U-11 | ~~確認播放端設計稿第 16 版（`_mockups_/home-turntable/`，commit `e6f367c`；補兩格 commit `7ecf24b`：歌詞冇時間標記時嘅歌書、冇歌專輯嘅歌單）~~ ✅ **2026-11-25 完成**：用戶睇過第 16、17 版，答「用框入面斷行，第 17 版確認」。第 17 版（commit `3cfc327` 至 `9d0c9d6`）係播放端嘅 Design Source，包埋第 16 版嘅內容 | 已解除：T-036、T-042、T-072；T-037 嘅空狀態、T-082 嘅歌詞版面；T-038 嘅設計稿部分（T-038 仲要等 T-011） | 完成 |
@@ -684,9 +770,10 @@ CR-011：T-060、T-061（✅ QA S1 pass）→ T-115（✅ 合併 `d0cdb81`）
 | U-21 | ~~**App icon**：用戶要求，另一個 session 設計緊；確認之後由 T-039（PWA manifest）接入~~ ✅ **2026-11-26 完成**：用戶揀方案 D（黑碟，`_mockups_/app-icon/export/d-black-disc/`），T-039 已接入（`beb3324`；Functional Spec D94）。壓縮 icon 檔見 backlog B-085 ① | T-039 | 完成 |
 | U-22 | **CR-008：確認主 session 代決定嘅實作對齊**（Functional Spec §CR-008「實作對齊」；code 已經咁做，未答照現狀，唔阻開發）：① S-157 比較歌名唔理檔名放唔到嘅符號（`Re: SimpleLoveSong` ＝ `Re SimpleLoveSong.m4a`）；② S-161 `info.txt` 曲目行 `01 - 歌名` 嘅橫線當分隔；③ S-164 `info.txt` 用唔到（唔係 UTF-8、太大、讀唔到）而之前用過：保留上次嘅碟名、年份、曲目，唔列移除；④ S-166 改歌號 = 新歌（收藏跟舊 id），接受；⑤ S-181 太大嘅 `info.txt`／歌曲文字檔唔可以喺管理端覆蓋，要喺電腦改細；⑥ S-183 等緊確認移除嘅歌唔可以存歌曲文字 | 有異議先改 code（T-105、T-106 嘅檔）；④：T-028 runbook、T-053 提示 | 唔阻開發 |
 | U-23 | **CR-009：確認 PM 建議**（Functional Spec §CR-009 標 🅰️ 嘅；未答照建議做，唔阻開發）：① 版本掣：暗層開住唔入 Tab 次序、弧線歌單嘅 Tab 兜圈唔包、Preload 期間唔出（D95）；② 打橫反方向轉跟系統轉向角度、讀唔到當向左打橫、安全區跟住轉（D96）；③ 接駁位讀屏唔讀（D97）；④ 播完最後一首：3 秒內做其他操作即刻變返未揀歌、歌書／MV 開住收埋先計、唔記續播位置、Shuffle 一樣、拎住期間播完返去即刻未揀歌（D99） | T-109、T-111、T-110、T-038 | 對應任務開工前；唔阻開發⚠️ v1.9：② 作廢（D96 撤回） |
-| U-24 | **v1.9（CR-010）：真機核對清單**（spike 報告 §3；每次約 10–15 分鐘，iPhone 分頁 + 主畫面 App）：① 落針即出聲（冇半秒延遲）② 鎖機播完一整隻碟（≥ 5 首正常長度）；最後一首之後停、鎖屏冇嘢 ③ 鎖屏暫停 → 等 10 秒 → 鎖屏播放；返入 app 唱臂、唱片夾、時間一致；耳機掣 ④ 側邊靜音撥掣開：MV 有冇聲；MV 之後唱片鎖屏仲正常 ⑤ 播緊時碟轉同唱臂順唔順 ⑥ spike 5a 旗幟重量（兩個模式）⑦ Android Chrome（同可以嘅話舊 iPhone）行 ①–④。⚠️ **v1.10（CR-011）**：用戶 2026-11-26 就 8 項清單（落針出聲、鎖機自動下一首、鎖屏控制、收藏、Safari 上下兩條色帶、旗幟等）回覆「1-8 都無問題」，加 MV 實機（靜音撥掣有聲、聲畫同步、鎖屏控制）→ ①②③④⑥ ✅（⑥：兩個模式 60.1 fps）；⑤ 未單獨回報；⑦ 發佈前。加 ⑧ T-117：主畫面 App 同 Safari 分頁頂底有冇用盡、掣有冇入咗橫條後面 | ①②③⑤：T-038「完成」；④：T-061；⑥：T-114、T-115；⑦：S3 發佈前；⑧：T-117 | ①②③④⑥ ✅；⑤ 有空；⑦ S3 前；⑧ T-117 部署之後；唔阻開發 |
+| U-24 | **v1.9（CR-010）：真機核對清單**（spike 報告 §3；每次約 10–15 分鐘，iPhone 分頁 + 主畫面 App）：① 落針即出聲（冇半秒延遲）② 鎖機播完一整隻碟（≥ 5 首正常長度）；最後一首之後停、鎖屏冇嘢 ③ 鎖屏暫停 → 等 10 秒 → 鎖屏播放；返入 app 唱臂、唱片夾、時間一致；耳機掣 ④ 側邊靜音撥掣開：MV 有冇聲；MV 之後唱片鎖屏仲正常 ⑤ 播緊時碟轉同唱臂順唔順 ⑥ spike 5a 旗幟重量（兩個模式）⑦ Android Chrome（同可以嘅話舊 iPhone）行 ①–④。⚠️ **v1.10（CR-011）**：用戶 2026-11-26 就 8 項清單（落針出聲、鎖機自動下一首、鎖屏控制、收藏、Safari 上下兩條色帶、旗幟等）回覆「1-8 都無問題」，加 MV 實機（靜音撥掣有聲、聲畫同步、鎖屏控制）→ ①②③④⑥ ✅（⑥：兩個模式 60.1 fps）；⑤ 未單獨回報；⑦ 發佈前。⚠️ **v1.11（CR-012）**：加 ⑨ 歌書有時間標記嘅歌詞行中文字頂有冇被裁（S-294，`LyricLineView`）；⑩ 主畫面 App 轉向（直 → 橫 → 直）之後舞台高度正唔正常（用診斷面板記錄；確認後 T-123 拆）。加 ⑧ T-117：主畫面 App 同 Safari 分頁頂底有冇用盡、掣有冇入咗橫條後面 | ①②③⑤：T-038「完成」；④：T-061；⑥：T-114、T-115；⑦：S3 發佈前；⑧：T-117 | ①②③④⑥ ✅；⑤ 有空；⑦ S3 前；⑧ T-117 部署之後；唔阻開發 |
 | U-25 | **v1.9（CR-010）：確認預設**（🅰️；主 session 照做，唔阻）：Q1 旗幟用 WebGL — 係；Q2 側邊靜音撥掣開咗 MV 照有聲 — 係；Q3 鎖機時自動下一首載入失敗跳過一次（只限畫面隱藏）— 係；Q4 鎖屏「上一首」播咗超過 3 秒 = 由頭播 — 係；Q5 spike 頁留到旗幟重量完先拆 — 係；Q6 發佈前喺 Android 同較舊嘅 iPhone 行核對清單 — 有就做；另：「請打直」照 T-039 嘅樣（D101） | T-114、T-061、T-038、T-115、S3 | 唔阻；有異議就改。⚠️ **v1.10**：Q1（實機 60.1 fps）、Q2（實機有聲）、Q5（已重量）已確認；Q3、Q4 照建議（範圍見 Functional Spec D121）；Q6 照舊 |
 | U-26 | **v1.10（CR-011）：確認預設**（🅰️；code 已經咁做，未答照現狀，唔阻）：① MV 細項（D116：Esc 收埋、載入失敗留低電視、自動播被拒等 ▶、網絡卡住唔重試、鎖屏標題「（MV）」、長歌名「…」、設計稿螢幕內嘅字唔畫）；② 播緊時再收藏放返原位、Favourites 其他預設（D118、D120）；③ 播放邊界（D121）；④ 唔再做 `deploy-api.yml`（D122）；⑤ `theme-color` 暫時唔跟場景（B-094 ④） | T-060、T-061、T-070、T-038、T-028 | 唔阻；有異議就改 |
+| U-27 | **v1.11（CR-012）：確認預設**（🅰️；code 已經咁做，未答照現狀，唔阻）：① 續播揾唔到時嘅去向（D135：歌冇咗 = 嗰隻碟未揀歌；碟冇咗、Favourites 冇收藏 = 第一隻碟）② 主畫面 App 舞台高度做法（D137）③ 碟名拉丁字範圍（D138）④ `flagWaveMs` 唔入 app（旗由布料波驅動） | T-062、T-122 | 唔阻；有異議就改 |
 
 ---
 
@@ -856,6 +943,24 @@ CR-010 嘅增減（v1.9）：
 
 唔計入：T-111 已用咗嘅大約一個鐘（branch 留底，唔再計）。T-116 由 T-051、T-055 搬嚟嘅 2 人日唔重複計：淨新增 0.75（部署準備 0.5 + 臨時記錄頁 0.25）。T-062 暫時不變（Media Session 移入 T-038，T-038 完成後再睇可唔可以減 0.5）。T-114 估 2.5（團隊上限 3）：超出就將截圖比對拆開。
 
+CR-012 嘅增減（v1.11）：
+
+| 項目 | 人日 |
+| --- | --- |
+| T-118 中文字頂、碟滑動時中軸（新編號；已做） | +0.5 |
+| 歌曲文字標籤段修正（已做；冇任務編號）：parser、migration 0002、Worker 0.1.1 | +0.5 |
+| 主畫面 App 舞台高度連臨時診斷面板（已做；冇任務編號） | +0.75 |
+| T-119 碟款、唱片壓碟、中軸、暗層窿、唱臂（新） | +2.5 |
+| T-120 旋鈕（新） | +1.5 |
+| T-121 左上資訊同㩒碟面（新） | +1.75 |
+| T-122 Preload 副題（新） | +0.75 |
+| T-123 拆診斷面板（新） | +0.25 |
+| QA + Review（T-119–T-123；重驗 `player-core`、`player-dial`、`player-home`、`player-list`、`player-holding`、`player-booklet`、`player-startup`） | +0.75 |
+| **淨增（CR-012）** | **+9.25** |
+| **合共（77 → 139.5）** | **+62.5** |
+
+唔計入：T-110 已做而作廢嘅旋鈕頭尾相接（約 0.75）；T-062 估算 1 不變（已喺之前計）。T-119 估 2.5（團隊上限 3）：超出就將唱臂同暗層窿拆開。
+
 CR-011 嘅增減（v1.10）：
 
 | 項目 | 人日 |
@@ -879,7 +984,8 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 而家   → 用戶：設 `rb-discography` 嘅 CORS（`https://rgram.vercel.app` + 本機，U-1 ②）；上載 KOMOREBI 測試檔（U-1 ④）；
          ~~開 Vercel（U-7）~~ ✅；~~A-7~~（唔再需要）、A-8；~~定 spike 測試碟~~ ✅ KOMOREBI；照資料夾規則上載專輯（U-13）；有空睇 U-19（唔阻）。
          （U-16、U-17、U-18 ✅）
-並行   → v1.10：T-060、T-061 QA（進行中）→ 合併 T-115；T-117（進行中）→ U-24 ⑧；用戶有空睇 U-26；之後播放端：T-072（歌書）、T-062、T-040
+並行   → v1.11：T-062、T-118 QA（進行中）→ 合併 → T-119 → T-121；T-120、T-122 可以即刻並行；U-24 ⑩ → T-123；用戶：管理端第 5 版登入揀款（U-8）、有空睇 U-27
+         v1.10：T-060、T-061 QA（進行中）→ 合併 T-115；T-117（進行中）→ U-24 ⑧；用戶有空睇 U-26；之後播放端：T-072（歌書）、T-062、T-040
          v1.9：T-038（✅）→ U-24 ①②③⑤ → T-060 → T-061；T-114（可以開工）→ U-24 ⑥ → T-115
          v1.9 後端：T-116（進行中）→ 用戶部署（U-5；指引第 2 部分）→ U-1 CORS 加 Worker origin → Vercel `VITE_CATALOG_URL` 指 Worker
          v1.9 用戶而家：確認 OAuth redirect URI；設 Vercel `VITE_CATALOG_URL=/test-catalog/catalog.json`（T-113）；有空睇 U-25
@@ -953,6 +1059,9 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | **CR-010**：預設 Q1–Q6（U-25） | T-114、T-061、T-038、T-115 | 用戶（U-25） | 唔阻；未答照做。⚠️ v1.10：Q1、Q2、Q5 已確認 |
 | **CR-011**：預設（U-26：MV 細項、再收藏位置、Favourites 其他預設、播放邊界、唔做 `deploy-api.yml`、`theme-color`） | T-060、T-061、T-070、T-038、T-028、T-117 | 用戶（U-26） | 唔阻；未答照現狀 |
 | **CR-011**：T-117 歸邊條 QA 鏈 | T-117 | QA（`.claude/CLAUDE.md` 由主 session 改） | T-117 QA 之前 |
+| **CR-012**：管理端設計稿第 5 版嘅登入畫面揀 A／B／C | T-051、管理端 spec 嘅 CR | 用戶（U-8） | 管理端開工前 |
+| **CR-012**：預設（U-27） | T-062、T-122 | 用戶（U-27） | 唔阻；未答照現狀 |
+| **CR-012**：`src/diag`（T-123）同 T-119–T-122 歸邊條 QA 鏈（建議見各任務列） | T-119–T-123 | QA（`.claude/CLAUDE.md` 由主 session 改） | 對應 QA 之前 |
 | ~~**CR-010**：OAuth redirect URI 登記咗未？Vercel `VITE_CATALOG_URL=/test-catalog/catalog.json` 設咗未？~~ | T-116、T-113 | 用戶 | ✅ 2026-11-26：登入得（redirect URI 已登記）；Vercel 已改指 Worker（CR-011 D122） |
 | **CR-010**：`scripts/dev/`（T-113）同 `apps/admin`（T-116）歸邊條 QA 鏈（建議：`repo-scaffold`、新 `admin-sync`；`player-playback` 畀 T-038） | T-113、T-116、T-038 | 主 session（`.claude/CLAUDE.md`） | 對應 QA 之前。⚠️ v1.10：✅ 已定：`repo-scaffold`（`scripts/dev`）、`admin-sync`、`player-playback`（`.claude/CLAUDE.md`） |
 | ~~**v1.8**：rgram.vercel.app 第一次 build 開唔開到？（呢個 session 驗唔到）~~ ✅ v1.10：用戶日日用緊（實機核對） | T-010、T-041 | 用戶 | 而家 |
@@ -981,6 +1090,7 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | CR-009 跟進（v1.8） | T-109：假 `UpdatePort` 驗 `none`／`waiting`、㩒 = `applyNow` 一次、`covered` 時唔㩒得唔 focus 得、減少動態效果冇動畫；T-110：圈數學（N = 0、1、2、3、8、15、41）、圈上吸附唔倒轉、鍵盤頭尾相接、旋鈕跨頭尾、`stackOffset`；T-111：`quarterTurn`、`toStagePoint`、打橫 viewport 截圖同直向一樣、拖動方向；T-112：manifest 同 icon 檔；T-038：播完 → 3 秒 → 未揀歌；E2E：第 20 版嘅格；改到嘅已凍結鏈（`player-pwa`、`player-home`、`player-holding`、`player-list`、`player-dial`、`player-foundation`、`player-core`）按 validation gate 只重驗有改動嘅檔；真機：T-010 ⑥ 打橫 |
 | CR-010 跟進（v1.9） | T-038：假 `HTMLAudioElement` 行晒引擎合約；手勢同一個 call stack；Media Session 規則；D109、D110；真機 U-24 ①②③⑤。T-114：截圖比對、冇 WebGL／context lost／減少動態效果三條後備、spike 5a 真機（U-24 ⑥）。T-115：build 冇 spike、PWA gate。T-116：同步 runner 同封面工作嘅 unit test、冇 API-035、`wrangler.toml` 冇 email；部署之後用戶回報（登入、同步、`catalog.json`、B-060 ②、操作數）。T-113：生成結果同 committed 檔一樣。改到嘅已凍結鏈（`player-home`、`player-holding`、`player-startup`、`player-pwa`、`repo-scaffold`、`player-foundation`、`api-auth`）按 validation gate 只重驗有改動嘅檔；新鏈 `player-playback`、`admin-sync` |
 | CR-011 跟進（v1.10） | T-117：`fitStage` unit test（59／34、0／0、闊畫面、冇 inset）；淨空測試（感應範圍喺 `safeRect`）；截圖比對兩張預覽同冇 inset 零改變；覆蓋層範圍；真機 U-24 ⑧。T-115：build 冇 spike、PWA gate（合併前）。改到嘅已凍結鏈按 validation gate 只重驗有改動嘅檔 |
+| CR-012 跟進（v1.11） | T-119：`discStyleFor` unit test、淨空、截圖對第 21 版補二；T-120：角度純函數、開收三條路、外面一下唔觸發其他、弧線歌單頭尾相接照過；T-121：ⓘ、音量條、已播／全長、㩒碟面次序；T-122：截圖同 fps 照過；T-123：build 冇 diag。改到嘅已凍結鏈按 validation gate 只重驗有改動嘅檔 |
 | CR-004 字體 | 三個情況各影一次：冇設定 bucket 字體（Rokkitt）、設定咗而且載入到、設定咗但載入唔到（跌返 Rokkitt，Preload 照完成）；字體遲到之後長碟名唔出界（W-017） |
 | 真機 | Phase B 清單；之後每個 Phase 完成有一張真機檢查表（安裝、鎖屏、自動更新） |
 
@@ -1003,3 +1113,4 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | v1.8 | 2026-11-26 16:30 | **CR-009**（Functional Spec v1.11、Technical Spec v1.9；用戶 2026-11-26，CR-008 之後；播放端設計稿第 20 版確認，commit `a335587`）。新增 **T-109**（版本掣，1，進行中）、**T-110**（弧線歌單同旋鈕頭尾相接，2，進行中）、**T-111**（手機打橫轉返，1.5，等 T-110）、**T-112**（app icon 細尺寸同 maskable 192，0.5，進行中），各有驗收標準。改 T-038（播完最後一首，2 → 2.5；加驗收標準 E1–E5）、T-010（加 ⑥ 打橫；測試碟 KOMOREBI；只等 U-1 ②④；1.5 → 1.75）、T-040（第 20 版嘅格、播完、打橫 viewport；2.5 → 3）、T-045（第 20 版，+0.5，已做）；T-039（`update-prompt`、`rotate-notice` 作廢，約 0.5 人日唔再計）、T-041（檢查 `VITE_FONT_URL`、用戶確認網站開到）加備注。Mockup Binding：HT 第 20 版。Phase B 阻塞、Phase D 完成標準改。**U-7 完成**（`https://rgram.vercel.app`）；**A-7 唔再需要**；U-1 剩低 ② CORS（origin 已知）同 ④ KOMOREBI 測試檔；U-2 加打橫；加 U-23（CR-009 PM 建議）。加 R-026。開放問題：測試碟、A-7、CR-008 兩條關閉；加 U-23、iOS 打橫、Vercel 第一次 build。依賴圖、開始順序、驗證加 CR-009。工作量 117.5 → 125.25 |
 | v1.9 | 2026-11-26 17:50 | **CR-010**（Functional Spec v1.12、Technical Spec v1.10；spike 報告 `reports/2026-11-26_17-10_spike-report_T-011.md`；用戶 2026-11-26 嘅決定）。完成 T-010、T-011、U-2、U-3（private bucket `rb-discography-catalog`、D1 `r-gram`）、U-4（OAuth client）。**取消 T-111**（−1.5；D96 撤回）。新增 **T-113**（臨時測試 catalog，0.5，已合併）、**T-114**（Preload 旗幟 WebGL，2.5，可以開工；報告叫「T-113」）、**T-115**（拆 spike 頁，0.25，等 T-114；報告叫「T-114」；十二樣清單）、**T-116**（冇設計嘅同步頁同部署準備，2.75，進行中），各有驗收標準。改 T-038（3.25，進行中，驗收 P1–P8）、T-060、T-061（1.25）、T-062、T-028（0.25）、T-041、T-051（1.75）、T-055（1.25）；T-109、T-110 跟 code 改字眼（B-090 ①）；驗收標準由 T-051、T-055 搬去 T-116。Phase B 完成、Phase D 完成標準改。R-001、R-003、R-026 關閉；R-002、R-004、R-005、R-006、R-008 更新；加 R-027–R-032。U-1、U-5、U-6、U-23 更新；加 U-24（真機核對）、U-25（CR-010 預設）；A-8、A-9 更新。開放問題、依賴圖、開始順序、驗證加 CR-010。工作量 125.25 → 128.5 |
 | v1.10 | 2026-11-27 00:30 | **CR-011**（Functional Spec v1.13、Technical Spec v1.11；用戶 2026-11-26 至 27 嘅實機決定同回報；backlog B-092 ⑥⑨、B-093 ②、B-094）。新增 **T-117** 舞台延伸到安全區外（1.5，進行中；驗收標準 A1–A9；Mockup Binding = 兩張預覽，Preview-First 例外）。完成：T-038（U-24 ①②③）、T-114（U-24 ⑥：60.1 fps）、T-116（Workers Builds 部署）、T-113（review／QA）；U-4、U-5、U-24 ①②③④⑥。T-060、T-061：review 100，QA 進行中（`player-mv`）。T-115：已實作，等 MV QA 完合併。改 T-028（🅰️ 唔做 `deploy-api.yml`）、T-041、T-070；U-6 唔再需要。加 U-24 ⑧、U-26；R-027、R-028、R-029、R-031 關閉，R-030 減低，加 R-033、R-034；開放問題三條關閉、加兩條；依賴圖、開始順序、驗證加 CR-011。工作量 128.5 → 130.25 |
+| v1.11 | 2026-12-02 10:30 | **CR-012**（Functional Spec v1.14、Technical Spec v1.12；用戶 2026-12-02 確認播放端設計稿第 21 版、補一、補二）。新增 **T-119**（2.5）、**T-120**（1.5）、**T-121**（1.75）、**T-122**（0.75）、**T-123**（0.25），各有驗收標準；記錄 **T-118**（0.5，已做，QA 進行中）、T-062（QA 進行中）、歌曲文字標籤段同主畫面 App 舞台高度兩個已完成嘅修正。T-110 旋鈕部分作廢。管理端：U-8 改等第 5 版（登入揀款），列出之後要改嘅 spec 行。加 U-24 ⑨⑩、U-27、R-035；依賴、開始順序、開放問題、驗證加 CR-012。工作量 130.25 → 139.5 |
