@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 import { ChromeFade } from './ChromeFade';
 
-const renderFade = (hidden: boolean) =>
+const renderFade = (hidden: boolean, instant?: boolean) =>
     render(
         <svg>
-            <ChromeFade part="chrome-arm" hidden={hidden}>
+            <ChromeFade part="chrome-arm" hidden={hidden} instant={instant}>
                 <circle data-part="inside" r={1} />
             </ChromeFade>
         </svg>,
@@ -24,5 +24,11 @@ describe('ChromeFade', () => {
         expect(fade).toHaveAttribute('data-hidden', 'true');
         expect(fade).toHaveAttribute('pointer-events', 'none');
         expect(fade).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    // T-127（D142）：轉盤、細唱片機由替身代替做過場，自己即時出現／消失（chromeFade.css 冇 transition）
+    it('should mark a group that swaps at once', () => {
+        expect(renderFade(true, true)).toHaveAttribute('data-instant', 'true');
+        expect(renderFade(true)).not.toHaveAttribute('data-instant');
     });
 });

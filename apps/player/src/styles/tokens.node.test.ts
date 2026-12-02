@@ -50,6 +50,7 @@ describe('tokens.css', () => {
         ['--motion-scene-dial-key-fade', MOTION.scene.dialKeyFadeMs],
         ['--motion-scene-dial-plate-fade', MOTION.scene.dialPlateFadeMs],
         ['--motion-scene-chrome-fade', MOTION.scene.chromeFadeMs],
+        ['--motion-scene-mini-return', MOTION.scene.miniReturnMs],
         ['--motion-scene-column-row-in', MOTION.scene.columnRowInMs],
         ['--motion-scene-column-collapse', MOTION.scene.columnCollapseMs],
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
