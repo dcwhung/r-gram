@@ -75,6 +75,15 @@ describe('createResumeWriter', () => {
         });
     });
 
+    // S-297（mutant R7）：載入失敗嘅歌照記住（重開 app 回到佢，D36 ③ 唱臂泊位）；唔會清走
+    it('should remember a track that failed to load', () => {
+        const storage = memoryResumeStorage();
+        const writer = createResumeWriter(storage);
+        writer.note(playing({ positionSec: 7 }));
+        writer.note(playing({ status: 'error', trackId: 'room-02', positionSec: 0 }));
+        expect(stored(storage)).toMatchObject({ trackId: 'room-02', positionSec: 0 });
+    });
+
     it('should mark a track loaded from the Favourites disc', () => {
         const storage = memoryResumeStorage();
         createResumeWriter(storage).note(playing({ albumId: 'favourites' }));

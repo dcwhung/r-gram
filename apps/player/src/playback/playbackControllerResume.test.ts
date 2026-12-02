@@ -26,10 +26,10 @@ const SAVED: ResumeRecord = {
     source: 'album',
 };
 
-const setup = (initial: Record<string, string> = {}) => {
+const setup = (initial: Record<string, string> = {}, hidden = false) => {
     const element = new FakeAudioElement();
     const engine = createAudioEngine(asAudio(element), {
-        isHidden: () => false,
+        isHidden: () => hidden,
         onVisible: () => {},
     });
     const session = new FakeMediaSession();
@@ -38,7 +38,7 @@ const setup = (initial: Record<string, string> = {}) => {
         engine,
         random: () => 0,
         reduceMotion: () => false,
-        isHidden: () => false,
+        isHidden: () => hidden,
         storage,
         session: createMediaSession(asSession(session), asMetadata(FakeMetadata)),
     });
@@ -138,6 +138,29 @@ describe('playbackController restore (D12, D36 ①)', () => {
         controller.toggle();
         expect(state()).toMatchObject({ positionSec: 42, durationSec: 200 });
         expect(saved(storage)).toMatchObject({ positionSec: 42, durationSec: 200 });
+    });
+
+    // S-297（mutant R15）：數據未到已經落針（預備未完）：由記低嘅位置出聲，唔係由 0
+    it('should land at the saved position when the needle drops before the data comes', () => {
+        const { element, controller } = setup();
+        element.playMode = 'hold';
+        controller.restore(SOURCE, SAVED);
+        controller.toggle();
+        vi.advanceTimersByTime(LEAD_IN_MS);
+        element.resolvePlay();
+        expect(element.currentTime).toBe(42);
+        expect(element.paused).toBe(false);
+        expect(element.muted).toBe(false);
+    });
+
+    // S-297（mutant R14）：畫面隱藏時冇開場、即刻出聲：長度未到就記住位置，metadata 到咗先跳過去
+    it('should seek to the saved position when it plays at once while hidden', () => {
+        const { element, controller } = setup({}, true);
+        controller.restore(SOURCE, SAVED);
+        controller.toggle();
+        expect(element.plays).toEqual([{ src: url(2), muted: false }]);
+        element.loadMetadata(200);
+        expect(element.currentTime).toBe(42);
     });
 
     it('should still start from the saved position after the MV was opened and closed', () => {
