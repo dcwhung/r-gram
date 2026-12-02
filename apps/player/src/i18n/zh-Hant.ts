@@ -79,6 +79,8 @@ export const zhHant = {
     },
     booklet: {
         open: '歌書：歌詞及創作人員',
+        /** 呢首歌冇歌詞（D128；設計稿第 21 版 T.noLyrics）：i 掣變灰，名講埋原因 */
+        openNoLyrics: '{label}（此曲沒有歌詞）',
         close: '關閉歌書',
         /** 歌書成個（role="dialog"）嘅名 */
         label: '歌書：{title}',

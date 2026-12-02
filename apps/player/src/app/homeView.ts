@@ -77,6 +77,8 @@ export interface HomeView extends FavouriteParts {
     /** 而家嘅播放模式（模式掣嘅 icon 同名） */
     mode: PlayMode;
     hasSong: boolean;
+    /** 左上嗰首有歌詞（catalog `track.lyrics`；D128：冇就 i 掣變灰） */
+    hasLyrics: boolean;
     hasMv: boolean;
     playing: boolean;
     listOpen: boolean;
@@ -184,9 +186,10 @@ const heldParts = (
     trackColumn: trackColumnView(document, stage, playback),
 });
 
-/** 有歌（歌書有內容）、有 MV；播放模式（模式掣） */
+/** 有歌（歌書有內容）、有歌詞、有 MV；播放模式（模式掣） */
 const songFlags = (track: CatalogTrack | null, mode: PlayMode) => ({
     hasSong: track !== null,
+    hasLyrics: Boolean(track?.lyrics),
     hasMv: Boolean(track?.mv),
     mode,
 });

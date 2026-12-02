@@ -39,9 +39,17 @@ const stage = (overlay: StageState['overlay']): StageState => ({
     overlay,
 });
 
-/** 第 1 首有 MV */
-const withMv = () => {
+/** 第 1 首有歌詞（D128：冇歌詞 i 掣變灰） */
+const withLyrics = () => {
     const document = sampleDocument();
+    const first = document.albums[0]?.tracks[0];
+    if (first) first.lyrics = '0123456789abcdef.json';
+    return document;
+};
+
+/** 第 1 首有歌詞同 MV */
+const withMv = () => {
+    const document = withLyrics();
     const first = document.albums[0]?.tracks[0];
     if (first) first.mv = 'apollo-18/01.mp4';
     return document;
@@ -77,7 +85,7 @@ describe('HomeScene booklet', () => {
     afterEach(() => vi.unstubAllGlobals());
 
     it('should lay the booklet over the machine, under the small buttons and the white info', () => {
-        const view = homeView(sampleDocument(), stage('booklet'), PLAYING);
+        const view = homeView(withLyrics(), stage('booklet'), PLAYING);
         const { container } = render(
             <HomeScene view={view} handlers={handlers()} measure={estimateTextWidth} />,
         );
@@ -95,7 +103,7 @@ describe('HomeScene booklet', () => {
 
     // 三粒細掣喺暗層上面照用（i 著燈 = 收返）；旋鈕、♥ 喺暗層下面（Tab 唔到）；碟面冇（㩒暗位 = 收返）
     it('should keep the small buttons and the spindle usable but cover the knob and the heart', () => {
-        const view = homeView(sampleDocument(), stage('booklet'), PLAYING);
+        const view = homeView(withLyrics(), stage('booklet'), PLAYING);
         const { container } = render(
             <HomeScene view={view} handlers={handlers()} measure={estimateTextWidth} />,
         );

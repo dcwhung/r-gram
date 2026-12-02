@@ -71,6 +71,7 @@ export const BookletLayer = ({ layout, view, measure, handlers, booklet }: Bookl
                         layout={layout}
                         glow={view.glow}
                         hasSong={view.hasSong}
+                        hasLyrics={view.hasLyrics}
                         hasMv={view.hasMv}
                         bookletOpen={view.bookletOpen}
                         mvOpen={view.mvOpen}
