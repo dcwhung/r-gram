@@ -5,7 +5,7 @@ import './viewportHeight.css';
  * 舞台用嘅 viewport 高度。
  * 瀏覽器分頁：innerHeight（同以前一樣）。
  * 主畫面 app（standalone）：iOS 26+ 嘅 innerHeight、100dvh、visualViewport 會喺「螢幕 − 頂部安全區」同成個螢幕之間
- * 不停跳（真機 diag：793 ↔ 852，每 ~33ms），舞台跟住跳 = 底部安全區閃；100vh / 100lvh 一直係成個螢幕。
+ * 不停跳（真機量度：793 ↔ 852，每 ~33ms），舞台跟住跳 = 底部安全區閃；100vh / 100lvh 一直係成個螢幕。
  * 所以 standalone 用 max(innerHeight, 100lvh)（唔支援 lvh 嘅用 100vh；同 global.css 嘅 standalone 頁面高度一致）。
  */
 
