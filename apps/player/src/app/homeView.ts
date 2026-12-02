@@ -114,8 +114,16 @@ export interface HomeView extends FavouriteParts {
     listTrack: CatalogTrack | null;
 }
 
+/** 收藏（useFavourites）同擰緊旋鈕時留唔留 ♥ 格 */
+export interface HomeFavourites {
+    /** 收藏咗嘅歌 id（心形掣） */
+    ids: ReadonlySet<string>;
+    /** 擰緊旋鈕期間留住 ♥ 格（W-079：留住嘅空 ♥ 碟鬆手先收）；useHome 管 */
+    keepHeart?: boolean;
+}
+
 /** 冇收藏（測試、未接 store） */
-const NO_FAVOURITE_IDS: ReadonlySet<string> = new Set();
+const NO_FAVOURITES: HomeFavourites = { ids: new Set() };
 
 const loadedTrack = (album: CatalogAlbum | null, stage: StageState, playback: PlaybackState) =>
     isLoadedHere(stage, playback)
@@ -242,12 +250,12 @@ export const homeView = (
     covers: CoverVariants = NO_COVER_PICKS,
     mode: PlayMode = DEFAULT_PLAY_MODE,
     audible = true,
-    favouriteIds: ReadonlySet<string> = NO_FAVOURITE_IDS,
+    favourites: HomeFavourites = NO_FAVOURITES,
 ): HomeView => {
     const album = stage.viewAlbumId ? findAlbum(document, stage.viewAlbumId) : null;
     const track = loadedTrack(album, stage, playback);
     const pose = armPose(stage, playback);
-    const dial = dialView(document, stage, covers);
+    const dial = dialView(document, stage, covers, loadedAlbumOf(playback), favourites.keepHeart);
     const choosing = choosingView(stage, playback, pose, audible);
     return {
         album,
@@ -262,6 +270,6 @@ export const homeView = (
         dial,
         ...choosing,
         ...heldParts(document, stage, playback, dial, choosing.holding),
-        ...listAndFavourites(document, album, track, { stage, favouriteIds }),
+        ...listAndFavourites(document, album, track, { stage, favouriteIds: favourites.ids }),
     };
 };

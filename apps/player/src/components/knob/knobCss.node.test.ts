@@ -29,4 +29,21 @@ describe('knob.css', () => {
     it('should not keep the jump of the looping knob', () => {
         expect(CSS).not.toContain('knob-move--jump');
     });
+
+    /* CR-013 D141：刻度重新分佈（收藏第一首／全部取消）用 scaleRespread；減少動態效果即時 */
+    it('should re-spread the ticks and the pointer over the re-spread time only when motion is welcome', () => {
+        const motionAt = CSS.indexOf(MOTION_QUERY);
+        const before = CSS.slice(0, motionAt);
+        const motion = CSS.slice(motionAt);
+        expect(declarationsOf(before, '.scale-tick')).not.toContain('transition');
+        expect(declarationsOf(motion, '.scale-tick')).toContain('--motion-scene-scale-respread');
+        expect(declarationsOf(motion, '.knob-move--respread')).toContain(
+            '--motion-scene-scale-respread',
+        );
+    });
+
+    it('should hide the heart when there is no Favourites disc', () => {
+        expect(declarationsOf(CSS, ".fav-heart[data-shown='false']")).toContain('opacity: 0');
+        expect(declarationsOf(CSS, ".scale-tick[data-shown='false']")).toContain('opacity: 0');
+    });
 });

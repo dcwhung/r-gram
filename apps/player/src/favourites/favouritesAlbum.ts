@@ -76,6 +76,20 @@ export const withFavourites = (
 };
 
 /**
+ * 轉盤有冇 ♥ 碟（Functional Spec D141；設計稿第 22 版 hasFavourites）：有收藏就有；冇收藏但人喺 ♥ 碟上
+ *（取消最後一首時留住，轉走先收），或者 ♥ 碟喺唱片機入面（細唱片機要搵到佢嗰格）都留住。
+ * `favourites` = Favourites 碟而家嘅歌（連播緊而啱啱取消收藏嗰首，D118）
+ */
+export const hasFavouritesDisc = (
+    favourites: readonly unknown[],
+    shownAlbumId: string | null,
+    loadedAlbumId: string | null = null,
+): boolean =>
+    favourites.length > 0 ||
+    shownAlbumId === FAVOURITES_ALBUM_ID ||
+    loadedAlbumId === FAVOURITES_ALBUM_ID;
+
+/**
  * 喺 Favourites 碟取消收藏播緊嘅歌（US-013）：首歌播完先由歌單消失，所以佢喺播嗰陣照排返喺原本收藏時間嘅位置。
  * 仲係收藏（或者冇）= 唔變
  */

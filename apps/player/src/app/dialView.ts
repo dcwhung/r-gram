@@ -1,6 +1,7 @@
 /*
- * 轉碟要嘅衍生值（純函數）：刻度每格一隻碟（catalog 次序 = 管理端次序，D47），最尾一格 ♥（Favourites 碟）。
- * Technical Spec「刻度同字母盤」：格數 = 專輯數 + 1，唔寫死。
+ * 轉碟要嘅衍生值（純函數）：刻度每格一隻碟（catalog 次序 = 管理端次序，D47），有收藏先有最尾一格 ♥（Favourites 碟）。
+ * Technical Spec「刻度同字母盤」、「CR-013 → 冇收藏就冇 ♥ 碟」：格數 = 專輯數（+ 1 ♥），唔寫死；
+ * 冇 ♥ 時真碟鋪滿成條刻度弧（D141，設計稿第 22 版補一 wheelRow、stAngle）。
  */
 import {
     type CatalogAlbum,
@@ -9,9 +10,13 @@ import {
     mediaUrl,
 } from '@r-gram/catalog';
 import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
-import { albumArt, dialAlbums } from '../catalog/selectors';
+import { albumArt, albumTracks, dialAlbums } from '../catalog/selectors';
 import { type DiscStyle, discStyleFor, FAVOURITES_DISC } from '../components/disc/discStyle';
-import { FAVOURITES_ACCENT, FAVOURITES_WHEEL_KEY } from '../favourites/favouritesAlbum';
+import {
+    FAVOURITES_ACCENT,
+    FAVOURITES_WHEEL_KEY,
+    hasFavouritesDisc,
+} from '../favourites/favouritesAlbum';
 import { t } from '../i18n/t';
 import type { StageState } from './stageReducer';
 
@@ -34,6 +39,11 @@ export interface DialEntry {
     face: DiscFaceKind;
     /** 碟款（D123）：按類別；♥ 係紅色圓標黑膠 */
     discStyle: DiscStyle;
+    /**
+     * 唔喺刻度上面（冇收藏嘅 ♥ 碟，D141）：只喺碟疊入面淡出（W-078；設計稿 discs() 嘅 absent）；
+     * 旋鈕、字母盤、刻度唔計佢
+     */
+    absent?: boolean;
 }
 
 export interface DialView {
@@ -42,6 +52,10 @@ export interface DialView {
     current: number;
     /** 字母盤打開緊（揀緊碟） */
     open: boolean;
+    /** 最尾一格係 ♥（Favourites 碟）；冇 = 真碟鋪滿成條刻度弧、♥ 掣收埋（D141） */
+    hasHeart: boolean;
+    /** 刻度格數 = `entries` 頭幾隻（冇 ♥ 時唔包最尾收埋嘅 ♥ 碟） */
+    positions: number;
 }
 
 const albumEntry = (
@@ -75,15 +89,25 @@ const heartEntry = (): DialEntry => ({
     discStyle: discStyleFor(FAVOURITES_DISC),
 });
 
+/**
+ * `loadedAlbumId` = 唱片機入面嗰隻碟（播放狀態）：♥ 碟喺入面就算冇收藏都留住格，細唱片機搵得到佢。
+ * `keepHeart` = 擰緊旋鈕（㩒住未放）而啱啱仲有 ♥ 格：鬆手先收（W-079：刻度唔會喺手指下面變闊）。
+ * `document` 要係加咗 Favourites 碟嗰份先有 ♥（冇嗰隻碟 = 冇收藏）
+ */
 export const dialView = (
     document: CatalogDocument,
     stage: StageState,
     covers: CoverVariants = NO_COVER_PICKS,
+    loadedAlbumId: string | null = null,
+    keepHeart = false,
 ): DialView => {
-    const entries = [
-        ...dialAlbums(document).map((album) => albumEntry(document, album, covers)),
-        heartEntry(),
-    ];
+    const favourites = albumTracks(document, FAVOURITES_ALBUM_ID);
+    const hasHeart = keepHeart || hasFavouritesDisc(favourites, stage.viewAlbumId, loadedAlbumId);
+    const real = dialAlbums(document).map((album) => albumEntry(document, album, covers));
+    // ♥ 碟永遠排最尾（設計稿 WHEEL_ROW）；冇 ♥ 格時標住唔喺度，等碟疊淡出佢
+    const entries = [...real, hasHeart ? heartEntry() : { ...heartEntry(), absent: true }];
     const current = entries.findIndex((entry) => entry.albumId === stage.viewAlbumId);
-    return { entries, current: Math.max(current, 0), open: stage.scene === 'discChange' };
+    const open = stage.scene === 'discChange';
+    const positions = hasHeart ? entries.length : real.length;
+    return { entries, current: Math.max(current, 0), open, hasHeart, positions };
 };

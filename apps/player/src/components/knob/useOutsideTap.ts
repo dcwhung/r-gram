@@ -1,6 +1,7 @@
 /*
  * 字母盤開住時㩒外面（Functional Spec D132；設計稿第 21 版補一；Technical Spec「CR-012 → 旋鈕」「按字母盤以外」）：
  * 只收字母盤，呢一下唔觸發其他嘢（碟面、細掣、壓碟、細唱片機、心形、版本掣……）。
+ * 「以外」唔包旋鈕同字母盤圈（CR-013 D140：圈喺旋鈕入面，DIAL_PARTS_SELECTOR 認得）。
  * 喺 document 嘅 capture 階段截住：pointerdown（連 preventDefault：唔搶 focus、冇滑鼠相容事件）、
  * 同一隻手指嘅 pointerup，同跟住嚟嗰下 click（觸控同滑鼠 preventDefault 咗都照有 click）。
  * 下一次 pointerdown（或者按鍵）重新判斷，所以 click 冇嚟都唔會截錯之後嘅嘢。

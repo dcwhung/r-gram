@@ -54,6 +54,14 @@ describe('scale arc', () => {
         expect(positionsFor(0)).toBe(1);
     });
 
+    // CR-013 D141：冇收藏 = 冇 ♥ 格：真碟鋪滿成條弧，最後一隻喺弧尾
+    it('should count the albums only without the heart and spread them over the whole arc', () => {
+        const positions = positionsFor(17, false);
+        expect(positions).toBe(17);
+        expect(scaleAngle(PHONE_LAYOUT, 0, positions)).toBe(185);
+        expect(scaleAngle(PHONE_LAYOUT, 16, positions)).toBe(376.25);
+    });
+
     it('should keep the arc fixed and spread 17 albums 11.25° apart as in the mockup', () => {
         const positions = positionsFor(17);
         expect(scaleAngle(PHONE_LAYOUT, 0, positions)).toBe(185);

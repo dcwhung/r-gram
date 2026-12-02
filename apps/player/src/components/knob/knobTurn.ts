@@ -1,7 +1,7 @@
 /*
  * 擰旋鈕（純函數；Functional Spec D131；設計稿第 21 版補二 knobDrag、nearestDisc）。
  * 同真旋鈕一樣：pointer 圍住旋鈕中心轉幾多度，指針就轉幾多度（連續，唔係一格一格跳）。
- * 順時針（螢幕角度增加，y 向下）= 後面嘅碟。到第一隻碟（刻度頭）同 ♥（刻度尾）就停：轉過咗頭嘅角度唔儲起，
+ * 順時針（螢幕角度增加，y 向下）= 後面嘅碟。到第一隻碟（刻度頭）同最後一格（刻度尾：♥，冇收藏時最後一隻真碟）就停：轉過咗頭嘅角度唔儲起，
  * 一反方向擰指針即刻跟返。碟疊同左上碟名跟最近嗰隻碟（nearestIndex），鬆手吸附去佢。
  */
 const HALF_TURN_DEG = 180;
@@ -14,7 +14,7 @@ export interface KnobTurn {
     lastDeg: number | null;
 }
 
-/** 刻度由第一隻碟（fromDeg）去 ♥（toDeg） */
+/** 刻度由第一隻碟（fromDeg）去最後一格（toDeg） */
 export interface TurnRange {
     fromDeg: number;
     toDeg: number;
@@ -47,7 +47,7 @@ export const nearestIndex = (deg: number, range: TurnRange, positions: number): 
     return clamp(steps, 0, positions - 1);
 };
 
-/** 鍵盤：方向鍵逐格（到頭就停）、Home / End 去頭尾（♥）；其他鍵 = null */
+/** 鍵盤：方向鍵逐格（到頭就停）、Home / End 去頭尾；其他鍵 = null */
 const KEY_MOVES: Readonly<Record<string, (current: number, last: number) => number>> = {
     ArrowRight: (current) => current + 1,
     ArrowUp: (current) => current + 1,

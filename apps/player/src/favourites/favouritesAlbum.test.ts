@@ -11,6 +11,7 @@ import {
     FAVOURITES_ACCENT,
     FAVOURITES_WHEEL_KEY,
     favouritesAlbum,
+    hasFavouritesDisc,
     withFavourites,
     withKept,
 } from './favouritesAlbum';
@@ -107,5 +108,27 @@ describe('withKept', () => {
     it('should change nothing without a kept entry or when it is still a favourite', () => {
         expect(withKept(entries, null)).toBe(entries);
         expect(withKept(entries, entry('a-01', 10))).toBe(entries);
+    });
+});
+
+/* CR-013 D141（設計稿第 22 版 hasFavourites）：有收藏先有 ♥ 碟；人喺 ♥ 碟（或者 ♥ 碟喺細唱片機）時留住 */
+describe('hasFavouritesDisc', () => {
+    const one = [entry('room-01', 1)];
+
+    it('should have no Favourites disc without favourites', () => {
+        expect(hasFavouritesDisc([], 'room')).toBe(false);
+        expect(hasFavouritesDisc([], null, 'room')).toBe(false);
+    });
+
+    it('should have the Favourites disc once there is a favourite', () => {
+        expect(hasFavouritesDisc(one, 'room')).toBe(true);
+    });
+
+    it('should keep the Favourites disc while it is shown, even with no favourites left', () => {
+        expect(hasFavouritesDisc([], FAVOURITES_ALBUM_ID)).toBe(true);
+    });
+
+    it('should keep the Favourites disc while it is in the machine (mini turntable)', () => {
+        expect(hasFavouritesDisc([], 'room', FAVOURITES_ALBUM_ID)).toBe(true);
     });
 });

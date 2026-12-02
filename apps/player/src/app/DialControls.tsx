@@ -1,4 +1,5 @@
 import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
+import { useRef } from 'react';
 import { DialRing } from '../components/dial-ring/DialRing';
 import { FavHeart } from '../components/knob/FavHeart';
 import { Knob } from '../components/knob/Knob';
@@ -16,6 +17,8 @@ export interface DialHandlers {
     onTurnCancel: () => void;
     /** 㩒 ♥：去 Favourites 碟；身處嗰度就返去之前嗰隻碟 */
     onFavourites: () => void;
+    /** 㩒住旋鈕或者字母盤圈（true）／放手（false）：擰緊期間唔收留住嘅 ♥ 碟（W-079） */
+    onKnobGrab?: (grabbing: boolean) => void;
 }
 
 interface DialControlsProps {
@@ -27,22 +30,26 @@ interface DialControlsProps {
 /**
  * 轉碟嘅控件（設計稿第 18 版 scene()：字母盤 → 旋鈕（連刻度）→ ♥）。字母盤喺旋鈕下面，♥ 喺最頂。
  * Functional Spec US-003、US-013、FR-035；Technical Spec「轉碟旋鈕 + 字母盤」。
+ * 冇收藏就冇 ♥ 碟（D141）：刻度、字母盤、♥ 掣跟 `view.dial.hasHeart`；♥ 收埋時佢嘅 focus 交畀旋鈕（S-317）。
  * 弧線歌單、歌書（T-072）嘅暗層蓋住旋鈕同 ♥：㩒唔到、Tab 唔到。
  */
 export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
-    const { entries, current, open } = view.dial;
+    const { entries, current, open, hasHeart, positions } = view.dial;
+    const knobRef = useRef<SVGGElement>(null);
     return (
         <>
             <DialRing
                 layout={layout}
-                keys={entries.map((entry) => entry.key)}
+                keys={entries.slice(0, positions).map((entry) => entry.key)}
                 current={current}
                 open={open}
                 accent={view.accent}
+                hasHeart={hasHeart}
             />
             <Knob
+                ref={knobRef}
                 layout={layout}
-                positions={entries.length}
+                positions={positions}
                 current={current}
                 open={open}
                 accent={view.accent}
@@ -52,7 +59,9 @@ export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
                 onTurn={handlers.onTurn}
                 onEnd={handlers.onTurnEnd}
                 onCancel={handlers.onTurnCancel}
+                onGrab={handlers.onKnobGrab}
                 covered={view.listOpen || view.bookletOpen}
+                heartShown={hasHeart}
             />
             <FavHeart
                 layout={layout}
@@ -60,6 +69,8 @@ export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
                 lit={entries[current]?.albumId === FAVOURITES_ALBUM_ID}
                 onPress={handlers.onFavourites}
                 covered={view.listOpen || view.bookletOpen}
+                shown={hasHeart}
+                focusOnHide={knobRef}
             />
         </>
     );

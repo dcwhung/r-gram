@@ -35,6 +35,8 @@ export const MOTION = {
          *（設計稿第 18 版 SWAP_FADE_MS；Functional Spec D52）
          */
         chromeFadeMs: 320,
+        /** 有冇 ♥ 碟一變（收藏第一首／全部取消），刻度線、字母、指針轉去新角度（設計稿第 22 版補一；D141） */
+        scaleRespreadMs: 400,
         /**
          * 碟停定嘅後備等待（唔係動畫）：碟嘅 CSS 過場實際遲 55–80 ms 先開始（QA S-299），碟停定以而家隻碟嘅
          * transitionend 為準；聽唔到就喺滑動時間之後再等呢段先當停定（T-119）

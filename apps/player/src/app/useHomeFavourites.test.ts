@@ -254,3 +254,76 @@ describe('useHome queue of the Favourites disc', () => {
         expect(home.result.current.playback.trackId).toBe('apollo-18-03');
     });
 });
+
+/* CR-013 D141（設計稿第 22 版、補一）：冇收藏 = 冇 ♥ 碟；收藏第一首先出；人喺 ♥ 碟時留到轉走 */
+describe('useHome without favourites', () => {
+    /** 刻度上面嘅碟（收埋嘅 ♥ 碟只喺碟疊淡出，W-078） */
+    const discIds = (home: ReturnType<typeof mount>) => {
+        const dial = home.view()?.dial;
+        return dial?.entries.slice(0, dial.positions).map((entry) => entry.albumId);
+    };
+    const REAL = ['apollo-18', 'room'];
+
+    it('should have no ♥ position, so the real discs fill the scale', () => {
+        const home = mount();
+        expect(discIds(home)).toEqual(REAL);
+        expect(home.view()?.dial.hasHeart).toBe(false);
+    });
+
+    it('should add the ♥ position when the first song is favourited', () => {
+        const home = mount();
+        act(() => home.handlers()?.onSpindle());
+        act(() => home.handlers()?.onFavourite());
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+        expect(home.view()?.dial.hasHeart).toBe(true);
+    });
+
+    it('should drop the ♥ position at once when the last favourite goes elsewhere', () => {
+        const home = mount(['room-01']);
+        act(() => home.store.remove('room-01'));
+        expect(discIds(home)).toEqual(REAL);
+    });
+
+    it('should keep the ♥ disc, empty, while on it, until the listener turns away', () => {
+        const home = mount(['room-01']);
+        toFavourites(home);
+        act(() => home.store.remove('room-01'));
+        expect(home.view()?.album?.id).toBe(FAVOURITES_ALBUM_ID);
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+        expect(home.view()?.trackColumn?.emptyText).toBe(t('favourites.empty'));
+        act(() => home.handlers()?.onTurnStart());
+        act(() => home.handlers()?.onTurn(1));
+        act(() => home.handlers()?.onTurnEnd());
+        expect(home.view()?.album?.id).toBe('room');
+        expect(discIds(home)).toEqual(REAL);
+    });
+
+    // W-079（B）：擰緊期間唔收留住嘅 ♥ 碟（刻度唔會喺手指下面變闊），鬆手先收
+    it('should keep the ♥ disc while the knob is held and drop it once let go', () => {
+        const home = mount(['room-01']);
+        toFavourites(home);
+        act(() => home.store.remove('room-01'));
+        act(() => home.handlers()?.onTurnStart());
+        act(() => home.handlers()?.onKnobGrab?.(true));
+        act(() => home.handlers()?.onTurn(1));
+        expect(home.view()?.album?.id).toBe('room');
+        expect(home.view()?.dial.hasHeart).toBe(true);
+        expect(home.view()?.dial.current).toBe(1);
+        act(() => home.handlers()?.onKnobGrab?.(false));
+        expect(home.view()?.dial.hasHeart).toBe(false);
+        expect(home.view()?.dial.current).toBe(1);
+    });
+
+    it('should not bring back a ♥ disc that was not there when the knob was grabbed', () => {
+        const home = mount();
+        act(() => home.handlers()?.onKnobGrab?.(true));
+        expect(home.view()?.dial.hasHeart).toBe(false);
+    });
+
+    // 其他分頁改收藏（storage 事件 → store）：規則一樣
+    it('should bring the ♥ disc back when another tab favourites a song', () => {
+        const home = mount();
+        act(() => home.store.add('room-01'));
+        expect(discIds(home)).toEqual([...REAL, FAVOURITES_ALBUM_ID]);
+    });
+});

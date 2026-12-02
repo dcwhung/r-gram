@@ -30,8 +30,9 @@ export const circleLeftAt = (centre: Point, radius: number, y: number): number =
 export const platterLeftAt = ({ disc, platter }: StageLayout, y: number): number =>
     circleLeftAt(disc, platter.r, y);
 
-/** 刻度格數：每張專輯一格，最尾加 ♥ 一格（CR-003 決定 2） */
-export const positionsFor = (albumCount: number): number => albumCount + 1;
+/** 刻度格數：每張專輯一格，有收藏先喺最尾加 ♥ 一格（CR-003 決定 2；CR-013 D141） */
+export const positionsFor = (albumCount: number, hasHeart = true): number =>
+    hasHeart ? albumCount + 1 : albumCount;
 
 /**
  * 第 pos 格刻度（由 0 開始）嘅角度。弧固定由 fromDeg 去到 toDeg，格數幾多都係平均分佈：
@@ -130,7 +131,10 @@ export const buttonKnobGap = (layout: StageLayout): number =>
         ),
     );
 
-/** 左下螺絲同最近控件（旋鈕身、專輯刻度線尖、細掣）嘅距離。♥ 嗰格唔計（佢喺弧尾，另一邊） */
+/**
+ * 左下螺絲同最近控件（旋鈕身、專輯刻度線尖、細掣）嘅距離。弧尾嗰格（♥，或者冇 ♥ 時最後一隻真碟）唔計：
+ * 佢固定喺弧尾（toDeg），喺另一邊
+ */
 export const screwGap = (layout: StageLayout, positions: number): number => {
     const { knob, scale, screws, buttons } = layout;
     const screw = screws.points[screws.zoneIndex];

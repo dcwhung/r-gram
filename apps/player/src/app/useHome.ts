@@ -68,6 +68,8 @@ interface HomeContext {
     favourites: Favourites;
     /** 電視（T-060） */
     mv: MvController;
+    /** 擰緊旋鈕期間留唔留 ♥ 格（W-079） */
+    keepHeartWhileHeld: (keep: boolean) => void;
 }
 
 /**
@@ -158,9 +160,9 @@ const pressMv = (context: HomeContext) => {
     mv.open(track);
 };
 
-/** 旋鈕指住第 position 格：轉去嗰格嘅碟（♥ 格 = Favourites 碟）；格外嘅數唔理 */
+/** 旋鈕指住第 position 格：轉去嗰格嘅碟（♥ 格 = Favourites 碟）；格外嘅數（連收埋嘅 ♥ 碟）唔理 */
 const turnTo = ({ view, dispatch }: HomeContext, position: number) => {
-    const entry = view.dial.entries[position];
+    const entry = position < view.dial.positions ? view.dial.entries[position] : undefined;
     if (entry) dispatch({ type: 'selectAlbum', albumId: entry.albumId });
 };
 
@@ -174,6 +176,9 @@ const dialHandlers = (context: HomeContext) => ({
     onTurnEnd: () => context.dispatch({ type: 'closeDiscChange' }),
     onTurnCancel: () => context.dispatch({ type: 'cancelDiscChange' }),
     onFavourites: () => context.dispatch({ type: 'toggleFavourites' }),
+    // W-079：㩒住旋鈕嗰陣有 ♥ 格就留到放手（留住嘅空 ♥ 碟鬆手先收、刻度鬆手先重新分佈）
+    onKnobGrab: (grabbing: boolean) =>
+        context.keepHeartWhileHeld(grabbing && context.view.dial.hasHeart),
 });
 
 /** 弧線歌單（T-037、B-086 ②）：㩒碟面打開（拎住另一隻碟都得）、捲到框入面嗰首、Enter 播 */
@@ -261,6 +266,20 @@ const usePlayer = (controller: PlaybackController | undefined) => {
     return { player, playback, mode, audible };
 };
 
+/** Preload 載入完開主頁（launchHome）；播放位置（歌書跟歌行） */
+const useLaunch = (
+    document: CatalogDocument | null,
+    covers: CoverVariants,
+    player: PlaybackController,
+    dispatch: Dispatch<StageAction>,
+) => {
+    const finishPreload = useCallback(() => {
+        if (document) launchHome(document, covers, player, dispatch);
+    }, [document, covers, player, dispatch]);
+    const clock = useCallback(() => player.positionSec, [player]);
+    return { finishPreload, clock };
+};
+
 /**
  * 主頁嘅狀態同動作：場景狀態機 + 播放 controller（外部 store，T-038）+ catalog → 畫面要嘅值。
  * 播完最後一首 3 秒後放低隻碟（D99，`useEndedRelease`）。
@@ -284,14 +303,12 @@ export const useHome = (
     useFavouritesQueue(player, loaded, favourites.document, covers);
     usePrefetchOtherArt(catalog, stage.viewAlbumId, covers);
     const { document } = favourites;
-    const finishPreload = useCallback(() => {
-        if (document) launchHome(document, covers, player, dispatch);
-    }, [document, covers, player]);
-    const clock = useCallback(() => player.positionSec, [player]);
-    const base = { stage, playback, covers, finishPreload, clock };
+    const [held, keepHeartWhileHeld] = useState(false);
+    const base = { stage, playback, covers, ...useLaunch(document, covers, player, dispatch) };
     if (!document) return { ...base, view: null, handlers: null, tv: null, tvHandlers: null };
-    const view = homeView(document, stage, playback, covers, mode, audible, favourites.ids);
+    const marks = { ids: favourites.ids, keepHeart: held };
+    const view = homeView(document, stage, playback, covers, mode, audible, marks);
     const context = { catalog: document, stage, playback, view, covers, dispatch, player, mv };
-    const handlers = handlersFor({ ...context, favourites });
+    const handlers = handlersFor({ ...context, favourites, keepHeartWhileHeld });
     return { ...base, view, handlers, ...tvParts(mv, tvState, view) };
 };
