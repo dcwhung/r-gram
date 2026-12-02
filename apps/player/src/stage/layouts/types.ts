@@ -49,7 +49,10 @@ export interface InfoLayout {
         pitch: number;
         secondRight: number;
     };
-    /** 歌名前面三條專輯色棒：位置、間距、闊、最高、圓角、底部離基線幾多、各條高度（× height） */
+    /**
+     * 歌名前面三條專輯色棒（音量條）：位置、間距、闊、最高、圓角、底部離基線幾多、各條靜止嘅高度（× height）；
+     * 播緊時（D129）每條喺 low–high（× height）之間跳
+     */
     bars: {
         x: number;
         step: number;
@@ -58,6 +61,8 @@ export interface InfoLayout {
         corner: number;
         lift: number;
         levels: readonly number[];
+        low: number;
+        high: number;
     };
     /**
      * 歌名後面嘅心形掣（T-070）：離歌名尾幾遠（到心形中心）、大細、中心比基線高幾多（× 歌名字級）、

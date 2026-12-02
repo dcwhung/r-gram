@@ -5,6 +5,7 @@ import type { InfoLayout } from '../../stage/layouts';
 import { padTrackNumber } from '../../utils/formatTime';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { px } from '../svgNumber';
+import { EqBars } from './EqBars';
 import { FavouriteHeart } from './FavouriteHeart';
 import { fitSongTitle, type SongFit } from './songFit';
 import { SongOrigin } from './SongOrigin';
@@ -18,33 +19,11 @@ interface SongLinesProps {
     measure: TextMeasure;
     hitSize: number;
     songHidden?: boolean;
+    barsMoving?: boolean;
     favourite?: boolean;
     onFavourite?: () => void;
     origin?: string | null;
 }
-
-/** 歌名前面三條專輯色棒（設計稿 info()）：跟歌名第一行 */
-const Bars = ({ info, accent, top }: Pick<SongLinesProps, 'info' | 'accent'> & { top: number }) => {
-    const { bars } = info;
-    return (
-        <g data-part="song-bars" fill={accent}>
-            {bars.levels.map((level, index) => {
-                const height = bars.height * level;
-                return (
-                    <rect
-                        // 位置就係身份：兩條一樣高都唔會撞 key（backlog B-056 ④）
-                        key={index}
-                        x={bars.x + index * bars.step}
-                        y={px(top - bars.lift - height)}
-                        width={bars.width}
-                        height={px(height)}
-                        rx={bars.corner}
-                    />
-                );
-            })}
-        </g>
-    );
-};
 
 /** 歌名（一行或者兩行；歌單開住時亦用，T-037） */
 export const SongTitle = ({ x, fit, title }: { x: number; fit: SongFit; title: string }) => (
@@ -77,7 +56,12 @@ export const SongLines = (props: SongLinesProps) => {
     );
     return (
         <>
-            <Bars info={info} accent={accent} top={fit.top} />
+            <EqBars
+                bars={info.bars}
+                accent={accent}
+                top={fit.top}
+                moving={props.barsMoving ?? false}
+            />
             <SongTitle x={song.x} fit={fit} title={track.title} />
             <FavouriteHeart
                 info={info}

@@ -134,6 +134,12 @@ export const MOTION = {
     loop: {
         /** 有新版本：成粒版本掣一明一暗一個來回（設計稿第 20 版 versionGlow，T-109） */
         updateBlinkMs: 1400,
+        /**
+         * 左上歌名前面嘅音量條（D129；設計稿第 21 版 MOTION.eqBarMs、EQ.phase）：播緊時三條各自一上一落
+         * 嘅時間（唔同步），同開始時錯開幾多（CSS 用負 delay）。純 CSS 假動畫，唔接 Web Audio（D103）
+         */
+        eqBarMs: [430, 360, 520],
+        eqBarPhaseMs: [0, 170, 300],
     },
     /** 輸入規則（唔係動畫）：減少動態效果都一樣 */
     input: {

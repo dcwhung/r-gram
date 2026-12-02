@@ -123,4 +123,11 @@
     --motion-scene-preload-bar-in: 300ms;
     /* 不停重覆嘅提示（T-109；設計稿第 20 版 versionGlow） */
     --motion-loop-update-blink: 1400ms;
+    /* 左上音量條（D129；設計稿第 21 版 eqBarMs、EQ.phase）：三條各自嘅一上一落同錯開 */
+    --motion-loop-eq-bar-1: 430ms;
+    --motion-loop-eq-bar-2: 360ms;
+    --motion-loop-eq-bar-3: 520ms;
+    --motion-loop-eq-bar-phase-1: 0ms;
+    --motion-loop-eq-bar-phase-2: 170ms;
+    --motion-loop-eq-bar-phase-3: 300ms;
 }

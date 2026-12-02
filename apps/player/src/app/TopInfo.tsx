@@ -29,6 +29,7 @@ export const TopInfo = ({ layout, view, measure, listOpen, onFavourite, dark }: 
         hitSize={hitSizeUnits(layout)}
         sub={view.albumSub}
         songHidden={view.songHidden}
+        barsMoving={view.barsMoving}
         held={view.holding}
         listOpen={listOpen}
         dark={dark}

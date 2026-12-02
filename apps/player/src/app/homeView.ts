@@ -81,6 +81,8 @@ export interface HomeView extends FavouriteParts {
     hasLyrics: boolean;
     hasMv: boolean;
     playing: boolean;
+    /** 左上音量條跳動（D129）：播緊而且字母盤冇開；暫停、未揀歌、電視開住靜止（減少動態效果由 CSS 靜止） */
+    barsMoving: boolean;
     listOpen: boolean;
     bookletOpen: boolean;
     mvOpen: boolean;
@@ -217,10 +219,11 @@ const listParts = (
             : null,
 });
 
-/** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause） */
+/** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause）；音量條播緊先跳，字母盤開住靜止（D129） */
 const spindleParts = (stage: StageState, playback: PlaybackState) => {
     const spindle = spindleMode(stage, playback);
-    return { spindle, playing: spindle === 'playing' };
+    const playing = spindle === 'playing';
+    return { spindle, playing, barsMoving: playing && stage.scene !== 'discChange' };
 };
 
 /** 弧線歌單同收藏：左上嗰首 = 歌單開住時框入面嗰首，否則播緊嗰首（T-070） */
