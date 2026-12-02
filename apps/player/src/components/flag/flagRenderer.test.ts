@@ -21,6 +21,8 @@ const fakeContext = () => {
                     data: new Uint8ClampedArray(width * height * 4),
                 });
             }
+            // 副題逐個字量闊度（T-122）：當每個字一樣闊
+            if (name === 'measureText') return () => ({ width: 28 });
             if (name in target) return target[name];
             return (...args: unknown[]) => {
                 calls.push({ name, args });

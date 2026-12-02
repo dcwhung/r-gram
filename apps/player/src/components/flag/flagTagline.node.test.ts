@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { PHONE_LAYOUT } from '../../stage/layouts';
-import { TAGLINE_FONT, TAGLINE_GREY } from './flagTagline';
+import { TAGLINE_FONT, TAGLINE_GREY } from './taglineStyle';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)));
 
@@ -85,7 +85,7 @@ describe('Preload tagline data', () => {
         expect(to).toBeCloseTo(wordmark.to * pixels.width, 6);
     });
 
-    // canvas 讀唔到 CSS 變數：flagTagline 嘅常數要同 tokens.css 一樣
+    // canvas 讀唔到 CSS 變數：taglineStyle 嘅常數要同 tokens.css 一樣
     it('should use the tagline grey and the CJK stack of tokens.css', () => {
         expect(token('--color-flag-tagline')).toBe(TAGLINE_GREY);
         expect(token('--font-cjk')).toBe(TAGLINE_FONT);

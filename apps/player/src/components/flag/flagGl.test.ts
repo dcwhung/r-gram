@@ -62,10 +62,11 @@ const fakeMaker = () => {
         const ctx = new Proxy(
             {},
             {
-                get:
-                    (_target, name: string) =>
-                    (...args: unknown[]) =>
-                        painted.push({ name, args }),
+                get: (_target, name: string) =>
+                    // 副題逐個字量闊度（T-122）：當每個字一樣闊
+                    name === 'measureText'
+                        ? () => ({ width: 28 })
+                        : (...args: unknown[]) => painted.push({ name, args }),
                 set: () => true,
             },
         );

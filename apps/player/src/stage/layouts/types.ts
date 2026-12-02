@@ -118,6 +118,12 @@ export interface PreloadLayout {
      * 旗上嘅 logo：畫面上嘅中心同闊度（第 18 版）；`drift` = 平放時要向右移幾多（v16：布料摺皺會將佢拉向旗杆）
      */
     logo: Point & { width: number; drift: number };
+    /**
+     * logo 下面嘅副題（T-122；Functional Spec D133；設計稿第 21 版 PRELOAD.taglineSize／taglineGap、LOGO_WORDMARK）：
+     * 字級、logo 底邊到副題基線嘅距離；`wordmark` = logo 圖入面英文「RubberBand」字樣嘅左右邊（佔圖闊嘅比例），
+     * 副題由字樣左邊排到右邊（調字距）
+     */
+    tagline: { size: number; gap: number; wordmark: { from: number; to: number } };
     /** 進度線：起點（左端）、長度、線粗、未完成部分嘅透明度 */
     bar: Point & { width: number; stroke: number; trackOpacity: number };
     /** 三位數百分比、「R Gram」、「歌迷自製 非官方 · 版本」：置中（x 係中線） */

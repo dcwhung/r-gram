@@ -1,7 +1,8 @@
 import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { flagSceneFor } from './flagScene';
-import { paintTagline, spreadOffsets, TAGLINE_FONT, TAGLINE_GREY, taglineBox } from './flagTagline';
+import { paintTagline, spreadOffsets, taglineBox } from './flagTagline';
+import { TAGLINE_FONT, TAGLINE_GREY } from './taglineStyle';
 
 interface Call {
     name: string;
