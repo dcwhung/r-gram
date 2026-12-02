@@ -1,3 +1,5 @@
+import { swapView } from '../components/mini-turntable/swapView';
+import { useMachineSwap } from '../components/mini-turntable/useMachineSwap';
 import { Tv, type TvHandlers } from '../components/tv/Tv';
 import { PlaybackClock } from '../lyrics/PlaybackClock';
 import { PHONE_LAYOUT, type StageLayout } from '../stage/layouts';
@@ -37,8 +39,20 @@ type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'upda
     layout: StageLayout;
 };
 
+/** 大唱片機 ↔ 細唱片機嘅過場（T-127）同過場期間嘅顯示（唱臂、左上歌名、細唱片機） */
+const useSwap = (shown: HomeView) => {
+    const swap = useMachineSwap(
+        shown.holding,
+        shown.dial.open,
+        shown.album?.id ?? null,
+        shown.loadedAlbumId,
+    );
+    return { swap, view: swapView(shown, swap) };
+};
+
 /** 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布） */
-const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
+const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
+    const { swap, view } = useSwap(shown);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
     // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）
     const opener = useListOpener(spindleRef, {
@@ -67,6 +81,7 @@ const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
                     chrome={handlers}
                     booklet={booklet}
                     collapsing={opener.collapsing}
+                    miniInstant={swap.instant}
                 />
             }
             bottom={
@@ -77,6 +92,7 @@ const Machine = ({ view, handlers, measure, layout, update }: MachineProps) => {
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
                     collapsing={opener.collapsing}
+                    swap={swap}
                 />
             }
         />
