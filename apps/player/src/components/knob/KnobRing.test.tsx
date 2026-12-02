@@ -50,6 +50,7 @@ describe('Knob with the letter-dial ring', () => {
         fireEvent.pointerMove(target, onRing(STEP_DEG * 0.4));
         expect(pointerDeg(pointer())).toBeCloseTo(angleOf(10.4), DEG_DIGITS);
         expect(pointer()).toHaveClass('knob-move--live');
+        fireEvent.pointerMove(target, onRing(STEP_DEG * 1.2));
         fireEvent.pointerMove(target, onRing(STEP_DEG * 2));
         expect(spies.onTurn.mock.calls).toEqual([[11], [12]]);
         expect(spies.onStart).not.toHaveBeenCalled();

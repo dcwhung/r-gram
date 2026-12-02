@@ -4,12 +4,15 @@
  * - 㩒住夠 dialHoldMs = 開（未開先開）；冇擰就鬆手：字母盤留住
  * - 郁過 turnThresholdPx = 開始擰（未開即刻開）：指針連續跟手指（`liveDeg`，冇過場），夾喺刻度頭尾；
  *   最近嗰隻碟變就報（碟疊、碟名跟住變）；鬆手 = 指針吸附最近嗰隻碟（有過場），字母盤留住
+ * - 字母盤開住時喺字母盤圈（DialHit；CR-013 D140、設計稿第 22 版 dialHit）㩒落：拖 = 同上面一樣擰
+ *   （角度照計旋鈕中心）；冇「㩒住開」，輕㩒、㩒住鬆手都冇反應（唔收、唔跳）
  * pointer capture：手指離開旋鈕都照擰；冇咗 capture、pointercancel = 當擰完（吸附），唔開唔收。
  * 只跟㩒落嗰個 pointer（S-150）。
  */
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { MOTION } from '../../config/motion';
 import { scaleAngle } from '../../stage/geometry';
+import { isOnDialHit } from './dialParts';
 import { type KnobTurn, moveTurn, nearestIndex, startTurn, type TurnRange } from './knobTurn';
 import type { KnobTurnOptions } from './knobTurnOptions';
 
@@ -41,6 +44,8 @@ interface Drag {
     moved: boolean;
     /** 呢個手勢開咗字母盤（唔使等外面 re-render 先知） */
     opened: boolean;
+    /** 喺字母盤圈㩒落（唔係旋鈕本身）：冇㩒住開、冇輕㩒開收 */
+    fromRing: boolean;
 }
 
 type Latest = RefObject<KnobTurnOptions>;
@@ -80,7 +85,7 @@ const grab = (event: PointerEvent<SVGGElement>, hit: Element | null, options: Kn
     const range = rangeOf(options);
     const turn = moveTurn(start, angleOf(knob, event), range);
     const { pointerId, clientX: startX, clientY: startY } = event;
-    const flags = { held: false, moved: false, opened: false };
+    const flags = { held: false, moved: false, opened: false, fromRing: isOnDialHit(event.target) };
     return { pointerId, knob, range, turn, reported: current, startX, startY, ...flags };
 };
 
@@ -149,14 +154,14 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
         if (dragRef.current) return;
         dragRef.current = grab(event, hitRef.current, latest.current);
         const drag = dragRef.current;
-        if (drag) hold.start(() => markHeld(drag, latest));
+        if (drag && !drag.fromRing) hold.start(() => markHeld(drag, latest));
     };
     const end = (tapped: boolean) => {
         const done = dragRef.current;
         hold.cancel();
         dragRef.current = null;
         setLiveDeg(null);
-        if (tapped && done && !done.moved && !done.held) toggle(latest);
+        if (tapped && done && !done.moved && !done.held && !done.fromRing) toggle(latest);
     };
     /** 擰：只跟㩒落嗰個 pointer */
     const move = (event: PointerEvent) => {

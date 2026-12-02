@@ -1,10 +1,11 @@
 import { t } from '../../i18n/t';
 import { hitSizeUnits, scaleAngle } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
+import { DialHit } from '../dial-ring/DialHit';
 import { DEF, ref } from '../metal/defIds';
-import { Metal, Shadow } from '../metal/Metal';
 import { px } from '../svgNumber';
 import { DIAL_PART_PROPS } from './dialParts';
+import { KnobBody } from './KnobBody';
 import { KNOB_SHAPE } from './knobShape';
 import { KnobScale } from './KnobScale';
 import { type KnobTurnOptions, useKnobTurn } from './useKnobTurn';
@@ -19,40 +20,7 @@ interface KnobProps extends KnobTurnOptions {
     covered?: boolean;
 }
 
-const { outline, knurl, face, pointer, glow: glowRing } = KNOB_SHAPE;
-
-/** 旋鈕身：落影、圓柱、滾花邊、車床面 */
-const KnobBody = ({ knob }: Pick<StageLayout, 'knob'>) => (
-    <>
-        <Shadow cx={knob.x} cy={knob.y} r={knob.r} {...KNOB_SHAPE.shadow} />
-        <circle
-            cx={knob.x}
-            cy={knob.y}
-            r={knob.r}
-            fill={ref(DEF.cylinder)}
-            stroke={outline.color}
-            strokeWidth={outline.width}
-        />
-        <circle
-            cx={knob.x}
-            cy={knob.y}
-            r={knob.r - knurl.inset}
-            fill="none"
-            stroke={knurl.color}
-            strokeOpacity={knurl.opacity}
-            strokeWidth={knurl.width}
-            strokeDasharray={knurl.dash}
-        />
-        <Metal
-            cx={knob.x}
-            cy={knob.y}
-            r={knob.r - face.inset}
-            rot={face.rot}
-            bevel={face.bevel}
-            shadow={false}
-        />
-    </>
-);
+const { face, pointer, glow: glowRing } = KNOB_SHAPE;
 
 /**
  * 指針（專輯色）：轉去而家嗰格嘅角度（CSS 過場：鬆手吸附、Esc 滑返開始嗰隻碟）；
@@ -105,6 +73,7 @@ const KnobGlow = ({
  * 大旋鈕（設計稿 knob()）：滾花邊 + 車床面；指針（專輯色）指住而家嗰隻碟；轉碟中外圈著燈。
  * 輕㩒開收字母盤、拖住打圈揀碟（指針連續跟手指，到第一隻碟同 ♥ 就停）、鍵盤揀碟（useKnobTurn；D131、D132）；
  * `role="slider"`（Technical Spec 實現注意事項 14）。屬於字母盤（DIAL_PART：㩒佢唔算㩒外面）。
+ * 字母盤開住時字母盤圈（DialHit，D140）都喺呢個 slider 入面：喺圈上拖 = 擰，輕㩒冇反應。
  */
 export const Knob = (props: KnobProps) => {
     const { layout, positions, current, open, accent, glow, valueText, covered = false } = props;
@@ -135,6 +104,7 @@ export const Knob = (props: KnobProps) => {
                     r={px(Math.max(knob.r, hitSizeUnits(layout) / 2))}
                     fill="transparent"
                 />
+                <DialHit layout={layout} open={open} />
                 <KnobBody knob={knob} />
                 <KnobPointer
                     knob={knob}
