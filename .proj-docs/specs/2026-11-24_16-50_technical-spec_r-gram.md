@@ -2265,7 +2265,7 @@ export interface MvAudio {
 
 ### 旋鈕取消（D102；T-110 之後嘅修正）
 
-> ⚠️ **CR-012**：作廢；Esc = 完成（同輕㩒一樣），`useSeamJump` 拎走。見「CR-012 → 旋鈕」。
+> ⚠️ **CR-012**：保留（用戶 2026-12-02）：Esc = 取消，指針滑返開始嗰隻碟；冇接駁位，`useSeamJump` 拎走。見「CR-012 → 旋鈕」。
 
 **而家嘅 code**（已合併 `070dd29`，QA 重驗 pass）：`components/knob/useSeamJump.ts`。`start()` 記低開始嗰格同淨跨過次數 0；每一步（擰、方向鍵；`turn(to, mayJump)`）用 `crossesSeam()` + `ringDelta()` 計跨過方向（♥ → 第一隻碟 +1、倒轉 −1），Home／End（`mayJump = false`）唔計；`cancel()`（Esc）：淨跨過 ≠ 0 → `jump = true`（指針冇過場跳返開始嗰格）；= 0 → `jump = false`（指針 CSS transition 沿刻度掃返去，幾長都照掃）；`finish()`（Enter、放手、focus 離開）唔係一步，冇跳；唔係旋鈕要求嘅改動（例如㩒 ♥ 掣）唔跳。減少動態效果：冇過場。補充上文「CR-009 → 旋鈕同碟疊頭尾相接」嘅「擰」一行。
 
@@ -2482,7 +2482,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 拿走 | `useSeamJump`（跨接駁位的跳）、`stackOffset()` 的循環（`STACK_LOOP`）；鍵盤不再頭尾相接。弧線歌單的 `loopWindow`、`ArcSeam` 不變 |
 | 開收 | pointerup 時：冇按夠 `dialHoldMs` 又冇移動夠 `turnThresholdPx` = 輕按 → 切換開收；按住或移動 = 開並開始擰；擰完鬆手不收 |
 | 按字母盤以外 | 字母盤開着時，外面的 pointerdown 由一層透明捕捉層接住：只收字母盤，事件不傳到下面（不觸發碟面、細掣、壓碟等） |
-| Esc | 與輕按一樣（完成，拿住指針那隻碟）；D102 的取消與滑返拿走 |
+| Esc | 取消：收字母盤，指針滑返開始那隻碟（D102 保留，用戶 2026-12-02）；冇接駁位，`useSeamJump` 拿走 |
 | 鍵盤 | Enter／Space 開收；方向鍵到頭就停；Home／End |
 | 測試 | 角度到索引的純函數（頭尾夾住）；輕按、按住、移動三條路；外面一下不觸發其他動作；Esc；減少動態效果 |
 | QA 鏈 | `player-dial` |
