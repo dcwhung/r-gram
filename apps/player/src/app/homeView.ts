@@ -67,7 +67,10 @@ export interface HomeView extends FavouriteParts {
     armPose: ArmPose;
     /** 播放進度 0–1 */
     progress: number;
-    /** 「第 nn 首 · 」後面：播放位置 `m:ss`；載入失敗 = 一行錯誤提示（US-004） */
+    /**
+     * 「第 nn 首 · 」後面：已播 / 全長 `m:ss / m:ss`（D130）；全長未知（metadata 未到）只出已播；
+     * 載入失敗 = 一行錯誤提示（US-004）
+     */
     timeText: string;
     /** 呢隻碟嘅歌載入失敗（唱臂泊位、唱片夾 play；再㩒 = 由泊位重新開始同一首） */
     failed: boolean;
@@ -149,10 +152,23 @@ const choosingView = (
     };
 };
 
+/** 全長知道未（音檔 metadata；續播記錄帶返嚟嘅都算，T-062）：要係正數先算 */
+const knownLength = (durationSec: number | null): durationSec is number =>
+    durationSec !== null && Number.isFinite(durationSec) && durationSec > 0;
+
+/** 左上「第 nn 首 · 」後面嘅時間（D130）：已播 / 全長；全長未知只出已播 */
+const elapsedText = (positionSec: number, durationSec: number | null) =>
+    knownLength(durationSec)
+        ? t('track.elapsedTotal', {
+              elapsed: formatTime(positionSec),
+              total: formatTime(durationSec),
+          })
+        : formatTime(positionSec);
+
 /** 播放進度（0–1）同左上嘅時間；載入失敗時間嗰度變錯誤提示 */
 const timing = ({ positionSec, durationSec }: PlaybackState, failed: boolean) => ({
-    progress: durationSec ? Math.min(1, positionSec / durationSec) : 0,
-    timeText: failed ? t('track.failed') : formatTime(positionSec),
+    progress: knownLength(durationSec) ? Math.min(1, positionSec / durationSec) : 0,
+    timeText: failed ? t('track.failed') : elapsedText(positionSec, durationSec),
     failed,
 });
 
