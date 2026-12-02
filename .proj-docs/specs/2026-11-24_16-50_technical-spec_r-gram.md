@@ -2398,7 +2398,7 @@ export interface MvAudio {
 | 再收藏 | 放回 `kept` 那一項的位置；其他新收藏排最後 |
 | 隊列更新 | `refreshQueue`：順序與重複模式 = 新次序；隨機 = 本輪保留、拿走已消失的、新歌洗牌排尾；結果為空 → `ended` |
 | 原本專輯一行（D119） | `info.origin`：`{ x: 74, y: 368, size: 22, spacing: 2, belowTrack: 36 }`；播放中在「第 nn 首」一行下 36 單位 |
-| 着燈色 | Favourites 碟：`FAVOURITES_GLOW`（設計稿 `ALBUMS.favourites.glow`），左上心形、播放模式光圈、細唱片機、旋鈕 ♥ 同一個值 |
+| 着燈色 | Favourites 碟：`FAVOURITES_GLOW`（設計稿 `ALBUMS.favourites.glow`），左上心形、播放模式光圈、旋鈕 ♥ 同一個值（細唱片機狀態 icon 跟音量條用 `FAVOURITES_ACCENT`，CR-013 W-080） |
 | 已知 | S-258（StrictMode 開發模式多一個 `storage` listener；正式版不受影響；backlog B-093 ①） |
 
 ### 播放的邊界（D121；T-038）
@@ -2597,7 +2597,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | --- | --- |
 | 數值 | 設計稿 `MINI_ICON`（size 18、gap 10、rise 0.36）入 `layouts/phone.ts` 的 `miniTurntable` |
 | 圖形 | ▶︎ ❚❚ ■ 三個 glyph（重用 `components/icons` 的形狀）；狀態跟 `miniView`（`playing`／`paused`／`ended`；載入失敗「未能播放」冇 icon，🅰️ 照設計稿只畫三種） |
-| 顏色 | 與 `info-block/EqBars` 同一個來源：播放中那隻碟的專輯色（Favourites 碟用 `FAVOURITES_GLOW`） |
+| 顏色 | 與 `info-block/EqBars` 同一個來源：播放中那隻碟的專輯色（Favourites 碟用 `FAVOURITES_ACCENT`，與音量條相同；review W-080） |
 | 讀屏 | icon `aria-hidden`；字照讀 |
 | QA 鏈 | `player-holding` |
 

@@ -594,7 +594,7 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | # | 驗收標準 |
 | --- | --- |
 | A1 | 播放中 ▶︎、已暫停 ❚❚、已播完 ■；「未能播放」冇 icon（🅰️，U-28） |
-| A2 | 顏色同左上音量條一樣（真專輯 = 專輯色；Favourites = `FAVOURITES_GLOW`） |
+| A2 | 顏色同左上音量條一樣（真專輯 = 專輯色；Favourites = `FAVOURITES_ACCENT`，同音量條；review W-080） |
 | A3 | 大細同位置照 `MINI_ICON`；icon `aria-hidden`，讀屏字不變；截圖對第 22 版補一 |
 | 通用 | 同 T-109 |
 
