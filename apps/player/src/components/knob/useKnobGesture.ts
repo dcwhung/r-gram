@@ -154,6 +154,7 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
         if (dragRef.current) return;
         dragRef.current = grab(event, hitRef.current, latest.current);
         const drag = dragRef.current;
+        if (drag) latest.current.onGrab?.(true);
         if (drag && !drag.fromRing) hold.start(() => markHeld(drag, latest));
     };
     const end = (tapped: boolean) => {
@@ -161,6 +162,7 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
         hold.cancel();
         dragRef.current = null;
         setLiveDeg(null);
+        if (done) latest.current.onGrab?.(false);
         if (tapped && done && !done.moved && !done.held && !done.fromRing) toggle(latest);
     };
     /** 擰：只跟㩒落嗰個 pointer */

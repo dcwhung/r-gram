@@ -84,6 +84,7 @@ const heartEntry = (): DialEntry => ({
 
 /**
  * `loadedAlbumId` = 唱片機入面嗰隻碟（播放狀態）：♥ 碟喺入面就算冇收藏都留住格，細唱片機搵得到佢。
+ * `keepHeart` = 擰緊旋鈕（㩒住未放）而啱啱仲有 ♥ 格：鬆手先收（W-079：刻度唔會喺手指下面變闊）。
  * `document` 要係加咗 Favourites 碟嗰份先有 ♥（冇嗰隻碟 = 冇收藏）
  */
 export const dialView = (
@@ -91,9 +92,10 @@ export const dialView = (
     stage: StageState,
     covers: CoverVariants = NO_COVER_PICKS,
     loadedAlbumId: string | null = null,
+    keepHeart = false,
 ): DialView => {
     const favourites = albumTracks(document, FAVOURITES_ALBUM_ID);
-    const hasHeart = hasFavouritesDisc(favourites, stage.viewAlbumId, loadedAlbumId);
+    const hasHeart = keepHeart || hasFavouritesDisc(favourites, stage.viewAlbumId, loadedAlbumId);
     const entries = [
         ...dialAlbums(document).map((album) => albumEntry(document, album, covers)),
         ...(hasHeart ? [heartEntry()] : []),

@@ -16,6 +16,8 @@ export interface DialHandlers {
     onTurnCancel: () => void;
     /** 㩒 ♥：去 Favourites 碟；身處嗰度就返去之前嗰隻碟 */
     onFavourites: () => void;
+    /** 㩒住旋鈕或者字母盤圈（true）／放手（false）：擰緊期間唔收留住嘅 ♥ 碟（W-079） */
+    onKnobGrab?: (grabbing: boolean) => void;
 }
 
 interface DialControlsProps {
@@ -54,6 +56,7 @@ export const DialControls = ({ layout, view, handlers }: DialControlsProps) => {
                 onTurn={handlers.onTurn}
                 onEnd={handlers.onTurnEnd}
                 onCancel={handlers.onTurnCancel}
+                onGrab={handlers.onKnobGrab}
                 covered={view.listOpen || view.bookletOpen}
                 heartShown={hasHeart}
             />
