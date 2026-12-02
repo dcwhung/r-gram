@@ -8,3 +8,11 @@
     stroke-width: 3;
     stroke-dasharray: 8 6;
 }
+
+/*
+ * 碟滑緊（T-118）：樣收埋，轉盤層有一份喺全部碟下面；個掣同 focus 框照留。
+ * 用 visibility（唔係 opacity）：唔開透明圖層，focus 唔受影響
+ */
+.spindle[data-concealed='true'] > :not([data-part='hit']) {
+    visibility: hidden;
+}
