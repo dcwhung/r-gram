@@ -134,6 +134,15 @@ describe('useHome turning the knob', () => {
         expect(result.current.stage).toBe(before);
     });
 
+    // W-078：冇收藏時 ♥ 碟只係喺碟疊淡出（唔喺刻度上面）：轉唔到去佢度
+    it('should ignore the absent heart disc', () => {
+        const { result } = renderHook(() => useHome(sampleDocument(), testPlayback()));
+        turn(result).start();
+        const before = result.current.stage;
+        turn(result, 2).to();
+        expect(result.current.stage).toBe(before);
+    });
+
     it('should go to the Favourites disc and back with ♥', () => {
         const { result } = renderHook(() => useHome(sampleDocument(), testPlayback()));
         act(() => result.current.handlers?.onFavourites());

@@ -1,5 +1,6 @@
-import { createEvent, fireEvent, render } from '@testing-library/react';
+import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
+import { MOTION } from '../../config/motion';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
 import { DISC_STYLE } from '../disc/discStyle';
 import { DiscStack } from './DiscStack';
@@ -211,5 +212,49 @@ describe('DiscStack', () => {
         ]);
         expect(faces).toContainEqual(['j', true]);
         expect(faces.filter(([, logo]) => logo)).toHaveLength(1);
+    });
+
+    /*
+     * W-078（設計稿第 22 版 discs() 嘅 absent：template.html 1153-1156）：♥ 碟收埋時唔會即刻冇咗，
+     * 留喺碟疊淡出（opacity 0，chromeFade），淡出期間唔接 pointer、讀屏唔讀；淡出完先拎走
+     */
+    describe('an absent disc', () => {
+        const withHeart = (absent: boolean) => [...ENTRIES.slice(0, -1), { ...entry('j'), absent }];
+        const heart = (container: HTMLElement) =>
+            container.querySelector<SVGElement>('[data-album="j"]');
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('should fade the disc out where it was, out of reach, then drop it', () => {
+            const { container, rerender } = render(stackAt(8, withHeart(false)));
+            expect(heart(container)?.style.opacity).toBe('1');
+            rerender(stackAt(8, withHeart(true)));
+            const leaving = heart(container);
+            expect(leaving?.style.opacity).toBe('0');
+            expect(leaving).toHaveAttribute('pointer-events', 'none');
+            expect(leaving).toHaveAttribute('aria-hidden', 'true');
+            expect(leaving).toHaveAttribute('data-absent', 'true');
+            act(() => vi.advanceTimersByTime(MOTION.scene.chromeFadeMs));
+            expect(heart(container)).toBeNull();
+        });
+
+        it('should never draw a disc that is absent from the start', () => {
+            const { container } = render(stackAt(8, withHeart(true)));
+            expect(heart(container)).toBeNull();
+        });
+
+        it('should bring the disc back when it returns while fading out', () => {
+            const { container, rerender } = render(stackAt(8, withHeart(false)));
+            rerender(stackAt(8, withHeart(true)));
+            rerender(stackAt(8, withHeart(false)));
+            act(() => vi.advanceTimersByTime(MOTION.scene.chromeFadeMs));
+            expect(heart(container)?.style.opacity).toBe('1');
+            expect(heart(container)).not.toHaveAttribute('pointer-events');
+        });
     });
 });

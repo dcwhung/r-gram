@@ -257,8 +257,11 @@ describe('useHome queue of the Favourites disc', () => {
 
 /* CR-013 D141（設計稿第 22 版、補一）：冇收藏 = 冇 ♥ 碟；收藏第一首先出；人喺 ♥ 碟時留到轉走 */
 describe('useHome without favourites', () => {
-    const discIds = (home: ReturnType<typeof mount>) =>
-        home.view()?.dial.entries.map((entry) => entry.albumId);
+    /** 刻度上面嘅碟（收埋嘅 ♥ 碟只喺碟疊淡出，W-078） */
+    const discIds = (home: ReturnType<typeof mount>) => {
+        const dial = home.view()?.dial;
+        return dial?.entries.slice(0, dial.positions).map((entry) => entry.albumId);
+    };
     const REAL = ['apollo-18', 'room'];
 
     it('should have no ♥ position, so the real discs fill the scale', () => {

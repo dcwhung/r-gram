@@ -4,7 +4,7 @@ import { DISC_STYLE } from '../components/disc/discStyle';
 import { sampleDocument, withSecondCover } from '../catalog/testing/catalogFixtures';
 import { FAVOURITES_ACCENT, withFavourites } from '../favourites/favouritesAlbum';
 import { t } from '../i18n/t';
-import { dialView, HEART_KEY } from './dialView';
+import { dialView, type DialView, HEART_KEY } from './dialView';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
 
 const stage = (overrides: Partial<StageState> = {}): StageState => ({
@@ -102,30 +102,47 @@ describe('dialView', () => {
     });
 });
 
+/** 刻度上面嘅碟（唔包收埋嘅 ♥ 碟） */
+const onScale = (dial: DialView) =>
+    dial.entries.slice(0, dial.positions).map((entry) => entry.albumId);
+
 /* CR-013 D141（設計稿第 22 版補一 hasFavourites、wheelRow）：冇收藏 = 冇 ♥ 碟，真碟鋪滿成條刻度弧 */
 describe('dialView without favourites', () => {
     it.each([
         ['a document without the Favourites disc', sampleDocument()],
         ['an empty Favourites disc', favouritesDocument([])],
-    ])('should list the real discs only for %s', (_, document) => {
+    ])('should put the real discs only on the scale for %s', (_, document) => {
         const dial = dialView(document, stage());
-        expect(dial.entries.map((entry) => entry.albumId)).toEqual(['apollo-18', 'room']);
+        expect(onScale(dial)).toEqual(['apollo-18', 'room']);
+        expect(dial.positions).toBe(2);
         expect(dial.hasHeart).toBe(false);
     });
 
     it('should point at the last real disc at the end of the scale', () => {
         const dial = dialView(favouritesDocument([]), stage({ viewAlbumId: 'room' }));
-        expect(dial.current).toBe(dial.entries.length - 1);
+        expect(dial.current).toBe(dial.positions - 1);
+    });
+
+    // W-078（設計稿 discs() 嘅 absent）：♥ 碟照排喺碟疊最尾，標住唔喺度（碟疊淡出佢）
+    it('should keep the heart disc last in the row, marked absent', () => {
+        const dial = dialView(favouritesDocument([]), stage());
+        expect(dial.entries.map((entry) => [entry.albumId, entry.absent ?? false])).toEqual([
+            ['apollo-18', false],
+            ['room', false],
+            [FAVOURITES_ALBUM_ID, true],
+        ]);
+    });
+
+    it('should mark nothing absent with the heart', () => {
+        const dial = dialView(favouritesDocument(), stage());
+        expect(dial.entries.some((entry) => entry.absent)).toBe(false);
+        expect(dial.positions).toBe(3);
     });
 
     // 取消最後一首時人喺 ♥ 碟上：♥ 碟留住（顯示「尚未收藏歌曲」），轉走先收
     it('should keep the Favourites disc while it is on screen', () => {
         const dial = dialView(favouritesDocument([]), stage({ viewAlbumId: FAVOURITES_ALBUM_ID }));
-        expect(dial.entries.map((entry) => entry.albumId)).toEqual([
-            'apollo-18',
-            'room',
-            FAVOURITES_ALBUM_ID,
-        ]);
+        expect(onScale(dial)).toEqual(['apollo-18', 'room', FAVOURITES_ALBUM_ID]);
         expect(dial.current).toBe(2);
         expect(dial.hasHeart).toBe(true);
     });
@@ -133,7 +150,7 @@ describe('dialView without favourites', () => {
     // ♥ 碟喺細唱片機（播完而拎住另一隻碟）：細唱片機要搵到佢嗰格
     it('should keep the Favourites disc while it is in the machine', () => {
         const dial = dialView(favouritesDocument([]), stage(), undefined, FAVOURITES_ALBUM_ID);
-        expect(dial.entries.at(-1)?.albumId).toBe(FAVOURITES_ALBUM_ID);
+        expect(onScale(dial).at(-1)).toBe(FAVOURITES_ALBUM_ID);
         expect(dial.hasHeart).toBe(true);
     });
 });
