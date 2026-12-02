@@ -29,8 +29,17 @@ export interface PlaybackState {
 }
 
 export type PlaybackAction =
-    /** 由泊位開始播；`positionSec` = 由邊度開始（重開 app 回到上次嘅位置；冇 = 0） */
-    | { type: 'start'; albumId: string; trackId: string; positionSec?: number }
+    /**
+     * 由泊位開始播；`positionSec` = 由邊度開始（重開 app 回到上次嘅位置；冇 = 0）；
+     * `durationSec` = 已知嘅長度（同一首由記低位置開始，S-296；冇 = 未知，等 metadata）
+     */
+    | {
+          type: 'start';
+          albumId: string;
+          trackId: string;
+          positionSec?: number;
+          durationSec?: number | null;
+      }
     /** 重開 app（D12、D36 ①）：上次嘅歌載入但未播，唱臂泊位；只喺冇歌時先得 */
     | {
           type: 'restored';
@@ -66,12 +75,18 @@ const toggle = (state: PlaybackState): PlaybackState => {
     return state;
 };
 
-const start = (albumId: string, trackId: string, positionSec = 0): PlaybackState => ({
+const start = ({
+    albumId,
+    trackId,
+    positionSec = 0,
+    durationSec = null,
+}: Extract<PlaybackAction, { type: 'start' }>): PlaybackState => ({
     ...IDLE_PLAYBACK,
     status: 'playing',
     albumId,
     trackId,
     positionSec,
+    durationSec,
 });
 
 const restored = (
@@ -124,7 +139,7 @@ const advanced = (state: PlaybackState, trackId: string): PlaybackState =>
 export const playbackReducer = (state: PlaybackState, action: PlaybackAction): PlaybackState => {
     switch (action.type) {
         case 'start':
-            return start(action.albumId, action.trackId, action.positionSec);
+            return start(action);
         case 'restored':
             return restored(state, action);
         case 'toggle':

@@ -124,6 +124,14 @@ export interface PlaybackController {
 
 type Timer = ReturnType<typeof setTimeout>;
 
+/** 由邊度開始播，同已知嘅長度（未知 = null） */
+interface StartPoint {
+    positionSec: number;
+    durationSec: number | null;
+}
+
+const FROM_THE_TOP: StartPoint = { positionSec: 0, durationSec: null };
+
 /** 播放模式同續播記錄共用嘅本機儲存 */
 export type PlayerStorage = ModeStorage & ResumeStorage;
 
@@ -191,12 +199,18 @@ class Controller implements PlaybackController {
     }
 
     start(source: PlaybackSource, trackId: string, startSec = 0): void {
+        this.begin(source, trackId, { positionSec: startSec, durationSec: null });
+    }
+
+    /** 開始播（start、重新開始）；`at`：由邊度開始，同已知嘅長度（S-296：落針期間進度圈唔使跌返 0） */
+    private begin(source: PlaybackSource, trackId: string, at: StartPoint): void {
         const track = this.load(source, trackId);
         if (!track) return;
+        const startSec = at.positionSec;
         this.clearLanding();
         this.silence();
         this.chosenByListener();
-        this.dispatch({ type: 'start', albumId: source.albumId, trackId, positionSec: startSec });
+        this.dispatch({ type: 'start', albumId: source.albumId, trackId, ...at });
         this.session.track(source, trackId);
         if (this.isHidden()) {
             this.engine.playNow(track);
@@ -250,7 +264,7 @@ class Controller implements PlaybackController {
     }
 
     resume(): void {
-        const { status, pauseReason, trackId, positionSec } = this.playback;
+        const { status, pauseReason, trackId, positionSec, durationSec } = this.playback;
         if (status === 'paused' && pauseReason === 'user') {
             this.dispatch({ type: 'resumed' });
             this.engine.play();
@@ -258,7 +272,7 @@ class Controller implements PlaybackController {
             // 熄咗電視之後再播：由泊位行開場，唱針放低先繼續（C8、FR-040）
             this.dispatch({ type: 'resumed' });
             this.afterLeadIn(() => this.engine.play());
-        } else if (status === 'paused') this.restart(trackId, positionSec);
+        } else if (status === 'paused') this.restart(trackId, { positionSec, durationSec });
         else if (status === 'error') this.restart(trackId);
         else if (status === 'ended') this.restart(firstTrack(this.queue));
     }
@@ -338,9 +352,9 @@ class Controller implements PlaybackController {
         this.session.track(this.source, track.id);
     }
 
-    /** 由泊位重新開始；startSec：被拒或者重開 app（`restore`）= 由記低嘅位置 */
-    private restart(trackId: string | null, startSec = 0): void {
-        if (this.source && trackId) this.start(this.source, trackId, startSec);
+    /** 由泊位重新開始；`at`：被拒或者重開 app（`restore`）= 由記低嘅位置，長度照留 */
+    private restart(trackId: string | null, at: StartPoint = FROM_THE_TOP): void {
+        if (this.source && trackId) this.begin(this.source, trackId, at);
     }
 
     private trackOf(trackId: string | null): SourceTrack | null {
