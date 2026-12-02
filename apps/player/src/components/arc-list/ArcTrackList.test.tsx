@@ -2,6 +2,7 @@ import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import type { TrackRow } from '../../app/heldTracksView';
 import type { ArcListView } from '../../app/listView';
 import { arcRowPitch, arcRowSpec } from '../../stage/arcRows';
+import { spindleHitRadius } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { ArcTrackList } from './ArcTrackList';
@@ -84,13 +85,30 @@ describe('ArcTrackList', () => {
         expect(option('第 2 首：歌 2')).toHaveAttribute('opacity', '0.4168');
     });
 
-    // 設計稿 focusFrame()：框由碟芯膠圈邊（940 − 700 × 0.16 = 828）伸到弧線左邊 6 之外，左邊圓頭
-    it('should draw the white frame from the clamp to the left of the arc', () => {
+    /*
+     * 設計稿第 21 版補一 focusFrame()、dimLayer()（D124）：暗層個窿 = 唱片壓碟半徑 + dimGap
+     *（700 × 0.112 + 2 = 80.4），框由窿邊（940 − 80.4 = 859.6）伸到弧線左邊 6 之外，左邊圓頭
+     */
+    it('should draw the white frame from the record weight to the left of the arc', () => {
         const { container } = renderList(view([row(1)]));
         const frame = container.querySelector('[data-part="arc-frame"]');
-        expect(frame?.parentElement).toHaveAttribute('transform', 'translate(828 1196)');
-        expect(frame).toHaveAttribute('d', 'M0 -44H-450a44 44 0 0 0 0 88H0');
+        expect(frame?.parentElement).toHaveAttribute('transform', 'translate(859.6 1196)');
+        expect(frame).toHaveAttribute('d', 'M0 -44H-481.6a44 44 0 0 0 0 88H0');
         expect(frame).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+    });
+
+    it('should leave a hole in the veil just bigger than the record weight', () => {
+        const { container } = renderList(view([row(1)]));
+        const veil = container.querySelector('[data-part="arc-veil"]');
+        expect(veil?.getAttribute('d')).toContain('M859.6 1196a80.4 80.4 0 1 0 160.8 0');
+    });
+
+    // 唱片壓碟嘅感應範圍不變（D124）：行嘅感應範圍停喺佢之前，唔會搶走壓碟邊嗰少少
+    it('should stop the row touch area before the touch area of the record weight', () => {
+        const { option, part } = renderList(view([row(1)]));
+        const hit = part(option('第 1 首：歌 1'), 'arc-hit');
+        const right = Number(hit?.getAttribute('x')) + Number(hit?.getAttribute('width'));
+        expect(right).toBeCloseTo(940 - spindleHitRadius(PHONE_LAYOUT), 0);
     });
 
     // CR-006 D60：歌號照 track.no（可以跳號）

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { HUB_KIND } from './hubKind';
 import { Spindle, type SpindleMode } from './Spindle';
 
 const renderSpindle = (mode: SpindleMode, progress = 0.25, disabled = false) => {
@@ -12,6 +13,7 @@ const renderSpindle = (mode: SpindleMode, progress = 0.25, disabled = false) => 
                 mode={mode}
                 progress={progress}
                 accent="#2f8f57"
+                hubKind={HUB_KIND.CLAMP}
                 disabled={disabled}
                 onPress={onPress}
             />
@@ -21,8 +23,11 @@ const renderSpindle = (mode: SpindleMode, progress = 0.25, disabled = false) => 
     return { onPress, part, button: screen.getByRole('button') };
 };
 
-/* 唱片夾四個狀態（Functional Spec CR-002「唱片夾同碟」） */
-describe('Spindle', () => {
+/*
+ * 唱片夾四個狀態（Functional Spec CR-002「唱片夾同碟」）。T-119 之後只係 CD 開關（第 20 版）；
+ * 正式 app 嘅唱片壓碟見 RecordWeight.test.tsx
+ */
+describe('Spindle with the CD clamp', () => {
     // 設計稿第 19 版 spindle()（B-086 ③）：未揀歌都有 play 圖案（底下壓暗），冇進度圈
     it('should show play on a dark backdrop when no song is chosen', () => {
         const { button, part } = renderSpindle('idle');

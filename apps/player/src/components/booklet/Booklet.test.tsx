@@ -89,7 +89,8 @@ describe('Booklet', () => {
         const veil = part('booklet-veil') as SVGPathElement;
         expect(veil).toHaveAttribute('fill-rule', 'evenodd');
         expect(veil).toHaveAttribute('opacity', '0.8');
-        expect(veil.getAttribute('d')).toContain(`a${px(700 * 0.16)} `);
+        // D124：窿 = 唱片壓碟半徑 + dimGap（700 × 0.112 + 2）
+        expect(veil.getAttribute('d')).toContain(`a${px(700 * 0.112 + 2)} `);
         fireEvent.click(screen.getByRole('button', { name: '關閉歌書' }));
         expect(onClose).toHaveBeenCalledTimes(1);
     });
@@ -124,10 +125,10 @@ describe('Booklet', () => {
         expect(part('booklet-credits')?.closest('[transform]')).toBeNull();
     });
 
-    // 設計稿 focusFrame()：框高 92，右端接住唱片夾（碟心 x − 碟孔透明圈半徑），左邊圓頭喺弧線左邊 6 之外
-    it('should draw the frame from the spindle to the arc', () => {
+    // 設計稿第 21 版補一 focusFrame()：框高 92，右端接住暗層個窿（碟心 x − 壓碟半徑 − dimGap），左邊圓頭喺弧線左邊 6 之外
+    it('should draw the frame from the record weight to the arc', () => {
         const { part } = renderBooklet();
-        const right = 940 - 700 * 0.16;
+        const right = 940 - (700 * 0.112 + 2);
         const frame = part('booklet-frame');
         expect(frame?.closest('g[transform]')).toHaveAttribute(
             'transform',

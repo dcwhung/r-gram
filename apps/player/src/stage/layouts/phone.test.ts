@@ -228,6 +228,23 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
+    /*
+     * T-119（D124）：設計稿第 21 版補一 SPINDLE_PIN = 16、WEIGHT = { radius: 0.112, dimGap: 2, top: 0.86, ring: 0.71,
+     * ringWidth: 0.085, inlay: 0.58, turned: [0.8, 0.76, 0.66] }
+     */
+    it('should carry the spindle pin and the record weight of mockup version 21 addendum 1', () => {
+        expect(PHONE_LAYOUT.spindlePin).toBe(16);
+        expect(PHONE_LAYOUT.weight).toEqual({
+            radius: 0.112,
+            dimGap: 2,
+            top: 0.86,
+            ring: 0.71,
+            ringWidth: 0.085,
+            inlay: 0.58,
+            turned: [0.8, 0.76, 0.66],
+        });
+    });
+
     // T-119：設計稿第 21 版補一 FAV_LABEL（紅色圓標上嘅 logo：闊 = 圓標半徑 × 0.6、中心喺下面 × 0.63）
     it('should carry the logo on the red Favourites label of the mockup', () => {
         expect(PHONE_LAYOUT.favouritesLabel).toEqual({

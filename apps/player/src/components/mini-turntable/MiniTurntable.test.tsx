@@ -195,6 +195,14 @@ describe('MiniTurntable', () => {
         expect(renderMini().part('favourites-face')).toBeNull();
     });
 
+    // T-119（D124）：細唱片機同大唱片機一樣，中間係唱片壓碟（冇 icon），唔係 CD 唱片夾
+    it('should put the record weight on the mini turntable', () => {
+        const { part } = renderMini();
+        expect(part('weight')).not.toBeNull();
+        expect(part('clamp')).toBeNull();
+        expect(part('weight')?.querySelector('[data-part="play"]')).toBeNull();
+    });
+
     // T-119（D123）：細唱片機上面嘅碟按載入嗰隻碟嘅類別
     it.each([DISC_STYLE.VINYL_LABEL, DISC_STYLE.PICTURE_DISC])(
         'should press the loaded disc as a %s',
