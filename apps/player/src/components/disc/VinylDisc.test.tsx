@@ -1,5 +1,7 @@
 import { render } from '@testing-library/react';
+import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { StageContext } from '../../stage/StageContext';
 import { Disc } from './Disc';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE, type DiscStyle } from './discStyle';
@@ -86,6 +88,28 @@ describe('Disc pressed as a vinyl record with a centre label', () => {
         const hrefOf = () =>
             disc().querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
         expect(hrefOf()).toBe(hrefOf());
+    });
+
+    // S-307：圖嘅大細跟呢部機（393 pt 闊、2x → 1024 px），同開 app 預先砌嗰張（VinylLayerWarmup）一樣
+    it('should ask for the groove image at the raster size of this screen', () => {
+        vi.stubGlobal('devicePixelRatio', 2);
+        const container = render(
+            <StageContext.Provider value={fitStage(393, 852)}>
+                <svg>
+                    <Disc
+                        r={700}
+                        layout={PHONE_LAYOUT}
+                        discStyle={DISC_STYLE.VINYL_LABEL}
+                        coverUrl={null}
+                        accent="#2f8f57"
+                        spinning={false}
+                    />
+                </svg>
+            </StageContext.Provider>,
+        ).container;
+        vi.unstubAllGlobals();
+        const href = container.querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
+        expect(decodeURIComponent(href ?? '')).toContain('width="1024" height="1024"');
     });
 
     it('should drop its shadow as a ring with the small hole', () => {

@@ -2,7 +2,8 @@ import { PHONE_LAYOUT } from '../../stage/layouts';
 import { px } from '../svgNumber';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE } from './discStyle';
-import { VINYL_LAYER, vinylLayerMarkup } from './vinylLayer';
+import { DESIGN_WIDTH, fitStage } from '../../stage/fitStage';
+import { rasterPxFor, VINYL_LAYER, vinylLayerMarkup, vinylLayerRequest } from './vinylLayer';
 
 const { discStyles } = PHONE_LAYOUT;
 /** 放入呢份 document（jest-dom 嘅 matcher 只認同一個 window 嘅元素） */
@@ -23,8 +24,14 @@ describe('vinylLayerMarkup', () => {
     it('should draw the groove layer once at the art radius, ready to rasterise', () => {
         const svg = layerOf(DISC_STYLE.VINYL_LABEL);
         expect(svg.getAttribute('viewBox')).toBe(`${-ART} ${-ART} ${ART * 2} ${ART * 2}`);
-        expect(svg.getAttribute('width')).toBe(String(VINYL_LAYER.rasterPx));
-        expect(svg.getAttribute('height')).toBe(String(VINYL_LAYER.rasterPx));
+        expect(svg.getAttribute('width')).toBe(String(VINYL_LAYER.maxRasterPx));
+        expect(svg.getAttribute('height')).toBe(String(VINYL_LAYER.maxRasterPx));
+    });
+
+    it('should size the layer to the raster it is drawn into', () => {
+        const svg = parse(vinylLayerMarkup(discStyles, DISC_STYLE.PICTURE_DISC, 1024));
+        expect(svg.getAttribute('width')).toBe('1024');
+        expect(svg.getAttribute('height')).toBe('1024');
     });
 
     // S-306：56 → 57 條一明一暗嘅幼圈，加 4 條「歌與歌之間」嘅闊圈
@@ -97,5 +104,47 @@ describe('vinylLayerMarkup', () => {
             'clip-path',
             `url(#${VINYL_LAYER.clipId})`,
         );
+    });
+});
+
+/*
+ * S-307：光柵大細跟裝置：主頁碟直徑（設計單位 × 舞台縮放 × dpr），向上取到 rasterStepPx 嘅倍數，最多 maxRasterPx。
+ * S-308：iPhone 3x（393 pt 闊）主頁碟直徑 ≈ 1528 px，唔可以大過光柵，否則坑紋會模糊
+ */
+describe('rasterPxFor', () => {
+    const IPHONE_PT = 393;
+    const homeDiameter = PHONE_LAYOUT.disc.r * 2;
+    const phoneUnit = fitStage(IPHONE_PT, 852).unit;
+
+    it('should cover the home disc of an iPhone at 3x without going over the cap', () => {
+        const needed = homeDiameter * (IPHONE_PT / DESIGN_WIDTH) * 3;
+        expect(needed).toBeLessThanOrEqual(VINYL_LAYER.maxRasterPx);
+        expect(rasterPxFor(homeDiameter, phoneUnit, 3)).toBeGreaterThanOrEqual(needed);
+        expect(rasterPxFor(homeDiameter, phoneUnit, 3)).toBe(VINYL_LAYER.maxRasterPx);
+    });
+
+    it('should save memory on a 2x phone with a smaller raster that still covers the disc', () => {
+        const size = rasterPxFor(homeDiameter, phoneUnit, 2);
+        expect(size).toBe(1024);
+        expect(size).toBeGreaterThanOrEqual(homeDiameter * phoneUnit * 2);
+    });
+
+    it('should round up to whole steps and never pass the cap', () => {
+        const desktop = fitStage(1280, 800).unit;
+        expect(rasterPxFor(homeDiameter, desktop, 2)).toBe(1280);
+        expect(rasterPxFor(homeDiameter, desktop, 4)).toBe(VINYL_LAYER.maxRasterPx);
+        expect(rasterPxFor(homeDiameter, 0.1, 1) % VINYL_LAYER.rasterStepPx).toBe(0);
+        expect(rasterPxFor(homeDiameter, 0.1, 1)).toBeGreaterThan(0);
+    });
+});
+
+describe('vinylLayerRequest', () => {
+    it('should pair the markup with the raster size for this screen', () => {
+        const unit = fitStage(393, 852).unit;
+        const request = vinylLayerRequest(PHONE_LAYOUT, DISC_STYLE.VINYL_LABEL, unit, 2);
+        expect(request).toEqual({
+            markup: vinylLayerMarkup(discStyles, DISC_STYLE.VINYL_LABEL, 1024),
+            size: 1024,
+        });
     });
 });

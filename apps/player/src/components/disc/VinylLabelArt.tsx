@@ -57,7 +57,7 @@ export const VinylLabelArt = (props: DiscArtProps) => {
                     strokeWidth={labelLine.width}
                 />
                 {/* 坑紋、碟邊、反光：一張共用嘅圖，喺圓標上面、唔跟圓標轉（S-305） */}
-                <VinylLayer styles={props.layout.discStyles} style={DISC_STYLE.VINYL_LABEL} />
+                <VinylLayer layout={props.layout} style={DISC_STYLE.VINYL_LABEL} />
             </g>
             <circle
                 r={ART}

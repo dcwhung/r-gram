@@ -64,7 +64,7 @@ export const PictureDiscArt = ({ layout, cover, favourites }: DiscArtProps) => {
             <g clipPath={`url(#${clipId})`}>
                 <DiscCover {...cover} favourites={face} />
                 {/* 淡啲嘅坑紋同反光：一張共用嘅圖，唔跟封面轉（S-305） */}
-                <VinylLayer styles={layout.discStyles} style={DISC_STYLE.PICTURE_DISC} />
+                <VinylLayer layout={layout} style={DISC_STYLE.PICTURE_DISC} />
                 <circle r={px(ART * style.cover)} fill={ref(DEF.sheen)} />
             </g>
             <PictureRim layout={layout} />

@@ -1,3 +1,4 @@
+import { VinylLayerWarmup } from '../components/disc/VinylLayerWarmup';
 import { PreloadScreen } from '../components/flag/PreloadScreen';
 import type { MvController } from '../mv/mvController';
 import type { PlaybackController } from '../playback/playbackController';
@@ -48,6 +49,11 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
     return (
         <>
             <Stage covered={landscape}>
+                {/*
+                 * S-313：預先砌兩款黑膠嘅靜止層，第一次轉碟唔會頓。旗淡走先開始（瀏覽器有空先做）：
+                 * Preload 期間旗佔住主線，有空嘅時間正正係 Preload 收尾，喺嗰度砌會拖慢 Preload 完成
+                 */}
+                {preload.exit === 'gone' ? <VinylLayerWarmup /> : null}
                 {home.stage.scene !== 'preload' && view && handlers ? (
                     <HomeScene
                         view={view}

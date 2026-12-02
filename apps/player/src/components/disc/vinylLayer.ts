@@ -3,7 +3,7 @@
  * pictureDiscArt()）。呢層唔跟碟轉、每款碟一樣，所以每款只砌一份 SVG，光柵化一次做圖，所有碟共用
  *（S-305：唔再每隻碟畫 61 個圈同一個模糊濾鏡）。以半徑 ART 畫，原點喺碟心。
  */
-import type { DiscStylesLayout } from '../../stage/layouts';
+import type { DiscStylesLayout, StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE } from './discStyle';
@@ -11,10 +11,40 @@ import { ringPath } from './ringPath';
 import { sectorPath } from './sectorPath';
 import { opacityOf, VINYL_SHAPE } from './vinylShape';
 
-/** 光柵化幾多 px 見方（iPhone 3x 上主頁碟直徑約 1530 px）；SVG 入面濾鏡同裁剪嘅 id（每份 SVG 自己一份） */
-export const VINYL_LAYER = { rasterPx: 1536, blurId: 'sheen-blur', clipId: 'disc-ring' } as const;
+/**
+ * 光柵最大幾多 px 見方（iPhone 3x 上主頁碟直徑約 1528 px）、大細向上取到幾多 px 嘅倍數（S-307：跟裝置，
+ * 唔同大細少啲款）；SVG 入面濾鏡同裁剪嘅 id（每份 SVG 自己一份）
+ */
+export const VINYL_LAYER = {
+    maxRasterPx: 1536,
+    rasterStepPx: 256,
+    blurId: 'sheen-blur',
+    clipId: 'disc-ring',
+} as const;
 
 export type VinylStyle = typeof DISC_STYLE.VINYL_LABEL | typeof DISC_STYLE.PICTURE_DISC;
+
+/** 兩款黑膠（開 app 預先砌，S-313） */
+export const VINYL_STYLES: readonly VinylStyle[] = [
+    DISC_STYLE.VINYL_LABEL,
+    DISC_STYLE.PICTURE_DISC,
+];
+
+/** 一張靜止層嘅圖：SVG 同光柵化嘅大細（px） */
+export interface VinylLayerRequest {
+    markup: string;
+    size: number;
+}
+
+/**
+ * 光柵大細（S-307）：碟直徑（設計單位）× 舞台縮放（CSS px／單位）× devicePixelRatio，
+ * 向上取到 rasterStepPx 嘅倍數，最多 maxRasterPx
+ */
+export const rasterPxFor = (diameter: number, unit: number, dpr: number): number => {
+    const { maxRasterPx, rasterStepPx } = VINYL_LAYER;
+    const steps = Math.max(1, Math.ceil((diameter * unit * dpr) / rasterStepPx));
+    return Math.min(maxRasterPx, steps * rasterStepPx);
+};
 
 const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 const ring = (r: number, stroke: string, opacity: number, width: number) =>
@@ -77,11 +107,25 @@ const contentOf = (styles: DiscStylesLayout, style: VinylStyle) => {
 };
 
 /** 一款碟嘅靜止層（完整 SVG 文件，viewBox 以碟心為原點、半徑 ART） */
-export const vinylLayerMarkup = (styles: DiscStylesLayout, style: VinylStyle): string => {
+export const vinylLayerMarkup = (
+    styles: DiscStylesLayout,
+    style: VinylStyle,
+    size: number = VINYL_LAYER.maxRasterPx,
+): string => {
     const { outer, hole, body } = contentOf(styles, style);
-    const size = VINYL_LAYER.rasterPx;
     return (
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-ART} ${-ART} ${ART * 2} ${ART * 2}" width="${size}" height="${size}">` +
         `${defsMarkup(outer, hole)}<g clip-path="url(#${VINYL_LAYER.clipId})">${body}</g></svg>`
     );
+};
+
+/** 呢部機上主頁碟要嘅圖（碟面同開 app 預先砌都用呢個，先會攞到同一張） */
+export const vinylLayerRequest = (
+    layout: Pick<StageLayout, 'disc' | 'discStyles'>,
+    style: VinylStyle,
+    unit: number,
+    dpr: number,
+): VinylLayerRequest => {
+    const size = rasterPxFor(layout.disc.r * 2, unit, dpr);
+    return { markup: vinylLayerMarkup(layout.discStyles, style, size), size };
 };

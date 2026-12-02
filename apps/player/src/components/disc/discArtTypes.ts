@@ -1,10 +1,12 @@
 import type { StageLayout } from '../../stage/layouts';
 import type { DiscCoverProps } from './DiscCover';
 
-/** 畫碟面要嘅幾何表部分：CD 碟芯、黑膠兩款、Favourites 碟嘅 logo（CD 碟面同黑膠圓標） */
+/**
+ * 畫碟面要嘅幾何表部分：主頁碟（靜止層嘅光柵大細）、CD 碟芯、黑膠兩款、Favourites 碟嘅 logo（CD 碟面同黑膠圓標）
+ */
 export type DiscLayout = Pick<
     StageLayout,
-    'hub' | 'discStyles' | 'favouritesLogo' | 'favouritesLabel'
+    'disc' | 'hub' | 'discStyles' | 'favouritesLogo' | 'favouritesLabel'
 >;
 
 /** 每款碟面（以原點為中心、半徑 ART）共用嘅 props */
