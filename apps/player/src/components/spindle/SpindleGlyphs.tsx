@@ -11,11 +11,9 @@ export const PlayGlyph = ({ size }: { size: number }) => {
     return <path data-part="play" d={d} fill="#fff" />;
 };
 
-/** pause 兩條直條 */
-export const PauseGlyph = ({ r }: { r: number }) => {
+/** pause 兩條直條（闊、高）：左右兩條嘅 x 同圓角跟設計稿 spindle()、weightFace() */
+export const PauseBars = ({ width, height }: { width: number; height: number }) => {
     const { pause } = SPINDLE_SHAPE;
-    const width = r * pause.width;
-    const height = r * pause.height;
     const bar = (x: number) => (
         <rect
             x={px(x)}
@@ -34,12 +32,43 @@ export const PauseGlyph = ({ r }: { r: number }) => {
     );
 };
 
+/** 唱片夾上嘅 pause（× 唱片夾半徑） */
+export const PauseGlyph = ({ r }: { r: number }) => (
+    <PauseBars width={r * SPINDLE_SHAPE.pause.width} height={r * SPINDLE_SHAPE.pause.height} />
+);
+
 /** icon 底下壓暗嗰個圓（設計稿 spindle()：未揀歌、播緊、暫停都有），先睇得清 play / pause */
 export const PlayBackdrop = ({ r }: { r: number }) => (
     <circle r={px(r * SPINDLE_SHAPE.ring.backdrop)} fill="#0b0b0c" opacity=".78" />
 );
 
-/** 進度圈：底圈 + 專輯色弧（由 12 點鐘開始，順時針） */
+interface ProgressArcProps {
+    /** 進度圈半徑、線粗 */
+    r: number;
+    width: number;
+    progress: number;
+    accent: string;
+}
+
+/** 進度嘅專輯色弧（由 12 點鐘開始，順時針）；超出 0–1 或者唔係數字就夾返 */
+export const ProgressArc = ({ r, width, progress, accent }: ProgressArcProps) => {
+    const circumference = 2 * Math.PI * r;
+    const share = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
+    return (
+        <circle
+            data-part="progress"
+            r={px(r)}
+            fill="none"
+            stroke={accent}
+            strokeWidth={width}
+            strokeLinecap="round"
+            strokeDasharray={`${px(circumference * share)} ${px(circumference)}`}
+            transform={`rotate(${SPINDLE_SHAPE.ring.startDeg})`}
+        />
+    );
+};
+
+/** 唱片夾嘅進度圈：底圈 + 專輯色弧 */
 export const ProgressRing = ({
     r,
     progress,
@@ -51,8 +80,6 @@ export const ProgressRing = ({
 }) => {
     const { ring } = SPINDLE_SHAPE;
     const ringRadius = r * ring.r;
-    const circumference = 2 * Math.PI * ringRadius;
-    const share = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
     const width = px(Math.max(ring.minWidth, r * ring.width));
     return (
         <>
@@ -64,16 +91,7 @@ export const ProgressRing = ({
                 strokeOpacity=".22"
                 strokeWidth={width}
             />
-            <circle
-                data-part="progress"
-                r={px(ringRadius)}
-                fill="none"
-                stroke={accent}
-                strokeWidth={width}
-                strokeLinecap="round"
-                strokeDasharray={`${px(circumference * share)} ${px(circumference)}`}
-                transform={`rotate(${ring.startDeg})`}
-            />
+            <ProgressArc r={ringRadius} width={width} progress={progress} accent={accent} />
         </>
     );
 };

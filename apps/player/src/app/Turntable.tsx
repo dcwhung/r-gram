@@ -106,7 +106,7 @@ export const Turntable = ({ layout, view, handlers, spindleRef, faceRef }: Turnt
                 <Screws points={lowerScrews} />
             </g>
             <ChromeFade part="platter-fade" hidden={view.holding}>
-                <Platter disc={layout.disc} platter={layout.platter} />
+                <Platter layout={layout} />
             </ChromeFade>
             {sliding && <SpindleUnder layout={layout} view={view} />}
             {/* 碟等唱針放低之後先轉（leadIn） */}

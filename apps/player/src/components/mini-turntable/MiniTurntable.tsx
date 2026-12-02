@@ -8,7 +8,7 @@ import { ChromeFade } from '../chrome-fade/ChromeFade';
 import { Disc } from '../disc/Disc';
 import { Platter } from '../platter/Platter';
 import { pressable } from '../pressable';
-import { Clamp } from '../spindle/Clamp';
+import { HubCap } from '../spindle/HubCap';
 import { px, ratio } from '../svgNumber';
 import { Tonearm } from '../tonearm/Tonearm';
 import './miniTurntable.css';
@@ -37,9 +37,9 @@ interface MiniTurntableProps {
 
 type MachineProps = Pick<MiniTurntableProps, 'layout' | 'mini'>;
 
-/** 同大唱片機一樣嘅零件（轉盤、碟、唱片夾、唱臂），以設計單位畫，再成組縮細搬去右上角 */
+/** 同大唱片機一樣嘅零件（轉盤、碟、唱片壓碟／唱片夾、唱臂），以設計單位畫，再成組縮細搬去右上角 */
 const Machine = ({ layout, mini }: MachineProps) => {
-    const { disc, hub, platter, arm, miniTurntable: centre } = layout;
+    const { disc, arm, miniTurntable: centre } = layout;
     const k = miniScale(layout);
     const at = `translate(${disc.x} ${disc.y})`;
     return (
@@ -47,7 +47,7 @@ const Machine = ({ layout, mini }: MachineProps) => {
             data-part="mini-machine"
             transform={`translate(${px(centre.x - disc.x * k)} ${px(centre.y - disc.y * k)}) scale(${ratio(k)})`}
         >
-            <Platter disc={disc} platter={platter} />
+            <Platter layout={layout} />
             <g transform={at}>
                 <Disc
                     r={disc.r}
@@ -60,9 +60,7 @@ const Machine = ({ layout, mini }: MachineProps) => {
                     spinning={mini.spinning}
                 />
             </g>
-            <g transform={at}>
-                <Clamp r={disc.r * hub.clamp} />
-            </g>
+            <HubCap layout={layout} />
             {/* 細唱片機出現時唱臂已經喺位，之後只跟播放狀態（冇開場） */}
             <Tonearm arm={arm} pose={mini.armPose} instant glow={mini.glow} />
         </g>

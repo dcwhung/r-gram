@@ -361,13 +361,13 @@ describe('ArcTrackList', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    // 暗層中間留返唱片夾個窿（設計稿 dimLayer()）：唱片夾（play）喺下面照㩒得
-    it('should dim the stage with a hole over the clamp', () => {
+    // 暗層中間留返唱片壓碟個窿（設計稿第 21 版補一 dimLayer()）：壓碟（play）喺下面照㩒得
+    it('should dim the stage with a hole over the record weight', () => {
         renderList(view([row(1)]));
         const shown = screen.getByRole('button', { name: '關閉歌單' });
         expect(shown).toHaveAttribute('fill-rule', 'evenodd');
         expect(shown).toHaveAttribute('opacity', '0.8');
-        expect(shown.getAttribute('d')).toContain('a112 112 0 1 0 224 0');
+        expect(shown.getAttribute('d')).toContain('a80.4 80.4 0 1 0 160.8 0');
     });
 
     // 全部都未有音檔：滾輪同方向鍵一樣逐行捲（S-204），但冇嘢播

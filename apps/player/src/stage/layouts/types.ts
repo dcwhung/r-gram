@@ -227,6 +227,21 @@ export interface DiscStylesLayout {
     };
 }
 
+/**
+ * 唱片壓碟（設計稿第 21 版補一 WEIGHT；T-119、D124）：`radius` = 壓碟半徑（以碟半徑做 1）；
+ * `dimGap` = 歌單／歌書暗層個窿比壓碟大幾多（設計單位）；以下以壓碟半徑做 1：`top` = 車床面、
+ * `ring` = 進度圈半徑、`ringWidth` = 進度圈線粗、`inlay` = 放 icon 嘅黑色嵌片、`turned` = 車紋幾圈
+ */
+export interface WeightLayout {
+    radius: number;
+    dimGap: number;
+    top: number;
+    ring: number;
+    ringWidth: number;
+    inlay: number;
+    turned: readonly number[];
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 主頁嘅碟（圓心、半徑） */
@@ -240,6 +255,10 @@ export interface StageLayout {
     hub: { clear: number; clamp: number; rim: number };
     /** 黑膠兩款碟（T-119） */
     discStyles: DiscStylesLayout;
+    /** 轉盤中軸（鋼針）半徑：剛好穿過黑膠嘅細孔（設計稿第 21 版補一 SPINDLE_PIN；T-119） */
+    spindlePin: number;
+    /** 唱片壓碟（黑膠嘅 play 掣；T-119） */
+    weight: WeightLayout;
     /** Favourites 碟面嘅 logo（以碟半徑做 1）：闊度、中心喺碟芯下面幾遠、圖嘅高 ÷ 闊（T-070；CD 開關） */
     favouritesLogo: FavouritesLogoLayout;
     /** Favourites 碟紅色圓標上嘅 logo（以圓標半徑做 1；設計稿第 21 版補一 FAV_LABEL；T-119） */

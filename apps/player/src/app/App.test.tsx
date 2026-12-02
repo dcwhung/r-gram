@@ -315,7 +315,7 @@ describe('App home scene', () => {
         ['album-title', 'version'].forEach((name) => {
             expect(top?.querySelector(`[data-part="${name}"]`)).not.toBeNull();
         });
-        ['arm', 'clamp', 'cover'].forEach((name) => {
+        ['arm', 'weight', 'cover'].forEach((name) => {
             expect(bottom?.querySelector(`[data-part="${name}"]`)).not.toBeNull();
         });
         // 每粒螺絲一個車床面 <use>

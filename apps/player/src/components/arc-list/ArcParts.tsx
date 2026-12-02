@@ -1,17 +1,27 @@
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
+import { spindleHitRadius } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { pressable } from '../pressable';
+import { dimHoleRadius, type HubKind, hubKindFor } from '../spindle/hubKind';
 import { px } from '../svgNumber';
 
-/** 碟芯透明膠圈嘅半徑：暗層喺呢度留窿（唱片夾照睇得清、照㩒得），框嘅右端亦喺呢度 */
-export const hubClearRadius = ({ disc, hub }: StageLayout): number => disc.r * hub.clear;
+/**
+ * 暗層個窿嘅半徑（設計稿第 21 版補一 dimHoleRadius()；D124）：壓碟 + dimGap（CD 開關 = 透明膠圈）。
+ * 唱片壓碟照睇得清、照㩒得，框嘅右端亦喺呢度
+ */
+export const hubClearRadius = (layout: StageLayout, hubKind: HubKind = hubKindFor()): number =>
+    dimHoleRadius(layout, hubKind);
 
-/** 框嘅右端（接住唱片夾）同弧線最左（揀中嗰行嘅 x） */
+/** 框嘅右端（接住暗層個窿）同弧線最左（揀中嗰行嘅 x） */
 export const frameEnds = (layout: StageLayout) => ({
     right: layout.disc.x - hubClearRadius(layout),
     left: layout.disc.x - layout.arc.r,
 });
+
+/** 弧線上每行嘅感應範圍右端：去到框嘅右端，但唔入唱片壓碟／唱片夾嘅感應範圍（佢嘅感應範圍不變，D124） */
+export const rowHitRight = (layout: StageLayout): number =>
+    Math.min(frameEnds(layout).right, layout.disc.x - spindleHitRadius(layout));
 
 /**
  * 暗層（設計稿 dimLayer()）：成個舞台 80% 黑，中間留返唱片夾個窿；㩒暗位 = 收返（D25）。

@@ -26,6 +26,7 @@ export type {
     StageLayout,
     TextLine,
     UpdateButtonLayout,
+    WeightLayout,
 } from './types';
 export { PHONE_LAYOUT };
 

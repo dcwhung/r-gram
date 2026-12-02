@@ -57,6 +57,20 @@ const DISC_STYLES = {
 } as const;
 
 /*
+ * 唱片壓碟（T-119、D124）照設計稿第 21 版補一 WEIGHT：碟半徑 700 時壓碟半徑 ≈ 78，圓標 233，只遮約一成圓標；
+ * 歌單／歌書暗層個窿比壓碟大 2，唔會見到一圈
+ */
+const WEIGHT = {
+    radius: 0.112,
+    dimGap: 2,
+    top: 0.86,
+    ring: 0.71,
+    ringWidth: 0.085,
+    inlay: 0.58,
+    turned: [0.8, 0.76, 0.66],
+} as const;
+
+/*
  * 有新版本時右上版本號變成嘅掣（T-109）照設計稿第 20 版 UPDATE_PILL。設計稿用 charW 估字闊；
  * app 量真字（components/update-button），所以冇 charW。感應範圍高 122（44pt），向右伸到畫面邊
  */
@@ -216,6 +230,8 @@ export const PHONE_LAYOUT: StageLayout = {
     platter: { r: PLATTER_RADIUS },
     hub: { clear: 0.16, clamp: 0.118, rim: 0.972 },
     discStyles: DISC_STYLES,
+    spindlePin: 16,
+    weight: WEIGHT,
     // 設計稿 LOGO（logo-full.png 640 × 525 → 高闊比 0.8203）
     favouritesLogo: { width: 0.36, centreY: 0.46, aspect: 0.8203 },
     // 設計稿第 21 版補一 FAV_LABEL（同一個 logo）
