@@ -13,7 +13,7 @@
     - AC-9 真播放（T-038）：`listView` 讀 `src/playback/playbackState`；Enter／Space／唱片夾喺手勢入面開始（見 `player-playback`）；開歌單結束 D99 嘅 3 秒等
 - Scope files:
     - `apps/player/src/components/arc-list/**`、`apps/player/src/components/scroll/**`（連 test、css；T-110 加 `ArcSeam.tsx`、`ArcListbox.tsx`、`ArcTrackListLoop.test.tsx`，刪咗 `scroll/rowStep*`）
-    - `apps/player/src/app/`：`listView.ts`、`listView.test.ts`、`DiscFace.tsx`、`discFace.css`、`useListOpener.ts`、`useListFloating.ts`、`useListFloating.test.ts`（T-108；`arc-list/` 新增 `ArcColumnGhosts.tsx`、`arcFloat.ts`、`arcFloat.test.ts`、`useArcFloat.ts`、`useStable.ts`）
+    - `apps/player/src/app/`：`listView.ts`、`listView.test.ts`、`DiscFace.tsx`、`discFace.css`、`useListOpener.ts`、`useListOpener.test.ts`、`useListEntrance.ts`、`useListEntrance.test.ts`、`TopLists.tsx`（T-121；`arc-list/` 有 `useStable.ts`、T-121 加 `ArcLine.tsx`、`arcListCss.node.test.ts`；T-108 嘅 `useListFloating*`、`ArcColumnGhosts`、`arcFloat*`、`useArcFloat` 已經由 T-121 刪走）
     - `apps/player/src/stage/arcRows.ts`、`arcRows.test.ts`；`apps/player/src/components/info-block/ListSongLines.tsx`、`SongPart.tsx`
     - 1-hop（屬其他鏈）：`HomeScene`、`Turntable`、`TopGroup`、`homeView`、`useHome`、`InfoBlock`（`player-home` / `player-holding`）；`held-tracks/**`（`player-holding`，共用 `scroll/**`）；`stageReducer`、`Spindle`（`player-core`）；`phone.ts`、`geometry.ts`、`zh-Hant.ts`（`player-foundation`）
 - Commands: `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）、`npm run build -w apps/player`
@@ -25,5 +25,6 @@
 - 2026-11-27（T-117）：AC-11 暗層延伸（FS D111「覆蓋層」）：`ArcTrackList` 用 `bleedSpan(fit, extraUnits)`，`ArcVeil` 蓋螢幕頂到底，延伸部分畫暗但㩒唔到（舞台擋板）；`arc-list/ArcVeilBleed.test.tsx` 加入 scope。Browser = `/tmp/…/scratchpad/qa-t117/tools/bleed.cjs`（`04-list`、`09-list-held`）
 - 2026-11-27（T-072）：`useListFocus` 改用共用 `components/focusTrap.ts`（屬 `player-booklet`，1-hop）；弧線歌單暗層仍然喺三粒細掣上面（M37）。Browser = `/tmp/…/scratchpad/qa-t072/tools/``journey.cjs` R2、R3
 - 2026-12-02（T-119，`597038b` → `2298b95`；review `reviews/2026-12-02_10-10_review_T-119.md`；QA 喺合併 tree 驗）：AC-12 暗層窿 = 壓碟半徑 + dimGap = 80.4（`ArcParts` 用 `dimHoleRadius`；CD 開關 = 第 20 版膠圈）；`ArcListbox` 行嘅感應範圍唔入壓碟。Browser = `/tmp/…/scratchpad/qa-t119/tools/{t119,s299,fpschange,mock,picture,pwa}.cjs`
+- 2026-12-02（T-121）：AC-13 㩒碟面（FS v1.14 D127；設計稿第 21 版補二 `openList()`、`panel-collapse`）：有歌單欄 = 先收起（`held-collapse` 240 ms、淺色層一齊淡走），再好似歌書咁打開（暗層 300、框 300、歌名沿弧線展開 340 遲 60，`ArcLine`、`useListEntrance`）；冇歌單欄、`reduce` 即刻開；**取代** AC-7（由歌單欄飄落）。字母盤開住㩒碟面 = 只收字母盤（T-120）。Browser = `/tmp/…/scratchpad/qa-t121/tools/``t121.cjs`、`strip.cjs`（同設計稿 `#live` 逐格對）
 - PWA gate: no。Security / Data gate: no（歌名經 React 文字節點）。Performance gate: no（捲動唔量字，`useArcTitles` 由單元測試鎖住）
 - Out of scope（已知、已接受）：W-052（字母盤開住㩒碟面，等用戶）；S-200（吸附冇過場）、S-201、S-206；S-215（飄落途中捲動）；真正出聲（T-038）；Favourites 歌單（T-070）
