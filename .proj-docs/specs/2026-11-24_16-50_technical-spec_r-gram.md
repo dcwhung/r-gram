@@ -2551,7 +2551,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 判斷 | JS：`matchMedia('(display-mode: standalone)')` 或 `navigator.standalone`；CSS：`@media (display-mode: standalone)`（兩者一致化留在 backlog B-099 ②） |
 | 高度 | standalone：`max(innerHeight, probe)`，probe 是 `position: fixed; height: 100lvh` 的元素；`html, body` 用 100lvh；Safari 分頁的路徑一字不改 |
 | 穩定 | `viewportKey` 在 793 ↔ 852 跳動時不變，`useStageFit` 不再重新 render |
-| 診斷面板 | `apps/player/src/diag/**`（右上版本號 3 秒內按 5 下）、`main.tsx` 兩行、語言檔 `diag` 一段：臨時，用戶確認轉向正常後拿走（T-123） |
+| 診斷面板 | `apps/player/src/diag/**`（右上版本號 3 秒內按 5 下）、`main.tsx` 兩行、語言檔 `diag` 一段：臨時，用戶確認轉向正常後拿走（T-123）。✅ 2026-12-02 已拿走（T-123，用戶實機確認全螢幕、轉向後底部不閃） |
 | 測試缺口 | probe 的 CSS 冇測試鎖住（backlog B-099 ①） |
 
 ### 碟名拉丁字（D138）

@@ -94,7 +94,7 @@ CR-012（Functional Spec v1.14、Technical Spec v1.12、Implementation Plan v1.1
 | B-096 ③（`isLatin` 範圍） | Functional Spec D138 |
 | B-097 ②（S-278「獨立 chunk」） | Technical Spec「CR-012 → 實作對齊」 |
 | B-098 ⑥（D31、`parseSongText()`、migration 0002、Worker 0.1.1） | Functional Spec D136；Technical Spec「CR-012 → 歌曲文字標籤段」 |
-| B-099 ③（臨時診斷面板） | 新任務 T-123（等 U-24 ⑩） |
+| B-099 ③（臨時診斷面板） | 新任務 T-123；✅ 2026-12-02 已拿走（用戶實機確認，U-24 ⑩） |
 | B-099 ④（主畫面 App 100lvh） | Functional Spec D137 |
 | Review S-294（`LyricLineView` 中文字頂） | 新 B-100（U-24 ⑨） |
 
