@@ -63,17 +63,31 @@ describe('motion tokens', () => {
         expect(MOTION.input.columnSettleMs).toBe(140);
     });
 
-    // 設計稿第 19 版 LIST_FLOAT：由歌單欄開弧線歌單：每行 560ms、遲 80ms；暗層 360ms；框 280ms 後 300ms；餘下嘅行 240ms 淡出
-    it('should use the list float of mockup version 19', () => {
-        expect(MOTION.scene).toMatchObject({
-            listRowFloatMs: 560,
-            listRowStaggerMs: 80,
-            listVeilMs: 360,
-            listFrameDelayMs: 280,
+    // T-121（D127）：設計稿第 21 版 MOTION：㩒碟面歌單欄先收起 240ms；弧線歌單打開同歌書一樣（暗層、框線 300ms，
+    // 歌名遲 60ms 沿弧線展開 340ms）
+    it('should collapse the column and open the arc list like the booklet (mockup version 21)', () => {
+        const { scene } = MOTION;
+        expect(scene).toMatchObject({
+            columnCollapseMs: 240,
+            listVeilMs: 300,
             listFrameMs: 300,
-            listGhostOutMs: 240,
+            listLineFanMs: 340,
+            listLineFanDelayMs: 60,
         });
+        expect(scene.listVeilMs).toBe(scene.bookletVeilInMs);
+        expect(scene.listFrameMs).toBe(scene.bookletFrameOutMs);
+        expect(scene.listLineFanMs).toBe(scene.bookletLineFanMs);
+        expect(scene.listLineFanDelayMs).toBe(scene.bookletLineFanDelayMs);
+        expect(scene.columnCollapseMs).toBeLessThanOrEqual(FEEDBACK_MAX_MS);
     });
+
+    // D127：取消「歌名由歌單欄飄落弧線」（第 19 版 LIST_FLOAT）
+    it.each(['listRowFloatMs', 'listRowStaggerMs', 'listFrameDelayMs', 'listGhostOutMs'])(
+        'should no longer carry the list float token %s',
+        (name) => {
+            expect(MOTION.scene).not.toHaveProperty(name);
+        },
+    );
 
     // S-152（B-083 ①）：㩒住旋鈕幾耐先開字母盤（輸入規則，減少動態效果都一樣）
     it('should open the dial after a short hold', () => {

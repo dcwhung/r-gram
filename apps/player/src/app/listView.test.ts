@@ -55,7 +55,7 @@ describe('listView', () => {
     });
 });
 
-/* 設計稿第 19 版 openListFloating()（B-086 ②）：由歌單欄開（顯示緊嘅碟未揀歌）= 歌名由歌單欄飄落弧線 */
+/* D127：取消「歌名由歌單欄飄落弧線」：歌單唔再分由邊度開（設計稿第 21 版 openList()） */
 describe('listView opened from the track column', () => {
     const loaded: PlaybackState = {
         ...IDLE_PLAYBACK,
@@ -65,11 +65,11 @@ describe('listView opened from the track column', () => {
     };
 
     it.each([
-        ['nothing is loaded', listOn('apollo-18'), IDLE_PLAYBACK, true],
-        ['another disc is loaded (held disc)', listOn('room'), loaded, true],
-        ['the disc is the loaded one', listOn('apollo-18'), loaded, false],
-    ])('should tell whether it opens from the column when %s', (_c, stage, playback, expected) => {
-        expect(listView(sampleDocument(), stage, playback)?.fromColumn).toBe(expected);
+        ['nothing is loaded', listOn('apollo-18'), IDLE_PLAYBACK],
+        ['another disc is loaded (held disc)', listOn('room'), loaded],
+        ['the disc is the loaded one', listOn('apollo-18'), loaded],
+    ])('should open the same way whatever is loaded when %s', (_c, stage, playback) => {
+        expect(listView(sampleDocument(), stage, playback)).not.toHaveProperty('fromColumn');
     });
 
     // T-070、設計稿「Favourites 歌單」：歌號 = 收藏次序；未有音檔嘅歌變灰；Favourites 碟嘅紅色

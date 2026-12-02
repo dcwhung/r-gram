@@ -443,17 +443,91 @@ describe('HomeScene track column when the dial opens', () => {
     });
 });
 
-/* 設計稿第 19 版：由歌單欄開弧線歌單時左上資訊交叉淡入（黑字留喺暗層下面，白字淡入） */
-describe('HomeScene arc list opened from the column', () => {
-    it('should cross-fade the top-left info while the rows float in', () => {
-        const { container, rerender } = render(scene(viewOf('room')));
-        rerender(scene(viewOf('room', null, { scene: 'list' })));
+/*
+ * D127（設計稿第 21 版 scene() 嘅 st.listOpen）：弧線歌單打開同歌書一樣，由邊度開都係：暗層下面墊一份黑字碟名
+ *（淨係碟名部分），白字左上資訊淡入；減少動態效果即時
+ */
+describe('HomeScene arc list opening', () => {
+    const PLAYING: PlaybackState = {
+        ...IDLE_PLAYBACK,
+        status: 'playing',
+        albumId: 'apollo-18',
+        trackId: 'apollo-18-01',
+    };
+
+    it('should cross-fade the album part of the top-left info while the list opens', () => {
+        const { container, rerender } = render(scene(viewOf('apollo-18', null, {}, PLAYING)));
+        rerender(scene(viewOf('apollo-18', null, { scene: 'list' }, PLAYING)));
         const ghost = container.querySelector('[data-part="list-info-ghost"]');
         expect(ghost).toHaveAttribute('aria-hidden', 'true');
+        expect(ghost?.querySelector('[data-part="album-title"]')).not.toBeNull();
+        expect(ghost?.querySelector('[data-part="song-fade"]')).toHaveAttribute(
+            'data-hidden',
+            'true',
+        );
         expect(container.querySelector('.list-info-in')).not.toBeNull();
+        expect(container.querySelector('[data-part="arc-list"]')).toHaveClass('arc-list--in');
         const veil = container.querySelector('[data-part="arc-veil"]');
         const follows = Node.DOCUMENT_POSITION_FOLLOWING;
         expect(ghost && veil && ghost.compareDocumentPosition(veil) & follows).toBeTruthy();
+    });
+
+    it('should open at once when motion is reduced', () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        const { container, rerender } = render(scene(viewOf('room')));
+        rerender(scene(viewOf('room', null, { scene: 'list' })));
+        expect(container.querySelector('[data-part="list-info-ghost"]')).toBeNull();
+        expect(container.querySelector('[data-part="arc-list"]')).not.toHaveClass('arc-list--in');
+    });
+});
+
+/* D127（設計稿第 21 版 openList()）：㩒碟面：有歌單欄就先收起（columnCollapseMs），收埋先開；冇歌單欄即刻開 */
+describe('HomeScene tapping the disc face', () => {
+    const PLAYING: PlaybackState = {
+        ...IDLE_PLAYBACK,
+        status: 'playing',
+        albumId: 'apollo-18',
+        trackId: 'apollo-18-01',
+    };
+    const tapFace = (container: HTMLElement) => {
+        const face = container.querySelector('[data-part="disc-face"]');
+        if (face) fireEvent.click(face);
+    };
+    beforeEach(() => {
+        vi.useFakeTimers();
+        handlers.onOpenList.mockClear();
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('should fold the track column away before opening the list', () => {
+        const { container } = render(scene(viewOf('room')));
+        tapFace(container);
+        expect(container.querySelector('.held-collapse')).not.toBeNull();
+        expect(handlers.onOpenList).not.toHaveBeenCalled();
+        tapFace(container);
+        act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
+        expect(handlers.onOpenList).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('.held-collapse')).toBeNull();
+    });
+
+    it('should open the list at once on the disc that is playing (no column)', () => {
+        const { container } = render(scene(viewOf('apollo-18', null, {}, PLAYING)));
+        tapFace(container);
+        expect(handlers.onOpenList).toHaveBeenCalledTimes(1);
+    });
+
+    it('should open the list at once when motion is reduced', () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        const { container } = render(scene(viewOf('room')));
+        tapFace(container);
+        expect(handlers.onOpenList).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('.held-collapse')).toBeNull();
     });
 });
 

@@ -19,16 +19,15 @@ const row = (no: number, playable = true): TrackRow => ({
 });
 const tracks = (count: number) => Array.from({ length: count }, (_, index) => row(index + 1));
 
-const view = (rows: readonly TrackRow[], focusIndex = 0, fromColumn = false): ArcListView => ({
+const view = (rows: readonly TrackRow[], focusIndex = 0): ArcListView => ({
     albumId: 'komorebi',
     accent: ACCENT,
     rows,
     focusIndex,
     emptyText: '尚未有歌曲',
-    fromColumn,
 });
 
-const renderList = (list: ArcListView, floating = false) => {
+const renderList = (list: ArcListView, entering = false) => {
     const handlers = { onClose: vi.fn(), onFocusTrack: vi.fn(), onPlay: vi.fn() };
     const result = render(
         <svg>
@@ -37,7 +36,7 @@ const renderList = (list: ArcListView, floating = false) => {
                 list={list}
                 albumTitle="KOMOREBI"
                 measure={estimateTextWidth}
-                floating={floating}
+                entering={entering}
                 {...handlers}
             />
         </svg>,
@@ -155,27 +154,16 @@ describe('ArcTrackList looping', () => {
     });
 });
 
-/*
- * 第 20 版由歌單欄開（LIST_FLOAT + 頭尾相接）：淨係框嘅近邊嗰啲行由歌單欄飄落；接駁位另一邊嘅行同接駁位
- * 喺框線伸出時原地淡入（arc-row-appear）
- */
-describe('ArcTrackList looping, floating in from the column', () => {
-    it('should float only the near-side rows and fade in the far side and the seam', () => {
-        const { container, seam } = renderList(view(tracks(12), 0, true), true);
-        const floated = [...container.querySelectorAll('.arc-row-float')];
-        expect(floated.map((node) => node.getAttribute('aria-label'))).toEqual(
-            [1, 2, 3, 4, 5].map((no) => `第 ${no} 首：歌 ${no}`),
-        );
-        const appearing = [...container.querySelectorAll('[data-part="arc-row"].arc-row-appear')];
-        expect(appearing.map((node) => node.getAttribute('aria-label'))).toEqual(
-            [10, 11, 12].map((no) => `第 ${no} 首：歌 ${no}`),
-        );
-        expect(seam()).toHaveClass('arc-row-appear');
+/* D127：打開時接駁位同歌名一樣由框沿弧線展開（接駁位喺框上面一行：--spread = −stepDeg） */
+describe('ArcTrackList looping, opening like the booklet', () => {
+    it('should fan the seam out with the rows', () => {
+        const { seam } = renderList(view(tracks(12)), true);
+        const line = seam()?.closest<SVGGElement>('.arc-line');
+        expect(line?.style.getPropertyValue('--spread')).toBe(`${-PHONE_LAYOUT.arc.stepDeg}deg`);
     });
 
-    it('should not fade anything in when it is not floating', () => {
-        const { container, seam } = renderList(view(tracks(12), 0, true), false);
+    it('should not fade anything in on its own any more', () => {
+        const { container } = renderList(view(tracks(12)), true);
         expect(container.querySelector('.arc-row-appear')).toBeNull();
-        expect(seam()).not.toHaveClass('arc-row-appear');
     });
 });

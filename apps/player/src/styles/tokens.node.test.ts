@@ -51,11 +51,11 @@ describe('tokens.css', () => {
         ['--motion-scene-dial-plate-fade', MOTION.scene.dialPlateFadeMs],
         ['--motion-scene-chrome-fade', MOTION.scene.chromeFadeMs],
         ['--motion-scene-column-row-in', MOTION.scene.columnRowInMs],
-        ['--motion-scene-list-row-float', MOTION.scene.listRowFloatMs],
+        ['--motion-scene-column-collapse', MOTION.scene.columnCollapseMs],
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
-        ['--motion-scene-list-frame-delay', MOTION.scene.listFrameDelayMs],
         ['--motion-scene-list-frame', MOTION.scene.listFrameMs],
-        ['--motion-scene-list-ghost-out', MOTION.scene.listGhostOutMs],
+        ['--motion-scene-list-line-fan', MOTION.scene.listLineFanMs],
+        ['--motion-scene-list-line-fan-delay', MOTION.scene.listLineFanDelayMs],
         ['--motion-scene-disc-rotation', MOTION.scene.discRotationMs],
         ['--motion-scene-tonearm', MOTION.scene.tonearmMs],
         ['--motion-scene-needle-drop', MOTION.scene.needleDropMs],
@@ -103,6 +103,15 @@ describe('tokens.css', () => {
         ['--motion-loop-eq-bar-phase-3', MOTION.loop.eqBarPhaseMs[2]],
     ])('should define %s with the same duration as config/motion.ts', (name, ms) => {
         expect(token(name)).toBe(`${ms}ms`);
+    });
+
+    // T-121（D127）：LIST_FLOAT 嘅 token 拎走
+    it.each([
+        '--motion-scene-list-row-float',
+        '--motion-scene-list-frame-delay',
+        '--motion-scene-list-ghost-out',
+    ])('should no longer define %s', (name) => {
+        expect(token(name)).toBeUndefined();
     });
 
     // T-109：版本掣嘅橙黃（設計稿第 20 版 UPDATE_PILL.color）

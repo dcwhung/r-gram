@@ -20,13 +20,12 @@ const row = (no: number, playable = true, title = `歌 ${no}`): TrackRow => ({
     playable,
 });
 
-const view = (rows: readonly TrackRow[], focusIndex = 0, fromColumn = false): ArcListView => ({
+const view = (rows: readonly TrackRow[], focusIndex = 0): ArcListView => ({
     albumId: 'komorebi',
     accent: ACCENT,
     rows,
     focusIndex,
     emptyText: '尚未有歌曲',
-    fromColumn,
 });
 
 /** 30 首、歌號跳號（每 7 首冇一個號）：同真資料一樣 */
@@ -35,7 +34,7 @@ const LONG = Array.from({ length: 30 }, (_, index) => row(index + 1 + Math.floor
 const renderList = (
     list: ArcListView,
     measure: TextMeasure = estimateTextWidth,
-    floating = false,
+    entering = false,
 ) => {
     const handlers = { onClose: vi.fn(), onFocusTrack: vi.fn(), onPlay: vi.fn() };
     const result = render(
@@ -45,7 +44,7 @@ const renderList = (
                 list={list}
                 albumTitle="KOMOREBI"
                 measure={measure}
-                floating={floating}
+                entering={entering}
                 {...handlers}
             />
         </svg>,
@@ -413,59 +412,44 @@ describe('ArcTrackList', () => {
 });
 
 /*
- * 設計稿第 19 版 LIST_FLOAT（B-086 ②）：由歌單欄開弧線歌單：見到嘅行由歌單欄嘅位飄去弧線（黑字變白字），
- * 暗層淡入、框由唱片夾伸出，歌單欄其餘嘅行原地淡出。`floating` 由 TopGroup 決定（減少動態效果時 false）
+ * D127（設計稿第 21 版 listLayer()、list-open）：弧線歌單打開同歌書一樣：暗層淡入、框線由壓碟伸出、
+ * 歌名由框入面沿弧線展開（每行以碟心做原點，由 --spread = k × stepDeg 轉返原位）。取消由歌單欄飄落（LIST_FLOAT）。
+ * `entering` 由 TopGroup 決定（打開嗰陣；減少動態效果時 false）
  */
-describe('ArcTrackList floating in from the column', () => {
+describe('ArcTrackList opening like the booklet', () => {
     const MANY = Array.from({ length: 12 }, (_, index) => row(index + 1));
-    const floats = (container: HTMLElement) =>
-        [...container.querySelectorAll<SVGGElement>('.arc-row-float')].map((element) =>
-            element.style.getPropertyValue('--float-delay'),
-        );
+    const { disc, arc } = PHONE_LAYOUT;
+    const lineOf = (container: HTMLElement, name: string) =>
+        screen.getByRole('option', { name }).closest<SVGGElement>('.arc-line');
 
-    it('should float the visible rows in one after another, top first', () => {
-        const { container } = renderList(view(MANY, 0, true), estimateTextWidth, true);
-        // 第 20 版頭尾相接：淨係框嘅近邊（第 1 至 5 首）飄落；接駁位另一邊嘅原地淡入（ArcTrackListLoop.test）
-        const shown = 5;
-        expect(floats(container)).toEqual(
-            Array.from({ length: shown }, (_, slot) => `${slot * 80}ms`),
+    it('should fan every row out of the frame along the arc', () => {
+        const { container } = renderList(view(MANY), estimateTextWidth, true);
+        expect(container.querySelector('[data-part="arc-list"]')).toHaveClass('arc-list--in');
+        const focus = lineOf(container, '第 1 首：歌 1');
+        expect(focus?.style.getPropertyValue('--spread')).toBe('0deg');
+        expect(lineOf(container, '第 2 首：歌 2')?.style.getPropertyValue('--spread')).toBe(
+            `${arc.stepDeg}deg`,
         );
-        expect(container.querySelector('[data-part="arc-veil"]')).toHaveClass('arc-veil--in');
-        expect(container.querySelector('.arc-frame-in')).not.toBeNull();
+        expect(lineOf(container, '第 12 首：歌 12')?.style.getPropertyValue('--spread')).toBe(
+            `${-2 * arc.stepDeg}deg`,
+        );
+        expect(focus?.style.transformOrigin).toBe(`${disc.x}px ${disc.y}px`);
     });
 
-    it('should fade out the column rows that do not reach the arc', () => {
-        const { container } = renderList(view(MANY, 0, true), estimateTextWidth, true);
-        const ghosts = container.querySelector('[data-part="arc-ghosts"]');
-        expect(ghosts).toHaveAttribute('aria-hidden', 'true');
-        const shown = floats(container).length;
-        const titles = [...(ghosts?.querySelectorAll('[data-part="held-title"]') ?? [])];
-        expect(titles[0]).toHaveTextContent(`歌 ${shown + 1}`);
-        const { top, pitch, bottomIdle } = PHONE_LAYOUT.heldTracks;
-        expect(titles.length).toBe(
-            Math.min(MANY.length, Math.floor((bottomIdle - top) / pitch - 0.5) + 1) - shown,
-        );
+    it('should grow the frame out of the hub', () => {
+        const { container } = renderList(view(MANY), estimateTextWidth, true);
+        const frame = container.querySelector('[data-part="arc-frame"]');
+        expect(frame?.closest('.arc-frame-motion')).not.toBeNull();
     });
 
-    // 長歌單：淡出行止於鬆手後嘅欄底（bottomIdle 1290），唔係字母盤開住嘅 1470（review W-054 M40）
-    it('should stop the fading column rows at the released bottom of the column', () => {
-        const LONGER = Array.from({ length: 20 }, (_, index) => row(index + 1));
-        const { container } = renderList(view(LONGER, 0, true), estimateTextWidth, true);
-        const ghosts = container.querySelector('[data-part="arc-ghosts"]');
-        const titles = [...(ghosts?.querySelectorAll('[data-part="held-title"]') ?? [])];
-        const { top, pitch, bottomIdle } = PHONE_LAYOUT.heldTracks;
-        const lastY = Number(titles.at(-1)?.getAttribute('y'));
-        expect(lastY).toBeLessThan(bottomIdle);
-        expect(lastY + pitch).toBeGreaterThanOrEqual(bottomIdle);
-        expect(titles.length).toBe(
-            Math.floor((bottomIdle - top) / pitch - 0.5) + 1 - floats(container).length,
-        );
-    });
-
-    it('should open with no float when not floating', () => {
+    it('should not replay the opening once the list has settled', () => {
         const { container } = renderList(view(MANY), estimateTextWidth, false);
-        expect(floats(container)).toEqual([]);
+        expect(container.querySelector('[data-part="arc-list"]')).not.toHaveClass('arc-list--in');
+    });
+
+    it('should never float rows down from the column', () => {
+        const { container } = renderList(view(MANY), estimateTextWidth, true);
+        expect(container.querySelector('.arc-row-float')).toBeNull();
         expect(container.querySelector('[data-part="arc-ghosts"]')).toBeNull();
-        expect(container.querySelector('[data-part="arc-veil"]')).not.toHaveClass('arc-veil--in');
     });
 });

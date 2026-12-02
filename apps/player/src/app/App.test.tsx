@@ -343,6 +343,8 @@ describe('App home scene with motion', () => {
     it('should close the booklet after its transition', async () => {
         const { button } = await renderHome(catalogWithLyrics());
         fireEvent.click(button('開啟歌單'));
+        // D127：歌單欄先收起，收埋先開弧線歌單
+        act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
         fireEvent.click(button('播放'));
         const booklet = button('歌書：歌詞及創作人員');
         act(() => fireEvent.click(booklet));
@@ -359,6 +361,8 @@ describe('App home scene with motion', () => {
     it('should start turning the disc only after the needle is down', async () => {
         const { part, cover, button } = await renderHome();
         fireEvent.click(button('開啟歌單'));
+        // D127：歌單欄先收起，收埋先開弧線歌單
+        act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
         fireEvent.click(button('播放'));
         expect(part('arm-lift')).toHaveAttribute('style', 'transform: scale(1.018);');
         expect(cover()).toHaveAttribute('data-spinning', 'false');
