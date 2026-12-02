@@ -77,6 +77,23 @@ describe('HomeScene with the letter dial open', () => {
         expect(handlers.onTurnEnd).not.toHaveBeenCalled();
     });
 
+    // S-317：♥ 有 focus 嗰陣收埋（冇 ♥ 碟）：focus 交畀旋鈕，唔會留喺讀屏睇唔到嘅元素
+    it('should hand the focus from a hiding ♥ to the knob', () => {
+        const handlers = handlersOf();
+        const stage: StageState = { ...INITIAL_STAGE, scene: 'home', viewAlbumId: 'room' };
+        const sceneOf = (document: ReturnType<typeof sampleDocument>) => (
+            <HomeScene
+                view={homeView(document, stage, IDLE_PLAYBACK)}
+                handlers={handlers}
+                measure={estimateTextWidth}
+            />
+        );
+        const { rerender } = render(sceneOf(withOneFavourite()));
+        screen.getByRole('button', { name: '前往「我的收藏」' }).focus();
+        rerender(sceneOf(sampleDocument()));
+        expect(document.activeElement).toBe(screen.getByRole('slider', { name: '選擇唱片' }));
+    });
+
     // CR-013 D141：冇收藏 = 冇 ♥ 掣、碟疊冇 Favourites 碟
     it('should offer no ♥ and no Favourites disc without favourites', () => {
         const { container } = renderChoosing(sampleDocument());
