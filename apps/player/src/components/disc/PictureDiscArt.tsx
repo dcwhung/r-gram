@@ -5,7 +5,9 @@ import { DISC_ART_RADIUS as ART } from './discArt';
 import type { DiscArtProps } from './discArtTypes';
 import { DiscCover } from './DiscCover';
 import { ringPath } from './ringPath';
-import { Grooves, HoleEdge, VinylSheen } from './VinylParts';
+import { DISC_STYLE } from './discStyle';
+import { VinylLayer } from './VinylLayer';
+import { HoleEdge } from './VinylParts';
 import { VINYL_SHAPE } from './vinylShape';
 
 /** 深色碟邊（設計稿第 21 版補二 PICTURE_RIM）：由封面邊去到碟邊，加一條幼光同兩條邊線 */
@@ -54,7 +56,6 @@ export const PictureDiscArt = ({ layout, cover, favourites }: DiscArtProps) => {
     // 按類別唔會有（♥ 係圓標款）；同設計稿一樣用 Favourites 碟面
     const face = favourites ? { logo: layout.favouritesLogo, fill: ref(DEF.vinyl) } : null;
     const clipId = useSvgId('disc-clip');
-    const strength = VINYL_SHAPE.picture;
     return (
         <>
             <clipPath id={clipId} data-part="disc-clip">
@@ -62,8 +63,8 @@ export const PictureDiscArt = ({ layout, cover, favourites }: DiscArtProps) => {
             </clipPath>
             <g clipPath={`url(#${clipId})`}>
                 <DiscCover {...cover} favourites={face} />
-                <Grooves r={ART} range={style.grooves} strength={strength.grooves} />
-                <VinylSheen r={ART} from={style.grooves[0]} strength={strength.sheen} />
+                {/* 淡啲嘅坑紋同反光：一張共用嘅圖，唔跟封面轉（S-305） */}
+                <VinylLayer styles={layout.discStyles} style={DISC_STYLE.PICTURE_DISC} />
                 <circle r={px(ART * style.cover)} fill={ref(DEF.sheen)} />
             </g>
             <PictureRim layout={layout} />

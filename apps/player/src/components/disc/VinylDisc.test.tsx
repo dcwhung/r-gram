@@ -51,20 +51,41 @@ describe('Disc pressed as a vinyl record with a centre label', () => {
         expect(inside(label, container.querySelector('image'))).toBe(true);
     });
 
-    it('should draw black grooves and keep the sheen still while the label turns', () => {
+    /*
+     * S-305：坑紋同反光係一張共用嘅圖（一個 <image>），喺圓標上面、唔跟圓標轉；
+     * 碟面冇逐條坑紋嘅圈、冇模糊濾鏡
+     */
+    it('should lay one still groove-and-sheen image over the turning label', () => {
         const container = disc({ spinning: true });
         const cover = container.querySelector('[data-part="cover"]');
-        const sheen = container.querySelector('[data-part="sheen"]');
+        const layers = container.querySelectorAll('[data-part="vinyl-layer"]');
+        const label = container.querySelector('[data-part="label"]');
         expect(container.querySelector('[data-part="vinyl-base"]')).toHaveAttribute(
             'fill',
             'url(#rg-vinyl)',
         );
-        expect(container.querySelectorAll('[data-part="grooves"] circle').length).toBeGreaterThan(
-            50,
+        expect(layers).toHaveLength(1);
+        expect(layers[0]).toHaveAttribute('x', String(-ART));
+        expect(layers[0]).toHaveAttribute('width', String(ART * 2));
+        expect(layers[0]?.getAttribute('href')).toMatch(/^data:image[/]svg[+]xml/);
+        expect(inside(cover, layers[0])).toBe(false);
+        expect(label?.compareDocumentPosition(layers[0] as Node)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
         );
-        expect(sheen).toHaveAttribute('filter', 'url(#rg-sheen-blur)');
-        expect(inside(cover, sheen)).toBe(false);
         expect(cover).toHaveAttribute('data-spinning', 'true');
+    });
+
+    it('should draw no live groove circles and no blur on the disc', () => {
+        const container = disc();
+        expect(container.querySelector('[data-part="grooves"]')).toBeNull();
+        expect(container.querySelector('[data-part="sheen"]')).toBeNull();
+        expect(container.querySelector('[filter*="sheen"]')).toBeNull();
+    });
+
+    it('should share the same groove image between discs of the same style', () => {
+        const hrefOf = () =>
+            disc().querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
+        expect(hrefOf()).toBe(hrefOf());
     });
 
     it('should drop its shadow as a ring with the small hole', () => {
@@ -106,12 +127,19 @@ describe('Disc pressed as a picture disc', () => {
         expect(rim).toHaveAttribute('stroke-width', String(ART - cover));
     });
 
-    it('should turn the cover but keep the faint grooves and sheen still', () => {
+    it('should turn the cover but keep the faint groove-and-sheen image still', () => {
         const container = disc({ spinning: true });
         const turning = container.querySelector('[data-part="cover"]');
+        const layer = container.querySelector('[data-part="vinyl-layer"]');
         expect(turning).toHaveAttribute('data-spinning', 'true');
         expect(inside(turning, container.querySelector('image'))).toBe(true);
-        expect(inside(turning, container.querySelector('[data-part="sheen"]'))).toBe(false);
-        expect(inside(turning, container.querySelector('[data-part="grooves"]'))).toBe(false);
+        expect(layer).not.toBeNull();
+        expect(inside(turning, layer)).toBe(false);
+        expect(container.querySelector('[data-part="grooves"]')).toBeNull();
+        expect(layer?.getAttribute('href')).not.toBe(
+            renderDisc(DISC_STYLE.VINYL_LABEL)
+                .querySelector('[data-part="vinyl-layer"]')
+                ?.getAttribute('href'),
+        );
     });
 });
