@@ -144,6 +144,16 @@ describe('homeView', () => {
         expect(view.progress).toBeCloseTo(0.2);
     });
 
+    // D128：ⓘ 跟 catalog 嘅 track.lyrics（null = 冇歌詞）
+    it('should tell whether the loaded song has lyrics', () => {
+        const document = sampleDocument();
+        const first = document.albums[0]?.tracks[0];
+        if (first) first.lyrics = '0123456789abcdef.json';
+        expect(homeView(document, home(), playback()).hasLyrics).toBe(true);
+        expect(homeView(sampleDocument(), home(), playback()).hasLyrics).toBe(false);
+        expect(homeView(document, home(), IDLE_PLAYBACK).hasLyrics).toBe(false);
+    });
+
     // D130（設計稿第 21 版「第 07 首 · 0:41 / 4:31」）：全長未知（metadata 未到）只顯示已播
     it('should show only the elapsed time while the length is unknown', () => {
         const view = homeView(sampleDocument(), home(), playback({ positionSec: 41 }));
