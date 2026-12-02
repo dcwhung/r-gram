@@ -5,7 +5,7 @@ import { type ArcListRowPose, arcRing, arcRowSpec } from '../../stage/arcRows';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
-import { frameEnds } from './ArcParts';
+import { rowHitRight } from './ArcParts';
 import { ArcRow } from './ArcRow';
 import { ArcSeam } from './ArcSeam';
 import type { ArcFloatPlan } from './useArcFloat';
@@ -48,7 +48,7 @@ type RowsProps = ArcListboxProps & { id: string; poses: readonly ArcListRowPose[
 /** 見到嘅歌（每首最多一次，以歌 id 做 key） */
 const Rows = ({ id, poses, layout, list, measure, active, plan }: RowsProps) => {
     const shown = useArcTitles(list.rows, layout, measure);
-    const hitRight = frameEnds(layout).right;
+    const hitRight = rowHitRight(layout);
     return poses.map((pose) => {
         const row = list.rows[pose.index];
         if (!row) return null;
@@ -87,7 +87,7 @@ export const ArcListbox = (props: ArcListboxProps) => {
                     pose={seam}
                     accent={list.accent}
                     list={layout.list}
-                    hitRight={frameEnds(layout).right}
+                    hitRight={rowHitRight(layout)}
                     appear={plan?.seam ?? false}
                 />
             )}

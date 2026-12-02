@@ -10,6 +10,7 @@ import {
 } from '@r-gram/catalog';
 import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
 import { albumArt, dialAlbums } from '../catalog/selectors';
+import { type DiscStyle, discStyleFor, FAVOURITES_DISC } from '../components/disc/discStyle';
 import { FAVOURITES_ACCENT, FAVOURITES_WHEEL_KEY } from '../favourites/favouritesAlbum';
 import { t } from '../i18n/t';
 import type { StageState } from './stageReducer';
@@ -31,6 +32,8 @@ export interface DialEntry {
     coverUrl: string | null;
     thumbUrl: string | null;
     face: DiscFaceKind;
+    /** 碟款（D123）：按類別；♥ 係紅色圓標黑膠 */
+    discStyle: DiscStyle;
 }
 
 export interface DialView {
@@ -56,6 +59,7 @@ const albumEntry = (
         coverUrl: url(art.cover),
         thumbUrl: url(art.thumb),
         face: 'cover',
+        discStyle: discStyleFor(album.category),
     };
 };
 
@@ -68,6 +72,7 @@ const heartEntry = (): DialEntry => ({
     coverUrl: null,
     thumbUrl: null,
     face: 'favourites',
+    discStyle: discStyleFor(FAVOURITES_DISC),
 });
 
 export const dialView = (

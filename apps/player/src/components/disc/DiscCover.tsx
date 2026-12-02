@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import logoUrl from '../../assets/logo-full.png';
 import type { FavouritesLogoLayout } from '../../stage/layouts';
-import { DEF, ref } from '../metal/defIds';
 import { px } from '../svgNumber';
 import { DISC_ART_RADIUS as ART } from './discArt';
 
@@ -13,8 +12,16 @@ export interface DiscCoverProps {
     accent: string;
     /** 碟轉緊（播緊） */
     spinning: boolean;
-    /** Favourites 碟（T-070）：黑色碟 + logo，唔用封面；null／冇畀 = 封面 */
-    logo?: FavouritesLogoLayout | null;
+    /**
+     * Favourites 碟（T-070）：碟面底色同 logo，唔用封面；null／冇畀 = 封面。
+     * CD 開關 = 黑色碟 + logo；黑膠 = 紅色圓標 + logo（T-119）
+     */
+    favourites?: FavouritesFaceStyle | null;
+}
+
+export interface FavouritesFaceStyle {
+    logo: FavouritesLogoLayout;
+    fill: string;
 }
 
 /**
@@ -38,13 +45,16 @@ const CoverImage = ({ href }: { href: string }) => {
     );
 };
 
-/** Favourites 碟面（設計稿 COVERS.favourites）：黑膠 + 全個 RubberBand logo 喺碟芯正下方 */
-const FavouritesFace = ({ logo }: { logo: FavouritesLogoLayout }) => {
+/**
+ * Favourites 碟面：全個 RubberBand logo 喺碟芯正下方。CD 開關係黑膠底（設計稿 COVERS.favourites），
+ * 黑膠圓標係紅色底（設計稿第 21 版補一 labelArt()）
+ */
+const FavouritesFace = ({ logo, fill }: FavouritesFaceStyle) => {
     const width = ART * logo.width;
     const height = width * logo.aspect;
     return (
         <g data-part="favourites-face">
-            <circle r={ART} fill={ref(DEF.vinyl)} />
+            <circle r={ART} fill={fill} />
             <image
                 href={logoUrl}
                 x={px(-width / 2)}
@@ -58,14 +68,14 @@ const FavouritesFace = ({ logo }: { logo: FavouritesLogoLayout }) => {
 
 /**
  * 封面：專輯色永遠墊喺最底（冇封面、載入中、載入失敗都見到佢）→ 縮圖 → 大封面。
- * Favourites 碟（`logo`）用自己嘅碟面。轉動嘅動畫長駐喺呢層（disc.css）。
+ * Favourites 碟（`favourites`）用自己嘅碟面。轉動嘅動畫長駐喺呢層（disc.css）。
  */
 export const DiscCover = (props: DiscCoverProps) => {
-    const { coverUrl, thumbUrl = null, accent, spinning, logo = null } = props;
+    const { coverUrl, thumbUrl = null, accent, spinning, favourites = null } = props;
     return (
         <g data-part="cover" className="disc-cover" data-spinning={spinning}>
-            {logo ? (
-                <FavouritesFace logo={logo} />
+            {favourites ? (
+                <FavouritesFace {...favourites} />
             ) : (
                 <>
                     <circle data-part="cover-fill" r={ART} fill={accent} />

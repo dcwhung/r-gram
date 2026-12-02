@@ -53,6 +53,8 @@ const BLUR_FILTERS = [
     { id: DEF.shadow, deviation: 9, margin: 40 },
     { id: DEF.shadowLarge, deviation: 26, margin: 40 },
     { id: DEF.glow, deviation: 7, margin: 60 },
+    // 設計稿第 21 版補一 fSheen：黑膠反光
+    { id: DEF.sheenBlur, deviation: 16, margin: 30 },
 ] as const;
 
 /** 共用嘅 SVG 定義：漸層、模糊濾鏡、車床紋。冇 props，包 memo：舞台 re-render 時唔使再 render */

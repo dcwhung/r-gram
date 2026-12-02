@@ -211,16 +211,64 @@ export interface FavouritesLogoLayout {
     aspect: number;
 }
 
+/**
+ * 黑膠兩款碟（設計稿第 21 版補一、補二 DISC_STYLES、PICTURE_RIM；T-119），全部以碟半徑做 1：
+ * `hole` = 碟孔（剛好套住中軸）；`grooves` = 坑紋由幾多去到幾多；`edge` = 碟邊冇坑紋嗰圈；
+ * 圓標款 `label` = 圓標半徑；圖案款 `cover` = 封面鋪到幾多，外面係深色碟邊 `rim`
+ *（fill = 碟邊色、shine = 碟邊上幼光嘅透明度、outline = 封面邊同碟邊嘅線色）
+ */
+export interface DiscStylesLayout {
+    vinylLabel: {
+        hole: number;
+        label: number;
+        grooves: readonly [number, number];
+        edge: number;
+    };
+    pictureDisc: {
+        hole: number;
+        cover: number;
+        grooves: readonly [number, number];
+        edge: number;
+        rim: { fill: string; shine: number; outline: string };
+    };
+}
+
+/**
+ * 唱片壓碟（設計稿第 21 版補一 WEIGHT；T-119、D124）：`radius` = 壓碟半徑（以碟半徑做 1）；
+ * `dimGap` = 歌單／歌書暗層個窿比壓碟大幾多（設計單位）；以下以壓碟半徑做 1：`top` = 車床面、
+ * `ring` = 進度圈半徑、`ringWidth` = 進度圈線粗、`inlay` = 放 icon 嘅黑色嵌片、`turned` = 車紋幾圈
+ */
+export interface WeightLayout {
+    radius: number;
+    dimGap: number;
+    top: number;
+    ring: number;
+    ringWidth: number;
+    inlay: number;
+    turned: readonly number[];
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 主頁嘅碟（圓心、半徑） */
     disc: Point & { r: number };
     /** 轉盤：淺色車床鋁面，碟放上去只見到外面一圈 */
     platter: { r: number };
-    /** 碟芯（以碟半徑做 1）：透明膠圈外徑、碟孔（= 唱片夾）、銀邊內徑 */
+    /**
+     * CD 碟芯（以碟半徑做 1）：透明膠圈外徑、碟孔（= 唱片夾）、銀邊內徑。T-119 之後只畀 CD 開關用；
+     * 歌書歌詞嘅右邊界（唱片夾窿）照用 `clear`（設計稿 PLAIN_RIGHT、CLAMP_BAND）
+     */
     hub: { clear: number; clamp: number; rim: number };
-    /** Favourites 碟面嘅 logo（以碟半徑做 1）：闊度、中心喺碟芯下面幾遠、圖嘅高 ÷ 闊（T-070） */
+    /** 黑膠兩款碟（T-119） */
+    discStyles: DiscStylesLayout;
+    /** 轉盤中軸（鋼針）半徑：剛好穿過黑膠嘅細孔（設計稿第 21 版補一 SPINDLE_PIN；T-119） */
+    spindlePin: number;
+    /** 唱片壓碟（黑膠嘅 play 掣；T-119） */
+    weight: WeightLayout;
+    /** Favourites 碟面嘅 logo（以碟半徑做 1）：闊度、中心喺碟芯下面幾遠、圖嘅高 ÷ 闊（T-070；CD 開關） */
     favouritesLogo: FavouritesLogoLayout;
+    /** Favourites 碟紅色圓標上嘅 logo（以圓標半徑做 1；設計稿第 21 版補一 FAV_LABEL；T-119） */
+    favouritesLabel: FavouritesLogoLayout;
     /** 唱臂：軸心、長度、底座半徑、泊位同落針角度；`bend` = 針頭殼向邊一邊彎（−1：臂向右伸時向上，即係向碟心） */
     arm: Point & {
         length: number;

@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { Disc } from './Disc';
 import { DISC_ART_RADIUS } from './discArt';
+import { DISC_STYLE } from './discStyle';
 
 type DiscProps = Parameters<typeof Disc>[0];
 
@@ -9,7 +10,8 @@ const discIn = (props: Partial<DiscProps> = {}) => (
     <svg>
         <Disc
             r={700}
-            hub={PHONE_LAYOUT.hub}
+            layout={PHONE_LAYOUT}
+            discStyle={DISC_STYLE.CD}
             coverUrl={null}
             accent="#2f8f57"
             spinning={false}
@@ -20,6 +22,7 @@ const discIn = (props: Partial<DiscProps> = {}) => (
 
 const renderDisc = (props: Partial<DiscProps> = {}) => render(discIn(props)).container;
 
+/* 碟面共用嘅部分同 CD 開關（第 20 版外觀，T-119 之後只做後備）；黑膠兩款見 VinylDisc.test.tsx */
 describe('Disc', () => {
     it('should show the cover image when there is one', () => {
         const container = renderDisc({ coverUrl: 'https://api.example/img/abc.webp' });
@@ -156,14 +159,16 @@ describe('Disc', () => {
             <svg>
                 <Disc
                     r={700}
-                    hub={PHONE_LAYOUT.hub}
+                    layout={PHONE_LAYOUT}
+                    discStyle={DISC_STYLE.CD}
                     coverUrl={null}
                     accent="#111111"
                     spinning={false}
                 />
                 <Disc
                     r={700}
-                    hub={PHONE_LAYOUT.hub}
+                    layout={PHONE_LAYOUT}
+                    discStyle={DISC_STYLE.CD}
                     coverUrl={null}
                     accent="#222222"
                     spinning={false}
@@ -177,7 +182,7 @@ describe('Disc', () => {
     // T-070、設計稿 COVERS.favourites：黑色碟，全個 logo 喺碟芯正下方，闊度 = 碟半徑 × 0.36
     it('should draw the Favourites face: a black record with the whole logo under the hub', () => {
         const logo = PHONE_LAYOUT.favouritesLogo;
-        const container = renderDisc({ logo });
+        const container = renderDisc({ favourites: true });
         const face = container.querySelector('[data-part="favourites-face"]');
         expect(face?.querySelector('circle')).toHaveAttribute('fill', 'url(#rg-vinyl)');
         const image = face?.querySelector('image');
@@ -195,7 +200,7 @@ describe('Disc', () => {
     });
 
     it('should spin the Favourites face with the disc', () => {
-        const container = renderDisc({ logo: PHONE_LAYOUT.favouritesLogo, spinning: true });
+        const container = renderDisc({ favourites: true, spinning: true });
         expect(container.querySelector('[data-part="cover"]')).toHaveAttribute(
             'data-spinning',
             'true',

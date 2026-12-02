@@ -15,6 +15,7 @@ export type {
 export type {
     ArcListLayout,
     ButtonId,
+    DiscStylesLayout,
     FavouritesLogoLayout,
     HeldTracksLayout,
     InfoLayout,
@@ -25,6 +26,7 @@ export type {
     StageLayout,
     TextLine,
     UpdateButtonLayout,
+    WeightLayout,
 } from './types';
 export { PHONE_LAYOUT };
 

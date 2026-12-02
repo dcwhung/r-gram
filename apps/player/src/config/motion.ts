@@ -35,6 +35,11 @@ export const MOTION = {
          *（設計稿第 18 版 SWAP_FADE_MS；Functional Spec D52）
          */
         chromeFadeMs: 320,
+        /**
+         * 碟停定嘅後備等待（唔係動畫）：碟嘅 CSS 過場實際遲 55–80 ms 先開始（QA S-299），碟停定以而家隻碟嘅
+         * transitionend 為準；聽唔到就喺滑動時間之後再等呢段先當停定（T-119）
+         */
+        discLandSlackMs: 250,
         /** 歌單欄出現（字母盤開住）：每行由右上飄落兼淡入（設計稿第 19 版 PANEL_FLOAT.duration） */
         columnRowInMs: 460,
         /** 每行遲幾耐出發（行多就縮短：成欄攤開唔超過 columnRowSpreadMs） */

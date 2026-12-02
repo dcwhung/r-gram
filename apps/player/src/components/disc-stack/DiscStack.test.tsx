@@ -1,6 +1,7 @@
-import { render } from '@testing-library/react';
+import { createEvent, fireEvent, render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
+import { DISC_STYLE } from '../disc/discStyle';
 import { DiscStack } from './DiscStack';
 
 const entry = (albumId: string): DialEntry => ({
@@ -11,6 +12,7 @@ const entry = (albumId: string): DialEntry => ({
     coverUrl: `https://img.example/${albumId}.webp`,
     thumbUrl: `https://img.example/${albumId}-thumb.webp`,
     face: albumId === 'j' ? 'favourites' : 'cover',
+    discStyle: albumId === 'e' ? DISC_STYLE.PICTURE_DISC : DISC_STYLE.VINYL_LABEL,
 });
 const ENTRIES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(entry);
 
@@ -61,7 +63,53 @@ const discIds = (container: HTMLElement) =>
     );
 
 /* 設計稿 discs()：其他碟沿弧線排，右邊嗰張永遠最頂（按次序畫）；唱片夾緊接喺而家隻碟後面 */
+/** jsdom 冇 TransitionEvent：自己補 propertyName */
+const transitionEnd = (target: Element, propertyName: string) => {
+    const event = createEvent.transitionEnd(target);
+    Object.defineProperty(event, 'propertyName', { value: propertyName });
+    fireEvent(target, event);
+};
+
 describe('DiscStack', () => {
+    // T-119（S-299）：而家隻碟嘅位置過場完咗先算碟停定（唔理其他碟、淡入淡出同入面嘅元素）
+    it('should report the landing when the current disc ends its move', () => {
+        const onLanded = vi.fn();
+        const { container } = render(
+            <svg>
+                <DiscStack
+                    layout={LAYOUT}
+                    entries={ENTRIES}
+                    current={5}
+                    open={false}
+                    spinning={false}
+                    onLanded={onLanded}
+                />
+            </svg>,
+        );
+        const current = container.querySelector('[data-current="true"]') as Element;
+        const other = container.querySelector('[data-current="false"]') as Element;
+        transitionEnd(current, 'opacity');
+        transitionEnd(other, 'transform');
+        transitionEnd(current.querySelector('.stack-veil') as Element, 'transform');
+        expect(onLanded).not.toHaveBeenCalled();
+        transitionEnd(current, 'transform');
+        expect(onLanded).toHaveBeenCalledTimes(1);
+    });
+
+    // T-119（D123）：轉碟時兩款碟可以同時出現，各按自己嘅類別；白紗跟碟孔（黑膠嘅細孔）
+    it('should press every disc in its own style and veil it up to its own hole', () => {
+        const container = renderStack();
+        const styleOf = (album: string) =>
+            container
+                .querySelector(`[data-album="${album}"] [data-part="disc-art"]`)
+                ?.getAttribute('data-style');
+        expect(styleOf('e')).toBe(DISC_STYLE.PICTURE_DISC);
+        expect(styleOf('f')).toBe(DISC_STYLE.VINYL_LABEL);
+        const veil = container.querySelector('[data-album="g"] .stack-veil');
+        const hole = LAYOUT.disc.r * LAYOUT.discStyles.vinylLabel.hole;
+        expect(veil?.getAttribute('d')).toContain(`M-${hole} 0`);
+    });
+
     it('should draw the discs around the current one in dial order', () => {
         expect(discIds(renderStack())).toEqual(['d', 'e', 'f', 'g', 'h', 'i']);
     });
