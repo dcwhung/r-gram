@@ -140,8 +140,33 @@ describe('homeView', () => {
         );
         expect(view.track?.id).toBe('apollo-18-01');
         expect(view).toMatchObject({ hasSong: true, hasMv: true, playing: true, coverUrl: null });
-        expect(view.timeText).toBe('0:41');
+        expect(view.timeText).toBe('0:41 / 3:25');
         expect(view.progress).toBeCloseTo(0.2);
+    });
+
+    // D130（設計稿第 21 版「第 07 首 · 0:41 / 4:31」）：全長未知（metadata 未到）只顯示已播
+    it('should show only the elapsed time while the length is unknown', () => {
+        const view = homeView(sampleDocument(), home(), playback({ positionSec: 41 }));
+        expect(view.timeText).toBe('0:41');
+    });
+
+    // D130 + D135（T-062）：重開 app 續播嘅歌記住長度，未播都顯示全長
+    it('should show the remembered length of a restored song', () => {
+        const restored = playback({
+            status: 'paused',
+            pauseReason: 'restore',
+            positionSec: 41,
+            durationSec: 271,
+        });
+        expect(homeView(sampleDocument(), home(), restored).timeText).toBe('0:41 / 4:31');
+    });
+
+    // D130：Favourites 碟一樣
+    it('should show the elapsed and total time on the Favourites disc', () => {
+        const document = withFavourites(sampleDocument(), ['apollo-18-01']);
+        const stage = home({ viewAlbumId: 'favourites' });
+        const state = playback({ albumId: 'favourites', positionSec: 5, durationSec: 60 });
+        expect(homeView(document, stage, state).timeText).toBe('0:05 / 1:00');
     });
 
     // CR-005 D56：開 app 時揀中嘅封面；專輯色永遠跟第一張
