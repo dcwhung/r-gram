@@ -92,6 +92,27 @@ describe('BookletLyrics', () => {
         vi.useRealTimers();
     });
 
+    /* T-135（CR-016）：有時間標記嘅歌詞連續捲動；減少動態效果 = 照舊每句即時換（TimedLyrics） */
+    it('should roll timed lyrics continuously when motion is allowed', async () => {
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
+        await settle();
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="lyrics-timed"]')).toBeNull();
+    });
+
+    it('should switch line by line with reduced motion', async () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
+        await settle();
+        expect(container.querySelector('[data-part="lyrics-timed"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="lyrics-roll"]')).toBeNull();
+    });
+
     // 空白行 = 間奏：唔 highlight 任何一行，框照喺度
     it('should highlight nothing during an interlude', async () => {
         serve(TIMED);
