@@ -38,6 +38,7 @@
 - 2026-12-03（T-132）：`motion.ts` 拎走 `dialKeyCloseStepMs`（收字母盤唔再逐個遲；`dialTiming` 只計打開）。Browser = `/tmp/…/scratchpad/qa-t132/tools/``dialfade.cjs`
 - 2026-12-03（T-137，`4339f1e`）：AC-24 Preload 冇百分比：`layouts/phone.ts` 拎走 `PRELOAD.percent`、`types.ts` `PreloadLayout` 冇 `percent`（「R Gram」同聲明行位置不變）；`phone.test.ts` 跟改。瀏覽器驗喺 `player-startup` AC-1 / AC-12
 - 2026-12-03（T-135，`36303fb`）：AC-25 歌詞連續捲動嘅表：`layouts/phone.ts` `booklet.lyrics.roll`（maxTravelS 6、open 0.6–1、crossfade 0.5–0.7、fadeBand 40、bandHalf 120、visibleSteps 6）；拎走舊逐行值（`inset`、`arc.around`、`long.{gap,other,otherPitch,around,fade}`）；`bookletTypes.ts`（`RollLyricsLayout`、`FadeRange`）、`index.ts` export；`motion.ts` `lyricSeekGlideMs` 300。瀏覽器驗喺 `player-booklet` AC-5
+- 2026-12-03（T-135 r2）：`phone.ts`／`types.ts`／`phone.test.ts` 同時有 T-137（拎走 `PRELOAD.percent`）同 T-135（`booklet.lyrics.roll`）改動：喺 scratch clone 試合併 main `d6ca80c` + `62515d7`（冇衝突）驗 typecheck 0、`@r-gram/player` 212 檔 2485 tests 0，用合併後內容凍結
 - PWA gate: no（2026-11-26 起 PWA plugin、manifest、`index.html`、`vite.config.ts`、`main.tsx` 屬 `player-pwa`）
 - Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已記錄）：`App.tsx` 係暫時外殼；PWA icon、`updateManager`、「請打直」（T-039）；字體未隨 app 提供；格數 8–10、15–18 以外嘅感應範圍（backlog B-010）；高身手機多出嘅高度點對位（B-009）；`npm audit` moderate（B-008）
