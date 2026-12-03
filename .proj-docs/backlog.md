@@ -88,8 +88,12 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-108 | Review T-131（S-329） | 如果轉碟再頓：用 iPhone Safari Web Inspector 嘅 Timeline（Layers／Paint）睇擰碟時邊啲層重畫（碟疊白紗 `stack-veil`、壓碟、字母盤字、`DialRing` 漸變）；白紗可以考慮併入碟面圖或者用一層共用漸變 | 再頓先做 |
 | B-109 | Review T-128／T-129（S-322） | `Turntable` 傳 `onSnap={hubLayer.onSnap}` 冇整合測試（mutant L6 走甩）：`useHubLayer`、`DiscStack` 各自有測，但冇測試鎖住兩邊接埋 | 有空先做 |
 | B-110 | Review T-124／T-127（S-320、S-321） | ① S-320：`machineSwap.css` 直接寫 `.stack-disc`／`.stack-veil` 嘅 transition（coupling）：改由 DiscStack 出一個屬性（例如 `data-snap`）或者 CSS 變數。② S-321：去細唱片機嘅替身係成部唱片機做 transform 動畫；iPhone 上去細唱片機嗰下頓就試替身用縮圖 | ① 有空先做；② 真機頓先做 |
-| B-111 | Review T-133（S-334） | 開／收歌書嗰約 0.3 秒（`booklet-line-fan`／`fold`、純文字淡入淡出、曲詞編監嘅外層 `opacity` 動畫），WebKit 仍然可能剪淡色行嘅中文字頂。可行做法：用 `@property --line-fade`（`<number>`，Safari 16.4+）喺 keyframes 動變數，再由 `fill-opacity` 讀；要真機睇值唔值得 | 用戶真機見到先做 |
-| B-112 | Review T-133（S-335） | 冇測試鎖住「`.lyric-text` 唔可以有自己嘅 `fill-opacity`」（mutant Y4 走甩；有嘅話行嘅透明度冇晒效果）：`bookletCss.node.test.ts` 加一條 | 有空先做 |
+| B-111 | Review T-133（S-334） | 開／收歌書嗰約 0.3 秒（`booklet-line-fan`／`fold`、純文字淡入淡出、曲詞編監嘅外層 `opacity` 動畫），WebKit 仍然可能剪淡色行嘅中文字頂。可行做法：用 `@property --line-fade`（`<number>`，Safari 16.4+）喺 keyframes 動變數，再由 `fill-opacity` 讀；要真機睇值唔值得 | 用戶真機見到先做。⚠️ CR-016：T-135 改寫有時間標記歌詞嘅畫法時可以順手睇 |
+| B-112 | Review T-133（S-335） | 冇測試鎖住「`.lyric-text` 唔可以有自己嘅 `fill-opacity`」（mutant Y4 走甩；有嘅話行嘅透明度冇晒效果）：`bookletCss.node.test.ts` 加一條 | 有空先做。⚠️ CR-016：T-135 嘅 A7 可以一齊加 |
+
+## CR-016（2026-12-03；下次整理可以刪走呢段）
+
+CR-016（Functional Spec v1.19、Technical Spec v1.19、Implementation Plan v1.18）：有時間標記嘅歌詞連續捲動 → T-135。冇新 backlog 項目；B-111（開收歌書時嘅短暫剪字頂）同 B-112（`.lyric-text` 冇自己嘅 `fill-opacity` 測試）同 T-135 有關，可以順手做。
 
 ## CR-015 同 T-132–T-134（2026-12-03；下次整理可以刪走呢段）
 
