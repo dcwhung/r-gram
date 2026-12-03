@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
@@ -40,15 +41,31 @@ export const BookletVeil = ({
  * 白色框線（設計稿 focusFrame()）：右端接住唱片夾，左邊圓頭喺弧線左邊 frame.gap 之外；線粗唔跟縮放。
  * 以唱片夾嗰邊做原點：過場時由唱片夾向左伸出、收返時縮返入去（booklet.css）
  */
-export const BookletFrame = ({ layout, height }: { layout: StageLayout; height: number }) => {
+/** 框線（以唱片夾嗰邊做原點）：高 height；歌詞連續捲動時每格由外面改（T-135） */
+export const framePath = (layout: StageLayout, height: number): string => {
     const { right, left } = frameEnds(layout);
-    const { gap, stroke } = layout.booklet.frame;
     const half = px(height / 2);
-    const d = `M0 ${-half}H${px(left - gap - right)}a${half} ${half} 0 0 0 0 ${px(height)}H0`;
+    return `M0 ${-half}H${px(left - layout.booklet.frame.gap - right)}a${half} ${half} 0 0 0 0 ${px(height)}H0`;
+};
+
+export const BookletFrame = ({
+    layout,
+    height,
+    pathRef,
+}: {
+    layout: StageLayout;
+    height: number;
+    /** 歌詞連續捲動（T-135）：框高每格變，直接改 path（唔經 render） */
+    pathRef?: Ref<SVGPathElement>;
+}) => {
+    const { right } = frameEnds(layout);
+    const { stroke } = layout.booklet.frame;
+    const d = framePath(layout, height);
     return (
         <g transform={`translate(${px(right)} ${layout.disc.y})`} aria-hidden="true">
             <g className="booklet-frame-motion">
                 <path
+                    ref={pathRef}
                     data-part="booklet-frame"
                     className="booklet-frame"
                     d={d}

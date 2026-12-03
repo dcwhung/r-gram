@@ -178,6 +178,18 @@ const BOOKLET_LYRICS = {
         fade: { near: 0.74, step: 0.22, min: 0.18 },
     },
     plain: { x: 230, top: 690, bottom: 1650, size: 30, pitch: 1.45, indentEm: 1, fade: 110 },
+    /*
+     * 連續捲動（T-135；設計稿第 23 版補一 ROLL）：行距同第 22 版逐句一樣（arc.r、arc.stepDeg、frame.height、字 44 / 32）；
+     * 多列句只喺近框時推開隔籬句（open），幾列 ↔ 一列交替（crossfade）
+     */
+    roll: {
+        maxTravelS: 6,
+        open: { from: 0.6, to: 1 },
+        crossfade: { from: 0.5, to: 0.7 },
+        fadeBand: 40,
+        bandHalf: 120,
+        visibleSteps: 6,
+    },
 } as const;
 
 const BOOKLET = {

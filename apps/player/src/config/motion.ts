@@ -94,6 +94,8 @@ export const MOTION = {
         bookletPlainInDelayMs: 80,
         bookletPlainOutMs: 200,
         lyricAdvanceMs: 300,
+        /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs）：跳位時快速滑去新位置 */
+        lyricSeekGlideMs: 300,
         /*
          * MV 電視（設計稿「MV 電視」嘅 CSS：tvRise、antennaOut／In、crtOn、crt-white、crtOff、tvDrop、tv-veil；T-060）。
          * 開：升起 800（回彈）；天線 500 之後彈出 350；螢幕 700 開始由一條白線打開 220，白光 720 之後淡走 200；

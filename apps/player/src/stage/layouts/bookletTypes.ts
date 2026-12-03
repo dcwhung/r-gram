@@ -79,6 +79,28 @@ export interface PlainLyricsLayout {
     fade: number;
 }
 
+/** 一個由 1 漸變到 0 嘅距離範圍（幾多句）：`from` 或以內 = 1，`to` 或以外 = 0 */
+export interface FadeRange {
+    from: number;
+    to: number;
+}
+
+/**
+ * 有時間標記嘅歌詞連續捲動（T-135；CR-016；設計稿第 23 版補一 ROLL）：每句沿弧線（arc.r）相隔 arc.stepDeg，
+ * 同第 22 版逐句排法一樣；兩句之間最多行 `maxTravelS` 秒（間奏長過呢個就先停）。多列句令框變高，隔籬句各推開
+ * 框多咗嘅高度一半（換算做弧度角），離框 `open` 之間打開；幾列 ↔ 一列喺 `crossfade` 之間交替。
+ * 右邊淡出：唱片壓碟高度（碟心 ± `bandHalf`）入面喺壓碟前面收（`fadeBand`），其他位置用 `cutFade` 去到畫面右邊留
+ * `edgeGap`；離框超過 `visibleSteps` 格唔畫。斷行用 `long`（size、pitch、pad），一列框高用 `frame.height`
+ */
+export interface RollLyricsLayout {
+    maxTravelS: number;
+    open: FadeRange;
+    crossfade: FadeRange;
+    fadeBand: number;
+    bandHalf: number;
+    visibleSteps: number;
+}
+
 /**
  * 歌書歌詞（T-082）。右邊界：同唱片夾同一個高度（離碟心高度少過唱片夾窿半徑 + `hubGap`）嘅行同純文字欄
  * 去到唱片夾窿左邊 `hubGap`；其餘行去到畫面右邊 `edgeGap`。其他行放唔落嘅部分喺右邊淡出（闊 `cutFade`）。
@@ -93,6 +115,7 @@ export interface BookletLyricsLayout {
     arc: ArcLyricsLayout;
     long: LongLyricsLayout;
     plain: PlainLyricsLayout;
+    roll: RollLyricsLayout;
 }
 
 export interface BookletLayout {

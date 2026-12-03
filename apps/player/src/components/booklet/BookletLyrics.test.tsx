@@ -80,7 +80,9 @@ const reduceMotion = () =>
 
 /* T-082：設計稿第 17、18 版歌書歌詞；Functional Spec D22、D32、D38 */
 describe('BookletLyrics', () => {
-    it('should follow the song on the arc for timed lyrics', async () => {
+    // 逐句（減少動態效果）：暫停時唔會自己換；連續捲動暫停時跟時鐘（拖進度會滑過去），見 RollingLyrics.test
+    it('should follow the song on the arc for timed lyrics line by line', async () => {
+        reduceMotion();
         serve(TIMED);
         let now = 4.5;
         renderLyrics(booklet(nextUrl()), () => now);

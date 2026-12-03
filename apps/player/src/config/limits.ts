@@ -69,3 +69,15 @@ export const PREVIOUS_RESTART_S = 3;
  * 換歌、暫停、停低即刻寫。Spec 冇定數值：重開 app 最多差幾秒，聽唔出；寫 localStorage 次數少
  */
 export const RESUME_SAVE_INTERVAL_S = 5;
+
+/**
+ * 歌詞連續捲動（T-135）：一格之內播放位置同預計差超過幾多秒就當係跳位（拖進度、鎖屏跳），用 lyricSeekGlideMs 滑過去。
+ * Spec 冇定數值：正常一格差幾十毫秒，卡住只會慢唔會跳；1 秒分得開
+ */
+export const SEEK_JUMP_S = 1;
+
+/**
+ * 歌詞連續捲動（CR-016 R-039）：播放位置未更新時最多按真時間推前幾多秒（卡住時唔會越行越遠）。
+ * Spec 冇定數值：位置每秒更新約 4 次，0.5 秒夠蓋過兩次更新
+ */
+export const CLOCK_EXTRAPOLATE_MAX_S = 0.5;
