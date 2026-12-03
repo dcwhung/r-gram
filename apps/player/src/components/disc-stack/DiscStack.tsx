@@ -1,12 +1,13 @@
 import { Fragment, type ReactNode, type TransitionEvent } from 'react';
 import type { DialEntry } from '../../app/dialView';
-import { orbitPose } from '../../stage/geometry';
+import { orbitPose, orbitTransform } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { Disc, discHole } from '../disc/Disc';
 import { ringPath } from '../disc/ringPath';
-import { px, ratio } from '../svgNumber';
 import './discStack.css';
+import { type LiveTurn, useLiveTurn } from './liveTurn';
 import { stackSlots } from './stackOrder';
+import { useSnapNotice } from './useSnapNotice';
 import { useFadingOut } from './useFadingOut';
 
 interface DiscStackProps {
@@ -21,6 +22,10 @@ interface DiscStackProps {
     children?: ReactNode;
     /** 揀中嗰隻碟嘅位置過場完咗（停定喺轉盤；T-119、S-299） */
     onLanded?: () => void;
+    /** 擰緊旋鈕時碟疊嘅小數位置（第 22 版補三：連續跟手指）；冇 = 跟揀中嗰隻 */
+    liveTurn?: LiveTurn;
+    /** 擰緊之後鬆手、碟疊開始沿弧線吸附（W-081；壓碟層等停定） */
+    onSnap?: () => void;
 }
 
 /**
@@ -28,13 +33,17 @@ interface DiscStackProps {
  * 而唔係搬碟。固定 key 嘅話，向後轉時 React 會將啱啱離開轉盤嗰隻碟喺 DOM 拎走再插返，佢嘅 CSS 過場就冇咗（跳位）
  */
 const SLOT_KEY = '#slot';
-
 const TRANSFORM = 'transform';
 
 interface StackDiscProps {
     layout: StageLayout;
     entry: DialEntry;
+    /** 離碟疊位置幾遠（擰緊時係小數） */
     offset: number;
+    /** 揀中嗰隻（指針最近嗰隻） */
+    current: boolean;
+    /** 擰緊：直接跟手指，冇過場（W-081） */
+    live: boolean;
     open: boolean;
     spinning: boolean;
     onLanded?: () => void;
@@ -48,16 +57,16 @@ const landedHandler = (onLanded: (() => void) | undefined) =>
     });
 
 /**
- * 一隻碟：位置同大細寫喺 inline transform（CSS 過場）；其他碟蓋一層白紗、用縮圖、唔接受 pointer。
- * 收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
+ * 一隻碟：位置寫喺 inline transform（沿弧線，orbitTransform；CSS 過場中間每格都喺弧上）；其他碟蓋一層白紗、用縮圖、
+ * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
  */
-const StackDisc = ({ layout, entry, offset, open, spinning, onLanded }: StackDiscProps) => {
+const StackDisc = (props: StackDiscProps) => {
+    const { layout, entry, offset, current, live, open, spinning, onLanded } = props;
     const { disc } = layout;
     const pose = orbitPose(layout, offset, open);
-    const current = offset === 0;
     const absent = entry.absent ?? false;
     const style = {
-        transform: `translate(${px(pose.x)}px, ${px(pose.y)}px) scale(${ratio(pose.r / disc.r)})`,
+        transform: orbitTransform(layout, pose.angle, pose.scale),
         opacity: absent ? 0 : pose.opacity,
     };
     const reachable = current && !absent;
@@ -67,6 +76,7 @@ const StackDisc = ({ layout, entry, offset, open, spinning, onLanded }: StackDis
             data-album={entry.albumId}
             data-current={current}
             data-absent={absent}
+            data-live={live}
             className="stack-disc"
             style={style}
             pointerEvents={reachable ? undefined : 'none'}
@@ -108,10 +118,15 @@ export const DiscStack = ({
     spinning,
     children,
     onLanded,
+    liveTurn,
+    onSnap,
 }: DiscStackProps) => {
     const fading = useFadingOut(entries);
+    const live = useLiveTurn(liveTurn);
+    useSnapNotice(live, onSnap);
+    const position = live ?? current;
     // 一列有 key 嘅兄弟：換碟時碟唔會重新 mount、唔會搬；slot（唱片夾）跟住而家隻碟重新 mount，佢喺轉盤中心，睇唔到
-    return stackSlots(entries.length, current, layout.orbit.shown).flatMap(({ index, offset }) => {
+    return stackSlots(entries.length, position, layout.orbit).flatMap(({ index, offset }) => {
         const entry = entries[index];
         // 收埋咗嘅碟（W-078）只喺淡出期間畫
         if (!entry || (entry.absent && !fading.has(entry.albumId))) return [];
@@ -121,12 +136,14 @@ export const DiscStack = ({
                 layout={layout}
                 entry={entry}
                 offset={offset}
+                current={index === current}
+                live={live !== null}
                 open={open}
                 spinning={spinning}
                 onLanded={onLanded}
             />
         );
-        return offset === 0
+        return index === current
             ? [disc, <Fragment key={`${SLOT_KEY}-${entry.albumId}`}>{children}</Fragment>]
             : [disc];
     });

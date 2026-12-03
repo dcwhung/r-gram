@@ -1,6 +1,6 @@
 import { act, fireEvent } from '@testing-library/react';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
-import { at, dialHoldMs, RADIUS_PX, renderKnob, STEP_DEG, tap } from './knobTesting';
+import { angleOf, at, dialHoldMs, RADIUS_PX, renderKnob, STEP_DEG, tap } from './knobTesting';
 
 /** 字母盤圈上面一點（同 KnobRing.test） */
 const RING_PX = (RADIUS_PX * (LAYOUT.dial.inner + LAYOUT.dial.outer)) / 2 / LAYOUT.knob.r;
@@ -68,5 +68,33 @@ describe('Knob grab', () => {
         expect(spies.onTurn.mock.calls).toEqual([[20]]);
         fireEvent.pointerUp(knob, at(-STEP_DEG * 0.9));
         expect(spies.onGrab).toHaveBeenLastCalledWith(false);
+    });
+});
+
+/* 第 22 版補三（T-129）：擰緊時旋鈕話畀外面知指針角度（碟疊連續跟手指）；放手、取消 = null（碟疊吸附） */
+describe('Knob live turn', () => {
+    it('should report the pointer angle while turning and nothing before the threshold', () => {
+        const { knob, spies } = renderKnob({ open: true });
+        fireEvent.pointerDown(knob, at(0));
+        expect(spies.onLiveTurn).not.toHaveBeenCalled();
+        fireEvent.pointerMove(knob, at(STEP_DEG * 0.4));
+        expect(spies.onLiveTurn).toHaveBeenLastCalledWith(expect.closeTo(angleOf(10.4), 1));
+    });
+
+    it.each([
+        ['let go', (knob: Element) => fireEvent.pointerUp(knob, at(STEP_DEG))],
+        ['dropped with Escape', () => fireEvent.keyDown(document.body, { key: 'Escape' })],
+    ])('should stop reporting when %s', (_, end) => {
+        const { knob, spies } = renderKnob({ open: true });
+        fireEvent.pointerDown(knob, at(0));
+        fireEvent.pointerMove(knob, at(STEP_DEG));
+        end(knob);
+        expect(spies.onLiveTurn).toHaveBeenLastCalledWith(null);
+    });
+
+    it('should report nothing for the keyboard', () => {
+        const { knob, spies } = renderKnob({ open: true });
+        fireEvent.keyDown(knob, { key: 'ArrowRight' });
+        expect(spies.onLiveTurn).not.toHaveBeenCalled();
     });
 });

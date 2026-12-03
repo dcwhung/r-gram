@@ -1,9 +1,11 @@
 import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
 import { MOTION } from '../../config/motion';
+import { orbitTransform } from '../../stage/geometry';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
 import { DISC_STYLE } from '../disc/discStyle';
 import { DiscStack } from './DiscStack';
+import { createLiveTurn } from './liveTurn';
 
 const entry = (albumId: string): DialEntry => ({
     albumId,
@@ -182,6 +184,130 @@ describe('DiscStack', () => {
             .filter((disc) => disc.style.opacity === '1')
             .map((disc) => disc.getAttribute('data-album'));
         expect(shown).toEqual(['e', 'f', 'g', 'h']);
+    });
+
+    /*
+     * 第 22 版補二、補三（T-129）：每隻碟同而家隻碟一樣大，位置寫做圍住弧心轉（orbitTransform），
+     * 過場中間每格都喺弧線上（唔會「縮埋一齊」）
+     */
+    describe('on the orbit', () => {
+        const { orbit } = LAYOUT;
+        const transformOf = (container: HTMLElement, albumId: string) =>
+            container.querySelector<SVGElement>(`[data-album="${albumId}"]`)?.style.transform;
+
+        it('should put the current disc on the platter and the others along the arc at full size', () => {
+            const container = renderStack();
+            expect(transformOf(container, 'f')).toBe(orbitTransform(LAYOUT, orbit.startDeg, 1));
+            expect(transformOf(container, 'g')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg + orbit.stepDeg, 1),
+            );
+            expect(transformOf(container, 'e')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg - orbit.stepDeg, 1),
+            );
+        });
+
+        // 擰緊旋鈕：碟疊連續跟手指（小數位置）；放手（null）就吸附返而家隻碟
+        it('should follow a live stack position while the knob turns, then snap back', () => {
+            const live = createLiveTurn();
+            const view = render(
+                <svg>
+                    <DiscStack
+                        layout={LAYOUT}
+                        entries={ENTRIES}
+                        current={5}
+                        open
+                        spinning={false}
+                        liveTurn={live}
+                    />
+                </svg>,
+            );
+            act(() => live.write(5.5));
+            expect(transformOf(view.container, 'f')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg - orbit.stepDeg / 2, 1),
+            );
+            expect(view.container.querySelector('[data-album="f"]')).toHaveAttribute(
+                'data-current',
+                'true',
+            );
+            act(() => live.write(null));
+            expect(transformOf(view.container, 'f')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg, 1),
+            );
+        });
+
+        it('should fade the far ends of the stack by their fractional distance', () => {
+            const live = createLiveTurn();
+            const view = render(
+                <svg>
+                    <DiscStack
+                        layout={LAYOUT}
+                        entries={ENTRIES}
+                        current={5}
+                        open
+                        spinning={false}
+                        liveTurn={live}
+                    />
+                </svg>,
+            );
+            act(() => live.write(5.5));
+            const opacity = (albumId: string) =>
+                view.container.querySelector<SVGElement>(`[data-album="${albumId}"]`)?.style
+                    .opacity;
+            expect(opacity('e')).toBe('0.5');
+            expect(opacity('h')).toBe('1');
+            expect(opacity('i')).toBe('0.5');
+        });
+
+        /*
+         * W-081（設計稿 template.html:161）：擰緊時碟疊直接跟手指（data-live → CSS 冇過場）；
+         * 鬆手先用過場沿弧線吸附，同時話畀壓碟層知碟再滑緊（onSnap，T-119 等停定）
+         */
+        describe('while the knob turns', () => {
+            const renderLive = () => {
+                const live = createLiveTurn();
+                const onSnap = vi.fn();
+                const view = render(
+                    <svg>
+                        <DiscStack
+                            layout={LAYOUT}
+                            entries={ENTRIES}
+                            current={5}
+                            open
+                            spinning={false}
+                            liveTurn={live}
+                            onSnap={onSnap}
+                        />
+                    </svg>,
+                );
+                const flags = () =>
+                    [...view.container.querySelectorAll('[data-part="stack-disc"]')].map((disc) =>
+                        disc.getAttribute('data-live'),
+                    );
+                return { live, onSnap, flags };
+            };
+
+            it('should follow the finger directly, with no transition', () => {
+                const { live, flags } = renderLive();
+                expect(new Set(flags())).toEqual(new Set(['false']));
+                act(() => live.write(5.3));
+                expect(new Set(flags())).toEqual(new Set(['true']));
+            });
+
+            it('should snap with the transition once let go, and say so once', () => {
+                const { live, onSnap, flags } = renderLive();
+                act(() => live.write(5.3));
+                act(() => live.write(5.6));
+                expect(onSnap).not.toHaveBeenCalled();
+                act(() => live.write(null));
+                expect(new Set(flags())).toEqual(new Set(['false']));
+                expect(onSnap).toHaveBeenCalledTimes(1);
+            });
+
+            it('should not snap when it was never turned', () => {
+                const { onSnap } = renderLive();
+                expect(onSnap).not.toHaveBeenCalled();
+            });
+        });
     });
 
     it('should keep the other discs out of reach of the pointer and screen readers', () => {

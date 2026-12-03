@@ -1,5 +1,6 @@
-import type { RefObject } from 'react';
+import { type RefObject, useState } from 'react';
 import { DiscStack } from '../components/disc-stack/DiscStack';
+import { createLiveTurn } from '../components/disc-stack/liveTurn';
 import { type HubLayer, useHubLayer } from '../components/disc-stack/useHubLayer';
 import { HeldScrim } from '../components/held-tracks/HeldScrim';
 import { Screws } from '../components/metal/Screws';
@@ -91,11 +92,11 @@ type HubProps = TurntableProps & { hubLayer: HubLayer };
  * 主頁碟面（T-037）喺唱片夾後面：㩒碟面開弧線歌單；歌單本身（暗層、框、歌名）喺貼頂組（TopGroup）。
  */
 export const Turntable = (props: TurntableProps) => {
-    const { layout, view, handlers, collapsing = false } = props;
-    const { swap = NO_SWAP } = props;
+    const { layout, view, handlers, collapsing = false, swap = NO_SWAP } = props;
     const instant = useSwapInstant(view.album?.id ?? null) || view.armHidden;
     const leadIn = useArmLeadIn(view.armPose, instant);
     const hubLayer = useHubLayer(view.dial.current, view.dial.open);
+    const [liveTurn] = useState(createLiveTurn);
     const shrinking = swap.phase === SWAP_PHASE.SHRINKING;
     const lowerScrews = layout.screws.points.filter(isLowerHalf);
     return (
@@ -116,12 +117,13 @@ export const Turntable = (props: TurntableProps) => {
                 )}
                 {/* 碟等唱針放低之後先轉（leadIn） */}
                 <DiscStack
-                    layout={layout}
+                    {...{ layout, liveTurn }}
                     entries={view.dial.entries}
                     current={view.dial.current}
                     open={view.dial.open}
                     spinning={view.spinning && leadIn === null}
                     onLanded={hubLayer.onLanded}
+                    onSnap={hubLayer.onSnap}
                 >
                     <Hub {...props} hubLayer={hubLayer} />
                 </DiscStack>
@@ -135,7 +137,7 @@ export const Turntable = (props: TurntableProps) => {
                 screws={lowerScrews}
             />
             <MachineChrome layout={layout} view={view} leadIn={leadIn} instant={instant} />
-            <DialControls layout={layout} view={view} handlers={handlers} />
+            <DialControls {...{ layout, view, handlers, liveTurn }} />
         </>
     );
 };

@@ -15,6 +15,20 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
+    // 第 22 版補二、補三：ORBIT = { r: 1000, a0: -48, step: 56, scale: 1, veil: 0.42, spread: 0.9, showBefore: 1, showAfter: 2 }
+    it('should carry the disc orbit of mockup version 22 addenda 2 and 3', () => {
+        expect(PHONE_LAYOUT.orbit).toEqual({
+            r: 1000,
+            startDeg: -48,
+            stepDeg: 56,
+            scale: 1,
+            veil: 0.42,
+            spread: 0.9,
+            showBefore: 1,
+            showAfter: 2,
+        });
+    });
+
     // CR-003 決定 2：設計稿 SCALE = { from: 185, to: 376.25, … }；弧固定，唔再有每格固定角度
     it('should carry the fixed scale arc of the mockup', () => {
         expect(PHONE_LAYOUT.scale).toEqual({

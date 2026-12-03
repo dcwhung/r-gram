@@ -121,4 +121,34 @@ describe('useHubLayer', () => {
         rerender({ at: 4, isOpen: false });
         expect(result.current).toMatchObject({ faded: false, under: false, sliding: false });
     });
+
+    /*
+     * W-081：擰緊時碟疊冇過場（跟手指）；鬆手先沿弧線吸附（一次過場）。鬆手 = 碟再滑緊：
+     * 等嗰次過場停定（transitionend），聽唔到（例如鬆手啱啱喺格上面，冇過場）就由後備計時收尾
+     */
+    describe('after a live turn snaps', () => {
+        it('should slide again until the snapped disc lands', () => {
+            const { result } = renderLayer(3, false);
+            act(() => result.current.onSnap());
+            expect(result.current.sliding).toBe(true);
+            act(() => result.current.onLanded());
+            expect(result.current.sliding).toBe(false);
+        });
+
+        it('should still land through the fallback when the snap makes no transition', () => {
+            const { result } = renderLayer(3, false);
+            act(() => result.current.onSnap());
+            act(() => vi.advanceTimersByTime(SLIDE_MS + discLandSlackMs - 1));
+            expect(result.current.sliding).toBe(true);
+            act(() => vi.advanceTimersByTime(1));
+            expect(result.current.sliding).toBe(false);
+        });
+
+        it('should not slide on a snap when motion is reduced', () => {
+            mockReducedMotion(true);
+            const { result } = renderLayer(3, false);
+            act(() => result.current.onSnap());
+            expect(result.current.sliding).toBe(false);
+        });
+    });
 });

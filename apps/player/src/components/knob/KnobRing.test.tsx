@@ -1,6 +1,5 @@
 import { act, fireEvent } from '@testing-library/react';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
-import { ringPath } from '../disc/ringPath';
 import {
     angleOf,
     at,
@@ -23,7 +22,7 @@ const present = (ring: Element | null): Element => {
     return ring as Element;
 };
 
-/* CR-013 D140（設計稿第 22 版 dialHit）：字母盤開住時成個字母盤圈都擰得；輕㩒冇反應 */
+/* CR-013 D140（設計稿第 22 版 dialHit；補二：成個圓）：字母盤開住時成個圓都擰得；旋鈕以外輕㩒冇反應 */
 describe('Knob with the letter-dial ring', () => {
     beforeEach(() => {
         vi.useFakeTimers();
@@ -36,11 +35,47 @@ describe('Knob with the letter-dial ring', () => {
         expect(renderKnob({ open: false }).ring()).toBeNull();
     });
 
-    it('should cover the letter dial between its inner and outer radius while open', () => {
-        const ring = renderKnob({ open: true }).ring();
-        expect(ring).toHaveAttribute('d', ringPath(LAYOUT.dial.outer, LAYOUT.dial.inner));
-        expect(ring).toHaveAttribute('fill-rule', 'evenodd');
-        expect(ring).toHaveAttribute('transform', `translate(${LAYOUT.knob.x} ${LAYOUT.knob.y})`);
+    // 第 22 版補二（T-128）：成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈）都係擰碟範圍，去到 DIAL.outer
+    it('should cover the whole dial circle round the knob centre while open', () => {
+        const circle = renderKnob({ open: true }).ring();
+        expect(circle?.tagName).toBe('circle');
+        expect(circle).toHaveAttribute('cx', String(LAYOUT.knob.x));
+        expect(circle).toHaveAttribute('cy', String(LAYOUT.knob.y));
+        expect(circle).toHaveAttribute('r', String(LAYOUT.dial.outer));
+    });
+
+    // 旋鈕本身喺圓上面（輕㩒照開收）；刻度線同光圈唔接 pointer
+    it('should lie under the knob body and leave the ticks and the glow out of reach', () => {
+        const { container, ring } = renderKnob({ open: true });
+        const hit = container.querySelector('[data-part="knob-hit"]') as Element;
+        const circle = present(ring());
+        expect(circle.compareDocumentPosition(hit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(container.querySelector('[data-part="knob-scale"]')).toHaveAttribute(
+            'pointer-events',
+            'none',
+        );
+        expect(container.querySelector('[data-part="knob-glow"]')).toHaveAttribute(
+            'pointer-events',
+            'none',
+        );
+    });
+
+    it('should turn the discs when dragged in the band between the knob and the letters', () => {
+        const { ring, spies } = renderKnob({ open: true });
+        const target = present(ring());
+        const band = (deg: number) => at(deg, (RADIUS_PX * LAYOUT.scale.long) / LAYOUT.knob.r);
+        fireEvent.pointerDown(target, band(0));
+        fireEvent.pointerMove(target, band(STEP_DEG * 1.2));
+        expect(spies.onTurn).toHaveBeenLastCalledWith(11);
+    });
+
+    it('should do nothing on a plain tap in the band', () => {
+        const { ring, spies } = renderKnob({ open: true });
+        const band = at(0, (RADIUS_PX * LAYOUT.scale.long) / LAYOUT.knob.r);
+        tap(present(ring()), band);
+        expect(spies.onEnd).not.toHaveBeenCalled();
+        expect(spies.onStart).not.toHaveBeenCalled();
+        expect(spies.onTurn).not.toHaveBeenCalled();
     });
 
     it('should turn the discs like the knob when dragged round the ring', () => {

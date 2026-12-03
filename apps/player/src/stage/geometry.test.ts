@@ -8,12 +8,16 @@ import {
     miniLabelX,
     miniScale,
     miniTitleMaxWidth,
+    orbitCentre,
     orbitPose,
+    orbitTransform,
     platterLeftAt,
     polar,
     positionsFor,
     scaleAngle,
+    stackPositionAt,
 } from './geometry';
+import { px } from '../components/svgNumber';
 import { PHONE_LAYOUT } from './layouts/phone';
 
 const { knob, scale, dial } = PHONE_LAYOUT;
@@ -104,27 +108,50 @@ describe('scale arc', () => {
     });
 });
 
-/* T-036：轉碟時其他碟沿弧線排（設計稿 discPose()；ORBIT r 1000、由 −48° 起每張隔 30°、0.72 倍、白紗 0.42） */
+/*
+ * 轉碟時其他碟沿弧線排（設計稿 discPose()）。第 22 版補二、補三（T-129）：每隻碟同而家隻碟一樣大（scale 1）、
+ * 每隻隔 56°、前 1 隻後 2 隻；位置寫做圍住弧心轉（orbitTransform），碟疊位置可以係小數（擰緊跟手指）
+ */
 describe('orbitPose', () => {
-    const { disc } = PHONE_LAYOUT;
+    const { disc, orbit } = PHONE_LAYOUT;
 
     it('should keep the selected disc on the platter at full size', () => {
-        expect(orbitPose(PHONE_LAYOUT, 0, true)).toEqual({ ...disc, opacity: 1, veil: 0 });
-        expect(orbitPose(PHONE_LAYOUT, 0, false)).toEqual({ ...disc, opacity: 1, veil: 0 });
+        for (const open of [true, false]) {
+            expect(orbitPose(PHONE_LAYOUT, 0, open)).toEqual({
+                angle: orbit.startDeg,
+                scale: 1,
+                opacity: 1,
+                veil: 0,
+            });
+        }
+        const centre = orbitCentre(PHONE_LAYOUT, orbit.startDeg);
+        expect(centre.x).toBeCloseTo(disc.x, 6);
+        expect(centre.y).toBeCloseTo(disc.y, 6);
     });
 
-    it('should place the next disc on the arc, smaller and veiled, once the dial is open', () => {
-        const pose = orbitPose(PHONE_LAYOUT, 1, true);
-        expect(pose.x).toBeCloseTo(1221.9, 1);
-        expect(pose.y).toBeCloseTo(1630.1, 1);
-        expect(pose.r).toBeCloseTo(504);
-        expect(pose).toMatchObject({ opacity: 1, veil: 0.42 });
+    it('should place the next disc on the arc, full size and veiled, once the dial is open', () => {
+        expect(orbitPose(PHONE_LAYOUT, 1, true)).toEqual({
+            angle: orbit.startDeg + 56,
+            scale: 1,
+            opacity: 1,
+            veil: 0.42,
+        });
+    });
+
+    // 補二：全大嘅鄰碟中心離而家隻碟 2 × 1000 × sin 28° ≈ 939 ≥ 碟半徑 700 + 圓標 233：圓標同壓碟唔會俾遮住
+    it('should keep the neighbours off the label of the selected disc', () => {
+        const label = disc.r * PHONE_LAYOUT.discStyles.vinylLabel.label;
+        for (const offset of [-1, 1]) {
+            const pose = orbitPose(PHONE_LAYOUT, offset, true);
+            const centre = orbitCentre(PHONE_LAYOUT, pose.angle);
+            const gap = Math.hypot(centre.x - disc.x, centre.y - disc.y);
+            expect(gap).toBeGreaterThanOrEqual(disc.r + label);
+        }
     });
 
     it('should spread the discs further out and hide them while the dial is closed', () => {
         const pose = orbitPose(PHONE_LAYOUT, -1, false);
-        // −48 − 30 × 1.9 = −105°
-        expect(pose.x).toBeCloseTo(270.87 + 1000 * Math.cos((-105 * Math.PI) / 180), 1);
+        expect(pose.angle).toBeCloseTo(-48 - 56 * 1.9);
         expect(pose.opacity).toBe(0);
     });
 
@@ -134,6 +161,63 @@ describe('orbitPose', () => {
 
     it.each([-1, 2])('should show the disc %d places away when open', (offset) => {
         expect(orbitPose(PHONE_LAYOUT, offset, true).opacity).toBe(1);
+    });
+
+    // 補三：擰緊時碟疊位置係小數：角度、白紗跟住插值；碟疊兩頭按小數距離淡出
+    it.each([
+        [0.5, -48 + 28, 1, 0.21],
+        [-0.25, -48 - 14, 1, 0.105],
+        [2.5, -48 + 140, 0.5, 0.42],
+        [-1.5, -48 - 84, 0.5, 0.42],
+    ])('should follow a fractional stack position %d', (offset, angle, opacity, veil) => {
+        const pose = orbitPose(PHONE_LAYOUT, offset, true);
+        expect(pose.angle).toBeCloseTo(angle, 6);
+        expect(pose.opacity).toBeCloseTo(opacity, 6);
+        expect(pose.veil).toBeCloseTo(veil, 6);
+        expect(pose.scale).toBe(1);
+    });
+
+    it('should fade a disc partly off the platter while the dial is closed', () => {
+        expect(orbitPose(PHONE_LAYOUT, 0.25, false).opacity).toBeCloseTo(0.75, 6);
+    });
+});
+
+/* 補三：沿弧線行嘅 transform：translate(弧心) rotate(θ) translate(半徑) rotate(−θ) scale，CSS 逐個 function 插值 */
+describe('orbitTransform', () => {
+    const { orbit } = PHONE_LAYOUT;
+
+    it('should turn round the arc centre so that CSS keeps every frame on the arc', () => {
+        const pivotAt = polar(PHONE_LAYOUT.disc, -orbit.r, orbit.startDeg);
+        expect(orbitTransform(PHONE_LAYOUT, 8, 1)).toBe(
+            `translate(${px(pivotAt.x)}px, ${px(pivotAt.y)}px) rotate(8deg) translate(1000px, 0px) rotate(-8deg) scale(1)`,
+        );
+    });
+
+    it('should keep two decimals of the angle', () => {
+        expect(orbitTransform(PHONE_LAYOUT, -62.345, 1)).toContain('rotate(-62.35deg)');
+        expect(orbitTransform(PHONE_LAYOUT, -62.345, 1)).toContain('rotate(62.35deg)');
+    });
+});
+
+/* 補三：指針角度 → 碟疊位置（小數）：喺相鄰兩隻碟嘅刻度角度之間線性插值；去到頭尾就停（設計稿 stackPosAt） */
+describe('stackPositionAt', () => {
+    const positions = 22;
+
+    it.each([
+        [scale.fromDeg, 0],
+        [scale.toDeg, 21],
+        [
+            (scaleAngle(PHONE_LAYOUT, 10, positions) + scaleAngle(PHONE_LAYOUT, 11, positions)) / 2,
+            10.5,
+        ],
+        [scale.fromDeg - 30, 0],
+        [scale.toDeg + 30, 21],
+    ])('should map the pointer at %d° to stack position %d', (deg, position) => {
+        expect(stackPositionAt(PHONE_LAYOUT, deg, positions)).toBeCloseTo(position, 6);
+    });
+
+    it('should stay on the only disc when there is one', () => {
+        expect(stackPositionAt(PHONE_LAYOUT, 250, 1)).toBe(0);
     });
 });
 

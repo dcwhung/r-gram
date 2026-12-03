@@ -68,6 +68,7 @@ const KnobGlow = ({
         data-part="knob-glow"
         data-on={open}
         className="knob-glow"
+        pointerEvents="none"
         cx={knob.x}
         cy={knob.y}
         r={knob.r + glowRing.gap}
@@ -82,7 +83,8 @@ const KnobGlow = ({
  * 大旋鈕（設計稿 knob()）：滾花邊 + 車床面；指針（專輯色）指住而家嗰隻碟；轉碟中外圈著燈。
  * 輕㩒開收字母盤、拖住打圈揀碟（指針連續跟手指，到刻度頭尾就停）、鍵盤揀碟（useKnobTurn；D131、D132）；
  * `role="slider"`（Technical Spec 實現注意事項 14）。屬於字母盤（DIAL_PART：㩒佢唔算㩒外面）。
- * 字母盤開住時字母盤圈（DialHit，D140）都喺呢個 slider 入面：喺圈上拖 = 擰，輕㩒冇反應。
+ * 字母盤開住時成個字母盤圓（DialHit，D140、第 22 版補二）都喺呢個 slider 入面、旋鈕感應圈下面：
+ * 喺圓入面拖 = 擰，旋鈕以外輕㩒冇反應。刻度線同光圈唔接 pointer。
  */
 export const Knob = (props: KnobProps) => {
     const { layout, positions, current, open, accent, glow, valueText, covered = false } = props;
@@ -108,6 +110,7 @@ export const Knob = (props: KnobProps) => {
                 {...DIAL_PART_PROPS}
                 {...handlers}
             >
+                <DialHit layout={layout} open={open} />
                 <circle
                     ref={hitRef}
                     data-part="knob-hit"
@@ -116,7 +119,6 @@ export const Knob = (props: KnobProps) => {
                     r={px(Math.max(knob.r, hitSizeUnits(layout) / 2))}
                     fill="transparent"
                 />
-                <DialHit layout={layout} open={open} />
                 <KnobBody knob={knob} />
                 <KnobPointer
                     knob={knob}

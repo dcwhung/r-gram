@@ -72,28 +72,70 @@ export const heartHitPoint = (layout: StageLayout, open = 0): Point => {
     return polar(knob, lerp(closed, dial.letters, open), scale.toDeg);
 };
 
-/** 一隻碟喺轉碟時嘅位置同樣：圓心、半徑、透明度、白紗透明度 */
-export interface DiscPose extends Point {
-    r: number;
+/** 一隻碟喺轉碟時嘅樣：喺弧上嘅角度（orbitTransform）、大細比例、透明度、白紗透明度 */
+export interface DiscPose {
+    angle: number;
+    scale: number;
     opacity: number;
     veil: number;
 }
 
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+/** orbitTransform 嘅小數位（同 components/svgNumber 嘅 px、ratio 一樣；角度兩位，同設計稿） */
+const PLACES = { length: 10, angle: 100, ratio: 10_000 } as const;
+/** 對稱咁四捨五入（正負一樣）：rotate(θ) 同 rotate(−θ) 永遠剛好相反，碟停定時唔會有偏差 */
+const roundTo = (value: number, scale: number) =>
+    (Math.sign(value) * Math.round(Math.abs(value) * scale)) / scale;
+
+/** 碟疊弧線嘅圓心（設計稿 ORBIT_PIVOT）：轉盤中心喺弧上 startDeg 嗰點 */
+const orbitPivot = ({ disc, orbit }: StageLayout): Point => polar(disc, -orbit.r, orbit.startDeg);
+
+/** 弧上 angle 度嗰點（碟嘅圓心） */
+export const orbitCentre = (layout: StageLayout, angle: number): Point =>
+    polar(orbitPivot(layout), layout.orbit.r, angle);
+
 /**
- * 離揀中嗰隻碟 offset 張嘅碟（設計稿 discPose()）：揀中嗰隻留喺轉盤；其他碟沿弧線排，細啲、蓋白紗。
- * 字母盤閂埋時其他碟散開兼睇唔到，打開時（CSS 過場）沿弧線滑入。只有 `orbit.shown` 範圍入面嘅碟見到。
+ * 碟喺弧上嘅 transform（設計稿第 22 版補三 orbitTransform）：translate(弧心) rotate(θ) translate(半徑) rotate(−θ) scale。
+ * CSS 逐個 function 插值，所以過場中間每一格都喺弧線上（直線插值會切過弧心，碟「縮埋一齊」）
  */
-export const orbitPose = (
-    { disc, orbit }: StageLayout,
-    offset: number,
-    open: boolean,
-): DiscPose => {
-    if (offset === 0) return { x: disc.x, y: disc.y, r: disc.r, opacity: 1, veil: 0 };
-    const pivot = polar(disc, -orbit.r, orbit.startDeg);
+export const orbitTransform = (layout: StageLayout, angle: number, scale: number): string => {
+    const pivot = orbitPivot(layout);
+    const [x, y] = [pivot.x, pivot.y].map((value) => roundTo(value, PLACES.length));
+    const turn = roundTo(angle, PLACES.angle);
+    const back = turn === 0 ? 0 : -turn;
+    return (
+        `translate(${x}px, ${y}px) rotate(${turn}deg) ` +
+        `translate(${layout.orbit.r}px, 0px) rotate(${back}deg) ` +
+        `scale(${roundTo(scale, PLACES.ratio)})`
+    );
+};
+
+/**
+ * 離碟疊位置 offset 張嘅碟（設計稿第 22 版補三 discPose()；offset 可以係小數：擰緊時碟疊連續跟手指）：
+ * 揀中嗰隻喺轉盤（弧上 startDeg）；其他碟沿弧線排，同一樣大（補二）、蓋白紗。字母盤閂埋時其他碟散開兼睇唔到；
+ * 打開時見到前 showBefore、後 showAfter 張，再出按小數距離淡走
+ */
+export const orbitPose = ({ orbit }: StageLayout, offset: number, open: boolean): DiscPose => {
     const spread = open ? 1 : 1 + orbit.spread;
-    const at = polar(pivot, orbit.r, orbit.startDeg + offset * orbit.stepDeg * spread);
-    const shown = open && offset >= orbit.shown.from && offset <= orbit.shown.to;
-    return { ...at, r: disc.r * orbit.scale, opacity: shown ? 1 : 0, veil: orbit.veil };
+    const away = clamp01(Math.abs(offset));
+    const edge = clamp01(Math.min(offset + orbit.showBefore + 1, orbit.showAfter + 1 - offset));
+    return {
+        angle: orbit.startDeg + offset * orbit.stepDeg * spread,
+        scale: lerp(1, orbit.scale, away),
+        opacity: edge * Math.max(1 - away, open ? 1 : 0),
+        veil: orbit.veil * away,
+    };
+};
+
+/**
+ * 指針角度 → 碟疊位置（小數；設計稿第 22 版補三 stackPosAt）：刻度平均分佈，所以喺相鄰兩格之間線性插值；
+ * 去到刻度頭尾就停
+ */
+export const stackPositionAt = (layout: StageLayout, deg: number, positions: number): number => {
+    const { fromDeg, toDeg } = layout.scale;
+    if (positions <= 1) return 0;
+    const position = ((deg - fromDeg) * (positions - 1)) / (toDeg - fromDeg);
+    return Math.min(positions - 1, Math.max(0, position));
 };
 
 /* ---------- 量度（淨空規則） ---------- */

@@ -30,6 +30,7 @@ export const handlers = () => ({
     onEnd: vi.fn(),
     onCancel: vi.fn(),
     onGrab: vi.fn(),
+    onLiveTurn: vi.fn(),
 });
 
 export interface KnobSetUp {

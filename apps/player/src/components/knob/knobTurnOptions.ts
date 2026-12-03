@@ -18,4 +18,6 @@ export interface KnobTurnOptions {
      * 擰緊期間外面唔好改刻度格數（W-079：留住嘅空 ♥ 碟鬆手先收）
      */
     onGrab?: (grabbing: boolean) => void;
+    /** 擰緊時指針嘅角度（碟疊連續跟手指，第 22 版補三）；放手、取消 = null；鍵盤唔報 */
+    onLiveTurn?: (deg: number | null) => void;
 }
