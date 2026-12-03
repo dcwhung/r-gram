@@ -19,9 +19,6 @@ export const arcEnds = (layout: StageLayout) => ({
     left: layout.disc.x - layout.arc.r,
 });
 
-/** 舊名：歌書（player-booklet）仲用緊；佢嗰邊拎走框之後轉用 arcEnds，呢個別名就可以刪 */
-export const frameEnds = arcEnds;
-
 /** 弧線上每行嘅感應範圍右端：去到暗層個窿嘅邊，但唔入唱片壓碟／唱片夾嘅感應範圍（佢嘅感應範圍不變，D124） */
 export const rowHitRight = (layout: StageLayout): number =>
     Math.min(arcEnds(layout).right, layout.disc.x - spindleHitRadius(layout));
