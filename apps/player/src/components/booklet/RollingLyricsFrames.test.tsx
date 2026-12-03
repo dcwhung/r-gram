@@ -22,8 +22,16 @@ interface Props {
     positionSec: number;
 }
 
+/** 同 app 一樣，時鐘函數唔會每次 render 都換（換咗 = 由頭排） */
+const readers = new WeakMap<{ t: number }, () => number>();
+const reader = (clock: { t: number }) => {
+    const read = readers.get(clock) ?? (() => clock.t);
+    readers.set(clock, read);
+    return read;
+};
+
 const roll = (clock: { t: number }, props: Props) => (
-    <PlaybackClock.Provider value={() => clock.t}>
+    <PlaybackClock.Provider value={reader(clock)}>
         <svg>
             <RollingLyrics
                 layout={PHONE_LAYOUT}
@@ -49,15 +57,20 @@ describe('RollingLyrics frames', () => {
         vi.useFakeTimers();
         frames = vi.spyOn(window, 'requestAnimationFrame');
     });
-    afterEach(() => vi.useRealTimers());
+    // 先拆 spy 再還原計時器：唔係下一個測試會包住上一個（已經拆咗嘅）假 rAF
+    afterEach(() => {
+        frames.mockRestore();
+        vi.useRealTimers();
+    });
 
     const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+    const waitFrames = (count: number) => wait(FRAME_MS * count);
 
     it('should not schedule frames while paused', () => {
         const { container } = render(
             roll({ t: 9 }, { playing: false, reduced: false, positionSec: 9 }),
         );
-        wait(FRAME_MS * GLIDE_FRAMES);
+        waitFrames(GLIDE_FRAMES);
         expect(frames).not.toHaveBeenCalled();
         expect(lineTransform(container, 1)).toBe(IN_FRAME);
     });
@@ -66,8 +79,9 @@ describe('RollingLyrics frames', () => {
         const clock = { t: 9 };
         const paused = { playing: false, reduced: false };
         const { container, rerender } = render(roll(clock, { ...paused, positionSec: 9 }));
-        clock.t = 10.5;
-        rerender(roll(clock, { ...paused, positionSec: 10.5 }));
+        // 唔夠 SEEK_JUMP_S：唔係跳位，即刻到
+        clock.t = 9.6;
+        rerender(roll(clock, { ...paused, positionSec: 9.6 }));
         expect(lineTransform(container, 1)).not.toBe(IN_FRAME);
         expect(frames).not.toHaveBeenCalled();
     });
@@ -80,10 +94,10 @@ describe('RollingLyrics frames', () => {
         rerender(roll(clock, { ...paused, positionSec: 18 }));
         expect(frames).toHaveBeenCalled();
         expect(lineTransform(container, 3)).not.toBe(IN_FRAME);
-        wait(FRAME_MS * GLIDE_FRAMES);
+        waitFrames(GLIDE_FRAMES);
         expect(lineTransform(container, 3)).toBe(IN_FRAME);
         const settled = frames.mock.calls.length;
-        wait(FRAME_MS * GLIDE_FRAMES);
+        waitFrames(GLIDE_FRAMES);
         expect(frames.mock.calls.length).toBe(settled);
     });
 
@@ -99,10 +113,10 @@ describe('RollingLyrics frames', () => {
     it('should stop the frames when the booklet closes', () => {
         const clock = { t: 9 };
         const { unmount } = render(roll(clock, { playing: true, reduced: false, positionSec: 9 }));
-        wait(FRAME_MS * 2);
+        waitFrames(2);
         unmount();
         const before = frames.mock.calls.length;
-        wait(FRAME_MS * GLIDE_FRAMES);
+        waitFrames(GLIDE_FRAMES);
         expect(frames.mock.calls.length).toBe(before);
     });
 
