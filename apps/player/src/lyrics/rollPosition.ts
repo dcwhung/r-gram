@@ -128,20 +128,24 @@ export interface SmoothClock {
     raw: number;
     rawAt: number;
     playing: boolean;
+    /** 開始播之後位置郁過未（未郁 = 未出聲，例如唱臂開場：唔推前，CUI-0001） */
+    moved: boolean;
 }
 
 /**
  * 播放位置未變而播緊：由變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S）；暫停 = 唔郁。
- * 位置變咗、暫停緊、啱啱再播（W-086：暫停期間冇讀）= 由呢刻重新計
+ * 暫停緊、啱啱再播（W-086：暫停期間冇讀）= 由呢刻重新計；再播之後位置郁咗先推前（開場未出聲 = 停喺度）
  */
 export const smoothTime = (
     clock: SmoothClock,
     reading: { raw: number; now: number; playing: boolean },
 ): SmoothClock & { t: number } => {
     const { raw, now, playing } = reading;
-    if (raw !== clock.raw || !playing || !clock.playing)
-        return { raw, rawAt: now, playing, t: raw };
-    const ahead = Math.min(CLOCK_EXTRAPOLATE_MAX_S, (now - clock.rawAt) / MS_PER_SECOND);
+    if (!playing || !clock.playing) return { raw, rawAt: now, playing, moved: false, t: raw };
+    if (raw !== clock.raw) return { raw, rawAt: now, playing, moved: true, t: raw };
+    const ahead = clock.moved
+        ? Math.min(CLOCK_EXTRAPOLATE_MAX_S, (now - clock.rawAt) / MS_PER_SECOND)
+        : 0;
     return { ...clock, t: raw + ahead };
 };
 
