@@ -49,12 +49,14 @@ const CutMask = ({ id, line, fade }: { id: string; line: LyricLineModel; fade: n
                 <stop offset={0} stopColor={MASK_SHOW} />
                 <stop offset={1} stopColor={MASK_HIDE} />
             </linearGradient>
+            {/* mask 入面嘅內容會繼承行嘅 fill-opacity（T-133）：寫死 1，淡出唔好做兩次 */}
             <rect
                 x={-line.size}
                 y={px(y)}
                 width={right + line.size}
                 height={line.size * 2}
                 fill={`url(#${id}-g)`}
+                fillOpacity={1}
             />
         </mask>
     );
@@ -62,7 +64,9 @@ const CutMask = ({ id, line, fade }: { id: string; line: LyricLineModel; fade: n
 
 /**
  * 一行（設計稿 booklet() 嘅 book-line）：外層係打開／收返過場（以碟心做原點轉 `--spread`），內層係位置、透明度、
- * 字級，換行時 CSS transition 移過去（成組沿弧線移動；減少動態效果 = 即時）。座標以碟心做 0, 0（`centre`）
+ * 字級，換行時 CSS transition 移過去（成組沿弧線移動；減少動態效果 = 即時）。座標以碟心做 0, 0（`centre`）。
+ * 透明度用 fill-opacity（傳落每列 <text>），唔用 opacity（T-133）：WebKit 畫半透明嘅組會剪到第一個字體
+ *（只有 Latin 字）嘅字框，iPhone 上淡色行嘅中文字頂就冇咗。字只有 fill，睇落一樣
  */
 export const LyricLineView = ({
     line,
@@ -77,7 +81,7 @@ export const LyricLineView = ({
     const last = line.rows.length - 1;
     const place = {
         transform: `translate(${px(line.x - centre.x)}px, ${px(line.y - centre.y)}px)`,
-        opacity: line.opacity,
+        fillOpacity: line.opacity,
     };
     return (
         <g

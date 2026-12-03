@@ -46,6 +46,13 @@ describe('booklet.css', () => {
         rules.forEach((body) => expect(body).not.toMatch(/(^|[\s;])opacity\s*:/));
     });
 
+    // T-133：唱到下一行時淡色嘅過場跟 fill-opacity（行已經唔用 opacity），時長照用 lyric-advance token
+    it('should move the tint of a lyric line with fill-opacity on the lyric-advance token', () => {
+        const rule = /\.lyric-line\s*\{([^}]*)\}/.exec(motionBlock())?.[1] ?? '';
+        expect(rule).toContain('fill-opacity var(--motion-scene-lyric-advance)');
+        expect(rule).not.toMatch(/[\s,]opacity\s+var/);
+    });
+
     // 暗層攞到鍵盤 focus（=「關閉歌書」）：畫虛線（SVG outline 喺 Safari 唔可靠）
     it('should draw a dashed line around the focused veil', () => {
         expect(CSS).toMatch(/\.booklet-veil:focus-visible\s*\{[^}]*stroke-dasharray/);
