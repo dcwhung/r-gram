@@ -1,0 +1,78 @@
+import type { TransitionEvent } from 'react';
+import type { DialEntry } from '../../app/dialView';
+import { orbitPose, orbitTransform } from '../../stage/geometry';
+import type { StageLayout } from '../../stage/layouts';
+import { Disc, discHole } from '../disc/Disc';
+import { ringPath } from '../disc/ringPath';
+
+const TRANSFORM = 'transform';
+
+interface StackDiscProps {
+    layout: StageLayout;
+    entry: DialEntry;
+    /** 離碟疊位置幾遠（擰緊時係小數） */
+    offset: number;
+    /** 揀中嗰隻（指針最近嗰隻） */
+    current: boolean;
+    /** 擰緊：直接跟手指，冇過場（W-081） */
+    live: boolean;
+    open: boolean;
+    spinning: boolean;
+    onLanded?: () => void;
+}
+
+/** 只計呢隻碟自己嘅位置過場（唔計淡入淡出、白紗同入面嘅元素） */
+const landedHandler = (onLanded: (() => void) | undefined) =>
+    onLanded &&
+    ((event: TransitionEvent<SVGGElement>) => {
+        if (event.target === event.currentTarget && event.propertyName === TRANSFORM) onLanded();
+    });
+
+/**
+ * 一隻碟：位置寫喺 inline transform（沿弧線，orbitTransform；CSS 過場中間每格都喺弧上）；其他碟蓋一層白紗、用縮圖、
+ * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
+ */
+export const StackDisc = (props: StackDiscProps) => {
+    const { layout, entry, offset, current, live, open, spinning, onLanded } = props;
+    const { disc } = layout;
+    const pose = orbitPose(layout, offset, open);
+    const absent = entry.absent ?? false;
+    const style = {
+        transform: orbitTransform(layout, pose.angle, pose.scale),
+        opacity: absent ? 0 : pose.opacity,
+    };
+    const reachable = current && !absent;
+    return (
+        <g
+            data-part="stack-disc"
+            data-album={entry.albumId}
+            data-current={current}
+            data-absent={absent}
+            data-live={live}
+            className="stack-disc"
+            style={style}
+            pointerEvents={reachable ? undefined : 'none'}
+            aria-hidden={reachable ? undefined : true}
+            onTransitionEnd={current ? landedHandler(onLanded) : undefined}
+        >
+            <Disc
+                r={disc.r}
+                layout={layout}
+                discStyle={entry.discStyle}
+                coverUrl={current ? entry.coverUrl : null}
+                thumbUrl={entry.thumbUrl}
+                accent={entry.accent}
+                favourites={entry.face === 'favourites'}
+                spinning={current && spinning}
+                stillShadow
+            />
+            <path
+                className="stack-veil"
+                fillRule="evenodd"
+                d={ringPath(disc.r, disc.r * discHole(layout, entry.discStyle))}
+                fill="#fff"
+                style={{ opacity: pose.veil }}
+            />
+        </g>
+    );
+};

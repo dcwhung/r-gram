@@ -6,6 +6,7 @@ import './disc.css';
 import { DISC_ART, DISC_ART_RADIUS as ART } from './discArt';
 import type { DiscArtProps, DiscLayout } from './discArtTypes';
 import type { DiscCoverProps } from './DiscCover';
+import { DiscShadow } from './DiscShadow';
 import { DISC_STYLE, type DiscStyle } from './discStyle';
 import { PictureDiscArt } from './PictureDiscArt';
 import { ringPath } from './ringPath';
@@ -18,6 +19,8 @@ interface DiscProps extends Omit<DiscCoverProps, 'favourites'> {
     discStyle: DiscStyle;
     /** Favourites 碟（♥）：自己嘅碟面，唔用封面 */
     favourites?: boolean;
+    /** 落影用每款共用嘅靜止圖（碟疊入面嘅碟，T-131）：冇模糊濾鏡。CD 開關唔用 */
+    stillShadow?: boolean;
 }
 
 /** 設計稿 DISC_ART：每款碟面 */
@@ -34,24 +37,35 @@ export const discHole = (layout: DiscLayout, style: DiscStyle): number => {
     return layout.hub.clamp;
 };
 
+/** 向量落影：模糊嘅環，向下少少 */
+const VectorShadow = ({ layout, discStyle }: Pick<DiscProps, 'layout' | 'discStyle'>) => (
+    <path
+        data-part="shadow"
+        fillRule="evenodd"
+        d={ringPath(ART, ART * discHole(layout, discStyle))}
+        fill="#000"
+        opacity=".3"
+        filter={ref(DEF.shadowLarge)}
+        transform={`translate(0 ${DISC_ART.shadowDrop})`}
+    />
+);
+
 /**
  * 一隻碟，以原點為中心（位置由外層 transform 決定）：落影 + 該款碟面（設計稿 discArt()）。
  * 碟係穿嘅（碟孔），中軸、唱片壓碟／唱片夾唔屬於隻碟（Functional Spec CR-002、D124）。
  * 同設計稿一樣以半徑 ART 畫，再 scale 去 r：線粗、落影下移同模糊都跟住碟嘅大細縮放。
+ * 碟疊入面嘅碟（`stillShadow`，T-131）：落影係每款共用嘅靜止圖，冇模糊濾鏡（碟郁嗰陣唔使每格重新模糊）
  */
-export const Disc = ({ r, layout, discStyle, favourites = false, ...cover }: DiscProps) => {
+export const Disc = (props: DiscProps) => {
+    const { r, layout, discStyle, favourites = false, stillShadow = false, ...cover } = props;
     const Art = ART_FOR[discStyle];
     return (
         <g data-part="disc-art" data-style={discStyle} transform={`scale(${ratio(r / ART)})`}>
-            <path
-                data-part="shadow"
-                fillRule="evenodd"
-                d={ringPath(ART, ART * discHole(layout, discStyle))}
-                fill="#000"
-                opacity=".3"
-                filter={ref(DEF.shadowLarge)}
-                transform={`translate(0 ${DISC_ART.shadowDrop})`}
-            />
+            {stillShadow && discStyle !== DISC_STYLE.CD ? (
+                <DiscShadow layout={layout} style={discStyle} />
+            ) : (
+                <VectorShadow layout={layout} discStyle={discStyle} />
+            )}
             <Art layout={layout} cover={cover} favourites={favourites} />
         </g>
     );

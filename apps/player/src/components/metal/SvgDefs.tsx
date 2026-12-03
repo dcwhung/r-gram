@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { DEF } from './defIds';
 import { latheWedges } from './lathe';
+import { SHADOW_LARGE_BLUR, SHADOW_LARGE_MARGIN } from './shadowLarge';
 
 /* 漸層：數值同設計稿 template.html <defs> 一樣 */
 const Gradients = () => (
@@ -51,7 +52,7 @@ const LATHE = latheWedges();
 
 const BLUR_FILTERS = [
     { id: DEF.shadow, deviation: 9, margin: 40 },
-    { id: DEF.shadowLarge, deviation: 26, margin: 40 },
+    { id: DEF.shadowLarge, deviation: SHADOW_LARGE_BLUR, margin: SHADOW_LARGE_MARGIN },
     { id: DEF.glow, deviation: 7, margin: 60 },
 ] as const;
 

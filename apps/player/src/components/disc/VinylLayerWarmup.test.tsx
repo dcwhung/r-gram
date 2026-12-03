@@ -3,7 +3,8 @@ import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { StageContext } from '../../stage/StageContext';
 import { DISC_STYLE } from './discStyle';
-import { vinylLayerRequest } from './vinylLayer';
+import { rasterPxFor, vinylLayerRequest } from './vinylLayer';
+import { shadowLayerRequest } from './shadowLayer';
 import type { VinylLayerCache } from './vinylLayerCache';
 import { VinylLayerWarmup } from './VinylLayerWarmup';
 
@@ -51,12 +52,17 @@ describe('VinylLayerWarmup', () => {
         renderWarmup(cache);
         expect(cache.prepare).not.toHaveBeenCalled();
         idle?.();
-        expect(cache.prepare).toHaveBeenCalledTimes(2);
-        [DISC_STYLE.VINYL_LABEL, DISC_STYLE.PICTURE_DISC].forEach((style) =>
+        // T-131：連埋碟疊用嘅兩款落影圖
+        const discPx = rasterPxFor(PHONE_LAYOUT.disc.r * 2, PHONE.unit, 3);
+        expect(cache.prepare).toHaveBeenCalledTimes(4);
+        [DISC_STYLE.VINYL_LABEL, DISC_STYLE.PICTURE_DISC].forEach((style) => {
             expect(cache.prepare).toHaveBeenCalledWith(
                 vinylLayerRequest(PHONE_LAYOUT, style, PHONE.unit, 3),
-            ),
-        );
+            );
+            expect(cache.prepare).toHaveBeenCalledWith(
+                shadowLayerRequest(PHONE_LAYOUT, style, discPx),
+            );
+        });
     });
 
     it('should draw nothing', () => {

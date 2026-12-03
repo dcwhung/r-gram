@@ -74,6 +74,15 @@ const transitionEnd = (target: Element, propertyName: string) => {
 };
 
 describe('DiscStack', () => {
+    // T-131：碟疊入面每隻碟嘅落影都係共用嘅靜止圖（冇模糊濾鏡）
+    it('should draw every stack disc shadow from the shared still image', () => {
+        const shadows = [
+            ...renderStack().querySelectorAll('[data-part="stack-disc"] [data-part="shadow"]'),
+        ];
+        expect(shadows.length).toBeGreaterThan(0);
+        shadows.forEach((shadow) => expect(shadow.tagName.toLowerCase()).toBe('image'));
+    });
+
     // T-119（S-299）：而家隻碟嘅位置過場完咗先算碟停定（唔理其他碟、淡入淡出同入面嘅元素）
     it('should report the landing when the current disc ends its move', () => {
         const onLanded = vi.fn();
