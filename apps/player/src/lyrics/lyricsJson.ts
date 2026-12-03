@@ -1,6 +1,7 @@
 /*
  * 歌詞檔（Technical Spec API-072：`{ synced, lines }`；CR-003 D32）嘅檢查（純函數）。播放端只信形狀啱嘅檔：
- * - synced = true：每行 `{ t: 毫秒（≥ 0 嘅有限數）, text }`；Worker 已經排好序，萬一冇排就喺度排（穩定排序）
+ * - synced = true：每行 `{ t: 毫秒（≥ 0 嘅有限數）, text }`；Worker 已經排好序，萬一冇排就喺度排（穩定排序）。
+ *   空行 spacer（T-136）多一個 `gap: true`（t = 下一行，排喺佢前面）；`gap` 唔係 true 就當冇
  * - synced = false：每行 `{ text }`；空白 = 分段
  * 形狀唔啱 = null（當攞唔到，歌書顯示「未能載入歌詞」）。文字原樣，唔翻譯、唔改。
  */
@@ -12,7 +13,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const timedLine = (value: unknown): LyricLine | null => {
     if (!isRecord(value) || typeof value.text !== 'string') return null;
     const { t } = value;
-    return typeof t === 'number' && Number.isFinite(t) && t >= 0 ? { t, text: value.text } : null;
+    if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) return null;
+    return value.gap === true ? { t, text: value.text, gap: true } : { t, text: value.text };
 };
 
 const plainLine = (value: unknown): PlainLyricLine | null =>

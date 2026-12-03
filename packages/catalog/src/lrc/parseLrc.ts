@@ -2,12 +2,21 @@
  * LRC 歌詞 parser（全 project 只有呢一份）：歌曲文字（`song-text/`）嘅同步歌詞交畀佢；轉歌詞 JSON 都喺度。
  * 時間戳：`[mm:ss]`、`[mm:ss.x]`、`[mm:ss.xx]`、`[mm:ss.xxx]`；一行可以有幾個；`[offset:±毫秒]` 會套用。
  * Metadata（`[ti:…]`、`[ar:…]` 等）要獨立一行先會被忽略；其他以 `[` 開頭而讀唔到時間戳嘅行一律報錯。
+ * 空行（T-136，擁有人決定 2026-12-03；設計稿第 23 版補二 `rollParse`）：連續嘅空行同只有時間嘅行（`[mm:ss.xx]`）
+ * 合併做一行。有只有時間嘅行 = 一行空白時間行，用第一個（嗰行嘅時間）；全部係空行 = 一個 spacer（見 `LyricLine.gap`），
+ * 唔使時間標記；第一句之前、最後一句之後冇時間嘅空行唔要（只有時間嘅行照留）。
  */
 export interface LyricLine {
     /** 毫秒 */
     t: number;
     /** 空白 = 間奏（播放端唔 highlight 任何一行） */
     text: string;
+    /**
+     * T-136：歌詞行之間一段連續空行（喺弧線佔一行）。spacer 嘅 `text` 一定係 ''，`t` = 下一行嘅 t，排喺下一行前面：
+     * 播放端 binary search（最後一行 t ≤ 而家）搵到嘅係下一行，唔會停喺 spacer；冇呢個欄 = 普通一行。
+     * 向後兼容：唔識呢個欄嘅舊播放端當佢係一行空白（間奏），照用
+     */
+    gap?: true;
 }
 
 export type LrcErrorCode = 'EMPTY' | 'NO_TIMESTAMP' | 'INVALID_TIMESTAMP' | 'INVALID_OFFSET';
@@ -30,7 +39,10 @@ export interface PlainLyricLine {
     text: string;
 }
 
-/** 歌詞檔（`/catalog/v1/lyrics/<hash>.json`）內容：`synced` = 有冇時間標記（播放端只喺同步歌詞跟歌行） */
+/**
+ * 歌詞檔（`/catalog/v1/lyrics/<hash>.json`）內容：`synced` = 有冇時間標記（播放端只喺同步歌詞跟歌行）。
+ * 同步歌詞每行 `{ t, text }`，spacer 多一個 `gap: true`（T-136）；純文字每行 `{ text }`，空白 = 分段
+ */
 export type LyricsJson =
     { synced: true; lines: LyricLine[] } | { synced: false; lines: PlainLyricLine[] };
 
@@ -115,6 +127,62 @@ const parseLine = (source: string): ParsedLine => {
     return { kind: 'lyric', times: valid, text: rest.trim() };
 };
 
+/**
+ * 一段「空」嘅行（空行同只有時間嘅行，連續，中間嘅 metadata / offset 唔計）：
+ * none = 唔喺一段入面；untimed = 得空行（未出）；timed = 已經出咗一行只有時間嘅行
+ */
+type EmptyRun = 'none' | 'untimed' | 'timed';
+
+interface Collected {
+    lines: LyricLine[];
+    errors: LrcError[];
+    offsetMs: number;
+    run: EmptyRun;
+    /** 之前有冇有字嘅行（第一行之前嘅空行唔要） */
+    sung: boolean;
+}
+
+/** 空行：開始一段（冇時間，等下一句先決定出唔出） */
+const addBlank = (out: Collected): void => {
+    if (out.run === 'none') out.run = 'untimed';
+};
+
+/** 只有時間嘅行：一段入面只出第一行（連佢嘅每個時間）；之後嘅空行同只有時間嘅行併入佢 */
+const addTimedEmpty = (out: Collected, times: number[]): void => {
+    if (out.run === 'timed') return;
+    out.run = 'timed';
+    times.forEach((t) => out.lines.push({ t, text: '' }));
+};
+
+/** 有字嘅行（每個時間一行）：前面一段得空行（而且唔係開頭）→ 每個時間前面加 spacer */
+const addSung = (out: Collected, times: number[], text: string): void => {
+    const spacer = out.run === 'untimed' && out.sung;
+    out.run = 'none';
+    out.sung = true;
+    times.forEach((t) => {
+        if (spacer) out.lines.push({ t, text: '', gap: true });
+        out.lines.push({ t, text });
+    });
+};
+
+/**
+ * 排好序之後（幾個時間戳嘅行先會亂）：spacer 前面一定要係有字嘅行——排第一或者跟住空白行嘅 spacer 拎走。
+ * 最後一段冇時間嘅空行從來唔會出（之後冇有字嘅行）
+ */
+const dropStraySpacers = (lines: LyricLine[]): LyricLine[] =>
+    lines.filter((line, index) => !line.gap || (lines[index - 1]?.text ?? '') !== '');
+
+const collectLine = (out: Collected, raw: string, index: number): void => {
+    const text = raw.trim();
+    const parsed = parseLine(text);
+    if (parsed.kind === 'blank') addBlank(out);
+    if (parsed.kind === 'offset') out.offsetMs = parsed.ms;
+    if (parsed.kind === 'error') out.errors.push({ line: index + 1, code: parsed.code, text });
+    if (parsed.kind !== 'lyric') return;
+    if (parsed.text === '') addTimedEmpty(out, parsed.times);
+    else addSung(out, parsed.times, parsed.text);
+};
+
 /** LRC 慣例：offset 正數 = 歌詞早啲出。結果唔會細過 0 */
 const applyOffset = (lines: LyricLine[], offsetMs: number): LyricLine[] =>
     lines.map((line) => ({ ...line, t: Math.max(0, line.t - offsetMs) }));
@@ -124,26 +192,28 @@ const applyOffset = (lines: LyricLine[], offsetMs: number): LyricLine[] =>
  * 冇任何歌詞行 → 一個 `EMPTY` 錯誤。輸出按時間排序，同一時間保持原文次序。
  */
 export const parseLrc = (source: string): LrcResult => {
-    const lines: LyricLine[] = [];
-    const errors: LrcError[] = [];
-    let offsetMs = 0;
-    source.split(/\r?\n/).forEach((raw, index) => {
-        const text = raw.trim();
-        const parsed = parseLine(text);
-        if (parsed.kind === 'offset') offsetMs = parsed.ms;
-        if (parsed.kind === 'error') errors.push({ line: index + 1, code: parsed.code, text });
-        if (parsed.kind === 'lyric')
-            parsed.times.forEach((t) => lines.push({ t, text: parsed.text }));
-    });
+    const out: Collected = {
+        lines: [],
+        errors: [],
+        offsetMs: 0,
+        run: 'none',
+        sung: false,
+    };
+    source.split(/\r?\n/).forEach((raw, index) => collectLine(out, raw, index));
+    const { lines, errors } = out;
     if (lines.length === 0 && errors.length === 0)
         errors.push({ line: 0, code: 'EMPTY', text: '' });
-    // 先排序後套 offset：壓到 0 嘅行仍然跟原本時間先後。sort 係 stable：同一時間保持原文次序
+    // 先排序後套 offset：壓到 0 嘅行仍然跟原本時間先後。sort 係 stable：同一時間保持原文次序（spacer 喺佢嗰行前面）
     lines.sort((a, b) => a.t - b.t);
-    return { lines: applyOffset(lines, offsetMs), errors };
+    return { lines: applyOffset(dropStraySpacers(lines), out.offsetMs), errors };
 };
 
-/** 歌詞檔內容：只抄已知欄位（同步：`t`、`text`；純文字：`text`） */
+/** 同步歌詞一行：spacer 先有 `gap` */
+const timedJsonLine = ({ t, text, gap }: LyricLine): LyricLine =>
+    gap === true ? { t, text, gap } : { t, text };
+
+/** 歌詞檔內容：只抄已知欄位（同步：`t`、`text`，spacer 加 `gap`；純文字：`text`） */
 export const toLyricsJson = (lyrics: LyricsJson): LyricsJson =>
     lyrics.synced
-        ? { synced: true, lines: lyrics.lines.map(({ t, text }) => ({ t, text })) }
+        ? { synced: true, lines: lyrics.lines.map(timedJsonLine) }
         : { synced: false, lines: lyrics.lines.map(({ text }) => ({ text })) };
