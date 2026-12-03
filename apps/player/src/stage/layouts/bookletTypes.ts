@@ -21,13 +21,6 @@ export interface BookletCreditsLayout {
     maxRight: number;
 }
 
-/** 白色框線（接住唱片夾）：高、左邊圓頭前面留 `gap`、線粗（CSS px，唔跟縮放） */
-export interface BookletFrameLayout {
-    height: number;
-    gap: number;
-    stroke: number;
-}
-
 /** 離框越遠越淡：離框 1 行係 `near`，之後每行減 `step`，最淡 `min` */
 export interface LyricFade {
     near: number;
@@ -63,7 +56,7 @@ export interface PlainLyricsLayout {
 /**
  * 有時間標記嘅歌詞連續捲動（T-135、T-138；CR-016、CR-017；設計稿第 23 版補三 ROLL）：每句分列（行闊去到唱片壓碟
  * 前面（壓碟 + rim）再留 `hubGap`），每列一格，沿弧線（arc.r）相隔 arc.stepDeg；兩個停站之間最多行 `maxTravelS` 秒
- *（間奏長過呢個就先停）；離框超過 `visibleSteps` 格唔畫。一列框高用 `frame.height`
+ *（間奏長過呢個就先停）；離中心（以前框嘅位置）超過 `visibleSteps` 格唔畫
  */
 export interface RollLyricsLayout {
     maxTravelS: number;
@@ -87,6 +80,5 @@ export interface BookletLayout {
     /** 暗層：成個舞台黑色幾多（中間留唱片夾個窿） */
     veil: number;
     credits: BookletCreditsLayout;
-    frame: BookletFrameLayout;
     lyrics: BookletLyricsLayout;
 }

@@ -6,7 +6,6 @@ import { rollItems } from '../../lyrics/rollLayout';
 import { rollPosition, rollRows } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { BookletFrame } from './BookletParts';
 import { RollLineView } from './RollLineView';
 import { type RollModel, useRoll } from './useRoll';
 
@@ -45,10 +44,11 @@ const useModel = (lines: readonly LyricLine[], layout: StageLayout, measure: Tex
     }, [lines, layout, measure]);
 
 /**
- * 有時間標記嘅歌詞連續捲動（T-135、T-138；CR-016、CR-017；設計稿第 23 版補三「歌詞連續捲動」）：好似片尾字幕咁一路
- * 向上行，每句開始唱嗰刻佢幾列嘅中心到達框正中；入框逐漸變光、變大、變粗。長句按字數分列，每列一格沿弧線
- *（框內框外一樣）；框線高度喺兩項之間連續變。位置同光暗每格由 useRoll 直接改（transform、fill-opacity），唔經 render。
- * 所有列都喺行闊之內（唔使右邊淡出）。打開歌書時框由唱片壓碟伸出、每列由框沿弧線轉出嚟。座標：列以碟心做 0
+ * 有時間標記嘅歌詞連續捲動（T-135、T-138；CR-016、CR-017；設計稿第 23 版補三、補四「歌詞連續捲動」）：好似片尾字幕咁
+ * 一路向上行，每句開始唱嗰刻佢幾列嘅中心到達弧線嘅中心位（碟心正左面；下面講「框」= 呢個位，補四起冇 highlight 框）；
+ * 行近中心逐漸變光、變大、變粗（而家嗰句 44 粗、最光）。長句按字數分列，每列一格沿弧線（中心內外一樣）。
+ * 位置同光暗每格由 useRoll 直接改（transform、fill-opacity），唔經 render。所有列都喺行闊之內（唔使右邊淡出）。
+ * 打開歌書時每列由中心沿弧線轉出嚟。座標：列以碟心做 0
  */
 export const RollingLyrics = (props: RollingLyricsProps) => {
     const { layout, lines, measure } = props;
@@ -58,12 +58,11 @@ export const RollingLyrics = (props: RollingLyricsProps) => {
     const { playing, durationSec, reduced, positionSec } = props;
     useRoll(root, model, layout, clock, { playing, durationSec, reduced, positionSec });
     const { roll } = layout.booklet.lyrics;
-    // 打開嗰刻嘅位置（格）：開場時每列由框沿弧線轉出嚟幾多度
+    // 打開嗰刻嘅位置（格）：開場時每列由中心沿弧線轉出嚟幾多度
     const opening = rollPosition(clock(), model.source, durationSec, roll.maxTravelS, reduced);
     const { disc } = layout;
     return (
         <g ref={root} data-part="lyrics-roll" pointerEvents="none">
-            <BookletFrame layout={layout} height={layout.booklet.frame.height} />
             <g
                 role="group"
                 aria-label={t('booklet.lyrics')}

@@ -140,8 +140,8 @@ const ARC_LIST = {
 } as const;
 
 /*
- * 歌書（T-072）照設計稿第 18 版 CREDITS、ARC.frame、dimLayer()、focusFrame()：曲詞編監 x 74、第一行基線 446、
- * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8；框高 92、圓頭前面 6、線粗 3。
+ * 歌書（T-072）照設計稿第 18 版 CREDITS、dimLayer()：曲詞編監 x 74、第一行基線 446、
+ * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8。第 23 版補四：冇 highlight 框（ARC.frame 拎走）。
  * 名太長設計稿冇畫：縮字最細 20（每次 2），再放唔落先「…」；轉盤上面嘅高度右邊停喺同碟名一樣嘅位
  */
 /*
@@ -183,7 +183,6 @@ const BOOKLET = {
         step: 2,
         maxRight: DESIGN_WIDTH - INFO_X,
     },
-    frame: { height: 92, gap: 6, stroke: 3 },
     lyrics: BOOKLET_LYRICS,
 } as const;
 

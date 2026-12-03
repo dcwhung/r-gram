@@ -41,7 +41,7 @@ interface BookletLayerProps {
 
 /**
  * 唱片機中間嗰層（設計稿第 18 版 scene() 嘅次序）：歌書開住時，暗層下面墊一份黑字左上資訊（白字喺 TopGroup
- * 最頂淡入）→ 歌書（暗層、框線、曲詞編監）→ 三粒細掣（永遠喺歌書上面：i 著燈、㩒返就收起；MV、播放模式照用）。
+ * 最頂淡入）→ 歌書（暗層、曲詞編監、歌詞）→ 三粒細掣（永遠喺歌書上面：i 著燈、㩒返就收起；MV、播放模式照用）。
  * 細掣跟唱片機貼底，所以喺貼頂組入面加返多出嚟嘅高度；弧線歌單（之後）蓋住佢哋（S-074）。
  */
 export const BookletLayer = ({ layout, view, measure, handlers, booklet }: BookletLayerProps) => {

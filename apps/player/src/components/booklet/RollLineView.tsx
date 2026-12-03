@@ -17,7 +17,7 @@ interface RollLineViewProps {
     item: RollItem;
     index: number;
     layout: StageLayout;
-    /** 打開歌書嗰刻嘅捲動位置（格）：開場時每列由框沿弧線轉出嚟 */
+    /** 打開歌書嗰刻嘅捲動位置（格）：開場時每列由中心沿弧線轉出嚟 */
     opening: number;
 }
 

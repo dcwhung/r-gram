@@ -1,13 +1,12 @@
 /*
- * 連續捲動每格寫入畫面（T-135、T-138；設計稿第 23 版補三 rollApply()）：只改每列嘅 transform、visibility、
- * 兩份字嘅 fill-opacity，同框線 path；冇變就唔寫（每格好多列都唔使郁）。唔經 React render。
+ * 連續捲動每格寫入畫面（T-135、T-138；設計稿第 23 版補三、補四 rollApply()）：只改每列嘅 transform、visibility、
+ * 兩份字嘅 fill-opacity；冇變就唔寫（每格好多列都唔使郁）。唔經 React render。冇 highlight 框（補四）。
  * 文字層一律唔用 opacity（T-133）。
  */
-import { type RollItem, rollFrameHeight, rollItemPos } from '../../lyrics/rollLayout';
+import { type RollItem, rollItemPos } from '../../lyrics/rollLayout';
 import { type RollLook, rollLook, type RollRowPoint, rollRowPoint } from '../../lyrics/rollPose';
 import type { StageLayout } from '../../stage/layouts';
 import { px, ratio } from '../svgNumber';
-import { framePath } from './BookletParts';
 
 interface RowNodes {
     row: SVGGElement;
@@ -22,7 +21,6 @@ interface ItemNodes {
 
 export interface RollNodes {
     items: ItemNodes[];
-    frame: SVGPathElement | null;
     /** 上次寫入嘅值（element → attribute → value） */
     written: WeakMap<Element, Map<string, string>>;
 }
@@ -46,8 +44,7 @@ export const collectRollNodes = (root: Element, items: readonly RollItem[]): Rol
         const line = pick(root, `[data-roll-line="${index}"]`);
         if (line) found.push({ line, rows: collectRows(line, item.rows.length) });
     });
-    const frame = root.querySelector<SVGPathElement>('[data-part="booklet-frame"]');
-    return { items: found, frame, written: new WeakMap() };
+    return { items: found, written: new WeakMap() };
 };
 
 /** 同上次唔同先寫；null = 拎走 */
@@ -93,5 +90,4 @@ export const applyRoll = (
             applyRow(nodes, row, rollRowPoint(item.slot0 + at - p, layout), look),
         );
     });
-    if (nodes.frame) write(nodes, nodes.frame, 'd', framePath(layout, rollFrameHeight(items, q)));
 };

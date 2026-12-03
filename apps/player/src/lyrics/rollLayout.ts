@@ -1,19 +1,16 @@
 /*
- * 有時間標記嘅歌詞連續捲動：每句分列同佔幾格（純函數；T-138；CR-017 D153–D155；設計稿第 23 版補三 rollRows()、
- * rollLayout()、rollItemPos()、rollFrameH()）。位置 p 見 rollPosition。
+ * 有時間標記嘅歌詞連續捲動：每句分列同佔幾格（純函數；T-138；CR-017 D153–D155；設計稿第 23 版補三、補四 rollRows()、
+ * rollLayout()、rollItemPos()）。位置 p 見 rollPosition。
  * 斷行：用框入面嘅字（arc.now 44，粗體量）喺行闊之內盡量塞（wrapLine）：先喺空格斷，一個詞放唔落先逐字斷；唔縮字。
  * 每句只計一次，捲動時唔變（框外都係一樣嘅分列）。每列喺弧線上當一格（slot），格與格之間 arc.stepDeg（同句與句一樣）；
- * 句嘅中心 = 第一格 + (列數 − 1) ÷ 2。框高 = (列數 − 1) × 兩格中心嘅距離（弦長）+ frame.height，喺相鄰兩項之間連續變。
+ * 句嘅中心 = 第一格 + (列數 − 1) ÷ 2。冇 highlight 框（補四：唔再計框高）。
  */
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
 import type { StageLayout } from '../stage/layouts';
 import { type MeasureAt, wrapLine } from './wrapLine';
 
-const DEG_TO_RAD = Math.PI / 180;
 /** 框入面嘅列唔縮入（幾列都跟弧線） */
 const NO_INDENT = 0;
-
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 export interface RollItem {
     /** 句嘅字；空白格 = '' */
@@ -22,10 +19,8 @@ export interface RollItem {
     rows: string[];
     /** 第一列嘅格號 */
     slot0: number;
-    /** 幾列嘅中心（格號）：開始唱嗰刻喺框中心 */
+    /** 幾列嘅中心（格號）：開始唱嗰刻喺弧線嘅中心位（以前框嘅位置） */
     centre: number;
-    /** 喺框入面時框有幾高 */
-    frameHeight: number;
 }
 
 /** 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6） */
@@ -34,10 +29,6 @@ export const rollTextWidth = (layout: StageLayout): number => {
     const hubRight = disc.x - dimHoleRadius(layout, hubKindFor()) - booklet.lyrics.rim;
     return hubRight - booklet.lyrics.roll.hubGap - (disc.x - arc.r);
 };
-
-/** 相鄰兩格中心嘅距離（弦長；設計稿 ROLL_ROW_SPAN ≈ 89.2） */
-export const rollRowSpan = ({ arc }: StageLayout): number =>
-    2 * arc.r * Math.sin((arc.stepDeg / 2) * DEG_TO_RAD);
 
 const rowsOf = (text: string, layout: StageLayout, measure: MeasureAt): string[] => {
     if (text === '') return [''];
@@ -55,14 +46,12 @@ export const rollItems = (
     layout: StageLayout,
     measure: MeasureAt,
 ): RollItem[] => {
-    const span = rollRowSpan(layout);
     let slot = 0;
     return texts.map((text) => {
         const rows = rowsOf(text, layout, measure);
         const slot0 = slot;
         slot += rows.length;
-        const frameHeight = (rows.length - 1) * span + layout.booklet.frame.height;
-        return { text, rows, slot0, centre: slot0 + (rows.length - 1) / 2, frameHeight };
+        return { text, rows, slot0, centre: slot0 + (rows.length - 1) / 2 };
     });
 };
 
@@ -78,13 +67,4 @@ export const rollItemPos = (items: readonly RollItem[], p: number): number => {
         if (p <= b) return k + (p - a) / (b - a);
     }
     return items.length - 1 + (p - last.centre);
-};
-
-/** 框高：第 q 項（小數）喺相鄰兩項之間連續變（設計稿 rollFrameH()）；頭尾以外用最近嗰項 */
-export const rollFrameHeight = (items: readonly RollItem[], q: number): number => {
-    const last = items.length - 1;
-    const clamp = (index: number) => Math.max(0, Math.min(last, index));
-    const from = items[clamp(Math.floor(q))]?.frameHeight ?? 0;
-    const to = items[clamp(Math.ceil(q))]?.frameHeight ?? from;
-    return lerp(from, to, q - Math.floor(q));
 };
