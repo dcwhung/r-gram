@@ -34,6 +34,7 @@
 - 2026-12-02（T-121）：`motion.ts`（`columnCollapseMs` 240、`eqBar*`、刪 `listFloat*`）、`tokens.css`（同 `motion.ts` 一致）、`phone.ts`／`types.ts`（音量條、歌名展開）、`zh-Hant.ts`（「此曲沒有歌詞」、時間格式）。Browser = `/tmp/…/scratchpad/qa-t121/tools/``t121.cjs`
 - 2026-12-02（T-123，`7177e93`；review `reviews/2026-12-02_15-14_review_T-123.md`）：AC-22 拆臨時診斷面板（Plan T-123 A1）：語言檔冇 `diag`；`stage/viewportHeight.ts` 只改一句註解，AC-19 嘅 standalone 高度規則不變（分頁同 `33a4108` 一樣；standalone 模擬 `innerHeight` 793 ↔ 852 舞台變數不變、外框 0 → 852）。Browser = `/tmp/…/scratchpad/qa-t123/tools/{sv,taps}.cjs`
 - 2026-12-02（CR-013）：`motion.ts`（`scaleRespreadMs` 400、`miniReturnMs` 500）、`tokens.css`（兩個 token 都留）、`geometry.ts`（有冇 ♥ 嘅刻度角度）、`phone.ts`／`types.ts`（`MINI_ICON`）、`clearance.test`。Browser = `/tmp/…/scratchpad/qa-cr013/tools/``cr013.cjs`
+- 2026-12-03（T-128、T-129，`422aac6` → `6d550bd`；review `reviews/2026-12-03_00-32_review_T-128_T-129.md`（連 W-081 覆核））：AC-23 碟疊弧線嘅幾何同表：`geometry.ts` `orbitTransform`（translate · rotate · translate · rotate · scale，對稱四捨五入）、`orbitCentre`、`orbitPose`、`stackPositionAt`；`layouts/phone.ts` `orbit`（r 1000、startDeg −48、stepDeg 56、scale 1、veil 0.42、spread 0.9、showBefore 1、showAfter 2）同 `types.ts`。瀏覽器驗喺 `player-dial`
 - PWA gate: no（2026-11-26 起 PWA plugin、manifest、`index.html`、`vite.config.ts`、`main.tsx` 屬 `player-pwa`）
 - Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已記錄）：`App.tsx` 係暫時外殼；PWA icon、`updateManager`、「請打直」（T-039）；字體未隨 app 提供；格數 8–10、15–18 以外嘅感應範圍（backlog B-010）；高身手機多出嘅高度點對位（B-009）；`npm audit` moderate（B-008）
