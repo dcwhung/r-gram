@@ -38,10 +38,11 @@ describe('Spindle with the CD clamp', () => {
         expect(part('progress')).toBeNull();
     });
 
-    it('should show a white ring with play in the track list', () => {
+    // 設計稿第 23 版補四（owner 2026-12-03）：歌單開住時唱片夾外面冇白圈，▶ 照舊
+    it('should show play without a white ring in the track list', () => {
         const { button, part } = renderSpindle('list');
         expect(button).toHaveAccessibleName('播放');
-        expect(part('list-ring')).not.toBeNull();
+        expect(part('list-ring')).toBeNull();
         expect(part('play')).not.toBeNull();
         expect(part('progress')).toBeNull();
     });

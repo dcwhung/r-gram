@@ -54,10 +54,9 @@ export const MOTION = {
         columnCollapseMs: 240,
         /*
          * 弧線歌單打開（D127；設計稿第 21 版 list-open，同歌書嘅同名部分一樣）：暗層同左上白字淡入 300；
-         * 框線由壓碟伸出 300；歌名遲 60 由框入面沿弧線展開 340。取消第 19 版由歌單欄飄落（LIST_FLOAT）
+         * 歌名遲 60 由中心位置沿弧線展開 340。取消第 19 版由歌單欄飄落（LIST_FLOAT）；第 23 版補四冇框（冇框線伸出）
          */
         listVeilMs: 300,
-        listFrameMs: 300,
         listLineFanMs: 340,
         listLineFanDelayMs: 60,
         /** 碟轉一圈 */

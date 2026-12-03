@@ -5,7 +5,7 @@ import type { ArcListLayout } from '../../stage/layouts';
 import type { ArcRowPose } from '../../stage/arcRows';
 import { px, ratio } from '../svgNumber';
 
-/** 離框半行之內 = 揀中嗰行嘅字重（設計稿 listLayer()：揀中 700、其他 500） */
+/** 離中心位置半行之內 = 揀中嗰行嘅字重（設計稿 listLayer()：揀中 700、其他 500） */
 const BOLD_FROM = 0.5;
 
 interface ArcRowProps {
@@ -21,12 +21,12 @@ interface ArcRowProps {
     accent: string;
     selected: boolean;
     list: ArcListLayout;
-    /** 感應範圍右邊（碟芯膠圈邊，框嘅右端） */
+    /** 感應範圍右邊（暗層個窿嘅邊，唔入壓碟嘅感應範圍） */
     hitRight: number;
 }
 
 /**
- * 行嘅範圍：上下 = 前後半行（相鄰兩行剛好接住），左邊 = 框嘅圓頭，右邊 = 框嘅右端。
+ * 行嘅範圍：上下 = 前後半行（相鄰兩行剛好接住），左邊 = 行嘅 x 之前 `hitLead`，右邊 = `hitRight`。
  * 唔係掣（W-051）：㩒落冇反應，只係擋住下面嘅暗層（㩒行唔會收返歌單）；喺度拖照捲
  */
 export const HitBand = ({
@@ -38,7 +38,7 @@ export const HitBand = ({
     list: ArcListLayout;
     hitRight: number;
 }) => {
-    const left = pose.x - list.frame.gap - list.frame.height / 2;
+    const left = pose.x - list.hitLead;
     return (
         <rect
             data-part="arc-hit"
@@ -53,7 +53,7 @@ export const HitBand = ({
 
 /**
  * 弧線歌單一行（設計稿第 18 版 listLayer()；role="option"）：歌號（專輯色 slab，track.no，D60）+ 歌名（CJK，白）。
- * 行唔㩒得（W-051，用戶決定）：播歌經唱片夾或者 Enter（listbox 嘅 aria-activedescendant 指住框入面嗰行）。
+ * 行唔㩒得（W-051，用戶決定）：播歌經唱片夾或者 Enter（listbox 嘅 aria-activedescendant 指住中心位置嗰行）。
  * 未有音檔 = 灰色、`aria-disabled`（D11）。memo：props 冇變就唔 render
  */
 export const ArcRow = memo(function ArcRow(props: ArcRowProps) {

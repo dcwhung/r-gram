@@ -200,10 +200,9 @@ export interface HeldTracksLayout {
 }
 
 /**
- * 弧線歌單（設計稿第 18 版 LIST、listLayer()、focusFrame()、dimLayer()；T-037）。弧線半徑同每行角度喺 `arc`。
- * 揀中嗰行（框入面）字級 `focusSize`，其他 `restSize`；歌號字級 = 行字級 × `number.scale`，歌名喺歌號後面
- * 歌號字級 × `number.gapEm` + `number.pad`。框高 `frame.height`、左邊圓頭前面留 `frame.gap`、線粗 `frame.stroke`
- *（CSS px，唔跟縮放）。越遠越淡：(1 − |k| ÷ `visible`)^`fade.power`，唔係揀中 × `fade.rest`，未有音檔 × `fade.off`，
+ * 弧線歌單（設計稿第 18 版 LIST、listLayer()、dimLayer()；T-037；第 23 版補四冇框）。弧線半徑同每行角度喺 `arc`。
+ * 揀中嗰行（中心位置）字級 `focusSize`，其他 `restSize`；歌號字級 = 行字級 × `number.scale`，歌名喺歌號後面
+ * 歌號字級 × `number.gapEm` + `number.pad`。行嘅感應範圍左邊喺行嘅 x 之前 `hitLead`；鍵盤 focus 短線 `focusLine`。越遠越淡：(1 − |k| ÷ `visible`)^`fade.power`，唔係揀中 × `fade.rest`，未有音檔 × `fade.off`，
  * 最淡 `fade.min`；|k| > `visible` 唔畫。暗層黑色 `veil`。歌名放唔落 `titleChars` 個（揀中字級）全形字就「…」。
  * 拖動要過 `dragThresholdPx`（CSS px）先當拖
  */
@@ -211,7 +210,13 @@ export interface ArcListLayout {
     focusSize: number;
     restSize: number;
     number: { scale: number; gapEm: number; pad: number };
-    frame: { height: number; gap: number; stroke: number };
+    /** 行嘅感應範圍左邊喺行嘅 x（弧線左邊）之前幾多（設計單位） */
+    hitLead: number;
+    /**
+     * 鍵盤 focus 標示（D161）：中心位置嗰首歌名下面一條白色短線（U-31；顏色喺 arcList.css），由歌名 x 起，喺碟心下面 `dy`、
+     * 長 `length`、粗 `width`（設計單位）
+     */
+    focusLine: { dy: number; length: number; width: number };
     visible: number;
     fade: { power: number; rest: number; off: number; min: number };
     veil: number;

@@ -55,7 +55,6 @@ describe('tokens.css', () => {
         ['--motion-scene-column-row-in', MOTION.scene.columnRowInMs],
         ['--motion-scene-column-collapse', MOTION.scene.columnCollapseMs],
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
-        ['--motion-scene-list-frame', MOTION.scene.listFrameMs],
         ['--motion-scene-list-line-fan', MOTION.scene.listLineFanMs],
         ['--motion-scene-list-line-fan-delay', MOTION.scene.listLineFanDelayMs],
         ['--motion-scene-disc-rotation', MOTION.scene.discRotationMs],
@@ -107,11 +106,12 @@ describe('tokens.css', () => {
         expect(token(name)).toBe(`${ms}ms`);
     });
 
-    // T-121（D127）：LIST_FLOAT 嘅 token 拎走
+    // T-121（D127）：LIST_FLOAT 嘅 token 拎走；T-139（設計稿第 23 版補四）：弧線歌單冇框，框線時長拎走
     it.each([
         '--motion-scene-list-row-float',
         '--motion-scene-list-frame-delay',
         '--motion-scene-list-ghost-out',
+        '--motion-scene-list-frame',
     ])('should no longer define %s', (name) => {
         expect(token(name)).toBeUndefined();
     });

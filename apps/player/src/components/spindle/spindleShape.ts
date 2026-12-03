@@ -5,8 +5,6 @@
 export const SPINDLE_SHAPE = {
     /** 唱片夾嘅落影：偏移、深淺 */
     shadow: { dx: 0, dy: 5, opacity: 0.4 },
-    /** 歌單入面圍住唱片夾嘅白圈：線粗 */
-    listRing: { width: 3 },
     /** play 三角：歌單、暫停時嘅大細（× r）；左邊兩點嘅 x 同 y、右邊尖嘅 x（× 大細） */
     play: { listSize: 0.62, pausedSize: 0.5, back: 0.42, halfHeight: 0.56, tip: 0.62 },
     /** pause 兩條直條：闊、高（× r）；圓角、左右兩條嘅 x（× 闊） */
