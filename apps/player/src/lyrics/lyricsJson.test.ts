@@ -13,6 +13,26 @@ describe('parseLyricsJson', () => {
         expect(parseLyricsJson(json)).toEqual(json);
     });
 
+    // T-135 / T-136：後端加嘅空格 `{ t: 下一句嘅時間, text: '', gap: true }`（冇自己嘅時間）照留住 gap；其他值唔要
+    it('should keep the gap mark of a spacer line and drop anything else', () => {
+        const json = {
+            synced: true,
+            lines: [
+                { t: 1200, text: '佔位一' },
+                { t: 3400, text: '', gap: true },
+                { t: 3400, text: '佔位二', gap: 'yes', extra: 1 },
+            ],
+        };
+        expect(parseLyricsJson(json)).toEqual({
+            synced: true,
+            lines: [
+                { t: 1200, text: '佔位一' },
+                { t: 3400, text: '', gap: true },
+                { t: 3400, text: '佔位二' },
+            ],
+        });
+    });
+
     it('should sort timed lines that arrive out of order, keeping equal times in order', () => {
         const json = {
             synced: true,
