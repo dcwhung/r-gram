@@ -7,6 +7,11 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 23 版 補二（2026-12-03，用戶已定）：空行同只有時間嘅行（rollParse、ROLL_ANCHORS、rollPosition）——
+      ① 空行喺弧線上佔一行（同樣均等嘅行距），冇字；連續空行（連同只有時間嘅行）合併做一行；頭尾冇時間嘅空行唔要。
+      ② 空行冇時間：只係喺上一句同下一句之間經過框；A → B 中間有空行 = 同一段時間行兩行（6 秒規則照舊）；框只會停喺有時間嘅行。
+      ③ 只有時間嘅行 [mm:ss.xx]：冇字但有時間，嗰刻框停喺佢度（框入面空）；同空行合併時用嗰個時間（幾個就用第一個）。
+      每句有字嘅歌照舊開始唱嗰刻正正喺框中心。示範歌詞加咗一個空行、一個「空行 + [00:26.00]」、兩個連續空行（全部佔位）。
     第 23 版 補一（2026-12-03，用戶已提出）：框外（等緊入框／已經出框）嘅行距太闊——以前每句都按喺框入面斷行嘅高度預留。
       用戶補充：「歌詞間距要好似之前咁，均等」——而家每句沿弧線相隔 ARC.step 9.2°（半徑 ARC.r 556），同第 22 版逐句排法一模一樣（字款都一樣）；
       多列句只令框變高，前後嘅句由框邊起計照舊均等（各推開框多咗嘅高度一半，換算做角度）；呢個推開只喺佢行近同入框時連續打開、離開時收返
@@ -265,6 +270,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
     <p class="lede"><b>第 23 版（2026-12-03，已確認（用戶 2026-12-03））：</b>有時間標記嘅歌詞改做連續向上捲（好似片尾字幕），每句開始唱嗰刻到達框正中；行入框逐漸變光，離開逐漸變暗。見下面「歌詞連續捲動」示範同預設。</p>
     <p class="lede"><b>第 22 版 補四（2026-12-03，用戶已定）：</b>收字母盤時字母唔再縮返入旋鈕，改為同底盤一齊淡出（0.22 秒）；打開嘅過場不變。</p>
@@ -319,6 +325,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <tr><td>好長嘅句（框入面斷成幾列）</td><td>補一：框外每句都係一列嘅行距；多列句嘅額外高度喺佢行近、入框時先連續打開，離開時收返（行距唔會跳）；框嘅高度喺兩句之間連續變；入框前同出框後係一列、右邊淡出，入框途中淡入成幾列（示範：第 7 句）</td></tr>
             <tr><td>減少動態效果</td><td>唔捲：每句開始唱嗰刻即時換（同而家一樣）</td></tr>
             <tr><td>效能</td><td>每句一個組，每格只改 transform 同 opacity；由播放時鐘推（rAF），唔係逐格加一段距離</td></tr>
+            <tr><td>空行（補二，用戶已定）</td><td>喺弧線上面佔一行（同樣均等嘅行距），冇字；連續幾個空行合併做一行；頭尾嘅空行唔要。空行冇時間：捲動時喺上一句同下一句之間經過框，框唔會停喺佢度——A 句同 B 句之間有一個空行，同一段時間就行兩行（6 秒規則照舊）。示範：第 3、4 句之間；第 9 句之後兩個空行合併做一行</td></tr>
+            <tr><td>只有時間嘅行 [mm:ss.xx]（補二，用戶已定）</td><td>都係一個冇字嘅行，但係有時間：去到嗰個時間框就停喺佢度（框入面空），之後照常行去下一句。同空行連埋一齊就合併做一行，用嗰個時間（有幾個就用第一個）。示範：第 5 句之後 [00:26.00]</td></tr>
             <tr><td>框線邊</td><td>兩句之間行過框嘅上下邊：照舊，唔柔化（用戶 2026-12-03 確認）</td></tr>
         </tbody>
     </table></div></div></div>
@@ -1882,12 +1890,44 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return `<g class="${bookMotion(st, 'book')}">${out}</g>`;
     };
     /* ---------- 第 23 版：有時間標記嘅歌詞連續捲動（好似片尾字幕）。歌詞係佔位，唔係真歌詞 ---------- */
-    /** [開始時間（秒）, 歌詞]；有一段長間奏（第 5 → 6 句）同一句要斷成幾列嘅長句（第 7 句） */
-    const ROLL_LYRICS = [
-        [6.0, '歌詞佔位第一句'], [9.2, '第二句（佔位）'], [12.0, '第三句佔位文字長一點'], [15.6, '第四句（佔位）'], [18.4, '第五句佔位'],
+    /*
+     * 示範用嘅時間標記歌詞檔（一行一項：[時間（秒）或 null, 歌詞]）。有一段長間奏（第 5 → 6 句）、一句斷成幾列嘅長句（第 7 句）；
+     * 第 23 版補二：第 3、4 句之間有一個空行；第 5 句之後有「空行 + 只有時間嘅行 [00:26.00]」（合併做一行，用 26.0 秒）；
+     * 第 9 句之後有兩個連續空行（合併做一行）
+     */
+    const ROLL_FILE = [
+        [6.0, '歌詞佔位第一句'], [9.2, '第二句（佔位）'], [12.0, '第三句佔位文字長一點'], [null, ''], [15.6, '第四句（佔位）'], [18.4, '第五句佔位'],
+        [null, ''], [26.0, ''],
         [34.0, '間奏之後第六句（佔位）'], [37.0, `(Placeholder) ${PH(10)}　${PH(9)}　${PH(10)}`],
-        [42.0, '第八句（佔位）'], [44.6, '第九句佔位'], [47.8, '最後一句（佔位）'],
+        [42.0, '第八句（佔位）'], [44.6, '第九句佔位'], [null, ''], [null, ''], [47.8, '最後一句（佔位）'],
     ];
+    /*
+     * 第 23 版補二（用戶 2026-12-03 已定）：空行同「只有時間嘅行」。
+     * ① 空行喺弧線上面佔一行（同歌詞一樣均等嘅行距），冇字；連續幾個空行（同只有時間嘅行）合併做一行；頭尾嘅空行唔要。
+     * ② 空行冇時間、唔使時間：捲動時喺上一句同下一句之間經過框，框唔會停喺佢度——由 A 句行去 B 句時中間有一個空行，就係兩行嘅距離
+     *    （同一段時間行兩行；6 秒規則照舊：相隔長過 6 秒就先停，最後 6 秒先行）。
+     * ③ 只有時間嘅行（[mm:ss.xx]，間奏記號）都係一個空行，但係有時間：佢嗰刻框停喺佢度（框入面空），之後照常行去下一句。
+     *    空行同只有時間嘅行連埋一齊：合併做一行，用嗰個時間（有幾個就用第一個）。
+     * 每句有字嘅歌照舊喺開始唱嗰刻正正到達框中心
+     */
+    const rollParse = (file) => {
+        const rows = [];
+        file.forEach(([start, text]) => {
+            const empty = !String(text).trim();
+            const last = rows.at(-1);
+            if (empty && last && last.empty) {
+                if (last.start === null && start !== null) last.start = start; // 合併：用第一個時間
+                return;
+            }
+            rows.push({ start, text: empty ? '' : text, empty });
+        });
+        while (rows.length && rows[0].empty && rows[0].start === null) rows.shift(); // 頭尾冇時間嘅空行唔要
+        while (rows.length && rows.at(-1).empty && rows.at(-1).start === null) rows.pop();
+        return rows;
+    };
+    const ROLL_ROWS = rollParse(ROLL_FILE);
+    /** 有時間嘅行（有字嘅句同只有時間嘅行）：[行號, 時間]；空行唔係 */
+    const ROLL_ANCHORS = ROLL_ROWS.flatMap((row, i) => (row.start === null ? [] : [[i, row.start]]));
     /*
      * maxTravelS：兩句之間最多用幾多秒行（間奏長過呢個就先停，到下一句前先行）；endS：示範首歌幾長；
      * 行距：補一起用第 22 版逐句嘅 ARC.step（9.2°，半徑 ARC.r 556）同 ARC.frame（92）；rowPitch / rowSize：框入面斷行；
@@ -1895,16 +1935,19 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * fadeFar：框外長行右邊淡出長度；fadeBand / bandHalf：唱片壓碟高度範圍內，右邊喺壓碟前面收；crossfade：多列 ↔ 一列交替嘅距離範圍；openRange：多列句令隔籬句推開嘅距離範圍
      */
     const ROLL = { maxTravelS: 6, endS: 56, rowPitch: 44, rowSize: 32, pad: 34, fadeFar: 110, fadeBand: 40, bandHalf: 120, crossfade: [0.5, 0.7], openRange: [0.6, 1], seekGlideMs: 300, visibleSteps: 6 };
-    /** 播放時間 t → 捲動位置（小數句號）：-1 = 第一句之前（框入面空），n = 最後一句之後（行走咗） */
-    const rollPosition = (t, starts, reduced) => {
+    /**
+     * 播放時間 t → 捲動位置（小數行號）：第一個有時間嘅行之前 = 佢上一行（框入面空），最後之後 = 行數（行走咗）。
+     * 第 23 版補二：喺兩個有時間嘅行（anchors：[行號, 時間]）之間行，中間嘅空行就係多行一個行距（同一段時間）
+     */
+    const rollPosition = (t, anchors, rowCount, reduced) => {
         let i = -1;
-        while (i + 1 < starts.length && starts[i + 1] <= t) i += 1;
-        if (reduced) return Math.max(i, -1); // 減少動態效果：每句即時換
-        const from = i < 0 ? 0 : starts[i];
-        const next = i + 1 < starts.length ? starts[i + 1] : ROLL.endS;
-        const travel = Math.min(ROLL.maxTravelS, next - from);
-        const move = next - travel; // 間奏長：停到 move 先行
-        return i + (travel > 0 ? clamp01((t - move) / travel) : 0);
+        while (i + 1 < anchors.length && anchors[i + 1][1] <= t) i += 1;
+        if (reduced) return i < 0 ? anchors[0][0] - 1 : anchors[i][0]; // 減少動態效果：每句即時換
+        const [fromRow, fromTime] = i < 0 ? [anchors[0][0] - 1, 0] : anchors[i];
+        const [toRow, toTime] = i + 1 < anchors.length ? anchors[i + 1] : [rowCount, ROLL.endS];
+        const travel = Math.min(ROLL.maxTravelS, toTime - fromTime);
+        const move = toTime - travel; // 間奏長：停到 move 先行
+        return fromRow + (travel > 0 ? clamp01((t - move) / travel) : 0) * (toRow - fromRow);
     };
     /** 每句喺框入面嘅樣：一列放得落就縮字（44 → 32），再放唔落就喺框入面斷成幾列（32） */
     const rollRows = (text, width) => {
@@ -1917,7 +1960,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const left = DISC.x - ARC.r;
         const bandRight = DISC.x - dimHoleRadius(discStyleFor(st, st.album)) - LONG.rim; // 壓碟前面
         const width = bandRight - ROLL.fadeBand - left;
-        const lines = ROLL_LYRICS.map(([start, text]) => ({ start, text, ...rollRows(text, width) }));
+        const lines = ROLL_ROWS.map((row) => ({ ...row, ...rollRows(row.text, width) })); // 補二：空行都係一行（冇字）
         // 第 23 版補一（用戶 2026-12-03：「歌詞間距要好似之前咁，均等」）：同第 22 版逐句嗰款一模一樣——每句沿弧線（半徑 ARC.r）
         // 相隔 ARC.step（9.2°）。多列句喺框入面令框變高：只有佢自己同框跟住變高，隔籬嘅句由框邊起計照舊均等，
         // 即係佢前後嘅句各推開「框多咗嘅高度」嘅一半（extraDeg，換算做弧度角），行近／入框時先打開，離開收返（rollAngles）
@@ -1974,7 +2017,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             // 補一：字款同第 22 版逐句一樣（CJK）
             const text = (weight, size, value, y = 0) => `<text x="0" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${weight}" font-size="${size}" fill="${PAPER}">${esc(value)}</text>`;
             let body;
-            if (line.rows.length > 1) {
+            if (line.empty) {
+                body = ''; // 補二：空行 / 只有時間嘅行：佔一行，冇字
+            } else if (line.rows.length > 1) {
                 // 多列：框入面嘅幾列（粗）同框外嘅一列（幼、右邊淡出）交替
                 const top = -((line.rows.length - 1) * ROLL.rowPitch) / 2;
                 body = `<g data-roll-part="rows">${line.rows.map((row, r) => text(700, ROLL.rowSize, row, top + r * ROLL.rowPitch)).join('')}</g><g data-roll-part="single">${text(500, ARC.other, line.text)}</g>`;
@@ -1993,6 +2038,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const angles = rollAngles(lines, p);
         lines.forEach((line, i) => {
             const el = root.querySelector(`[data-roll-line="${i}"]`);
+            if (line.empty) return; // 補二：空行冇嘢畫，只係佔位置
             const u = angles[i];
             const d = Math.abs(i - p);
             if (Math.abs(u) > ROLL.visibleSteps * ARC.step) { el.setAttribute('opacity', '0'); return; }
@@ -3106,7 +3152,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const rollDemo = { t: 0, playing: false, last: 0, shown: -1, glideFrom: null, glideAt: 0, layout: null, st: null };
     const rollReduced = () => reducedMotion() || document.getElementById('rollReduced').checked;
-    const rollStarts = ROLL_LYRICS.map(([start]) => start);
+    /** 讀數：框入面係邊一句（空行／只有時間嘅行顯示做「空行」／「間奏記號」） */
+    const rollRowLabel = (p) => {
+        const row = ROLL_ROWS[Math.max(0, Math.min(ROLL_ROWS.length - 1, Math.round(p)))];
+        if (row.empty) return row.start === null ? '空行' : '間奏記號';
+        return `第 ${ROLL_ROWS.filter((r) => !r.empty).indexOf(row) + 1} 句`;
+    };
     const rollFormat = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
     const rollRender = () => {
         const svg = document.getElementById('rollDemo');
@@ -3115,7 +3166,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         rollDemo.layout = rollLayout(rollDemo.st);
         const { markup } = rollMarkup(rollDemo.st, rollDemo.layout);
         svg.querySelector('[data-roll="layer"]').innerHTML = markup;
-        rollDemo.shown = rollPosition(rollDemo.t, rollStarts, rollReduced());
+        rollDemo.shown = rollPosition(rollDemo.t, ROLL_ANCHORS, ROLL_ROWS.length, rollReduced());
         rollApply(svg, rollDemo.layout, rollDemo.shown, rollDemo.st);
     };
     const rollTick = (now) => {
@@ -3126,7 +3177,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             document.getElementById('rollTime').value = String(rollDemo.t);
             if (rollDemo.t >= ROLL.endS) rollSetPlaying(false);
         }
-        const target = rollPosition(rollDemo.t, rollStarts, rollReduced());
+        const target = rollPosition(rollDemo.t, ROLL_ANCHORS, ROLL_ROWS.length, rollReduced());
         let p = target;
         if (rollDemo.glideFrom !== null) { // 跳位：0.3 秒快速滑過去
             const k = clamp01((now - rollDemo.glideAt) / ROLL.seekGlideMs);
@@ -3134,7 +3185,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             if (k >= 1) rollDemo.glideFrom = null;
         }
         rollDemo.shown = p;
-        document.getElementById('rollReadout').textContent = `${rollFormat(rollDemo.t)} · 第 ${Math.max(1, Math.min(ROLL_LYRICS.length, Math.floor(p) + 1))} 句`;
+        document.getElementById('rollReadout').textContent = `${rollFormat(rollDemo.t)} · ${rollRowLabel(p)}`;
         rollApply(document.getElementById('rollDemo'), rollDemo.layout, p, rollDemo.st);
         requestAnimationFrame(rollTick);
     };
