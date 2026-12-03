@@ -1,0 +1,20 @@
+/*
+ * R Gram 擬真材質 token（_mockups_/realistic-skin 用；用戶 2026-12-03 確認兩個畫面）。
+ * 光源統一喺右上方：高光偏右上，陰影落左下。搬入 app 時改名對齊 apps/player/src/styles/tokens.css。
+ * --alu   拉絲鋁面（放射狀；掣面、旋鈕面、唱臂底座）
+ * --hair  幼放射髮絲紋（疊喺 --alu 上面）
+ * --knurl 滾花邊（旋鈕、播放掣外圈）
+ * --shade 圓柱/圓邊嘅明暗（疊喺 --knurl 或 --alu 上面）
+ * --sheen 黑膠坑紋下面嘅反光扇形；--gloss 坑紋上面嗰層光澤
+ */
+@font-face{font-family:'RGramSlab';src:local('ITC Lubalin Graph Std Book'),local('LubalinGraphStd-Book'),local('Lubalin Graph Std Book');font-weight:100 900}
+body{margin:0}
+button{appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer}
+:root{
+--alu:conic-gradient(from 35deg,#fafaf8,#b4b6b8 9%,#ededeb 18%,#9a9c9e 27%,#e4e4e2 37%,#c4c6c8 46%,#fbfbf9 54%,#a6a8aa 64%,#e8e8e6 73%,#b0b2b4 82%,#f1f1ef 91%,#fafaf8);
+--hair:repeating-conic-gradient(from 0deg,rgba(255,255,255,.14) 0deg .5deg,rgba(0,0,0,.06) .5deg 1.1deg,rgba(255,255,255,0) 1.1deg 1.7deg);
+--knurl:repeating-conic-gradient(from 0deg,#f6f6f4 0deg,#f6f6f4 1deg,#6c6e71 1.7deg,#6c6e71 2.6deg,#f6f6f4 3deg);
+--shade:conic-gradient(from 20deg,rgba(255,255,255,.5),rgba(0,0,0,.38) 25%,rgba(255,255,255,.35) 50%,rgba(0,0,0,.42) 75%,rgba(255,255,255,.5));
+--sheen:conic-gradient(from 0deg,rgba(255,255,255,.13) 0deg,rgba(255,255,255,0) 20deg,rgba(255,255,255,0) 34deg,rgba(255,255,255,.22) 50deg,rgba(255,255,255,.42) 57deg,rgba(255,255,255,.2) 65deg,rgba(255,255,255,0) 86deg,rgba(255,255,255,0) 126deg,rgba(255,255,255,.11) 150deg,rgba(255,255,255,0) 174deg,rgba(255,255,255,0) 204deg,rgba(255,255,255,.2) 222deg,rgba(255,255,255,.5) 232deg,rgba(255,255,255,.58) 237deg,rgba(255,255,255,.24) 246deg,rgba(255,255,255,0) 272deg,rgba(255,255,255,0) 304deg,rgba(255,255,255,.13) 330deg,rgba(255,255,255,.04) 345deg,rgba(255,255,255,.13) 360deg);
+--gloss:conic-gradient(from 0deg,rgba(255,255,255,.04) 0deg,rgba(255,255,255,0) 22deg,rgba(255,255,255,0) 36deg,rgba(255,255,255,.12) 57deg,rgba(255,255,255,0) 82deg,rgba(255,255,255,0) 208deg,rgba(255,255,255,.17) 235deg,rgba(255,255,255,0) 266deg,rgba(255,255,255,0) 310deg,rgba(255,255,255,.04) 332deg,rgba(255,255,255,.04) 360deg);
+}
