@@ -7,6 +7,8 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 22 版 補四（2026-12-03，用戶已定）：收字母盤時字母唔再縮返入旋鈕，同底盤一齊淡出（MOTION.dialPlateFadeMs 220，冇逐個遲；
+      拎走 DIAL_MOTION.closeStaggerMs），淡完先即時跳返收埋嘅位置（dialKeyTiming）。打開不變；減少動態效果即時。
     第 22 版 補三（2026-12-02，已確認（用戶 2026-12-03））：用戶錄影見到擰碟時全大嘅碟「縮埋一齊」（過場時 translate 直線插值，幾步一齊行會切過弧線中心）——
       ① 碟沿弧線行（orbitTransform：translate(弧心) rotate(θ) translate(半徑) rotate(−θ) scale；CSS 逐個 function 插值，中間每格都喺弧線上），
          開／收字母盤、換碟、返去大唱片機時拎住隻碟滑走都係。
@@ -189,7 +191,7 @@ tr:last-child td { border-bottom: 0; }
     /* MV 電視過場（只喺互動格）：升起 0.8s 有回彈 → 開機 0.45s；熄機 0.28s → 向下收埋（時長沿用 v16） */
     /* 字母盤：字母逐個彈出（延遲寫喺每個字母自己嘅 style） */
     svg.live [data-anim^="dialkey"] { transition: transform .26s cubic-bezier(.25, 1.4, .5, 1), opacity .18s ease; }
-    svg.live [data-anim="dialplate"] { transition: transform .5s, opacity .22s ease; }
+    svg.live [data-anim="dialplate"] { transition: transform .5s, opacity var(--motion-dial-plate-fade) ease; }
     svg.live .tv-rise { animation: tvRise .8s cubic-bezier(.3, 1.45, .55, 1) both; }
     svg.live .tv-rise .tv-antenna { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
     svg.live .tv-drop .tv-antenna { animation: antennaIn .15s ease-in both; }
@@ -251,6 +253,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 22 版 補四（2026-12-03，用戶已定）：</b>收字母盤時字母唔再縮返入旋鈕，改為同底盤一齊淡出（0.22 秒）；打開嘅過場不變。</p>
     <p class="lede"><b>第 22 版 補三（2026-12-02，已確認（用戶 2026-12-03））：</b>擰碟時碟沿住弧線行（好似旋轉木馬），唔會再擠埋一齊；擰緊旋鈕時碟疊連續跟住手指，鬆手先吸附最近一隻碟。碟大細同位置不變（全大，每隻相隔 56°）。</p>
     <p class="lede"><b>第 22 版 補二（2026-12-02，用戶已定）：</b>① 字母盤開住時，成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈）都可以拖嚟擰碟；㩒圓入面一下冇反應，只有㩒旋鈕本身先開／收；圓以外照舊收。② 揀碟時旁邊啲碟同而家隻碟一樣大，淨係沿弧線滑。</p>
     <p class="lede"><b>第 22 版 補一（2026-12-02，已確認（用戶 2026-12-02））：</b>用戶已確認：取消最後一首時人喺 ♥ 碟，♥ 碟留到轉走為止；返去大唱片機時細掣唔閃走。<b>已確認（用戶 2026-12-02）：</b>① 去細唱片機改做返去嘅倒轉：大唱片機縮去右上角，手上隻碟滑入正中（互動格試：播緊歌、開字母盤、轉去另一隻碟）。② 細唱片機「已播完」前面加 ■。③ 冇收藏時真碟鋪滿成條刻度弧，收藏第一首就重新分佈、最尾加 ♥（頁頂「收藏」切換，互動格見到刻度轉位）。</p>
@@ -558,6 +561,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         listLineFanDelayMs: 60,
         eqBarMs: [430, 360, 520], // 新（loop）：音量條每條跳一下嘅時間（三條唔同步）
         flagWaveMs: 2600, // 新（loop）：Preload logo 同「來自香港的樂隊」飄一個來回（示意；正式 app 係布料旗）
+        dialPlateFadeMs: 220, // 字母盤底盤淡入淡出；第 22 版補四：收字母盤時字母都用呢個時長同底盤一齊淡出
         scaleRespreadMs: 400, // 新（第 22 版補一）：收藏第一首／全部取消時刻度重新分佈
         miniReturnMs: 500, // 新（第 22 版）：㩒細唱片機返去大唱片機：細唱片機由右上角放大返正中、手上隻碟滑走（同 discChangeMs 一樣長）
     };
@@ -1602,14 +1606,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
     /*
      * 轉碟時環繞旋鈕嘅字母盤：每隻碟一個字，同刻度同一個角度；而家嗰格最大。♥ 由 favHeart() 畫。
-     * 過場（0.5s，同 Wheel 一致）：底盤由旋鈕邊向外擴開（有少少回彈），字母由 A 開始順時針逐個彈出；收返就倒轉。
+     * 過場（0.5s，同 Wheel 一致）：底盤由旋鈕邊向外擴開（有少少回彈），字母由 A 開始順時針逐個彈出；收返：第 22 版補四改為字母同底盤一齊淡出（見 dialKeyTiming）。
      */
     const DIAL_MOTION = {
         plateFrom: 0.42, // 底盤起點：內圈啱啱貼住旋鈕邊（186 × 0.42 ≈ 旋鈕半徑 76）
         keyFrom: 0.5, // 字母起點：喺旋鈕邊，細一半
         stagger: 0.6, // 靜態「開到一半」用：頭尾字母相差幾多進度
         openStaggerMs: 238, // 頭尾字母相差幾耐（固定；238ms + 0.26s ≈ 0.5s，幾多隻碟都一樣）
-        closeStaggerMs: 136,
+        // 第 22 版補四：收返唔再逐個縮入（拎走 closeStaggerMs），見 dialKeyTiming
     };
     /*
      * 字母盤幾時出字母：18 格（17 隻碟 + ♥）或以下，每格都出；再多就保持簡約——每 N 個先出一個，成個盤最多約 9 個字母，其餘用細點。
@@ -1629,6 +1633,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 冇出字母嗰格：一粒細點（用線會好花） */
     const DIAL_DOT = { r: 2.2, fill: '#8f8f8b' };
     const dialDot = (x = 0, y = 0) => `<circle cx="${n(x)}" cy="${n(y)}" r="${DIAL_DOT.r}" fill="${DIAL_DOT.fill}"/>`;
+    /*
+     * 第 22 版補四（用戶 2026-12-03）：收字母盤時字母唔再縮返入旋鈕——同底盤一齊淡出（MOTION.dialPlateFadeMs，冇逐個遲），
+     * 淡完先即時（0 秒）跳返收埋嘅位置，等下次打開。打開嘅過場不變（逐個彈出）。減少動態效果：即時
+     */
+    const dialKeyTiming = (opening, pos, lastKey) => {
+        if (opening) return `transition-delay: ${Math.round((pos / lastKey) * DIAL_MOTION.openStaggerMs)}ms`;
+        if (reducedMotion()) return 'transition: none';
+        return `transition: opacity ${MOTION.dialPlateFadeMs}ms ease, transform 0s linear ${MOTION.dialPlateFadeMs}ms`;
+    };
     const dialKeyProgress = (pos, w) => clamp01((w - (pos / (SCALE.positions - 1)) * DIAL_MOTION.stagger) / (1 - DIAL_MOTION.stagger));
     const dialRing = (st) => {
         const { accent } = ALBUMS[st.album];
@@ -1651,8 +1664,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const latin = isLatin(key);
             const size = (on ? DIAL.current : DIAL.other) * (latin ? 1 : 0.82);
             const lastKey = SCALE.positions - 2;
-            const delay = opening ? (pos / lastKey) * DIAL_MOTION.openStaggerMs : ((lastKey - pos) / lastKey) * DIAL_MOTION.closeStaggerMs;
-            const style = `transform: translate(${n(x)}px, ${n(y)}px) scale(${lerp(DIAL_MOTION.keyFrom, 1, k).toFixed(3)}); opacity: ${n(k)}; transition-delay: ${Math.round(delay)}ms`;
+            const style = `transform: translate(${n(x)}px, ${n(y)}px) scale(${lerp(DIAL_MOTION.keyFrom, 1, k).toFixed(3)}); opacity: ${n(k)}; ${dialKeyTiming(opening, pos, lastKey)}`;
             if (!dialShowsLetter(pos, current, scaleEnd(st) + 1)) {
                 out += `<g data-anim="dialkey-${pos}" style="${style}"><g data-swap="dialkey-${pos}">${dialDot()}</g></g>`;
                 return;
