@@ -38,7 +38,7 @@ describe('rollItems wrapping (A1)', () => {
     });
 
     it('should break at full- and half-width spaces before breaking by characters', () => {
-        expect(rowsOf(`${PH(4)}　${PH(6)}`)).toEqual([PH(4), PH(6)]);
+        expect(rowsOf(`${PH(4)}\u3000${PH(6)}`)).toEqual([PH(4), PH(6)]);
         expect(rowsOf(`${PH(3)} ${PH(3)} ${PH(7)}`)).toEqual([`${PH(3)} ${PH(3)}`, PH(7)]);
     });
 
