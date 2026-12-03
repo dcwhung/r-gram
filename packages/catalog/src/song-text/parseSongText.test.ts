@@ -388,12 +388,20 @@ describe('parseSongText', () => {
             });
         });
 
-        it('should ignore blank lines inside timed lyrics', () => {
-            const result = parseSongText('歌名\n\n[00:01.00]a\n\n[00:02.00]b');
+        // T-136（擁有人決定 2026-12-03）：同步歌詞嘅空行（一段連續空行）喺弧線佔一行，唔使時間標記
+        it('should keep one spacer for blank lines inside timed lyrics', () => {
+            const result = parseSongText('歌名\n\n[00:01.00]a\n\n\n[00:02.00]b');
+            expect(result.errors).toEqual([]);
             expect(result.lyrics?.lines).toEqual([
                 { t: 1_000, text: 'a' },
+                { t: 2_000, text: '', gap: true },
                 { t: 2_000, text: 'b' },
             ]);
+            expect(result.lyrics?.source).toBe('[00:01.00]a\n\n\n[00:02.00]b');
+        });
+
+        it('should keep the source of timed lyrics with blank lines', () => {
+            const result = parseSongText('歌名\n\n[00:01.00]a\n\n[00:02.00]b');
             expect(result.lyrics?.source).toBe('[00:01.00]a\n\n[00:02.00]b');
         });
 

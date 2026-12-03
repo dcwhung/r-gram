@@ -203,6 +203,89 @@ describe('startsWithTimestamp', () => {
     });
 });
 
+// T-136（擁有人決定 2026-12-03）：歌詞行之間每段連續空行 = 一個 spacer `{ t: 下一行嘅 t, text: '', gap: true }`，
+// 排喺下一行前面（舊播放端 binary search 一樣搵到下一行，唔會停喺 spacer）；空行唔使時間標記
+describe('parseLrc: blank lines between sung lines', () => {
+    const spacer = (t: number) => ({ t, text: '', gap: true });
+
+    it('should keep one spacer with the next line time for a run of blank lines', () => {
+        expect(parseLrc('[00:01.00]第一句\n\n\n  \n[00:05.00]第二句')).toEqual({
+            lines: [{ t: 1_000, text: '第一句' }, spacer(5_000), { t: 5_000, text: '第二句' }],
+            errors: [],
+        });
+    });
+
+    it('should keep a spacer for every run between sung lines', () => {
+        const source = '[00:01.00]一\n\n[00:02.00]二\n[00:03.00]三\n\n[00:04.00]四';
+        expect(parseLrc(source).lines).toEqual([
+            { t: 1_000, text: '一' },
+            spacer(2_000),
+            { t: 2_000, text: '二' },
+            { t: 3_000, text: '三' },
+            spacer(4_000),
+            { t: 4_000, text: '四' },
+        ]);
+    });
+
+    it('should drop blank lines before the first and after the last sung line', () => {
+        expect(parseLrc('\n\n[00:01.00]一\n[00:02.00]二\n\n\n').lines).toEqual([
+            { t: 1_000, text: '一' },
+            { t: 2_000, text: '二' },
+        ]);
+    });
+
+    it.each([
+        ['blank lines before it', '[00:01.00]一\n\n[00:03.00]\n[00:05.00]二'],
+        ['blank lines after it', '[00:01.00]一\n[00:03.00]\n\n[00:05.00]二'],
+        ['blank lines on both sides', '[00:01.00]一\n\n[00:03.00]\n\n\n[00:05.00]二'],
+    ])('should fold %s into an empty timed line', (_case, source) => {
+        expect(parseLrc(source).lines).toEqual([
+            { t: 1_000, text: '一' },
+            { t: 3_000, text: '' },
+            { t: 5_000, text: '二' },
+        ]);
+    });
+
+    it('should treat metadata between blank lines as part of the same run', () => {
+        expect(parseLrc('[00:01.00]一\n\n[ar:佔位]\n\n[00:05.00]二').lines).toEqual([
+            { t: 1_000, text: '一' },
+            spacer(5_000),
+            { t: 5_000, text: '二' },
+        ]);
+    });
+
+    it('should move the spacer with its line when an offset applies', () => {
+        expect(parseLrc('[offset:500]\n[00:01.00]一\n\n[00:05.00]二').lines).toEqual([
+            { t: 500, text: '一' },
+            spacer(4_500),
+            { t: 4_500, text: '二' },
+        ]);
+    });
+
+    it('should put a spacer before every time of a line with several timestamps', () => {
+        const source = '[00:05.00]一\n\n[00:30.00][00:10.00]副歌\n[00:20.00]二';
+        expect(parseLrc(source).lines).toEqual([
+            { t: 5_000, text: '一' },
+            spacer(10_000),
+            { t: 10_000, text: '副歌' },
+            { t: 20_000, text: '二' },
+            spacer(30_000),
+            { t: 30_000, text: '副歌' },
+        ]);
+    });
+
+    it('should drop a spacer that comes first or follows an empty line once sorted', () => {
+        const source = '[00:10.00]一\n\n[00:05.00]二\n[00:20.00]\n[00:40.00]三\n\n[00:20.00]四';
+        expect(parseLrc(source).lines).toEqual([
+            { t: 5_000, text: '二' },
+            { t: 10_000, text: '一' },
+            { t: 20_000, text: '' },
+            { t: 20_000, text: '四' },
+            { t: 40_000, text: '三' },
+        ]);
+    });
+});
+
 describe('toLyricsJson', () => {
     it('should wrap timed lines in the lyrics document with synced true', () => {
         const { lines } = parseLrc('[00:12.30]一早地下鐵\n[00:16.80]');
@@ -211,6 +294,18 @@ describe('toLyricsJson', () => {
             lines: [
                 { t: 12_300, text: '一早地下鐵' },
                 { t: 16_800, text: '' },
+            ],
+        });
+    });
+
+    it('should keep the gap flag of a spacer and add none to other lines', () => {
+        const { lines } = parseLrc('[00:01.00]一\n\n[00:02.00]二');
+        expect(toLyricsJson({ synced: true, lines })).toEqual({
+            synced: true,
+            lines: [
+                { t: 1_000, text: '一' },
+                { t: 2_000, text: '', gap: true },
+                { t: 2_000, text: '二' },
             ],
         });
     });
