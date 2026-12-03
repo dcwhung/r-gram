@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { onIdle } from '../../utils/idle';
+import { shadowLayerRequest } from './shadowLayer';
 import { VINYL_STYLES } from './vinylLayer';
 import { SHARED_VINYL_LAYERS, type VinylLayerCache } from './vinylLayerCache';
-import { useVinylLayerRequests, type VinylLayerLayout } from './useVinylLayerRequest';
+import { useRasterPx, useVinylLayerRequests, type VinylLayerLayout } from './useVinylLayerRequest';
 
 interface VinylLayerWarmupProps {
     layout?: VinylLayerLayout;
@@ -18,7 +19,16 @@ export const VinylLayerWarmup = ({
     layout = PHONE_LAYOUT,
     cache = SHARED_VINYL_LAYERS,
 }: VinylLayerWarmupProps) => {
-    const requests = useVinylLayerRequests(layout, VINYL_STYLES);
+    const layers = useVinylLayerRequests(layout, VINYL_STYLES);
+    const discPx = useRasterPx(layout);
+    // T-131：連埋碟疊用嘅兩款落影圖
+    const requests = useMemo(
+        () => [
+            ...layers,
+            ...VINYL_STYLES.map((style) => shadowLayerRequest(layout, style, discPx)),
+        ],
+        [layers, layout, discPx],
+    );
     useEffect(
         () => onIdle(() => requests.forEach((request) => cache.prepare(request))),
         [requests, cache],

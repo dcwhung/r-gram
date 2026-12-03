@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
-import { type VinylLayerRequest, type VinylStyle, vinylLayerRequest } from './vinylLayer';
+import {
+    rasterPxFor,
+    type VinylLayerRequest,
+    type VinylStyle,
+    vinylLayerRequest,
+} from './vinylLayer';
 
 export type VinylLayerLayout = Pick<StageLayout, 'disc' | 'discStyles'>;
 
@@ -34,4 +39,10 @@ export const useVinylLayerRequests = (
         () => styles.map((style) => vinylLayerRequest(layout, style, unit, dpr)),
         [layout, styles, unit, dpr],
     );
+};
+
+/** 呢部機上主頁碟嘅光柵大細（S-307）：靜止層同共用落影圖（T-131）用同一個 */
+export const useRasterPx = (layout: Pick<StageLayout, 'disc'>): number => {
+    const { unit, dpr } = useScreenScale();
+    return rasterPxFor(layout.disc.r * 2, unit, dpr);
 };
