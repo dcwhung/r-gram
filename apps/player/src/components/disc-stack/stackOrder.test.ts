@@ -1,10 +1,10 @@
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { stackOffset, stackSlots } from './stackOrder';
 
-const { shown } = PHONE_LAYOUT.orbit;
-/** 畫邊幾隻碟（由底到頂）：[第幾隻, 離而家隻碟幾遠] */
-const slots = (count: number, current: number) =>
-    stackSlots(count, current, shown).map(({ index, offset }) => [index, offset]);
+const { orbit } = PHONE_LAYOUT;
+/** 畫邊幾隻碟（由底到頂）：[第幾隻, 離而家隻碟幾遠]；position 可以係小數（擰緊跟手指，第 22 版補三） */
+const slots = (count: number, position: number) =>
+    stackSlots(count, position, orbit).map(({ index, offset }) => [index, offset]);
 
 /*
  * CR-012 D131（設計稿第 21 版 stackOffset()）：碟疊唔再頭尾相接：前面係刻度上前面嘅碟，後面係後面嘅碟；
@@ -82,4 +82,21 @@ describe('stackSlots', () => {
             }
         },
     );
+
+    // 第 22 版補三：擰緊時碟疊位置係小數：兩邊各多畫一隻，離而家位置嘅距離都係小數
+    it('should draw the discs round a fractional position, with fractional offsets', () => {
+        const fractional = slots(22, 10.5).map(([index, offset]) => [
+            index,
+            Number(offset?.toFixed(2)),
+        ]);
+        expect(fractional).toEqual([
+            [8, -2.5],
+            [9, -1.5],
+            [10, -0.5],
+            [11, 0.5],
+            [12, 1.5],
+            [13, 2.5],
+            [14, 3.5],
+        ]);
+    });
 });

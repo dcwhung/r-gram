@@ -1,9 +1,11 @@
 import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
 import { MOTION } from '../../config/motion';
+import { orbitTransform } from '../../stage/geometry';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
 import { DISC_STYLE } from '../disc/discStyle';
 import { DiscStack } from './DiscStack';
+import { createLiveTurn } from './liveTurn';
 
 const entry = (albumId: string): DialEntry => ({
     albumId,
@@ -182,6 +184,79 @@ describe('DiscStack', () => {
             .filter((disc) => disc.style.opacity === '1')
             .map((disc) => disc.getAttribute('data-album'));
         expect(shown).toEqual(['e', 'f', 'g', 'h']);
+    });
+
+    /*
+     * 第 22 版補二、補三（T-129）：每隻碟同而家隻碟一樣大，位置寫做圍住弧心轉（orbitTransform），
+     * 過場中間每格都喺弧線上（唔會「縮埋一齊」）
+     */
+    describe('on the orbit', () => {
+        const { orbit } = LAYOUT;
+        const transformOf = (container: HTMLElement, albumId: string) =>
+            container.querySelector<SVGElement>(`[data-album="${albumId}"]`)?.style.transform;
+
+        it('should put the current disc on the platter and the others along the arc at full size', () => {
+            const container = renderStack();
+            expect(transformOf(container, 'f')).toBe(orbitTransform(LAYOUT, orbit.startDeg, 1));
+            expect(transformOf(container, 'g')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg + orbit.stepDeg, 1),
+            );
+            expect(transformOf(container, 'e')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg - orbit.stepDeg, 1),
+            );
+        });
+
+        // 擰緊旋鈕：碟疊連續跟手指（小數位置）；放手（null）就吸附返而家隻碟
+        it('should follow a live stack position while the knob turns, then snap back', () => {
+            const live = createLiveTurn();
+            const view = render(
+                <svg>
+                    <DiscStack
+                        layout={LAYOUT}
+                        entries={ENTRIES}
+                        current={5}
+                        open
+                        spinning={false}
+                        liveTurn={live}
+                    />
+                </svg>,
+            );
+            act(() => live.write(5.5));
+            expect(transformOf(view.container, 'f')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg - orbit.stepDeg / 2, 1),
+            );
+            expect(view.container.querySelector('[data-album="f"]')).toHaveAttribute(
+                'data-current',
+                'true',
+            );
+            act(() => live.write(null));
+            expect(transformOf(view.container, 'f')).toBe(
+                orbitTransform(LAYOUT, orbit.startDeg, 1),
+            );
+        });
+
+        it('should fade the far ends of the stack by their fractional distance', () => {
+            const live = createLiveTurn();
+            const view = render(
+                <svg>
+                    <DiscStack
+                        layout={LAYOUT}
+                        entries={ENTRIES}
+                        current={5}
+                        open
+                        spinning={false}
+                        liveTurn={live}
+                    />
+                </svg>,
+            );
+            act(() => live.write(5.5));
+            const opacity = (albumId: string) =>
+                view.container.querySelector<SVGElement>(`[data-album="${albumId}"]`)?.style
+                    .opacity;
+            expect(opacity('e')).toBe('0.5');
+            expect(opacity('h')).toBe('1');
+            expect(opacity('i')).toBe('0.5');
+        });
     });
 
     it('should keep the other discs out of reach of the pointer and screen readers', () => {

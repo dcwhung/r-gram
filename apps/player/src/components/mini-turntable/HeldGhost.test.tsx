@@ -1,9 +1,8 @@
 import { render } from '@testing-library/react';
 import type { DialEntry } from '../../app/dialView';
-import { orbitPose } from '../../stage/geometry';
+import { orbitTransform } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { DISC_STYLE } from '../disc/discStyle';
-import { px, ratio } from '../svgNumber';
 import { HeldGhost } from './HeldGhost';
 
 const JUNTOS: DialEntry = {
@@ -16,6 +15,8 @@ const JUNTOS: DialEntry = {
     face: 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
 };
+
+const { orbit } = PHONE_LAYOUT;
 
 const renderHeld = () => {
     const { container } = render(
@@ -31,16 +32,15 @@ const renderHeld = () => {
  *（左上，字母盤打開時前兩隻碟嘅位）兼淡走；由 CSS 動畫做，終點寫埋喺 inline style
  */
 describe('HeldGhost', () => {
-    it('should start on the platter at full size', () => {
-        const { disc } = PHONE_LAYOUT;
+    // 第 22 版補三：沿弧線滑走（同碟疊一樣嘅 orbitTransform，keyframes 逐個 function 插值）
+    it('should start on the platter at full size, on the orbit', () => {
         expect(renderHeld()?.style.getPropertyValue('--held-from')).toBe(
-            `translate(${disc.x}px, ${disc.y}px) scale(1)`,
+            orbitTransform(PHONE_LAYOUT, orbit.startDeg, 1),
         );
     });
 
-    it('should end faded out at the stack place two discs back', () => {
-        const pose = orbitPose(PHONE_LAYOUT, -2, true);
-        const to = `translate(${px(pose.x)}px, ${px(pose.y)}px) scale(${ratio(pose.r / PHONE_LAYOUT.disc.r)})`;
+    it('should end faded out at the stack place two discs back, along the arc', () => {
+        const to = orbitTransform(PHONE_LAYOUT, orbit.startDeg - 2 * orbit.stepDeg, orbit.scale);
         const ghost = renderHeld();
         expect(ghost?.style.getPropertyValue('--held-to')).toBe(to);
         expect(ghost?.style.transform).toBe(to);
