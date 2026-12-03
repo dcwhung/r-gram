@@ -7,6 +7,7 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    Preload 唔顯示百分比（用戶 2026-12-03，已定）：preloadCard 拎走進度線下面嘅百分比數字；進度線同「R Gram / 歌迷自製　非官方 · 版本」照舊。
     比較用開關（用戶 2026-12-03），未定案：頁頂「highlight 框：顯示／隱藏」——隱藏 = 每一格同示範入面所有 highlight 框都唔畫
       （歌書歌詞框連第 23 版捲動示範、弧線歌單框、唱片夾外面嘅白圈；data-frame="highlight"）；字（框中心嗰句照舊粗同光）同暗層個窿不變。預設 = 顯示。
     第 23 版 補二（2026-12-03，用戶已定）：空行同只有時間嘅行（rollParse、ROLL_ANCHORS、rollPosition）——
@@ -2442,7 +2443,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const box = { x: (W - FLAG_WAVE.period) / 2, y: n(PRELOAD.logoY - logoH / 2 - FLAG_WAVE.pad), h: n(logoH + PRELOAD.taglineGap + FLAG_WAVE.pad * 2 + PRELOAD.taglineSize) };
         const BAR = { x: 340, y: 1640, w: 400, progress: 0.64 };
         return (
-            `<article class="card"><h3>Preload</h3><p class="tag">靜態示意（旗幟飄揚照 v16）。底部加 App 名同「歌迷自製　非官方」；專輯資料唔再顯示。第 21 版：logo 下面加「${T.bandTagline}」，闊度 = 英文 RubberBand 字樣，同 logo 一齊飄</p>` +
+            `<article class="card"><h3>Preload</h3><p class="tag">靜態示意（旗幟飄揚照 v16）。底部加 App 名同「歌迷自製　非官方」；專輯資料唔再顯示；唔顯示百分比（用戶 2026-12-03）。第 21 版：logo 下面加「${T.bandTagline}」，闊度 = 英文 RubberBand 字樣，同 logo 一齊飄</p>` +
             `<svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="Preload 畫面"><rect width="${W}" height="${H}" fill="#0a0a0a"/>` +
             flagWaveFilter('fFlagWave', box) +
             `<g filter="url(#fFlagWave)" data-preload="flag">` +
@@ -2450,7 +2451,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<text data-preload="tagline" x="${n(wordX)}" y="${n(taglineY)}" font-family="${CJK}" font-size="${PRELOAD.taglineSize}" fill="${PRELOAD.taglineFill}" textLength="${n(wordW)}" lengthAdjust="spacing">${T.bandTagline}</text></g>` +
             `<path d="M${BAR.x} ${BAR.y}h${BAR.w}" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>` +
             `<path d="M${BAR.x} ${BAR.y}h${n(BAR.w * BAR.progress)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` +
-            `<text x="${W / 2}" y="${BAR.y + 56}" text-anchor="middle" font-family="${SLAB_LIGHT}" font-size="30" fill="${PAPER}" letter-spacing="6">064</text>` +
             `<text x="${W / 2}" y="1802" text-anchor="middle" font-family="${SLAB}" font-size="34" fill="${PAPER}" letter-spacing="2">R Gram</text>` +
             `<text x="${W / 2}" y="1846" text-anchor="middle" font-family="${MIXED}" font-size="22" fill="#8f8c85" letter-spacing="3">${T.unofficial}  ·  v0.1.0</text>` +
             `</svg></article>`
