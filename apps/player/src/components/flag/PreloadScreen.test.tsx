@@ -10,6 +10,7 @@ const status = (overrides: Partial<PreloadStatus> = {}): PreloadStatus => ({
     progress: 0,
     exit: 'shown',
     retry: vi.fn(),
+    onBarMoving: vi.fn(),
     ...overrides,
 });
 
@@ -25,12 +26,15 @@ const renderPreload = (value: PreloadStatus) => {
 
 /* Functional Spec US-001、FR-001、FR-034；設計稿第 18 版「Preload」 */
 describe('PreloadScreen', () => {
-    it('should show the waving flag behind the real progress as three digits', () => {
+    // T-137（用戶 2026-12-03）：唔顯示百分比數字，進度只靠進度線；讀屏照讀 progressbar 嘅數值
+    it('should show the waving flag behind the real progress as a bar without a number', () => {
         const { container, part } = renderPreload(status({ progress: 1 / 3 }));
         expect(container.querySelector('canvas')).toHaveAttribute('aria-hidden', 'true');
         const bar = screen.getByRole('progressbar', { name: '載入中' });
         expect(bar).toHaveAttribute('aria-valuenow', '33');
-        expect(part('percent')).toHaveTextContent('033');
+        expect(part('percent')).toBeNull();
+        expect(container.querySelector('.preload-percent')).toBeNull();
+        expect(screen.queryByText('033')).toBeNull();
         expect(part('bar-fill')).toHaveStyle({ strokeDashoffset: String(1 - 1 / 3) });
     });
 
@@ -60,6 +64,14 @@ describe('PreloadScreen', () => {
         screen.getByRole('button', { name: '重試' }).focus();
         await userEvent.keyboard('{Enter}');
         expect(value.retry).toHaveBeenCalledTimes(1);
+    });
+
+    // T-137：進度線仲行緊（CSS 過場）就話畀 useBoot 知，Preload 等佢行完先淡出
+    it('should tell whether the bar fill is still moving', () => {
+        const value = status({ progress: 1 });
+        renderPreload(value);
+        // jsdom 冇 Web Animations：當冇過場，即刻係「停咗」
+        expect(value.onBarMoving).toHaveBeenLastCalledWith(false);
     });
 
     // 「成塊旗淡出」由 CSS 做（preload.css；減少動態效果冇過場）：呢度只標記狀態，淡出期間唔收㩒

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { MvController } from '../../mv/mvController';
 import type { PlaybackController } from '../../playback/playbackController';
 import { type Home, useHome } from '../useHome';
@@ -12,6 +13,8 @@ export interface PreloadStatus {
     progress: number;
     exit: PreloadExit;
     retry: () => void;
+    /** Preload 畫面報進度線仲郁緊未（T-137）：郁緊就遲啲先淡出，見 usePreloadExit */
+    onBarMoving: (moving: boolean) => void;
 }
 
 export interface Boot {
@@ -32,7 +35,8 @@ export const useBoot = (
     const startup = useStartup(deps);
     const home = useHome(startup.catalog, playback, deps.random, undefined, mv);
     useCoverPreload(startup.catalog, home.covers, deps, startup.coverSettled);
-    const exit = usePreloadExit(startup.phase === 'ready', home.finishPreload);
+    const [barMoving, onBarMoving] = useState(false);
+    const exit = usePreloadExit(startup.phase === 'ready', barMoving, home.finishPreload);
     const { phase, progress, retry } = startup;
-    return { home, preload: { phase, progress, exit, retry } };
+    return { home, preload: { phase, progress, exit, retry, onBarMoving } };
 };

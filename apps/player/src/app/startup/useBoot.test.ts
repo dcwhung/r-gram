@@ -141,4 +141,23 @@ describe('useBoot leaving Preload with motion', () => {
         await act(() => vi.advanceTimersByTimeAsync(flagFadeMs));
         expect(result.current.preload.exit).toBe('gone');
     });
+
+    // T-137：進度線報話仲行緊（PreloadScreen 經 onBarMoving），就等佢行完再停一停先淡出
+    it('should wait for the bar on the Preload screen to reach the end before fading', async () => {
+        const deps: StartupDeps = {
+            loadCatalog: () => Promise.resolve(ready(makeDocument([makeAlbum('room', [])]))),
+            loadFonts: () => Promise.resolve(),
+            loadImage: () => Promise.resolve(true),
+        };
+        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { preloadStepMs, preloadHoldMs } = MOTION.scene;
+        act(() => result.current.preload.onBarMoving(true));
+        for (let round = 0; round < FLUSH_ROUNDS; round += 1) await act(async () => {});
+        await act(() => vi.advanceTimersByTimeAsync(preloadStepMs + preloadHoldMs * 2));
+        expect(result.current.preload.exit).toBe('shown');
+        act(() => result.current.preload.onBarMoving(false));
+        await act(() => vi.advanceTimersByTimeAsync(preloadHoldMs));
+        expect(result.current.home.stage.scene).toBe('home');
+        expect(result.current.preload.exit).toBe('leaving');
+    });
 });

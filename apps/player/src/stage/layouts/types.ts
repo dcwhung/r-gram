@@ -131,8 +131,7 @@ export interface PreloadLayout {
     tagline: { size: number; gap: number; wordmark: { from: number; to: number } };
     /** 進度線：起點（左端）、長度、線粗、未完成部分嘅透明度 */
     bar: Point & { width: number; stroke: number; trackOpacity: number };
-    /** 三位數百分比、「R Gram」、「歌迷自製 非官方 · 版本」：置中（x 係中線） */
-    percent: TextLine;
+    /** 「R Gram」、「歌迷自製 非官方 · 版本」：置中（x 係中線）。T-137：百分比已拎走，兩行照設計稿嘅位 */
     name: TextLine;
     notice: TextLine;
     /** 冇 catalog：錯誤訊息同重試掣（置中）；`hit` = 感應範圍嘅高度（闊度連埋外框） */
