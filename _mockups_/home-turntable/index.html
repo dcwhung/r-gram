@@ -7,6 +7,13 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 23 版（2026-12-03，等用戶確認）：有時間標記嘅歌詞改做連續捲動（好似片尾字幕；用戶 2026-12-03 揀咗「連續」）。
+      捲動位置 = 播放時間喺相鄰兩句開始時間之間插值（rollPosition），每句啱啱開始唱嗰刻到達框正中；行經過框時逐漸變光、離開逐漸變暗
+      （字級、透明度、粗幼都係連續變，冇一下切換）。保留弧線排法、固定框線、框入面斷行（D22 修訂 / CR-003）、框外長行右邊淡出。
+      預設（等確認）：兩句相隔超過 ROLL.maxTravelS（6 秒）就先停喺度，到下一句前 6 秒先開始行；第一句之前同樣（框入面空，第一句由下面行上嚟）；
+      最後一句之後停喺框入面，首歌完結前 6 秒先行走；暫停 = 停；跳位 = 0.3 秒快速滑過去（ROLL.seekGlideMs = lyricAdvanceMs），拖住進度 = 跟手；
+      多列長句：行距按每句實際高度預留，框高度喺兩句之間連續變；減少動態效果 = 照舊每句即時跳（同第 22 版一樣）；
+      效能：每句一個 <g>，每格只改 transform 同 opacity（rAF 跟播放時鐘），框線只喺高度變嗰陣改 path。
     第 22 版 補四（2026-12-03，用戶已定）：收字母盤時字母唔再縮返入旋鈕，同底盤一齊淡出（MOTION.dialPlateFadeMs 220，冇逐個遲；
       拎走 DIAL_MOTION.closeStaggerMs），淡完先即時跳返收埋嘅位置（dialKeyTiming）。打開不變；減少動態效果即時。
     第 22 版 補三（2026-12-02，已確認（用戶 2026-12-03））：用戶錄影見到擰碟時全大嘅碟「縮埋一齊」（過場時 translate 直線插值，幾步一齊行會切過弧線中心）——
@@ -254,6 +261,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 23 版（2026-12-03，等你確認）：</b>有時間標記嘅歌詞改做連續向上捲（好似片尾字幕），每句開始唱嗰刻到達框正中；行入框逐漸變光，離開逐漸變暗。見下面「歌詞連續捲動」示範同預設。</p>
     <p class="lede"><b>第 22 版 補四（2026-12-03，用戶已定）：</b>收字母盤時字母唔再縮返入旋鈕，改為同底盤一齊淡出（0.22 秒）；打開嘅過場不變。</p>
     <p class="lede"><b>第 22 版 補三（2026-12-02，已確認（用戶 2026-12-03））：</b>擰碟時碟沿住弧線行（好似旋轉木馬），唔會再擠埋一齊；擰緊旋鈕時碟疊連續跟住手指，鬆手先吸附最近一隻碟。碟大細同位置不變（全大，每隻相隔 56°）。</p>
     <p class="lede"><b>第 22 版 補二（2026-12-02，用戶已定）：</b>① 字母盤開住時，成個圓（旋鈕、刻度同字母圈之間嘅空位、字母圈）都可以拖嚟擰碟；㩒圓入面一下冇反應，只有㩒旋鈕本身先開／收；圓以外照舊收。② 揀碟時旁邊啲碟同而家隻碟一樣大，淨係沿弧線滑。</p>
@@ -284,7 +292,32 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         </span>
     </div>
 
-    <h2 style="margin-top:0">碟款按類別（第 21 版 補一、補二，用戶已確認）</h2>
+    <h2 style="margin-top:0">歌詞連續捲動（第 23 版，等你確認）</h2>
+    <p class="lede"><b>用戶 2026-12-03：</b>「依家有時間標籤嘅歌詞係一句彈去下一句，我想要自然咁 scroll 上去，好似 roll 字幕咁」——揀咗<b>連續捲動</b>：歌詞一路慢慢向上行（唔再每句 0.3 秒跳一下）；捲到邊度由播放時間決定，每句啱啱開始唱嗰刻到達框正中；行入框嗰陣逐漸變光、變大、變粗，離開逐漸變暗。弧線排法、框線、框入面斷行、框外長行右邊淡出全部照舊。下面係假時鐘示範（佔位歌詞，唔係真歌詞）：㩒 ▶ 播，拉時間條可以跳位。</p>
+    <div class="demo-bar" style="flex-wrap: wrap">
+        <button type="button" id="rollPlay" aria-pressed="false">▶ 播放</button>
+        <label class="lede" style="margin:0">時間 <input type="range" id="rollTime" min="0" max="56" step="0.05" value="0" style="width: 220px; vertical-align: middle" aria-label="示範時間"></label>
+        <span class="lede" id="rollReadout" style="margin:0; min-width: 9em">0:00.0</span>
+        <label class="lede" style="margin:0"><input type="checkbox" id="rollSlow"> 慢鏡（0.25×）</label>
+        <label class="lede" style="margin:0"><input type="checkbox" id="rollReduced"> 模擬「減少動態效果」</label>
+    </div>
+    <div class="grid"><article class="card"><svg class="stage live" id="rollDemo" viewBox="0 0 1080 1920" role="img" aria-label="歌詞連續捲動示範"></svg></article>
+    <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>情況</th><th>預設（等你確認）</th></tr></thead>
+        <tbody>
+            <tr><td>兩句之間</td><td>一路勻速向上行：上一句開始唱嗰刻喺框正中，下一句開始唱嗰刻到達框正中</td></tr>
+            <tr><td>好長嘅間奏</td><td>相隔超過 6 秒：上一句留喺框入面唔郁，到下一句前 6 秒先開始行（示範：第 5 句之後 15.6 秒間奏）</td></tr>
+            <tr><td>第一句之前</td><td>框入面空；第一句喺下面等，開始唱前最多 6 秒先行上嚟</td></tr>
+            <tr><td>最後一句之後</td><td>留喺框入面，首歌完結前 6 秒先行走</td></tr>
+            <tr><td>暫停</td><td>即刻停喺當時嘅位置；再播由同一位置繼續</td></tr>
+            <tr><td>跳位 / 拖進度</td><td>跳位：0.3 秒快速滑去新位置（減少動態效果：即時）；拖住進度條：跟住手指</td></tr>
+            <tr><td>好長嘅句（框入面斷成幾列）</td><td>每句按實際列數預留高度，所以行距唔會中途跳；框嘅高度喺兩句之間連續變；入框前同出框後係一列、右邊淡出，入框途中淡入成幾列（示範：第 7 句）</td></tr>
+            <tr><td>減少動態效果</td><td>唔捲：每句開始唱嗰刻即時換（同而家一樣）</td></tr>
+            <tr><td>效能</td><td>每句一個組，每格只改 transform 同 opacity；由播放時鐘推（rAF），唔係逐格加一段距離</td></tr>
+        </tbody>
+    </table></div></div></div>
+
+    <h2>碟款按類別（第 21 版 補一、補二，用戶已確認）</h2>
     <p class="lede"><b>補一（用戶 2026-12-02）：</b>錄音室專輯（例：KOMOREBI）= 黑膠 + 圓標；其他類別（例：迷你專輯 ¿Frank?）= 圖案黑膠；CD 留做開關（第三欄）。轉碟時兩款碟可以同時出現（例：¿Frank? 旁邊嘅 KOMOREBI 係圓標、呢度係圖案）。兩款黑膠都用新嘅唱片壓碟做 play 掣；CD 開關仍然用舊唱片夾。以下係第 21 版原本嘅說明。</p>
     <p class="lede">用戶 2026-12-02：改用黑膠碟，CD 留做後備。三款並排：上面係主頁（播緊），中間係轉碟中，下面係成隻碟。<b>黑膠 + 圓標</b>：黑色碟面有坑紋同反光，封面縮做碟芯圓標（約碟半徑 1/3），唱片夾好似唱片壓碟咁壓喺圓標中間。<b>圖案黑膠</b>：封面鋪滿成隻碟，面上有坑紋同反光，冇透明膠圈。<b>CD</b>：第 20 版原樣。黑膠兩款嘅碟孔細（剛好套住轉盤中軸）；CD 嘅碟孔大（= 唱片夾）。反光唔跟碟轉（光源固定），圓標同封面跟碟轉。</p>
     <div class="grid" id="discStyleGrid"></div>
@@ -1827,6 +1860,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         });
         if (st.plain) return `<g class="${bookMotion(st, 'book')}">${out}${plainLyrics(st)}</g>`;
         if (st.long) return `<g class="${bookMotion(st, 'book')}">${out}${longLyrics(st)}</g>`;
+        if (st.roll) return `<g>${out}<g data-roll="layer"></g></g>`; // 第 23 版：連續捲動示範，內容由 rollDemo 逐格更新
         out += focusFrame(st, ARC.r, ARC.frame, 'book-frame');
         // 歌詞：以碟心做原點，過場時每行由而家嗰行嘅位置沿弧線轉去自己嘅位置
         let lines = '';
@@ -1841,6 +1875,128 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         out += `<g transform="translate(${DISC.x} ${DISC.y})">${lines}</g>`;
         return `<g class="${bookMotion(st, 'book')}">${out}</g>`;
     };
+    /* ---------- 第 23 版：有時間標記嘅歌詞連續捲動（好似片尾字幕）。歌詞係佔位，唔係真歌詞 ---------- */
+    /** [開始時間（秒）, 歌詞]；有一段長間奏（第 5 → 6 句）同一句要斷成幾列嘅長句（第 7 句） */
+    const ROLL_LYRICS = [
+        [6.0, '歌詞佔位第一句'], [9.2, '第二句（佔位）'], [12.0, '第三句佔位文字長一點'], [15.6, '第四句（佔位）'], [18.4, '第五句佔位'],
+        [34.0, '間奏之後第六句（佔位）'], [37.0, `(Placeholder) ${PH(10)}　${PH(9)}　${PH(10)}`],
+        [42.0, '第八句（佔位）'], [44.6, '第九句佔位'], [47.8, '最後一句（佔位）'],
+    ];
+    /*
+     * maxTravelS：兩句之間最多用幾多秒行（間奏長過呢個就先停，到下一句前先行）；endS：示範首歌幾長；
+     * pitch：一列句之間嘅距離（等於 ARC.step 9.2° 喺半徑 556 嘅弧長）；rowPitch / rowSize：框入面斷行；
+     * frame：一列時框高；pad：多列時框上下留位；gap：多列句同隔籬句之間額外留位；
+     * fadeFar：框外長行右邊淡出長度；fadeBand / bandHalf：唱片壓碟高度範圍內，右邊喺壓碟前面收；crossfade：多列 ↔ 一列交替嘅距離範圍
+     */
+    const ROLL = { maxTravelS: 6, endS: 56, pitch: 89, rowPitch: 44, rowSize: 32, frame: 92, pad: 34, gap: 14, fadeFar: 110, fadeBand: 40, bandHalf: 120, crossfade: [0.55, 0.85], seekGlideMs: 300, visible: 560 };
+    /** 播放時間 t → 捲動位置（小數句號）：-1 = 第一句之前（框入面空），n = 最後一句之後（行走咗） */
+    const rollPosition = (t, starts, reduced) => {
+        let i = -1;
+        while (i + 1 < starts.length && starts[i + 1] <= t) i += 1;
+        if (reduced) return Math.max(i, -1); // 減少動態效果：每句即時換
+        const from = i < 0 ? 0 : starts[i];
+        const next = i + 1 < starts.length ? starts[i + 1] : ROLL.endS;
+        const travel = Math.min(ROLL.maxTravelS, next - from);
+        const move = next - travel; // 間奏長：停到 move 先行
+        return i + (travel > 0 ? clamp01((t - move) / travel) : 0);
+    };
+    /** 每句喺框入面嘅樣：一列放得落就縮字（44 → 32），再放唔落就喺框入面斷成幾列（32） */
+    const rollRows = (text, width) => {
+        for (let size = ARC.now; size >= ROLL.rowSize; size -= 2) {
+            if (textWidth(text, size) <= width) return { size, rows: [text] };
+        }
+        return { size: ROLL.rowSize, rows: wrapLine(text, ROLL.rowSize, width, 0).map(([row]) => row) };
+    };
+    const rollLayout = (st) => {
+        const left = DISC.x - ARC.r;
+        const bandRight = DISC.x - dimHoleRadius(discStyleFor(st, st.album)) - LONG.rim; // 壓碟前面
+        const width = bandRight - ROLL.fadeBand - left;
+        const lines = ROLL_LYRICS.map(([start, text]) => ({ start, text, ...rollRows(text, width) }));
+        // 每句佔幾高：一列 = pitch；多列 = 列數 × rowPitch + 框上下留位 + 兩邊 gap
+        lines.forEach((line) => { line.h = line.rows.length > 1 ? Math.max(ROLL.pitch, line.rows.length * ROLL.rowPitch + ROLL.pad + ROLL.gap * 2) : ROLL.pitch; line.frameH = line.rows.length > 1 ? line.rows.length * ROLL.rowPitch + ROLL.pad : ROLL.frame; });
+        let y = 0;
+        lines.forEach((line, i) => { if (i) y += (lines[i - 1].h + line.h) / 2; line.y = y; });
+        return { lines, left, bandRight };
+    };
+    /** 捲動位置 p 喺邊個高度（頭尾以外按 pitch 延伸） */
+    const rollY = (lines, p) => {
+        const last = lines.length - 1;
+        if (p <= 0) return lines[0].y + p * ROLL.pitch;
+        if (p >= last) return lines[last].y + (p - last) * ROLL.pitch;
+        const i = Math.floor(p);
+        return lerp(lines[i].y, lines[i + 1].y, p - i);
+    };
+    const rollFrameH = (lines, p) => {
+        const i = Math.max(0, Math.min(lines.length - 1, Math.floor(p)));
+        const j = Math.max(0, Math.min(lines.length - 1, Math.ceil(p)));
+        return lerp(lines[i].frameH, lines[j].frameH, p - Math.floor(p));
+    };
+    /** 距離框幾多句 d → 透明度（同第 17 版一樣：框入面 1，隔籬 0.7，再遠每句 −0.2，最淡 0.18；而家係連續） */
+    const rollOpacity = (d) => (d <= 1 ? lerp(1, 0.7, d) : Math.max(0.18, 0.7 - (d - 1) * 0.2));
+    /** 一次過砌晒所有句（之後每格只改 transform / opacity） */
+    const rollMarkup = (st, layout) => {
+        const { lines, left, bandRight } = layout;
+        const id = 'roll';
+        // 右邊淡出（固定 mask）：壓碟高度範圍入面喺壓碟前面收（短淡出），其他位置去到 LONG.edge（長淡出）
+        const band = `<linearGradient id="${id}-gb" gradientUnits="userSpaceOnUse" x1="${n(bandRight - ROLL.fadeBand)}" x2="${n(bandRight)}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`;
+        const far = `<linearGradient id="${id}-gf" gradientUnits="userSpaceOnUse" x1="${n(LONG.edge - ROLL.fadeFar)}" x2="${LONG.edge}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`;
+        const mask = `<mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}-gf)"/><rect y="${DISC.y - ROLL.bandHalf}" width="${W}" height="${ROLL.bandHalf * 2}" fill="#000"/><rect y="${DISC.y - ROLL.bandHalf}" width="${W}" height="${ROLL.bandHalf * 2}" fill="url(#${id}-gb)"/></mask>`;
+        let out = `<defs>${band}${far}${mask}</defs>`;
+        out += `<path data-roll="frame" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`;
+        let rows = '';
+        lines.forEach((line, i) => {
+            const text = (weight, size, value, y = 0) => `<text x="0" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="${weight}" font-size="${size}" fill="${PAPER}">${esc(value)}</text>`;
+            let body;
+            if (line.rows.length > 1) {
+                // 多列：框入面嘅幾列（粗）同框外嘅一列（幼、右邊淡出）交替
+                const top = -((line.rows.length - 1) * ROLL.rowPitch) / 2;
+                body = `<g data-roll-part="rows">${line.rows.map((row, r) => text(700, ROLL.rowSize, row, top + r * ROLL.rowPitch)).join('')}</g><g data-roll-part="single">${text(500, ARC.other, line.text)}</g>`;
+            } else {
+                // 一列：粗同幼兩份交替（入框逐漸變粗，冇一下切換）；大細用 scale
+                body = `<g data-roll-part="bold">${text(700, line.size, line.text)}</g><g data-roll-part="regular">${text(500, line.size, line.text)}</g>`;
+            }
+            rows += `<g data-roll-line="${i}" opacity="0">${body}</g>`;
+        });
+        out += `<g mask="url(#${id}-m)">${rows}</g>`;
+        return { markup: out, left };
+    };
+    /** 捲動位置 p 時每句嘅位置同光暗（只改 transform / opacity；框線高度變先改 path） */
+    const rollApply = (root, layout, p, st) => {
+        const { lines } = layout;
+        const baseY = rollY(lines, p);
+        lines.forEach((line, i) => {
+            const el = root.querySelector(`[data-roll-line="${i}"]`);
+            const dy = line.y - baseY;
+            const d = Math.abs(i - p);
+            if (Math.abs(dy) > ROLL.visible) { el.setAttribute('opacity', '0'); return; }
+            const x = DISC.x - Math.sqrt(Math.max(0, ARC.r ** 2 - dy ** 2));
+            const near = clamp01(1 - d);
+            el.setAttribute('opacity', n(rollOpacity(d) * 100) / 100);
+            if (line.rows.length > 1) {
+                const [c0, c1] = ROLL.crossfade;
+                const inFrame = clamp01((c1 - d) / (c1 - c0));
+                el.setAttribute('transform', `translate(${n(x)} ${n(DISC.y + dy)})`);
+                el.querySelector('[data-roll-part="rows"]').setAttribute('opacity', n(inFrame * 100) / 100);
+                el.querySelector('[data-roll-part="single"]').setAttribute('opacity', n((1 - inFrame) * 100) / 100);
+            } else {
+                const scale = lerp(ARC.other, line.size, near) / line.size;
+                el.setAttribute('transform', `translate(${n(x)} ${n(DISC.y + dy)}) scale(${scale.toFixed(3)})`);
+                el.querySelector('[data-roll-part="bold"]').setAttribute('opacity', n(near * 100) / 100);
+                el.querySelector('[data-roll-part="regular"]').setAttribute('opacity', n((1 - near) * 100) / 100);
+            }
+        });
+        // 框線：高度喺兩句之間連續變（一列 → 多列）；冇變就唔改 path
+        const frameH = n(rollFrameH(lines, Math.max(-1, Math.min(lines.length, p))));
+        const frame = root.querySelector('[data-roll="frame"]');
+        if (frame.dataset.h !== String(frameH)) {
+            const right = DISC.x - dimHoleRadius(discStyleFor(st, st.album));
+            const half = frameH / 2;
+            const leftX = DISC.x - ARC.r - 6;
+            frame.setAttribute('d', `M${n(right)} ${n(DISC.y - half)}H${n(leftX)}a${n(half)} ${n(half)} 0 0 0 0 ${n(frameH)}H${n(right)}`);
+            frame.dataset.h = String(frameH);
+        }
+    };
+
     /** 歌書過場嘅 class：prefix-in（啱啱打開）／prefix-out（收返緊）／冇（靜止） */
     const bookMotion = (st, prefix) => (st.bookClosing ? `${prefix}-out` : st.bookFresh ? `${prefix}-in` : '');
 
@@ -2916,11 +3072,68 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     Object.entries(MOTION).forEach(([name, value]) => {
         if (typeof value === 'number') document.documentElement.style.setProperty(cssVar(name), `${value}ms`);
     });
+    /*
+     * 第 23 版：歌詞連續捲動示範。假時鐘：▶ 播放 / ❚❚ 暫停；拉時間條 = 跳位（0.3 秒快速滑過去；減少動態效果即時）；
+     * 位置由時間計（rollPosition），每格（rAF）只改 transform / opacity
+     */
+    const rollDemo = { t: 0, playing: false, last: 0, shown: -1, glideFrom: null, glideAt: 0, layout: null, st: null };
+    const rollReduced = () => reducedMotion() || document.getElementById('rollReduced').checked;
+    const rollStarts = ROLL_LYRICS.map(([start]) => start);
+    const rollFormat = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+    const rollRender = () => {
+        const svg = document.getElementById('rollDemo');
+        rollDemo.st = { album: 'komorebi', song: true, booklet: true, roll: true, wheel: 0 };
+        svg.innerHTML = scene(rollDemo.st, 'roll');
+        rollDemo.layout = rollLayout(rollDemo.st);
+        const { markup } = rollMarkup(rollDemo.st, rollDemo.layout);
+        svg.querySelector('[data-roll="layer"]').innerHTML = markup;
+        rollDemo.shown = rollPosition(rollDemo.t, rollStarts, rollReduced());
+        rollApply(svg, rollDemo.layout, rollDemo.shown, rollDemo.st);
+    };
+    const rollTick = (now) => {
+        const dt = rollDemo.last ? (now - rollDemo.last) / 1000 : 0;
+        rollDemo.last = now;
+        if (rollDemo.playing) {
+            rollDemo.t = Math.min(ROLL.endS, rollDemo.t + dt * (document.getElementById('rollSlow').checked ? 0.25 : 1));
+            document.getElementById('rollTime').value = String(rollDemo.t);
+            if (rollDemo.t >= ROLL.endS) rollSetPlaying(false);
+        }
+        const target = rollPosition(rollDemo.t, rollStarts, rollReduced());
+        let p = target;
+        if (rollDemo.glideFrom !== null) { // 跳位：0.3 秒快速滑過去
+            const k = clamp01((now - rollDemo.glideAt) / ROLL.seekGlideMs);
+            p = lerp(rollDemo.glideFrom, target, 1 - (1 - k) ** 3);
+            if (k >= 1) rollDemo.glideFrom = null;
+        }
+        rollDemo.shown = p;
+        document.getElementById('rollReadout').textContent = `${rollFormat(rollDemo.t)} · 第 ${Math.max(1, Math.min(ROLL_LYRICS.length, Math.floor(p) + 1))} 句`;
+        rollApply(document.getElementById('rollDemo'), rollDemo.layout, p, rollDemo.st);
+        requestAnimationFrame(rollTick);
+    };
+    const rollSetPlaying = (playing) => {
+        rollDemo.playing = playing;
+        const button = document.getElementById('rollPlay');
+        button.textContent = playing ? '❚❚ 暫停' : '▶ 播放';
+        button.setAttribute('aria-pressed', String(playing));
+    };
+    document.getElementById('rollPlay').addEventListener('click', () => {
+        if (rollDemo.t >= ROLL.endS) rollDemo.t = 0;
+        rollSetPlaying(!rollDemo.playing);
+    });
+    document.getElementById('rollTime').addEventListener('input', (event) => {
+        rollDemo.t = Number(event.target.value);
+        rollDemo.glideFrom = rollReduced() ? null : rollDemo.shown;
+        rollDemo.glideAt = performance.now();
+    });
+    document.getElementById('rollReduced').addEventListener('change', () => { rollDemo.glideFrom = null; });
+
     buildLathe();
     render();
     renderUpdateDemos();
     renderLoopDemos();
     playPanelDemo();
+    rollRender();
+    requestAnimationFrame(rollTick);
 })();
 </script>
 </body>
