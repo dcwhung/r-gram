@@ -2956,7 +2956,7 @@ T-115 因決定 6 解除阻擋，已在 branch `chore/t115-remove-spike` 實作�
 - 受影響 User Stories：US-003（字母盤）；冇新 US
 - 受影響功能需求：FR-035（字母盤標記）；冇新 FR
 - 受影響決定：D69（修訂）；新增 D146
-- 已完成開發受影響：`packages/catalog/src/wheel/wheelKeyFor.ts`（共用純邏輯）與用它的 `apps/api/src/catalog/buildDocument.ts`、`apps/api/src/albums/rows.ts`。標記在生成 catalog 時計算：改動要部署 Worker（push = 部署），之後 catalog 要重新生成一次才看到新標記（可能要用戶按一次同步；開發者正在確認）。播放端不用改
+- 已完成開發受影響：`packages/catalog/src/wheel/wheelKeyFor.ts`（共用純邏輯）與用它的 `apps/api/src/catalog/buildDocument.ts`、`apps/api/src/albums/rows.ts`。標記在生成 catalog 時計算：改動要部署 Worker（push = 部署），之後 catalog 要重新生成一次才看到新標記（⚠️ T-130 QA 確認：同步不會重新生成；用戶在同步頁 console 叫一次 catalog 重新生成，步驟見 Implementation Plan U-29）。播放端不用改
 - 時間線影響：約 +0.75 人日（147.75 → 148.5）：新 T-130 0.5、QA 與 review 0.25
 
 **建議方案**：接受

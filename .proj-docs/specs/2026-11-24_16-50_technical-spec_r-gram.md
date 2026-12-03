@@ -2711,7 +2711,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | 例子（unit test） | `¿Frank?` → `¿`；`  Apollo 18` → `A`；`電影《逆流大叔》原聲大碟` → `電`；`《X》` → `《`；`1/2` → `1`；`ß` → `S`；`''`／`'   '` → `?`；現有 21 張碟只有 ¿Frank? 改變 |
 | 用的地方 | `apps/api/src/catalog/buildDocument.ts`（生成 catalog 的 `albums[].wheelKey`）、`apps/api/src/albums/rows.ts`（管理 API 回應）；播放端只讀 catalog，不用改 |
 | validator | catalog 的 `wheelKey` 最多 2 個字：一個 code point 照過 |
-| 上線 | `packages/catalog` 改動 → push 即部署 Worker（Workers Builds）：push 前要過 review 與 QA；部署後 catalog 要重新生成一次（同步一次，或者重試 catalog 的 endpoint；T-130 確認哪個做法，寫入用戶步驟） |
+| 上線 | `packages/catalog` 改動 → push 即部署 Worker（Workers Builds）：push 前要過 review 與 QA；部署後 catalog 要重新生成一次。⚠️ T-130 QA（S-326）確認：**同步不會重新生成**（資料冇變）；要在登入了的同步頁 console 叫 `POST /api/catalog/rebuild`（API-061），步驟見 Implementation Plan U-29 |
 | 字款 | `¿`（U+00BF）可能不在隨 app 的 Rokkitt 子集（backlog B-096 ②）；字母盤由系統字款補，不另處理 |
 | QA 鏈 | `catalog-core`（`packages/catalog/src/wheel`）；`api-catalog`（`buildDocument`）、`api-albums`（`rows`） |
 
