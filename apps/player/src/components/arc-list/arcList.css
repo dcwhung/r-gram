@@ -1,5 +1,5 @@
 /*
- * 弧線歌單（設計稿第 18 版 listLayer()、focusFrame()、dimLayer()）：暗層上面白字、白色框線。
+ * 弧線歌單（設計稿第 18 版 listLayer()、dimLayer()；第 23 版補四冇 highlight 框）：暗層上面白字。
  * 位置、字級、透明度喺幾何表 list；歌號嘅專輯色由元件畀（fill）。
  */
 
@@ -11,10 +11,6 @@
 .arc-veil,
 .arc-listbox {
     outline: none;
-}
-
-.arc-frame {
-    stroke: var(--color-paper);
 }
 
 .arc-number {
@@ -43,11 +39,16 @@
 }
 
 /*
- * 鍵盤 focus：歌單（listbox）攞到 focus 時框線加粗（SVG 元素嘅 outline 喺 Safari 唔可靠）；
- * 暗層（關閉歌單）攞到 focus 時喺唱片夾個窿同舞台邊畫虛線
+ * 鍵盤 focus（SVG 元素嘅 outline 喺 Safari 唔可靠）：歌單（listbox）攞到鍵盤 focus 時，中心位置嗰首字下面出一條
+ * 專輯色短線（Functional Spec D161 🅰️；第 23 版補四冇框）；㩒、拖唔出。暗層（關閉歌單）攞到 focus 時
+ * 喺唱片夾個窿同舞台邊畫虛線
  */
-.arc-list:has(.arc-listbox:focus-visible) .arc-frame {
-    stroke-width: 6;
+.arc-focus-line {
+    opacity: 0;
+}
+
+.arc-list:has(.arc-listbox:focus-visible) .arc-focus-line {
+    opacity: 1;
 }
 
 .arc-veil:focus-visible {
@@ -57,8 +58,8 @@
 }
 
 /*
- * 打開（D127；設計稿第 21 版 list-open，同歌書一樣）：暗層同左上白字（TopGroup 嘅 list-info-in）淡入、
- * 框線由壓碟向左伸出、歌名由框入面沿弧線展開（ArcLine：以碟心做原點由 --spread 轉返原位）。
+ * 打開（D127；設計稿第 21 版 list-open，同歌書一樣；第 23 版補四冇框線伸出）：暗層同左上白字（TopGroup 嘅
+ * list-info-in）淡入、歌名由中心位置沿弧線展開（ArcLine：以碟心做原點由 --spread 轉返原位）。
  * 只喺打開嗰陣（arc-list--in）；只用 backwards：過場完行返自己嘅透明度（捲動會變）。減少動態效果：即時
  */
 @media (prefers-reduced-motion: no-preference) {
@@ -67,10 +68,9 @@
         animation: arc-fade-in var(--motion-scene-list-veil) ease backwards;
     }
 
-    .arc-list--in .arc-frame-motion {
-        transform-origin: 0 0;
-        animation: arc-frame-out var(--motion-scene-list-frame) cubic-bezier(0.2, 0.8, 0.3, 1)
-            backwards;
+    /* focus 短線淡入淡出；減少動態效果：冇 transition，即時 */
+    .arc-focus-line {
+        transition: opacity var(--motion-feedback-fade) ease;
     }
 
     .arc-list--in .arc-line {
@@ -89,12 +89,6 @@
 @keyframes arc-fade-in {
     from {
         opacity: 0;
-    }
-}
-
-@keyframes arc-frame-out {
-    from {
-        transform: scaleX(0);
     }
 }
 

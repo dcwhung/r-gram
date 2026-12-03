@@ -16,8 +16,6 @@ export const WEIGHT_SHAPE = {
     glare: { fromDeg: 196, toDeg: 252, opacity: 0.38 },
     /** 嵌片嘅倒角光邊：比嵌片大幾多、透明度、線粗 */
     bevel: { gap: 2, opacity: 0.7, width: 2 },
-    /** 歌單入面圍住壓碟嘅白圈：比壓碟大幾多、線粗 */
-    listRing: { gap: 1.5, width: 3 },
     /** 進度圈底圈（黑）嘅透明度 */
     track: { opacity: 0.22 },
     /** play 三角大細（× icon）：歌單、其他 */

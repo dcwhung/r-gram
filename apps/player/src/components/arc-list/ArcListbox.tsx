@@ -6,7 +6,7 @@ import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
 import { ArcLine } from './ArcLine';
-import { rowHitRight } from './ArcParts';
+import { ArcFocusLine, rowHitRight } from './ArcParts';
 import { ArcRow } from './ArcRow';
 import { ArcSeam } from './ArcSeam';
 import { useArcTitles } from './useArcTitles';
@@ -89,6 +89,7 @@ export const ArcListbox = (props: ArcListboxProps) => {
                     />
                 </ArcLine>
             )}
+            <ArcFocusLine layout={layout} accent={list.accent} />
             <g
                 role="listbox"
                 className="arc-listbox"

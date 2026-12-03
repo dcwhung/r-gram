@@ -8,20 +8,23 @@ import { px } from '../svgNumber';
 
 /**
  * 暗層個窿嘅半徑（設計稿第 21 版補一 dimHoleRadius()；D124）：壓碟 + dimGap（CD 開關 = 透明膠圈）。
- * 唱片壓碟照睇得清、照㩒得，框嘅右端亦喺呢度
+ * 唱片壓碟照睇得清、照㩒得；行嘅感應範圍右端亦喺呢度
  */
 export const hubClearRadius = (layout: StageLayout, hubKind: HubKind = hubKindFor()): number =>
     dimHoleRadius(layout, hubKind);
 
-/** 框嘅右端（接住暗層個窿）同弧線最左（揀中嗰行嘅 x） */
-export const frameEnds = (layout: StageLayout) => ({
+/** 弧線歌單嘅左右兩端：右 = 暗層個窿嘅邊，左 = 弧線最左（中心位置嗰行嘅 x） */
+export const arcEnds = (layout: StageLayout) => ({
     right: layout.disc.x - hubClearRadius(layout),
     left: layout.disc.x - layout.arc.r,
 });
 
-/** 弧線上每行嘅感應範圍右端：去到框嘅右端，但唔入唱片壓碟／唱片夾嘅感應範圍（佢嘅感應範圍不變，D124） */
+/** 舊名：歌書（player-booklet）仲用緊；佢嗰邊拎走框之後轉用 arcEnds，呢個別名就可以刪 */
+export const frameEnds = arcEnds;
+
+/** 弧線上每行嘅感應範圍右端：去到暗層個窿嘅邊，但唔入唱片壓碟／唱片夾嘅感應範圍（佢嘅感應範圍不變，D124） */
 export const rowHitRight = (layout: StageLayout): number =>
-    Math.min(frameEnds(layout).right, layout.disc.x - spindleHitRadius(layout));
+    Math.min(arcEnds(layout).right, layout.disc.x - spindleHitRadius(layout));
 
 /**
  * 暗層（設計稿 dimLayer()）：成個舞台 80% 黑，中間留返唱片夾個窿；㩒暗位 = 收返（D25）。
@@ -57,38 +60,33 @@ export const ArcVeil = ({
 };
 
 /**
- * 白色框線（設計稿 focusFrame()）：右端接住唱片夾，左邊圓頭喺弧線左邊 gap 之外；線粗唔跟縮放。
- * 以壓碟嗰邊做原點：打開時由壓碟向左伸出（D127；同歌書一樣，arcList.css）
+ * 鍵盤 focus 標示（Functional Spec D161 🅰️；WCAG 2.4.7）：中心位置嗰首歌名下面一條專輯色短線，固定喺中心位置
+ *（同以前個框一樣唔跟捲動）。平時透明，歌單 `:focus-visible` 先出（arcList.css）；㩒、拖唔會出
  */
-export const ArcFrame = ({ layout }: { layout: StageLayout }) => {
-    const { frame } = layout.list;
-    const { right, left } = frameEnds(layout);
-    const half = frame.height / 2;
-    const d = `M0 ${-half}H${px(left - frame.gap - right)}a${half} ${half} 0 0 0 0 ${frame.height}H0`;
+export const ArcFocusLine = ({ layout, accent }: { layout: StageLayout; accent: string }) => {
+    const { focusSize, number, focusLine } = layout.list;
+    const x = arcEnds(layout).left + focusSize * number.scale * number.gapEm + number.pad;
     return (
-        <g transform={`translate(${px(right)} ${layout.disc.y})`} aria-hidden="true">
-            <g className="arc-frame-motion">
-                <path
-                    data-part="arc-frame"
-                    className="arc-frame"
-                    d={d}
-                    fill="none"
-                    strokeWidth={frame.stroke}
-                    vectorEffect="non-scaling-stroke"
-                    pointerEvents="none"
-                />
-            </g>
-        </g>
+        <path
+            data-part="arc-focus-line"
+            className="arc-focus-line"
+            d={`M${px(x)} ${px(layout.disc.y + focusLine.dy)}h${focusLine.length}`}
+            stroke={accent}
+            strokeWidth={focusLine.width}
+            strokeLinecap="round"
+            pointerEvents="none"
+            aria-hidden="true"
+        />
     );
 };
 
-/** 冇歌（D39）：框入面一行（設計稿 listLayer() 嘅 st.empty：揀中嗰行嘅位、字級） */
+/** 冇歌（D39）：中心位置一行（設計稿 listLayer() 嘅 st.empty：揀中嗰行嘅位、字級） */
 export const ArcEmpty = ({ layout, text }: { layout: StageLayout; text: string }) => (
     <text
         data-part="arc-empty"
         className="arc-empty"
         dominantBaseline="central"
-        x={px(frameEnds(layout).left)}
+        x={px(arcEnds(layout).left)}
         y={layout.disc.y}
         fontSize={layout.list.focusSize}
     >

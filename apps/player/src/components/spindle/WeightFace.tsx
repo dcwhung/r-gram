@@ -33,27 +33,15 @@ const WeightProgress = ({ r, weight, progress, accent }: Omit<WeightFaceProps, '
 };
 
 /**
- * 壓碟上面嘅 icon 同進度圈（設計稿第 21 版補一 weightFace()；D124）：未揀歌 = play；歌單 = 白圈 + play；
+ * 壓碟上面嘅 icon 同進度圈（設計稿第 21 版補一 weightFace()；D124）：未揀歌 = play；歌單 = play（第 23 版補四冇白圈）；
  * 播緊 = 進度圈 + pause；暫停 = 進度圈 + play。icon 喺黑色嵌片上，唔使壓暗底
  */
 export const WeightFace = (props: WeightFaceProps) => {
     const { r, weight, mode } = props;
-    const { listRing, play, pause } = WEIGHT_SHAPE;
+    const { play, pause } = WEIGHT_SHAPE;
     const icon = r * weight.inlay;
-    if (mode === 'list') {
-        return (
-            <>
-                <circle
-                    data-part="list-ring"
-                    r={px(r + listRing.gap)}
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth={listRing.width}
-                />
-                <PlayGlyph size={icon * play.list} />
-            </>
-        );
-    }
+    // 第 23 版補四：歌單開住時冇白圈，淨係 ▶
+    if (mode === 'list') return <PlayGlyph size={icon * play.list} />;
     const turning = mode === 'playing' || mode === 'paused';
     return (
         <>

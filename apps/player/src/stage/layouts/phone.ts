@@ -120,15 +120,18 @@ const HELD_TRACKS = {
 } as const;
 
 /*
- * 弧線歌單（T-037）照設計稿第 18 版 LIST（focus、rest、number、frame、visible）；listLayer()、focusFrame()、dimLayer()
- * 入面寫死嘅數變成有名常數：歌名 x = 歌號 x + 歌號字級 × 1.25 + 18；框左邊圓頭前面 6、線粗 3；淡出指數 1.5、
- * 其他行 × 0.62、未有音檔 × 0.5、最淡 0.06；暗層 0.8。歌名約 8 個中文字（設計稿表格、Functional Spec D23）
+ * 弧線歌單（T-037）照設計稿第 23 版補四 LIST（focus、rest、number、visible；冇 frame）；listLayer()、dimLayer()
+ * 入面寫死嘅數變成有名常數：歌名 x = 歌號 x + 歌號字級 × 1.25 + 18；淡出指數 1.5、
+ * 其他行 × 0.62、未有音檔 × 0.5、最淡 0.06；暗層 0.8。歌名約 8 個中文字（設計稿表格、Functional Spec D23）。
+ * hitLead：行嘅感應範圍左邊喺弧線左邊之前幾多（設計稿冇感應範圍；T-139 拎走框之後照舊留以前框圓頭嘅位 6 + 88 ÷ 2）
  */
 const ARC_LIST = {
     focusSize: 42,
     restSize: 32,
     number: { scale: 0.72, gapEm: 1.25, pad: 18 },
-    frame: { height: 88, gap: 6, stroke: 3 },
+    hitLead: 50,
+    // 鍵盤 focus 標示（Functional Spec D161 🅰️；設計稿冇）：中心位置嗰首字下面，碟心下面 dy、長 length、粗 width
+    focusLine: { dy: 30, length: 48, width: 4 },
     visible: 4.3,
     fade: { power: 1.5, rest: 0.62, off: 0.5, min: 0.06 },
     veil: 0.8,
