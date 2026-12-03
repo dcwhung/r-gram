@@ -8,6 +8,7 @@ import {
     rollCurrent,
     rollPosition,
     rollRows,
+    nextStopTime,
     smoothTime,
 } from './rollPosition';
 
@@ -231,12 +232,13 @@ describe('rollPosition with blank rows', () => {
  * 播緊而位置未變 = 由上次變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S，等卡住時唔會越行越遠）；暫停 = 唔郁
  */
 describe('smoothTime', () => {
-    const start = { raw: 10, rawAt: 1000 };
+    const start = { raw: 10, rawAt: 1000, playing: true };
 
     it('should run on between updates while playing', () => {
         expect(smoothTime(start, { raw: 10, now: 1200, playing: true })).toEqual({
             raw: 10,
             rawAt: 1000,
+            playing: true,
             t: 10.2,
         });
     });
@@ -250,12 +252,41 @@ describe('smoothTime', () => {
         expect(smoothTime(start, { raw: 10.25, now: 1250, playing: true })).toEqual({
             raw: 10.25,
             rawAt: 1250,
+            playing: true,
             t: 10.25,
         });
     });
 
     it('should stay frozen while paused', () => {
         expect(smoothTime(start, { raw: 10, now: 5000, playing: false }).t).toBe(10);
+    });
+
+    // W-086：暫停期間唔排 rAF；再播嗰格位置未變，唔好當成暫停咗成段時間都喺度播（唔好即刻推前 0.5 秒再跳返轉頭）
+    it('should run on from the moment playback resumes, not from before the pause', () => {
+        const paused = { raw: 10, rawAt: 1000, playing: false };
+        expect(smoothTime(paused, { raw: 10, now: 5000, playing: true })).toEqual({
+            raw: 10,
+            rawAt: 5000,
+            playing: true,
+            t: 10,
+        });
+    });
+});
+
+/* W-086：減少動態效果唔排 rAF，播緊時下一個有時間嘅格幾時到先再行一格 */
+describe('nextStopTime', () => {
+    const rows = {
+        rows: [...SOURCE.rows.slice(0, 2), { text: '', start: null }, ...SOURCE.rows.slice(2)],
+    };
+
+    it('should give the start of the next timed row after t', () => {
+        expect(nextStopTime(0, rows)).toBe(6.0);
+        expect(nextStopTime(7, rows)).toBe(9.2);
+        expect(nextStopTime(9.2, rows)).toBe(12.0);
+    });
+
+    it('should give null after the last timed row', () => {
+        expect(nextStopTime(47.8, rows)).toBeNull();
     });
 });
 

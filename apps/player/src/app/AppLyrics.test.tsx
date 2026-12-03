@@ -73,4 +73,20 @@ describe('App booklet lyrics following the song', () => {
         await act(() => new Promise((resolve) => setTimeout(resolve, PAUSED_WAIT_MS)));
         expect(current()).toBe('佔位第二行');
     });
+
+    // W-086：暫停時冇每格睇；鎖屏跳位（timeupdate 令 store 嘅位置變）先行一格
+    it('should follow a seek while paused', async () => {
+        const { element, controller } = createTestPlayback();
+        render(<App playback={controller} startup={startup()} />);
+        await screen.findByRole('button', { name: '開啟歌單' });
+        await userEvent.click(button('開啟歌單'));
+        await userEvent.click(button('播放'));
+        element.currentTime = 1.6;
+        await userEvent.click(button('歌書：歌詞及創作人員'));
+        await waitFor(() => expect(current()).toBe('佔位第二行'));
+        await userEvent.click(button('暫停'));
+        element.currentTime = 1.2;
+        act(() => element.advance(0));
+        await waitFor(() => expect(current()).toBe('佔位第一行'));
+    });
 });
