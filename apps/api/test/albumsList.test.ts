@@ -99,7 +99,7 @@ describe('GET /api/albums', () => {
 
     it('should work out the wheel key from the title', async () => {
         await insertAlbum('f', 1, { title: '¿Frank?' });
-        expect((await list()).albums[0]).toMatchObject({ wheelKey: 'F' });
+        expect((await list()).albums[0]).toMatchObject({ wheelKey: '¿' });
     });
 
     // D1 嘅 CHECK 已經擋住唔係 JSON array 嘅值；讀嘅一方照樣唔信

@@ -75,6 +75,11 @@ ALBUM_IDS: Final[dict[str, str]] = {
 }
 
 WHEEL_KEY_FALLBACK: Final = '?'
+# packages/catalog src/text/hiddenCharacters.ts: control, zero-width and bidi control characters
+HIDDEN_CHARACTERS: Final = re.compile(
+    '[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u180e\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2064'
+    '\\u2066-\\u206f\\ufeff]'
+)
 SEPARATOR: Final = ' · '
 LEADING_YEAR: Final = re.compile(r'^(\d{4})(?!\d)')
 BLOCK: Final = re.compile(
@@ -147,10 +152,13 @@ def required(pattern: str, fragment: str, what: str) -> str:
 
 
 def wheel_key(title: str) -> str:
-    """Same rule as packages/catalog wheelKeyFor(): first letter or digit, upper case."""
-    for char in title:
-        if unicodedata.category(char)[0] in 'LN':
-            return char.upper()
+    """Same rule as packages/catalog wheelKeyFor() (owner 2026-12-03): the first visible character,
+    letter or symbol, upper case (first code point only). Spaces, hidden characters and lone
+    combining marks are skipped; nothing visible -> WHEEL_KEY_FALLBACK."""
+    visible = unicodedata.normalize('NFC', HIDDEN_CHARACTERS.sub('', title))
+    for char in visible:
+        if not char.isspace() and unicodedata.category(char)[0] != 'M':
+            return char.upper()[0]
     return WHEEL_KEY_FALLBACK
 
 

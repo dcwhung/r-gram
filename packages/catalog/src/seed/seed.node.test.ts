@@ -28,6 +28,31 @@ const SOUNDTRACK_TRACKS_WITHOUT_CREDITS = 39;
 /** 已取消嘅假專輯「單曲（未收錄於專輯）」；佢唯一一首歌 Ciao 而家係迷你專輯《在一起》第 1 首 */
 const FORMER_SINGLES_ALBUM_ID = 'singles';
 
+/** 21 張碟嘅字母盤標記（seed 次序）：一律用碟名第一個字，字母或符號（用戶 2026-12-03） */
+const EXPECTED_WHEEL_KEYS = [
+    'A',
+    'B',
+    'C',
+    'D',
+    'E',
+    'F',
+    'G',
+    'H',
+    'I',
+    'J',
+    'K',
+    '¿',
+    '呢',
+    '在',
+    '橡',
+    'W',
+    'R',
+    'R',
+    '電',
+    '終',
+    '讓',
+];
+
 /** 交咗畀用戶照住開資料夾嘅清單（Implementation Plan U-13）：一個字都唔可以變 */
 const EXPECTED_FOLDERS = [
     'album-01-apollo-18',
@@ -96,6 +121,13 @@ describe('seed data: releases', () => {
                 .map((album) => album.categoryNo);
             expect(numbers, category).toEqual(numbers.map((_, index) => index + 1));
         }
+    });
+
+    // W-082（Plan T-130 A3）：21 張碟嘅字母盤標記寫死（seed 次序）；規則改咗（用戶 2026-12-03）淨係 ¿Frank? 變
+    it('should keep the 21 wheel keys of the seed titles', () => {
+        const keys = byOrder.map((album) => wheelKeyFor(album.title));
+        expect(keys).toEqual(EXPECTED_WHEEL_KEYS);
+        expect(byOrder.map((album) => album.wheelKey)).toEqual(EXPECTED_WHEEL_KEYS);
     });
 
     it('should give every release the default wheel key of its title', () => {

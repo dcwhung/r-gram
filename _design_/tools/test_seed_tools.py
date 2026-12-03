@@ -126,7 +126,11 @@ class ParseDiscographyTest(unittest.TestCase):
             parse_discography.build(blocks)
 
     def test_wheel_key_follows_wheel_key_for(self):
-        cases = {'¿Frank?': 'F', 'i': 'I', '電影《逆流大叔》原聲大碟': '電', '…?!': '?'}
+        # 用戶 2026-12-03：第一個字，字母或符號；空格、睇唔到嘅字元唔算；乜都冇 = '?'
+        cases = {'¿Frank?': '¿', 'i': 'I', '電影《逆流大叔》原聲大碟': '電', '…?!': '…',
+                 '  《木漏日》': '《', '\u200bApollo 18': 'A', 'e\u0301te\u0301': 'É',
+                 'ßtraße': 'S', '1/2': '1', '\u0301Apollo': 'A', '': '?', '\u200b\u200d': '?',
+                 '\u0301': '?'}
         self.assertEqual({t: parse_discography.wheel_key(t) for t in cases}, cases)
 
 

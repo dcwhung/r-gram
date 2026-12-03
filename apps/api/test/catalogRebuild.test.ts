@@ -84,14 +84,14 @@ describe('rebuildCatalog: document', () => {
         ]);
     });
 
-    // CR-007（D69）：字母盤標記一律由碟名計（第一個字母或者數字，之前嘅符號跳過）
+    // CR-007（D69）：字母盤標記一律由碟名計；用戶 2026-12-03：用第一個字，字母或符號（符號唔再跳過）
     it('should work out the wheel key from the title', async () => {
         await insertAlbum('frank', 0, { title: '¿Frank?' });
         await insertAlbum('ost', 1, { title: '電影《逆流大叔》原聲大碟' });
-        await insertAlbum('none', 2, { title: '……' });
+        await insertAlbum('dots', 2, { title: '……' });
         await rebuild();
         const keys = (await liveDocument())?.albums.map((album) => album.wheelKey);
-        expect(keys).toEqual(['F', '電', '?']);
+        expect(keys).toEqual(['¿', '電', '…']);
     });
 
     it('should take the bases from MEDIA_BASE and WORKER_ORIGIN', async () => {
