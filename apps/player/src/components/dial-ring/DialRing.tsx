@@ -23,7 +23,10 @@ interface DialRingProps {
 
 const ORIGIN = { x: 0, y: 0 };
 
-/** 一格嘅位置同過場：打開時由旋鈕邊彈出去字母圈，順時針逐個遲少少；收返倒轉 */
+/**
+ * 一格嘅位置同過場：打開時由旋鈕邊彈出去字母圈，順時針逐個遲少少。收返（T-132）唔逐個遲：
+ * 同底盤一齊淡走，位置淡走完先跳返起點（dialRing.css 嘅 data-open='false'）
+ */
 const keyStyle = (
     layout: StageLayout,
     pos: number,
@@ -36,7 +39,7 @@ const keyStyle = (
     return {
         transform: `translate(${px(at.x)}px, ${px(at.y)}px) scale(${ratio(k)})`,
         opacity: open ? 1 : 0,
-        transitionDelay: `${Math.round(dialKeyDelayMs(pos, positions, open))}ms`,
+        transitionDelay: open ? `${Math.round(dialKeyDelayMs(pos, positions, true))}ms` : undefined,
     };
 };
 
@@ -79,6 +82,7 @@ export const DialRing = ({
         <g
             data-part="dial-ring"
             className="dial-ring"
+            data-open={open}
             data-respread={respreading}
             aria-hidden="true"
             pointerEvents="none"

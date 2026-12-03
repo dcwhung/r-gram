@@ -1,7 +1,7 @@
 /*
  * 字母盤（設計稿第 18 版 dialRing()）：顏色同字體用 token；位置、大細、延遲寫喺 inline style。
  * 過場：底盤 scale 用 discChange（打開有回彈、收返加速），字母 transform 用 dialKey（回彈），淡入淡出各自嘅 token。
- * 減少動態效果時冇過場：即時出現 / 消失。
+ * 收返（T-132，設計稿第 22 版補四）：字母同底盤一齊淡走，唔向內縮。減少動態效果時冇過場：即時出現 / 消失。
  */
 .dial-plate-face {
     fill: var(--color-dial-plate);
@@ -56,6 +56,16 @@
         transition:
             transform var(--motion-scene-dial-key) cubic-bezier(0.25, 1.4, 0.5, 1),
             opacity var(--motion-scene-dial-key-fade) ease;
+    }
+
+    /*
+     * T-132（用戶 2026-12-03）：收返時字母同底盤一齊淡走（dialPlateFade，唔逐個遲、唔向內縮）；
+     * 淡走完位置先即刻跳返起點（旋鈕邊、細一半），等下次打開照彈出。中途再打開：喺原位淡返入
+     */
+    .dial-ring[data-open='false'] .dial-key {
+        transition:
+            opacity var(--motion-scene-dial-plate-fade) ease,
+            transform 0s linear var(--motion-scene-dial-plate-fade);
     }
 
     /* D141：有冇 ♥ 碟一變，字母同刻度線一齊轉去新位置（唔逐個遲、唔回彈；inline 嘅 transition-delay 喺呢度蓋過） */
