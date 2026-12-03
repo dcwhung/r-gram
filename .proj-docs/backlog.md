@@ -79,7 +79,12 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-097 | Review／QA T-072、T-082（S-278、S-283；owner 未答嘅三項） | ① S-283：一行歌詞斷成 10 列或以上時，白框左邊圓角去到細掣嗰欄（12 列 x ≈ 97，喺 ⓘ 後面；掣仍然喺上面、㩒得）→ 建議上限改 9 列或者限制圓角半徑。② S-278：Technical Spec 寫歌書係「獨立 chunk」，實際冇分 → 下次 CR「實作對齊」。③ 用戶未答（已同用戶講，冇意見就照而家）：「尚未有歌詞」「未能載入歌詞」兩句字眼；㩒冇時間標記嘅歌詞欄唔會收歌書；長行換行時框高即刻變、字 0.3 秒移動嘅短暫重疊。④ 真機：觸控拖歌詞欄嘅手感、返前台後歌詞即刻追返、VoiceOver、0.1 秒讀位置嘅耗電 | ① 有空先做；~~② 下次 CR~~ ⚠️ CR-012：② 已寫入 Technical Spec「實作對齊」；③ 等用戶；④ U-24 |
 | B-098 | Review／QA 歌曲文字標籤段修正（W-076 方案 A、S-286、S-288、S-289、S-290；下次 CR 文件） | ① W-076 方案 A：`text_source_etag` 記埋 parser 規則版本，以後改規則唔使靠 migration 0002 呢類清 ETag。② S-286：migration 同佢嘅測試分開 commit（可接受）。③ S-288：`rereadSongTexts.test` 已由 QA 歸入 `api-sync`。④ S-289：補 S-285 三個邊界測試（隱藏字元夾空格、隱藏字元後有空格先到標籤、「值照原文」）。⑤ S-290：第一行「零寬字元 + 曲：A」時 `readTitle` 唔報 `TITLE_REQUIRED`（舊行為）。⑥ 下次 CR：Functional Spec D31（標籤段跳過空行、歌詞第一行以曲／詞／編／監開頭會當 credit 嘅副作用、同一標籤隔空行兩次 → `DUPLICATE_LABEL`）、Technical Spec `parseSongText()` 規則、`formatSongText` 例外、刪 `LABEL_AFTER_BLANK_LINE`、加 migration 0002、Worker 0.1.1；B-038 關閉。⑦ 守則：QA 跑 `wrangler dev` 要 set `CLOUDFLARE_CF_FETCH_ENABLED=false`（今次兩次試連 Cloudflare 攞 `cf.json`，被取消） | ①④⑤ 有空先做；~~⑥ 下次 CR~~ ⚠️ CR-012：⑥ 已寫入 Functional Spec D136、Technical Spec「CR-012 → 歌曲文字標籤段」；⑦ 已記低 |
 | B-099 | Review／QA 主畫面 app 舞台高度修正（S-291、S-292；臨時診斷面板） | ① S-291：量全螢幕高度嘅 probe CSS（`position: fixed`、`100vh`／`100lvh`）冇測試鎖住。② S-292：JS 認 `display-mode: standalone` 或者 `navigator.standalone`，CSS 只認 `display-mode`；建議 JS 喺 `<html>` 設 `data-standalone`，CSS 跟佢。③ 臨時診斷面板 `apps/player/src/diag/**`（右上版本號 3 秒內㩒 5 下）：用戶真機確認完就刪（`src/diag`、`main.tsx` 兩行、語言檔 `diag` 一段）。④ 下次 CR：記低 iOS 主畫面 app 用 `100lvh` 做舞台高度嘅決定 | ①② 有空先做；③ → **T-123**（等 U-24 ⑩）；~~④ 下次 CR~~ ⚠️ CR-012：④ 已寫入 Functional Spec D137 |
-| B-101 | 用戶 2026-12-03（想法） | **預先砌好成隻碟嘅圖**：每隻碟（封面 + 黑膠 + 圓標）預先畫一次、播放端下載圖，唔喺 app 入面畫。主 session 建議：**遲啲先做**（而家碟面靜止層已共用一張圖，轉碟流暢，用戶 2026-12-02 確認）。如果之後真係要：① 喺管理端同步時生成，放 catalog bucket（唔放 Vercel：封面同碟款跟內容走，唔跟 app 版本），或者 ② 播放端每隻碟第一次畫完存一張圖（app 內 cache）。要做先開 CR（影響 Technical Spec 嘅碟面繪圖同 catalog 格式） | 有需要先做（暫緩） |
+
+## T-131（2026-12-03；下次整理可以刪走呢段）
+
+| # | 結果 |
+| --- | --- |
+| B-101（預先砌好成隻碟嘅圖） | 轉做 **T-131** 碟面點陣快取（app 內、最多 5 隻、空閒時砌；Technical Spec v1.16）。伺服器預先砌圖唔採用：解碼之後記憶體一樣大，仲要改同步同 Worker；Preload 一次過畫晒同「畫一次永遠留住」亦唔採用（約 200 MB，iOS 會殺 app） |
 
 ## CR-014（2026-12-03；下次整理可以刪走呢段）
 
