@@ -4,8 +4,8 @@
  * 停站 = 有時間嘅格（句、只有時間標記嘅空白行）：佢嘅時間到 p 正正係佢（到達框正中；空白格 = 框入面空）。
  * 兩個停站之間勻速行（中間冇時間嘅 gap 空格（T-136）= 多行一格）；相隔超過 maxTravelS 先停，到下一站前 maxTravelS 先行。
  * 第一站之前由上一格行上嚟；最後一站之後首歌完結前 maxTravelS 行走一格（長度未知 = 停喺度）。
+ * 頭尾冇時間嘅空格唔要。減少動態效果：唔捲，每個停站時間到即時跳過去（設計稿第 23 版補二 rollPosition(…, reduced)）。
  * 跳位用 lyricSeekGlideMs 緩出滑過去；播放位置一段段跳時按真時間推前（R-039）。
- * ⚠️ 空白格嘅插值等設計稿第 23 版補二定案（暫定：有時間嘅空格當停站，gap 空格當多一格路）
  */
 import type { LyricLine } from '@r-gram/catalog';
 import { CLOCK_EXTRAPOLATE_MAX_S, SEEK_JUMP_S } from '../config/limits';
@@ -39,6 +39,17 @@ const blankRow = (row: RollRow | undefined, line: SourceLine): RollRow | null =>
     return row.start === null && start !== null ? { text: '', start } : null;
 };
 
+/** 頭尾冇時間嘅空格唔要（設計稿 rollParse()） */
+const trimUntimed = (rows: RollRow[]): RollRow[] => {
+    const timed = (row: RollRow | undefined) =>
+        row !== undefined && (row.text !== '' || row.start !== null);
+    let from = 0;
+    let to = rows.length;
+    while (from < to && !timed(rows[from])) from += 1;
+    while (to > from && !timed(rows[to - 1])) to -= 1;
+    return rows.slice(from, to);
+};
+
 export const rollRows = (lines: readonly SourceLine[]): RollSource => {
     const rows: RollRow[] = [];
     lines.forEach((line) => {
@@ -52,7 +63,7 @@ export const rollRows = (lines: readonly SourceLine[]): RollSource => {
         if (previous?.text === '') rows[rows.length - 1] = merged;
         else rows.push(merged);
     });
-    return { rows };
+    return { rows: trimUntimed(rows) };
 };
 
 /** 最後一個時間到咗嘅停站（格號）；冇 = NONE */
@@ -88,9 +99,11 @@ export const rollPosition = (
     { rows }: RollSource,
     endS: number | null,
     maxTravelS: number,
+    reduced = false,
 ): number => {
     const at = lastStop(t, rows);
     const next = nextStop(rows, at);
+    if (reduced) return at === NONE ? next - 1 : at;
     const fromS = at === NONE ? 0 : (rows[at]?.start ?? 0);
     if (next !== NONE) {
         const from = at === NONE ? next - 1 : at;

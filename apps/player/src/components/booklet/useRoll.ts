@@ -20,6 +20,8 @@ export interface RollModel {
 interface Live {
     playing: boolean;
     durationSec: number | null;
+    /** 減少動態效果：唔捲，每個有時間嘅行即時跳過去（唔滑） */
+    reduced: boolean;
 }
 
 const now = () => performance.now();
@@ -34,13 +36,13 @@ const createStep = (
     let smooth = { raw: clock(), rawAt: now() };
     let last: RollClock | null = null;
     return (at: number, root: ReturnType<typeof collectRollNodes>) => {
-        const { playing, durationSec } = live();
-        const read = smoothTime(smooth, { raw: clock(), now: at, playing });
+        const { playing, durationSec, reduced } = live();
+        const read = smoothTime(smooth, { raw: clock(), now: at, playing: playing && !reduced });
         smooth = read;
         const { maxTravelS } = layout.booklet.lyrics.roll;
-        const target = rollPosition(read.t, model.source, durationSec, maxTravelS);
+        const target = rollPosition(read.t, model.source, durationSec, maxTravelS, reduced);
         const input = { t: read.raw, now: at, playing, target };
-        last = last ? rollGlide(last, input) : { ...input, shown: target, glide: null };
+        last = last && !reduced ? rollGlide(last, input) : { ...input, shown: target, glide: null };
         applyRoll(
             root,
             model.lines,

@@ -1,7 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
-import { LYRIC_TICK_MS } from '../config/limits';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { App } from './App';
 import type { StartupDeps } from './startup/startupDeps';
@@ -29,13 +28,23 @@ const startup = (): StartupDeps => ({
     loadImage: () => Promise.resolve(true),
 });
 
+/** 暫停之後等幾耐（幾格畫面）睇佢有冇郁 */
+const PAUSED_WAIT_MS = 300;
 const button = (name: string) => screen.getByRole('button', { name });
-const current = () => document.querySelector('[aria-current="true"]')?.textContent ?? null;
+/** 而家嗰句讀屏讀到嘅字（連續捲動每句有粗幼兩份，其中一份 aria-hidden） */
+const current = () => {
+    const line = document.querySelector('[aria-current="true"]');
+    if (!line) return null;
+    const texts = [...line.querySelectorAll('text')].filter(
+        (text) => !text.closest('[aria-hidden="true"]'),
+    );
+    return texts.map((text) => text.textContent).join('');
+};
 
 /*
  * T-082（review W-074）：歌詞跟歌行嘅接線：引擎位置 → controller.positionSec → useHome clock → App →
  * HomeScene 嘅 PlaybackClock → Booklet（`playing`）。位置喺同一秒入面郁（冇 timeupdate），
- * 所以只有歌書自己每 LYRIC_TICK_MS 睇一次位置先跟得到；暫停之後唔再跟（決定 5）
+ * 所以只有歌書自己每格（T-135 連續捲動，requestAnimationFrame）睇位置先跟得到；暫停 = 停喺嗰句（決定 5）
  */
 describe('App booklet lyrics following the song', () => {
     beforeEach(() => {
@@ -61,8 +70,7 @@ describe('App booklet lyrics following the song', () => {
         element.currentTime = 1.6;
         await waitFor(() => expect(current()).toBe('佔位第二行'));
         await userEvent.click(button('暫停'));
-        element.currentTime = 1.1;
-        await act(() => new Promise((resolve) => setTimeout(resolve, LYRIC_TICK_MS * 3)));
+        await act(() => new Promise((resolve) => setTimeout(resolve, PAUSED_WAIT_MS)));
         expect(current()).toBe('佔位第二行');
     });
 });

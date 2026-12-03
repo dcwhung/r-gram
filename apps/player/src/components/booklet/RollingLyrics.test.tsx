@@ -21,6 +21,7 @@ const renderRoll = (clock: { t: number }, playing = true, durationSec: number | 
                     measure={estimateTextWidth}
                     playing={playing}
                     durationSec={durationSec}
+                    reduced={false}
                 />
             </svg>
         </PlaybackClock.Provider>,
