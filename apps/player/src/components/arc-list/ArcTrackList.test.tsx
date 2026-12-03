@@ -105,16 +105,17 @@ describe('ArcTrackList', () => {
     });
 
     /*
-     * 鍵盤 focus 標示（Functional Spec D161 🅰️、Plan T-139 A5）：中心位置嗰首字下面一條專輯色短線
-     *（歌名 x 439.8 起，長 list.focusLine.length，喺碟心下面 dy）；平時透明，歌單 :focus-visible 先出（arcList.css）
+     * 鍵盤 focus 標示（Functional Spec D161、Plan T-139 A5；U-31 owner 揀白色）：中心位置嗰首字下面一條白色短線
+     *（同歌名一樣用 --color-paper，喺 arcList.css；元件唔再畀專輯色）（歌名 x 439.8 起，長 list.focusLine.length，
+     * 喺碟心下面 dy）；平時透明，歌單 :focus-visible 先出（arcList.css）
      */
-    it('should keep an album-colour line under the centre title for keyboard focus', () => {
+    it('should keep a white line, not the album colour, under the centre title for keyboard focus', () => {
         const { container } = renderList(view([row(1), row(2)]));
         const line = container.querySelector('[data-part="arc-focus-line"]');
         const { dy, length, width } = PHONE_LAYOUT.list.focusLine;
         expect(line).toHaveClass('arc-focus-line');
         expect(line).toHaveAttribute('aria-hidden', 'true');
-        expect(line).toHaveAttribute('stroke', ACCENT);
+        expect(line).not.toHaveAttribute('stroke');
         expect(line).toHaveAttribute('stroke-width', String(width));
         expect(line).toHaveAttribute('d', `M439.8 ${1196 + dy}h${length}`);
         expect(line?.closest('[role="listbox"]')).toBeNull();

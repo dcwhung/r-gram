@@ -66,6 +66,12 @@ describe('arcList.css opening', () => {
 describe('arcList.css keyboard focus', () => {
     const SHOWN = '.arc-list:has(.arc-listbox:focus-visible) .arc-focus-line';
 
+    // U-31（owner 揀白色）：同歌名（.arc-title）一樣用 --color-paper，唔用專輯色
+    it('should draw the focus line in the same white as the titles', () => {
+        expect(declarationsOf('.arc-title {')).toContain('fill: var(--color-paper);');
+        expect(declarationsOf('.arc-focus-line {')).toContain('stroke: var(--color-paper);');
+    });
+
     it('should hide the focus line unless the list has keyboard focus', () => {
         expect(declarationsOf('.arc-focus-line {')).toMatch(/opacity:\s*0;/);
         expect(declarationsOf(SHOWN)).toMatch(/opacity:\s*1;/);
