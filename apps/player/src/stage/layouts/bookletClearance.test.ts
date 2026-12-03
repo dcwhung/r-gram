@@ -1,7 +1,7 @@
 import { creditRows } from '../../components/booklet/creditRows';
 import { plainColumn } from '../../lyrics/plainColumn';
 import { dimHoleRadius, hubKindFor } from '../../components/spindle/hubKind';
-import { rollItemPos, rollItems, rollRowSpan, rollTextWidth } from '../../lyrics/rollLayout';
+import { rollItemPos, rollItems, rollTextWidth } from '../../lyrics/rollLayout';
 import { rollLook, rollRowPoint } from '../../lyrics/rollPose';
 import { DESIGN_WIDTH } from '../fitStage';
 import { buttonOuterRadius } from '../geometry';
@@ -12,12 +12,6 @@ const ASCENT_EM = 1;
 /** 每個字一個字級闊（最闊嘅估法） */
 const perChar = (text: string, size: number) => [...text].length * size;
 const FOUR_CREDITS = { composer: '甲', lyricist: '乙', arranger: '丙', producer: '丁' };
-/**
- * T-138 A6（R-040）建議嘅最多列數：設計稿冇上限；框嘅左邊半圓頭（半徑 = 框高一半）到 5 列仍然同歌書掣
- * 留 controlGap，6 列就撞到。呢個係建議（未入 app），由 Technical Spec「CR-017」記低
- */
-const PROPOSED_MAX_ROWS = 5;
-
 interface Box {
     left: number;
     right: number;
@@ -104,47 +98,15 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             }
         });
 
-        // A6：框（左邊半圓頭，圓心喺弧線左邊 frame.gap 之外）到 PROPOSED_MAX_ROWS 列都唔撞三粒細掣、曲詞編監、旋鈕
-        const frameHalf = (rows: number) =>
-            ((rows - 1) * rollRowSpan(layout) + layout.booklet.frame.height) / 2;
-        const buttonGap = (rows: number) => {
-            const cap = {
-                x: layout.disc.x - layout.arc.r - layout.booklet.frame.gap,
-                y: layout.disc.y,
-            };
-            const nearest = Math.min(
-                ...layout.buttons.items.map((button) =>
-                    Math.hypot(button.x - cap.x, button.y - cap.y),
-                ),
-            );
-            return nearest - frameHalf(rows) - buttonOuterRadius(layout);
-        };
-
-        it('should keep the frame of the longest proposed line clear of the controls', () => {
-            const half = frameHalf(PROPOSED_MAX_ROWS);
-            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar).at(-1)?.y ?? 0;
-            expect(layout.disc.y - half).toBeGreaterThan(lastCredit);
-            expect(layout.disc.y + half).toBeLessThan(layout.knob.y - layout.knob.r);
-            expect(buttonGap(PROPOSED_MAX_ROWS)).toBeGreaterThanOrEqual(
-                layout.clearance.controlGap,
-            );
-            expect((PROPOSED_MAX_ROWS - 1) / 2).toBeLessThanOrEqual(
-                layout.booklet.lyrics.roll.visibleSteps,
-            );
-        });
-
-        it('should show why the proposal stops there: one more row reaches the booklet button', () => {
-            expect(buttonGap(PROPOSED_MAX_ROWS + 1)).toBeLessThan(layout.clearance.controlGap);
-        });
-
         // iPhone（T-135）：長句喺壓碟上下被橫切、框外仲有一條淡嘅重影。T-138：冇 mask、冇交替；成首歌每個位置
-        // 每列（框內框外，用佢嗰刻嘅大細）都唔掂唱片壓碟（dimHoleRadius + rim）、唔出舞台右邊
+        // 每列（中心內外，用佢嗰刻嘅大細）都唔掂唱片壓碟（dimHoleRadius + rim）、曲詞編監、旋鈕，唔出舞台
         it('should keep every row off the record weight and on the stage across a whole song', () => {
             const { disc, booklet } = layout;
             const now = booklet.lyrics.arc.now;
             const measure = (text: string, size: number) => perChar(text, size);
             const items = rollItems(LONG_LINES, layout, measure);
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
+            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar).at(-1)?.y ?? 0;
             const slots = (items.at(-1)?.slot0 ?? 0) + (items.at(-1)?.rows.length ?? 0);
             expect(items.some((item) => item.rows.length >= 3)).toBe(true);
             for (let p = -1; p <= slots; p += SWEEP_STEP) {
@@ -162,6 +124,8 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
                             bottom: disc.y + point.y + half,
                         };
                         expect(boxToCircle(box, disc, weight)).toBeGreaterThan(0);
+                        expect(boxToCircle(box, layout.knob, layout.scale.long)).toBeGreaterThan(0);
+                        expect(box.top).toBeGreaterThan(lastCredit);
                         expect(box.right).toBeLessThan(DESIGN_WIDTH);
                         expect(box.left).toBeGreaterThan(0);
                     });

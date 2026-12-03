@@ -1,11 +1,11 @@
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
 import { PHONE_LAYOUT } from '../stage/layouts';
-import { rollFrameHeight, rollItemPos, rollItems, rollRowSpan, rollTextWidth } from './rollLayout';
+import * as rollLayout from './rollLayout';
+import { rollItemPos, rollItems, rollTextWidth } from './rollLayout';
 
 const layout = PHONE_LAYOUT;
 const { roll, arc, rim } = layout.booklet.lyrics;
-const { stepDeg, r } = layout.arc;
-const FRAME = layout.booklet.frame.height;
+const { r } = layout.arc;
 /** 設計稿 textWidth()：中文字 = 字級，其他 = 0.56 × 字級 */
 const measure = (text: string, size: number) =>
     [...text].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.56), 0);
@@ -13,8 +13,6 @@ const measure = (text: string, size: number) =>
 const PH = (count: number) => '歌詞佔位文字'.repeat(8).slice(0, count);
 const items = (texts: string[]) => rollItems(texts, layout, measure);
 const rowsOf = (text: string) => items([text])[0]?.rows;
-/** 設計稿 ROLL_ROW_SPAN：相鄰兩行中心嘅距離（弦長） */
-const SPAN = 2 * r * Math.sin(((stepDeg / 2) * Math.PI) / 180);
 
 /* T-138（CR-017 D153）：設計稿第 23 版補三 rollRows()、rollLayout()（TPL ~1961–1977） */
 describe('rollTextWidth', () => {
@@ -63,7 +61,7 @@ describe('rollItems wrapping (A1)', () => {
     });
 });
 
-describe('rollItems slots (A2, A4)', () => {
+describe('rollItems slots (A2)', () => {
     const list = items(['佔位甲', PH(11), '', PH(20), '佔位乙']);
 
     it('should give every row its own slot and centre each line on its rows', () => {
@@ -72,19 +70,19 @@ describe('rollItems slots (A2, A4)', () => {
     });
 
     it('should give a blank line one empty slot', () => {
-        expect(list[2]).toMatchObject({ text: '', rows: [''], frameHeight: FRAME });
+        expect(list[2]).toEqual({ text: '', rows: [''], slot0: 3, centre: 3 });
     });
 
-    it('should make the frame (rows − 1) × the chord between two rows + frame.height', () => {
-        expect(rollRowSpan(layout)).toBeCloseTo(SPAN, 10);
-        expect(rollRowSpan(layout)).toBeCloseTo(89.18, 2);
-        const expected = [FRAME, FRAME + SPAN, FRAME, FRAME + 2 * SPAN, FRAME];
-        list.forEach((item, index) => expect(item.frameHeight).toBeCloseTo(expected[index]!, 10));
+    // 設計稿第 23 版補四（用戶 2026-12-03）：冇 highlight 框，唔再計框高（ROLL_ROW_SPAN、rollFrameH 拎走）
+    it('should not work out a frame any more', () => {
+        list.forEach((item) => expect(item).not.toHaveProperty('frameHeight'));
+        expect(rollLayout).not.toHaveProperty('rollFrameHeight');
+        expect(rollLayout).not.toHaveProperty('rollRowSpan');
     });
 });
 
-/* 設計稿 rollItemPos()、rollFrameH() 照抄，用嚟對答案 */
-describe('rollItemPos and rollFrameHeight', () => {
+/* 設計稿 rollItemPos() 照抄，用嚟對答案 */
+describe('rollItemPos', () => {
     const list = items(['佔位甲', PH(11), '', PH(20), '佔位乙']);
     const mockupPos = (p: number) => {
         const first = list[0]!;
@@ -96,19 +94,11 @@ describe('rollItemPos and rollFrameHeight', () => {
         }
         return list.length - 1 + (p - last.centre);
     };
-    const mockupFrame = (q: number) => {
-        const clamp = (k: number) => Math.max(0, Math.min(list.length - 1, k));
-        const from = list[clamp(Math.floor(q))]!.frameHeight;
-        const to = list[clamp(Math.ceil(q))]!.frameHeight;
-        return from + (to - from) * (q - Math.floor(q));
-    };
 
     it.each([-1, -0.4, 0, 0.6, 1.5, 2.2, 3, 4, 5, 6.5, 7, 8])(
         'should match the mockup at slot %s',
         (p) => {
-            const q = rollItemPos(list, p);
-            expect(q).toBeCloseTo(mockupPos(p), 10);
-            expect(rollFrameHeight(list, q)).toBeCloseTo(mockupFrame(q), 10);
+            expect(rollItemPos(list, p)).toBeCloseTo(mockupPos(p), 10);
         },
     );
 

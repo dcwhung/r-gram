@@ -10,9 +10,7 @@ const PH = (count: number) => '歌詞佔位文字'.repeat(40).slice(0, count);
 const at = (seconds: number, text: string): LyricLine => ({ t: seconds * 1000, text });
 /** 第 3 句 40 個字：44 粗、行闊 425.6 = 每列 9 個字 → 5 列（格 2–6，中心 4） */
 const LINES = [at(6, PH(6)), at(9, PH(7)), at(12, PH(40)), at(18, PH(5))];
-const FRAME_ROUND = /a(\d+(?:\.\d+)?) /;
 const { arc, booklet } = PHONE_LAYOUT;
-const SPAN = 2 * arc.r * Math.sin(((arc.stepDeg / 2) * Math.PI) / 180);
 const TRANSLATE = /translate\(([-\d.]+) ([-\d.]+)\)/;
 
 const renderRoll = (clock: { t: number }, measure: TextMeasure = estimateTextWidth) =>
@@ -59,7 +57,13 @@ describe('RollingLyrics', () => {
         expect(part(container, 1, 'strong')).toHaveAttribute('fill-opacity', '1');
         expect(part(container, 1, 'plain')).toHaveAttribute('fill-opacity', '0');
         expect(row(container, 1)).toHaveAttribute('transform', `translate(${-arc.r} 0) scale(1)`);
-        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+    });
+
+    // 設計稿第 23 版補四（用戶 2026-12-03）：冇 highlight 框；而家嗰句靠 44 粗、最光突出
+    it('should draw no highlight frame', () => {
+        const { container } = renderRoll({ t: 12 });
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+        expect(container.querySelector('[data-part="lyrics-roll"] path')).toBeNull();
     });
 
     // T-133：淡色、粗幼交替全部用 fill-opacity；文字層冇 opacity（WebKit 會剪中文字頂）
@@ -115,8 +119,8 @@ describe('RollingLyrics', () => {
         );
     });
 
-    // A2、A4：長句每列一格，沿弧線相隔 stepDeg；框高 = (列數 − 1) × 弦長 + 92，包住全部列
-    it('should put each row of a wrapped line on the arc and grow the frame around them', () => {
+    // A2：長句每列一格，沿弧線相隔 stepDeg
+    it('should put each row of a wrapped line on the arc', () => {
         const { container } = renderRoll({ t: 12 });
         const rows = line(container, 2)?.querySelectorAll('[data-roll-row]') ?? [];
         expect(rows).toHaveLength(5);
@@ -124,11 +128,31 @@ describe('RollingLyrics', () => {
             expect(radiusOf(element)).toBeCloseTo(arc.r, 0);
             expect(angleOf(element)).toBeCloseTo((at - 2) * arc.stepDeg, 1);
         });
-        const d = container.querySelector('[data-part="booklet-frame"]')?.getAttribute('d') ?? '';
-        expect(Number(FRAME_ROUND.exec(d)?.[1])).toBeCloseTo(
-            (4 * SPAN + booklet.frame.height) / 2,
-            1,
-        );
+    });
+
+    // S-347（D1）：位置用格號（slot0）唔用項號：長句（格 2–6）後面嗰句喺格 7，t = 12 時離中心 4 三格
+    it('should place the line after a wrapped line by its slot', () => {
+        const { container } = renderRoll({ t: 12 });
+        expect(angleOf(row(container, 3))).toBeCloseTo(3 * arc.stepDeg, 1);
+    });
+
+    // S-347（D4）：離中心超過 visibleSteps 格嘅列唔畫（t = 6 時第 4 句喺格 7）
+    it('should hide rows more than visibleSteps slots away', () => {
+        const { container } = renderRoll({ t: 6 });
+        expect(row(container, 3)).toHaveAttribute('visibility', 'hidden');
+        expect(row(container, 2, 4)).not.toHaveAttribute('visibility');
+    });
+
+    // S-347（D7）：打開嗰陣每列由中心沿弧線轉出嚟幾多度（--spread）都用格號
+    it('should spread each row from the centre by its slot when the booklet opens', () => {
+        const { container } = renderRoll({ t: 12 });
+        const spread = (element: Element | null | undefined) =>
+            (element?.closest('.booklet-line') as SVGElement | null)?.style.getPropertyValue(
+                '--spread',
+            );
+        // 9.2° × 3、× −2
+        expect(spread(row(container, 3))).toBe('27.6deg');
+        expect(spread(row(container, 2, 0))).toBe('-18.4deg');
     });
 
     // D155：框外嘅長句都係分列（32 幼、淡），唔係一列

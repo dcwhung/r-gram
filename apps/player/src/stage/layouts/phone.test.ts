@@ -294,14 +294,14 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
-    // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、
-    // dimLayer() 0.8、ARC.frame 92、focusFrame() 圓頭前面 6、線粗 3
+    // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、dimLayer() 0.8；
+    // 第 23 版補四（用戶 2026-12-03）：冇 highlight 框（ARC.frame、focusFrame() 拎走）
     it('should carry the booklet of the mockup', () => {
         expect(PHONE_LAYOUT.booklet).toMatchObject({
             veil: 0.8,
             credits: { x: 74, y: 446, pitch: 48, label: 24, value: 26, valueDx: 44 },
-            frame: { height: 92, gap: 6, stroke: 3 },
         });
+        expect(PHONE_LAYOUT.booklet).not.toHaveProperty('frame');
     });
 
     // T-082：設計稿第 18 版 ARC（44 / 32、0.7 − 0.2 × …）、第 17 版 LONG、PLAIN_LAYOUT、PLAIN、CLAMP_BAND（+ 20）
