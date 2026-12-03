@@ -138,6 +138,12 @@ const markHeld = (drag: Drag, latest: Latest) => {
     openOnce(drag, latest);
 };
 
+/** 手勢完咗：碟疊吸附（冇小數位置）、唔再㩒住（W-079） */
+const letGo = ({ current: options }: Latest) => {
+    options.onLiveTurn?.(null);
+    options.onGrab?.(false);
+};
+
 /** 呢個 pointer 係㩒落旋鈕嗰個：回傳佢嘅手勢；唔係 = null */
 const ownedBy = (dragRef: DragRef, event: PointerEvent) =>
     dragRef.current?.pointerId === event.pointerId ? dragRef.current : null;
@@ -162,7 +168,7 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
         hold.cancel();
         dragRef.current = null;
         setLiveDeg(null);
-        if (done) latest.current.onGrab?.(false);
+        if (done) letGo(latest);
         if (tapped && done && !done.moved && !done.held && !done.fromRing) toggle(latest);
     };
     /** 擰：只跟㩒落嗰個 pointer */
@@ -172,6 +178,7 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
         if (deg === null) return;
         hold.cancel();
         setLiveDeg(deg);
+        latest.current.onLiveTurn?.(deg);
     };
     return { dragRef, liveDeg, begin, move, end };
 };

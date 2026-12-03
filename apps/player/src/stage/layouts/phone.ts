@@ -263,14 +263,19 @@ export const PHONE_LAYOUT: StageLayout = {
     // 設計稿第 21 版補一 FAV_LABEL（同一個 logo）
     favouritesLabel: { width: 0.6, centreY: 0.63, aspect: 0.8203 },
     arm: ARM,
+    /*
+     * 設計稿第 22 版補二、補三 ORBIT：碟疊每隻碟同而家隻碟一樣大（scale 1）、每隻隔 56°（全大鄰碟中心離而家隻碟
+     * 2 × 1000 × sin 28° ≈ 939 ≥ 700 + 圓標 233）；字母盤開住時見到前 1 隻、後 2 隻
+     */
     orbit: {
         r: 1000,
         startDeg: -48,
-        stepDeg: 30,
-        scale: 0.72,
+        stepDeg: 56,
+        scale: 1,
         veil: 0.42,
         spread: 0.9,
-        shown: { from: -1, to: 2 },
+        showBefore: 1,
+        showAfter: 2,
     },
     buttons: {
         r: 44,

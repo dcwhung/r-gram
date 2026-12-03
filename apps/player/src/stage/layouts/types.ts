@@ -300,8 +300,9 @@ export interface StageLayout {
         bend: 1 | -1;
     };
     /**
-     * 轉碟時其他碟沿弧線排（設計稿 discPose()）：弧線半徑、第一張嘅角度、每張隔幾多度、縮細比例、白紗透明度、
-     * 字母盤閂埋時每張碟再散開幾多（× stepDeg）；`shown` = 字母盤打開時見到嘅碟（離揀中嗰張 from 至 to 張）
+     * 轉碟時其他碟沿弧線排（設計稿 discPose()、orbitTransform()）：弧線半徑、而家隻碟（轉盤中心）喺弧上嘅角度、
+     * 每張隔幾多度、離開轉盤嘅碟嘅大細比例、白紗透明度、字母盤閂埋時每張碟再散開幾多（× stepDeg）；
+     * 字母盤打開時見到揀中嗰張前面 `showBefore` 張、後面 `showAfter` 張（再出就淡走）
      */
     orbit: {
         r: number;
@@ -310,7 +311,8 @@ export interface StageLayout {
         scale: number;
         veil: number;
         spread: number;
-        shown: { from: number; to: number };
+        showBefore: number;
+        showAfter: number;
     };
     /** 三粒細掣：半徑、光圈、icon 大細同位置 */
     buttons: {
