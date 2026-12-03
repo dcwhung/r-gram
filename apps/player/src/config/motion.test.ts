@@ -68,19 +68,18 @@ describe('motion tokens', () => {
         expect(MOTION.input.columnSettleMs).toBe(140);
     });
 
-    // T-121（D127）：設計稿第 21 版 MOTION：㩒碟面歌單欄先收起 240ms；弧線歌單打開同歌書一樣（暗層、框線 300ms，
-    // 歌名遲 60ms 沿弧線展開 340ms）
+    // T-121（D127）：設計稿第 21 版 MOTION：㩒碟面歌單欄先收起 240ms；弧線歌單打開同歌書一樣（暗層 300ms，
+    // 歌名遲 60ms 沿弧線展開 340ms）；第 23 版補四冇框，所以冇框線時長（listFrameMs 拎走）
     it('should collapse the column and open the arc list like the booklet (mockup version 21)', () => {
         const { scene } = MOTION;
         expect(scene).toMatchObject({
             columnCollapseMs: 240,
             listVeilMs: 300,
-            listFrameMs: 300,
             listLineFanMs: 340,
             listLineFanDelayMs: 60,
         });
+        expect(scene).not.toHaveProperty('listFrameMs');
         expect(scene.listVeilMs).toBe(scene.bookletVeilInMs);
-        expect(scene.listFrameMs).toBe(scene.bookletFrameOutMs);
         expect(scene.listLineFanMs).toBe(scene.bookletLineFanMs);
         expect(scene.listLineFanDelayMs).toBe(scene.bookletLineFanDelayMs);
         expect(scene.columnCollapseMs).toBeLessThanOrEqual(FEEDBACK_MAX_MS);

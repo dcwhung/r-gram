@@ -189,13 +189,6 @@ exports[`part markup for the phone layout > should draw the record weight in the
         fill="url(#rg-clamp)"
         r="45.5"
       />
-      <circle
-        data-part="list-ring"
-        fill="none"
-        r="79.9"
-        stroke="#fff"
-        stroke-width="3"
-      />
       <path
         d="M-17.2 -22.9L25.4 0L-17.2 22.9z"
         data-part="play"
@@ -799,13 +792,6 @@ exports[`part markup for the phone layout > should draw the spindle in the track
       <circle
         fill="#a9acb2"
         r="10.7"
-      />
-      <circle
-        data-part="list-ring"
-        fill="none"
-        r="82.6"
-        stroke="#fff"
-        stroke-width="3"
       />
       <path
         d="M-21.5 -28.7L31.8 0L-21.5 28.7z"

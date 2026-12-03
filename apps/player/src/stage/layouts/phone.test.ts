@@ -223,9 +223,9 @@ describe('PHONE_LAYOUT', () => {
     });
 
     /*
-     * T-037：設計稿第 18 版 LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, frame: 88, visible: 4.3 }；
-     * listLayer()、focusFrame()、dimLayer() 寫死嘅數：歌名喺歌號後面 numberSize × 1.25 + 18；框左邊圓頭前面留 6、
-     * 線粗 3；越遠越淡 = (1 − |k| ÷ visible)^1.5，唔係揀中嗰行 × 0.62，未有音檔再 × 0.5，最淡 0.06；暗層 80% 黑。
+     * T-037：設計稿第 23 版補四 LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }（冇 frame）；
+     * listLayer()、dimLayer() 寫死嘅數：歌名喺歌號後面 numberSize × 1.25 + 18；行嘅感應範圍左邊喺弧線左邊之前 50
+     *（以前框圓頭嘅最左 = 6 + 88 ÷ 2；設計稿冇感應範圍，T-139 照舊留位）；越遠越淡 = (1 − |k| ÷ visible)^1.5，唔係揀中嗰行 × 0.62，未有音檔再 × 0.5，最淡 0.06；暗層 80% 黑。
      * 歌名約 8 個中文字（以揀中嗰行嘅字級計，設計稿表格「歌名最多約 8 個中文字」）；拖動門檻同歌單欄一樣 6 px（互動格）。
      * 第 20 版 LIST_LOOP = { markW: 230, markStroke: 5, dot: 9, gap: 8, minOpacity: 0.45 }：接駁位嘅點同短線
      */
@@ -235,7 +235,7 @@ describe('PHONE_LAYOUT', () => {
             focusSize: 42,
             restSize: 32,
             number: { scale: 0.72, gapEm: 1.25, pad: 18 },
-            frame: { height: 88, gap: 6, stroke: 3 },
+            hitLead: 50,
             visible: 4.3,
             fade: { power: 1.5, rest: 0.62, off: 0.5, min: 0.06 },
             veil: 0.8,

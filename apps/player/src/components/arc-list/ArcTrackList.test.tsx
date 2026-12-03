@@ -85,15 +85,23 @@ describe('ArcTrackList', () => {
     });
 
     /*
-     * 設計稿第 21 版補一 focusFrame()、dimLayer()（D124）：暗層個窿 = 唱片壓碟半徑 + dimGap
-     *（700 × 0.112 + 2 = 80.4），框由窿邊（940 − 80.4 = 859.6）伸到弧線左邊 6 之外，左邊圓頭
+     * 設計稿第 23 版補四（owner 2026-12-03：「同時所有地方都唔再用 highlight 框」）：冇白色框線；
+     * 揀中嗰首照舊突出：粗、最光、歌號專輯色
      */
-    it('should draw the white frame from the record weight to the left of the arc', () => {
-        const { container } = renderList(view([row(1)]));
-        const frame = container.querySelector('[data-part="arc-frame"]');
-        expect(frame?.closest('[transform]')).toHaveAttribute('transform', 'translate(859.6 1196)');
-        expect(frame).toHaveAttribute('d', 'M0 -44H-481.6a44 44 0 0 0 0 88H0');
-        expect(frame).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+    it('should draw no frame round the focused row, which still stands out', () => {
+        const { container, option, part } = renderList(view([row(1), row(2)]));
+        expect(container.querySelector('[data-part="arc-frame"]')).toBeNull();
+        expect(container.querySelector('.arc-frame, .arc-frame-motion')).toBeNull();
+        expect(part(option('第 1 首：歌 1'), 'arc-title')).toHaveClass('arc-title--focus');
+        expect(part(option('第 1 首：歌 1'), 'arc-number')).toHaveAttribute('fill', ACCENT);
+        expect(option('第 1 首：歌 1')).toHaveAttribute('opacity', '1');
+        expect(part(option('第 2 首：歌 2'), 'arc-title')).not.toHaveClass('arc-title--focus');
+    });
+
+    // 行嘅感應範圍左邊不變：弧線左邊（384）之前 50（以前框左邊圓頭嘅最左：圓頭前面 6 + 半高 44）
+    it('should start the row touch area 50 before the left of the arc', () => {
+        const { option, part } = renderList(view([row(1)]));
+        expect(part(option('第 1 首：歌 1'), 'arc-hit')).toHaveAttribute('x', '334');
     });
 
     it('should leave a hole in the veil just bigger than the record weight', () => {
@@ -412,8 +420,8 @@ describe('ArcTrackList', () => {
 });
 
 /*
- * D127（設計稿第 21 版 listLayer()、list-open）：弧線歌單打開同歌書一樣：暗層淡入、框線由壓碟伸出、
- * 歌名由框入面沿弧線展開（每行以碟心做原點，由 --spread = k × stepDeg 轉返原位）。取消由歌單欄飄落（LIST_FLOAT）。
+ * D127（設計稿第 21 版 listLayer()、list-open；第 23 版補四冇框）：弧線歌單打開同歌書一樣：暗層淡入、
+ * 歌名由中心位置沿弧線展開（每行以碟心做原點，由 --spread = k × stepDeg 轉返原位）。取消由歌單欄飄落（LIST_FLOAT）。
  * `entering` 由 TopGroup 決定（打開嗰陣；減少動態效果時 false）
  */
 describe('ArcTrackList opening like the booklet', () => {
@@ -422,7 +430,7 @@ describe('ArcTrackList opening like the booklet', () => {
     const lineOf = (name: string) =>
         screen.getByRole('option', { name }).closest<SVGGElement>('.arc-line');
 
-    it('should fan every row out of the frame along the arc', () => {
+    it('should fan every row out of the centre along the arc', () => {
         const { container } = renderList(view(MANY), estimateTextWidth, true);
         expect(container.querySelector('[data-part="arc-list"]')).toHaveClass('arc-list--in');
         const focus = lineOf('第 1 首：歌 1');
@@ -436,10 +444,11 @@ describe('ArcTrackList opening like the booklet', () => {
         expect(focus?.style.transformOrigin).toBe(`${disc.x}px ${disc.y}px`);
     });
 
-    it('should grow the frame out of the hub', () => {
+    // 設計稿第 23 版補四：冇框，所以冇框線由壓碟伸出
+    it('should open without a frame growing out of the hub', () => {
         const { container } = renderList(view(MANY), estimateTextWidth, true);
-        const frame = container.querySelector('[data-part="arc-frame"]');
-        expect(frame?.closest('.arc-frame-motion')).not.toBeNull();
+        expect(container.querySelector('.arc-frame-motion')).toBeNull();
+        expect(container.querySelector('[data-part="arc-frame"]')).toBeNull();
     });
 
     it('should not replay the opening once the list has settled', () => {
