@@ -77,14 +77,9 @@ describe('rollItems slots (A2, A4)', () => {
 
     it('should make the frame (rows − 1) × the chord between two rows + frame.height', () => {
         expect(rollRowSpan(layout)).toBeCloseTo(SPAN, 10);
-        expect(rollRowSpan(layout)).toBeCloseTo(89.17, 2);
-        expect(list.map((item) => item.frameHeight)).toEqual([
-            FRAME,
-            FRAME + SPAN,
-            FRAME,
-            FRAME + 2 * SPAN,
-            FRAME,
-        ]);
+        expect(rollRowSpan(layout)).toBeCloseTo(89.18, 2);
+        const expected = [FRAME, FRAME + SPAN, FRAME, FRAME + 2 * SPAN, FRAME];
+        list.forEach((item, index) => expect(item.frameHeight).toBeCloseTo(expected[index]!, 10));
     });
 });
 

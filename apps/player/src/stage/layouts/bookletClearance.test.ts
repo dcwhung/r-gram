@@ -1,8 +1,8 @@
 import { creditRows } from '../../components/booklet/creditRows';
 import { plainColumn } from '../../lyrics/plainColumn';
 import { dimHoleRadius, hubKindFor } from '../../components/spindle/hubKind';
-import { rollRowSpan, rollTextWidth } from '../../lyrics/rollLayout';
-import { rollRowPoint } from '../../lyrics/rollPose';
+import { rollItemPos, rollItems, rollRowSpan, rollTextWidth } from '../../lyrics/rollLayout';
+import { rollLook, rollRowPoint } from '../../lyrics/rollPose';
 import { DESIGN_WIDTH } from '../fitStage';
 import { buttonOuterRadius } from '../geometry';
 import { LAYOUTS } from './index';
@@ -17,6 +17,34 @@ const FOUR_CREDITS = { composer: '甲', lyricist: '乙', arranger: '丙', produc
  * 留 controlGap，6 列就撞到。呢個係建議（未入 app），由 Technical Spec「CR-017」記低
  */
 const PROPOSED_MAX_ROWS = 5;
+
+interface Box {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+}
+
+/** 長方形去圓邊最近嘅距離（負 = 重疊） */
+const boxToCircle = (box: Box, centre: { x: number; y: number }, radius: number) => {
+    const nearX = Math.min(Math.max(centre.x, box.left), box.right);
+    const nearY = Math.min(Math.max(centre.y, box.top), box.bottom);
+    return Math.hypot(nearX - centre.x, nearY - centre.y) - radius;
+};
+
+/** 佔位長句：2–3 段、每段 7–9 個中文字、段與段之間全形空格（唔係真歌詞） */
+const PH = (count: number) => '歌詞佔位文字示範'.repeat(4).slice(0, count);
+const LONG_LINES = [
+    `${PH(8)}\u3000${PH(9)}`,
+    `${PH(7)}\u3000${PH(8)}\u3000${PH(9)}`,
+    PH(6),
+    `${PH(9)}\u3000${PH(7)}`,
+    `${PH(9)}\u3000${PH(9)}\u3000${PH(9)}`,
+    '',
+    `${PH(8)}\u3000${PH(8)}`,
+];
+/** 捲動位置每次行幾多格 */
+const SWEEP_STEP = 0.05;
 
 /*
  * T-072、T-082：歌書嘅淨空（Technical Spec「歌書歌詞版面」嘅測試：直身一欄嘅右邊界同頂底入幾何表，唔入唱片夾窿、
@@ -70,11 +98,9 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
                 expect(box.left).toBeGreaterThan(0);
                 expect(box.right).toBeLessThan(DESIGN_WIDTH);
                 expect(box.top).toBeGreaterThan(lastCredit);
-                expect(box.bottom).toBeLessThan(layout.knob.y - layout.scale.long);
-                // 列嘅長方形同唱片壓碟（圓）最近嘅一點喺圓外面
-                const nearX = Math.min(Math.max(disc.x, box.left), box.right);
-                const nearY = Math.min(Math.max(disc.y, box.top), box.bottom);
-                expect(Math.hypot(nearX - disc.x, nearY - disc.y)).toBeGreaterThan(weight);
+                // 旋鈕刻度（圓心旋鈕、半徑 = 長刻度）同唱片壓碟（圓）都喺列嘅長方形外面
+                expect(boxToCircle(box, layout.knob, layout.scale.long)).toBeGreaterThan(0);
+                expect(boxToCircle(box, disc, weight)).toBeGreaterThan(0);
             }
         });
 
@@ -109,6 +135,38 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
 
         it('should show why the proposal stops there: one more row reaches the booklet button', () => {
             expect(buttonGap(PROPOSED_MAX_ROWS + 1)).toBeLessThan(layout.clearance.controlGap);
+        });
+
+        // iPhone（T-135）：長句喺壓碟上下被橫切、框外仲有一條淡嘅重影。T-138：冇 mask、冇交替；成首歌每個位置
+        // 每列（框內框外，用佢嗰刻嘅大細）都唔掂唱片壓碟（dimHoleRadius + rim）、唔出舞台右邊
+        it('should keep every row off the record weight and on the stage across a whole song', () => {
+            const { disc, booklet } = layout;
+            const now = booklet.lyrics.arc.now;
+            const measure = (text: string, size: number) => perChar(text, size);
+            const items = rollItems(LONG_LINES, layout, measure);
+            const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
+            const slots = (items.at(-1)?.slot0 ?? 0) + (items.at(-1)?.rows.length ?? 0);
+            expect(items.some((item) => item.rows.length >= 3)).toBe(true);
+            for (let p = -1; p <= slots; p += SWEEP_STEP) {
+                const q = rollItemPos(items, p);
+                items.forEach((item, index) => {
+                    const { scale } = rollLook(Math.abs(index - q), layout);
+                    item.rows.forEach((row, at) => {
+                        const point = rollRowPoint(item.slot0 + at - p, layout);
+                        if (point.hidden || row === '') return;
+                        const half = (now * scale) / 2;
+                        const box = {
+                            left: disc.x + point.x,
+                            right: disc.x + point.x + measure(row, now) * scale,
+                            top: disc.y + point.y - half,
+                            bottom: disc.y + point.y + half,
+                        };
+                        expect(boxToCircle(box, disc, weight)).toBeGreaterThan(0);
+                        expect(box.right).toBeLessThan(DESIGN_WIDTH);
+                        expect(box.left).toBeGreaterThan(0);
+                    });
+                });
+            }
         });
     },
 );

@@ -77,6 +77,9 @@ describe('RollingLyrics', () => {
         const { container } = renderRoll({ t: 9 });
         expect(container.querySelector('mask')).toBeNull();
         expect(container.querySelector('[mask]')).toBeNull();
+        // 冇任何會橫切文字嘅 clip（iPhone：長句喺壓碟高度上下被切）
+        expect(container.querySelector('clipPath')).toBeNull();
+        expect(container.querySelector('[clip-path]')).toBeNull();
     });
 
     it('should keep the frame empty before the first line', () => {
@@ -104,7 +107,11 @@ describe('RollingLyrics', () => {
         renderRoll({ t: 9 }, measure);
         expect(measure).toHaveBeenCalled();
         measure.mock.calls.forEach(([, font]) =>
-            expect(font).toMatchObject({ family: 'mixed', size: arc.now, weight: 700 }),
+            expect(font).toMatchObject({
+                family: 'mixed',
+                size: booklet.lyrics.arc.now,
+                weight: 700,
+            }),
         );
     });
 
