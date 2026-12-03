@@ -41,7 +41,7 @@ interface TimedLyricsProps {
 
 /**
  * 有時間標記嘅歌詞（設計稿第 18 版 booklet()、第 17 版 longLyrics()；Functional Spec D22）：白色框線（長行時變高）+
- * 而家嗰行喺框入面 + 上下其他行。喺碟嘅座標（貼底組）。淨係字（唔接 pointer：㩒落去 = 㩒暗位收返）。
+ * 而家嗰行喺框入面 + 上下其他行。框同歌詞一齊出（T-134：攞緊同提示都冇框）。喺碟嘅座標（貼底組）。淨係字（唔接 pointer：㩒落去 = 㩒暗位收返）。
  * 讀屏：成組叫「歌詞」，而家嗰行 `aria-current`；唱到下一行唔會讀出嚟（唔用 live region：會一直打斷）
  */
 export const TimedLyrics = ({ layout, lines, notice, measure, playing }: TimedLyricsProps) => {
@@ -58,7 +58,8 @@ export const TimedLyrics = ({ layout, lines, notice, measure, playing }: TimedLy
     const { disc, arc, booklet } = layout;
     return (
         <g data-part="lyrics-timed" pointerEvents="none">
-            <BookletFrame layout={layout} height={plan?.frameHeight ?? booklet.frame.height} />
+            {/* T-134：框只喺有時間標記嘅歌詞攞到之後先出（同歌詞一齊開場）；攞緊、提示 = 冇框 */}
+            {plan && !notice ? <BookletFrame layout={layout} height={plan.frameHeight} /> : null}
             {notice ? (
                 <g className="booklet-line">
                     <text

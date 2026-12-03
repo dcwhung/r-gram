@@ -29,8 +29,9 @@ interface BookletLyricsProps {
 
 /**
  * 歌書嘅歌詞（T-082；Functional Spec D22、D32、D38，Technical Spec「歌書歌詞版面」）：揀邊個版面跟歌詞檔嘅 `synced`：
- * 有時間標記 = 弧線（框入面跟歌行，TimedLyrics）；冇 = 直身一欄（PlainLyrics）。攞緊：框入面留空；
- * 冇歌詞、攞唔到：框入面一行提示（設計稿冇畫，同冇歌嘅歌單一樣做法，D39）。換歌 = 由頭排（以歌做 key）
+ * 有時間標記 = 弧線（框入面跟歌行，TimedLyrics）；冇 = 直身一欄（PlainLyrics），冇框。攞緊：乜都唔畫（連框都冇，
+ * T-134：未知有冇時間標記）；冇歌詞、攞唔到：框嘅位置一行提示、冇框（設計稿冇畫，同冇歌嘅歌單一樣做法，D39）。
+ * 換歌 = 由頭排（以歌做 key）
  */
 export const BookletLyrics = ({ layout, booklet, measure, playing }: BookletLyricsProps) => {
     const state = useLyrics(booklet.lyricsUrl);
