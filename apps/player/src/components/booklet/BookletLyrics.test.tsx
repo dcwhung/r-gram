@@ -136,13 +136,16 @@ describe('BookletLyrics', () => {
         expect(document.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
     });
 
-    // T-135（用戶 2026-12-03）：連續捲動時空白行唔佔弧線上嘅位；佢一到，上一句開始離框，框入面冇句
-    it('should empty the frame during a blank line while rolling', async () => {
+    // T-135（用戶 2026-12-03 第二次決定）：空白行喺弧線上佔一格空位；佢嘅時間到就對正框（框入面冇句）
+    it('should give a blank line an empty row and centre it at its time while rolling', async () => {
         serve(TIMED);
-        renderLyrics(booklet(nextUrl()), () => 7.5);
+        renderLyrics(booklet(nextUrl()), () => 7);
         await settle();
         expect(focusText()).toBeUndefined();
-        expect(document.querySelectorAll('[data-roll-line]')).toHaveLength(3);
+        const rows = document.querySelectorAll('[data-roll-line]');
+        expect(rows).toHaveLength(4);
+        expect(rows[2]?.querySelectorAll('text')).toHaveLength(0);
+        expect(rows[2]).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
     });
 
     it('should show plain lyrics as one scrolling column without a frame', async () => {

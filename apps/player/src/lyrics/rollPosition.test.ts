@@ -7,7 +7,7 @@ import {
     type RollClock,
     rollCurrent,
     rollPosition,
-    rollStarts,
+    rollRows,
     smoothTime,
 } from './rollPosition';
 
@@ -15,7 +15,7 @@ const { maxTravelS } = PHONE_LAYOUT.booklet.lyrics.roll;
 /** 設計稿第 23 版 ROLL_LYRICS 嘅開始時間（只用時間，唔用字） */
 const STARTS = [6.0, 9.2, 12.0, 15.6, 18.4, 34.0, 37.0, 42.0, 44.6, 47.8];
 const END_S = 56;
-const SOURCE = { starts: STARTS, ends: STARTS.map(() => null) };
+const SOURCE = { rows: STARTS.map((start) => ({ text: '佔位', start })) };
 const at = (t: number, end: number | null = END_S) => rollPosition(t, SOURCE, end, maxTravelS);
 
 /** 設計稿 rollPosition()（第 23 版 TPL ~1892）照抄，用嚟對答案 */
@@ -66,67 +66,78 @@ describe('rollPosition', () => {
     );
 });
 
-describe('rollStarts', () => {
-    it('should take every line with words, and the blank line ending it, skipping blank lines', () => {
+describe('rollRows', () => {
+    // 用戶 2026-12-03：空白行喺弧線上佔一格空位；連住幾個空白行當一格。
+    // 只有時間標記嘅空白行（[mm:ss.xx]）= 有時間嘅空格（框到佢嘅時間會對正佢）；後端加嘅 gap 空格（T-136）= 冇時間嘅空格
+    it('should give every sung line and every run of blank lines a row', () => {
         const lines = [
             { t: 1000, text: '佔位一' },
             { t: 4000, text: '  ' },
             { t: 5000, text: '' },
             { t: 6500, text: '佔位二' },
+            { t: 8000, text: '', gap: true },
             { t: 8000, text: '佔位三' },
         ];
-        expect(rollStarts(lines)).toEqual({
-            starts: [1, 6.5, 8],
-            ends: [4, null, null],
-            texts: ['佔位一', '佔位二', '佔位三'],
-            indexes: [0, 3, 4],
+        expect(rollRows(lines)).toEqual({
+            rows: [
+                { text: '佔位一', start: 1 },
+                { text: '', start: 4 },
+                { text: '佔位二', start: 6.5 },
+                { text: '', start: null },
+                { text: '佔位三', start: 8 },
+            ],
         });
+    });
+
+    it('should time a run of blank lines by its first timed blank line', () => {
+        const lines = [
+            { t: 1000, text: '佔位一' },
+            { t: 3000, text: '', gap: true },
+            { t: 3000, text: '' },
+            { t: 6000, text: '佔位二' },
+        ];
+        expect(rollRows(lines).rows[1]).toEqual({ text: '', start: 3 });
     });
 });
 
 /*
- * 空白行（冇字嘅時間標記，例如間奏記號；用戶 2026-12-03）：唔佔弧線上嘅位。佢嘅時間一到，上一句就開始離開框；
- * 空白行生效期間框入面係空（上下兩句各離框半格）；之後照 maxTravelS 規則行到下一句（下一句開始唱嗰刻到框正中）。
- * 間隔短過 maxTravelS = 由空白行嘅時間起一路勻速行到下一句
+ * 空白行（T-135，用戶 2026-12-03 第二次決定；設計稿第 23 版補二未到，插值規則暫定）：
+ * 有時間嘅空格同句一樣係一個停站（佢嘅時間到 = 正正喺框中心，框入面空）；冇時間嘅空格（gap）唔係停站，
+ * 只係兩個停站之間多行一格（照 maxTravelS 規則）
  */
-describe('rollPosition with blank lines', () => {
-    // 第 0 句 10 s 開始，20 s 有空白行，40 s 第 1 句；第 1 句 44 s 開始，46 s 有空白行，49 s 第 2 句；50 s 尾句（後面有空白行 52 s）
-    const BLANKS = { starts: [10, 40, 49, 50], ends: [20, 46, null, 52] };
-    const pos = (t: number, end: number | null = 70) => rollPosition(t, BLANKS, end, maxTravelS);
+describe('rollPosition with blank rows', () => {
+    // 第 0 格 10 s；第 1 格係有時間嘅空格 20 s；第 2 格 40 s；第 3 格 gap 空格；第 4 格 44 s
+    const SOURCE_ROWS = {
+        rows: [
+            { text: '甲', start: 10 },
+            { text: '', start: 20 },
+            { text: '乙', start: 40 },
+            { text: '', start: null },
+            { text: '丙', start: 44 },
+        ],
+    };
+    const pos = (t: number, end: number | null = 70) =>
+        rollPosition(t, SOURCE_ROWS, end, maxTravelS);
 
-    it('should keep the line in the frame until the blank line', () => {
-        expect(pos(10)).toBe(0);
-        expect(pos(19.9)).toBe(0);
+    it('should centre a timed blank row at its time (an empty frame)', () => {
+        expect(pos(20 - maxTravelS)).toBe(0);
+        expect(pos(20 - maxTravelS / 2)).toBeCloseTo(0.5, 10);
+        expect(pos(20)).toBe(1);
+        expect(pos(30)).toBe(1);
+        expect(pos(40)).toBe(2);
     });
 
-    it('should start leaving at the blank line and leave the frame empty over a long gap', () => {
-        expect(pos(20 + maxTravelS / 4)).toBeCloseTo(0.25, 10);
-        expect(pos(20 + maxTravelS / 2)).toBe(0.5);
-        expect(pos(30)).toBe(0.5);
-        expect(pos(40 - maxTravelS / 2)).toBe(0.5);
-        expect(pos(40 - maxTravelS / 4)).toBeCloseTo(0.75, 10);
-        expect(pos(40)).toBe(1);
+    it('should roll through an untimed spacer row as one more row of travel', () => {
+        expect(pos(41)).toBeCloseTo(2 + 2 * (1 / 4), 10);
+        expect(pos(42)).toBeCloseTo(3, 10);
+        expect(pos(44)).toBe(4);
     });
 
-    it('should travel evenly from the blank line to the next line when the gap is short', () => {
-        expect(pos(46)).toBe(1);
-        expect(pos(47.5)).toBeCloseTo(1.5, 10);
-        expect(pos(49)).toBe(2);
-    });
-
-    it('should let the last line leave from its blank line', () => {
-        expect(pos(51.9)).toBe(3);
-        expect(pos(52 + maxTravelS / 2)).toBeCloseTo(3.5, 10);
-        expect(pos(52 + maxTravelS)).toBe(4);
-        expect(pos(60, null)).toBe(4);
-    });
-
-    it('should mark no line as the current one while a blank line is on', () => {
-        expect(rollCurrent(15, BLANKS)).toBe(0);
-        expect(rollCurrent(25, BLANKS)).toBeNull();
-        expect(rollCurrent(40, BLANKS)).toBe(1);
-        expect(rollCurrent(5, BLANKS)).toBeNull();
-        expect(rollCurrent(53, BLANKS)).toBeNull();
+    it('should mark only sung lines as current', () => {
+        expect(rollCurrent(15, SOURCE_ROWS)).toBe(0);
+        expect(rollCurrent(25, SOURCE_ROWS)).toBeNull();
+        expect(rollCurrent(42, SOURCE_ROWS)).toBe(2);
+        expect(rollCurrent(5, SOURCE_ROWS)).toBeNull();
     });
 });
 
