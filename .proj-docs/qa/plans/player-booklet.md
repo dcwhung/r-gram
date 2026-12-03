@@ -21,5 +21,6 @@
 - 2026-12-02（T-118、S-293）：AC-10 純文字歌詞用 `fill-opacity: 0.9`（`bookletCss.node.test`）。Browser = `/tmp/…/scratchpad/qa-t062/tools/``tint.cjs`、`journey.cjs`（歌書 → 暫停 → 自動下一首 → MV）
 - 2026-12-02（T-119，`597038b` → `2298b95`；review `reviews/2026-12-02_10-10_review_T-119.md`；QA 喺合併 tree 驗）：AC-11 歌書暗層窿同歌單一樣 = 80.4（`Booklet.test.tsx` 改斷言；歌書 code 冇改）。Browser = `/tmp/…/scratchpad/qa-t119/tools/{t119,s299,fpschange,mock,picture,pwa}.cjs`
 - 2026-12-02（T-121）：`BookletLayer` 將 `hasLyrics` 交畀細掣（歌書開住時 ⓘ 照㩒得收返）；`HomeSceneBooklet.test` 跟住改。Browser = `/tmp/…/scratchpad/qa-t121/tools/``t121.cjs` D128 例外
+- 2026-12-03（T-133、T-134；用戶 iPhone 15）：AC-12 有時間標記嘅行用 `fill-opacity`（`.lyric-line` 冇 `opacity`，每列 `<text>` 繼承；過場 `fill-opacity` 0.3 秒，`reduce` 即時；切走嘅行 mask 長方形 `fill-opacity: 1`），樣同之前一樣。AC-13 高亮框只喺有時間標記嘅歌詞到咗先出（攞緊、純文字、冇歌詞、全部空白、攞唔到都冇框；提示喺框嘅位置）；歌詞遲到 = 框同行一齊行開場；session cache 第二次即刻。Browser = `/tmp/…/scratchpad/qa-t133-t134/tools/``t133.cjs`（逐 rAF；main 做對照）、`pwa.cjs`
 - PWA gate: no（冇改 `sw`、manifest、build config）。Security / Data gate: no（歌詞經 React 文字節點；`cors`、冇 credentials；只讀）。Performance gate: no（冇 backend）
 - Out of scope（已知、已接受）：S-278（歌書冇分 chunk）；試排版（設計輔助）；真歌詞、真 Worker 歌詞端點（API-072 屬 `api-catalog`）；iPhone 真機手感
