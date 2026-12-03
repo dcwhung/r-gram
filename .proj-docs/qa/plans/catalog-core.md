@@ -6,15 +6,16 @@
     - AC-3 `mediaUrl`（TS API-070）：每段路徑各自 `encodeURIComponent`
     - AC-4 LRC（FS US-106；TS 實現注意事項 7；TS API-072 歌詞 JSON）：`[mm:ss]`、`.x`、`.xx`、`.xxx`；一行多個時間戳拆開；輸出按 `t` 排序；套用 `[offset:]`；其他 metadata tag 忽略；最少一行有時間戳；純文字唔收；錯誤逐行指出（行號 + 原因）
     - ~~AC-5 掃描配對~~（T-025：`matchMediaFiles` 刪走，`packages/catalog/src/scan/**` 由 `api-media` AC-2 – AC-7 驗；CR-007 之後 `api-sync` AC-1 – AC-3）：~~檔名（唔計資料夾）開頭 1–3 位數字 = 歌號；`m4a` / `mp3` → audio、`mp4` / `m4v` → mv、其他 → `UNKNOWN_EXTENSION`；同一歌號同一類多過一個檔 → `conflicts`；唔分大細楷；結果有 `matched` / `unmatchedFiles` / `tracksWithoutAudio` / `conflicts`；重複掃描結果一致~~
-    - AC-6 `wheelKeyFor`（TS 組件圖 `wheel/`）：英文名第一個字母（忽略 `¿` 等符號）、中文名第一個字
+    - AC-6 `wheelKeyFor`（TS 組件圖 `wheel/`）：~~英文名第一個字母（忽略 `¿` 等符號）、中文名第一個字~~（CR-014 取代，見 AC-16）
     - AC-7 顏色（TS 組件圖 `color/`）：`dominantColor` / `glowColor` 同設計稿（`_mockups_/r-gram/src/anim.js`、`src/tools/template.html`）輸出一致
     - AC-8 Seed（FS US-109、CR-004「內容資料」、D46、D47；TS「Seed credit 配對」、「內容資料重新生成（T-097）」）：~~17 張 262 首、187 / 22 / 53~~ CR-004：21 個發行、291 首歌、credit 252 行；配對 246 直接 / 0 同名 / 45 冇（當中 39 首屬《逆流大叔》原聲大碟；數字由 T-097 報告，S-122 等 PM 回寫 spec）；每個發行有 `category`、`categoryNo`，每個類別由 1 連續；初始次序先類別後序號；21 個預期資料夾名（`album-01-apollo-18` … `single-02-joeng-sai-gaai-dou-dung`）；之前 262 首歌入面 261 個 id（同歌名）不變，`singles` 冇咗（`seed/testing/previousTrackIds.json` 鎖住）；「—」當冇；seed 歌 id = `<albumId>-<兩位歌號>`；fixture catalog 通過 `parseCatalogDocument()`
     - AC-10 類別（CR-004，T-098；TS「資料夾名同發行類別」、API-070）：`RELEASE_CATEGORIES` 六個短名（串法 D43 待用戶確認）；`expectedFolder()` 序號補零到兩位、100 以上照出；catalog 文件 `category`、`categoryNo` 必填（W-028 方案 A），缺一個、錯值都唔收
     - AC-11 第二張封面（CR-005，T-100；TS「CR-005 → 第二張封面」`packages/catalog`）：`cover2`、`thumb2` 可選；冇呢兩個欄、或者兩個都 `null` 嘅 document 照收；有就要成對（`UNPAIRED_COVER2` 報喺冇嗰個）、要有 `cover`（`COVER2_WITHOUT_COVER`）；唔係字串 / 空字串唔收；`version` 仍然係 1
     - ~~AC-13 初始專輯揀選~~（CR-007，T-104：`planAlbumSeed()` 同 seed 匯入刪走，D79）
-    - AC-14 資料夾名、次序同內容檔（CR-007，T-103、T-104；TS v1.7「`packages/catalog`：新增同改」；FS D67、D69）：`parseAlbumFolder()` = `expectedFolder()` 反方向（`^(album|ep|best|live|ost|single)-(\d{2,3})-<id>$`，序號 ≥ 1，id 過 `isAlbumId()`，其他 → `undefined`）；`albumOrder()` 類別 → 序號 → id；`CatalogAlbum` 冇 `label`、`CatalogTrack` 冇 `subtitle`（舊 document 有都照收）；`wheelKeyFor()` 第一個 `\p{L}\p{N}`，冇 = `?`，21 張碟同 seed 一樣
+    - AC-14 資料夾名、次序同內容檔（CR-007，T-103、T-104；TS v1.7「`packages/catalog`：新增同改」；FS D67、D69）：`parseAlbumFolder()` = `expectedFolder()` 反方向（`^(album|ep|best|live|ost|single)-(\d{2,3})-<id>$`，序號 ≥ 1，id 過 `isAlbumId()`，其他 → `undefined`）；`albumOrder()` 類別 → 序號 → id；`CatalogAlbum` 冇 `label`、`CatalogTrack` 冇 `subtitle`（舊 document 有都照收）；~~`wheelKeyFor()` 第一個 `\p{L}\p{N}`，冇 = `?`~~（CR-014 見 AC-16），21 張碟同 seed 一樣
     - AC-12 年份同歌號（CR-006，T-101、T-102；TS「只有年份」`packages/catalog` 行、「歌號同歌 id」；FS D60、D61、D63）：`CatalogAlbum` / `SeedAlbum` 冇 `releaseDate`、`type`；validator `year` = `null` 或者 1900–2100（`isAlbumYear`），舊 document 仲有 `releaseDate` / `type` 照收（唔睇）；`trackIdFor()` 喺 `schema/ids.ts`（`<albumId>-<NN>`，100 以上三位），`isTrackNo()` 1–999；seed：21 張都有年份（終於好天氣 = 2016），291 首歌 id 同歌名不變
     - AC-15 封面尺寸同上載上限（T-116）：`schema/coverSize.ts` 嘅 `COVER_SIDE_PX = 1200`、`THUMB_SIDE_PX = 320`、`IMAGE_MAX_BYTES = 2 MB`，由 `index.ts` export；管理端同 Worker 共用
+    - AC-16 字母盤標記 = 第一個字（CR-014，T-130；FS v1.17 D146；Plan v1.14 T-130 A1–A3）：跳過開頭空白（`\s`，同 `trim()`）、隱藏字元（`hiddenCharacters.ts`）同單獨附加符號，NFC 之後第一個 code point，字母、數字、中文字、符號照用；拉丁字母大楷、只取第一個 code point（`ß` → `S`）；冇字 = `?`；結果永遠過 validator（1 個 code point、冇頭尾空白）；seed 21 個標記寫死（`seed.node.test.ts`：`A … K ¿ 呢 在 橡 W R R 電 終 讓`，同之前比淨係 `¿Frank?` F → ¿）
 - Scope files:
     - `packages/catalog/`：`src/**`（`src/song-text/**` 除外，屬 `catalog-song-text`；`src/{sync,album-info,text,scan}/**` 除外，屬 `api-sync`，CR-007）、`package.json`、`tsconfig.json`、`tsconfig.src.json`、`tsconfig.node.json`、`vitest.config.ts`
     - `apps/api/seed/discography.json`、`apps/api/seed/credits.json`（`seed.node.test.ts` 讀真資料；由 `seed-tools` 鏈嘅 script 生成）
@@ -24,6 +25,7 @@
     - `npm run typecheck`
     - `npx vitest run --project @r-gram/catalog --coverage --coverage.include='src/**/*.ts'`（淨揀一個 project 時，`include` 相對嗰個 project 嘅資料夾）
 - 2026-11-26（T-116）：`coverSize.test.ts`
+- 2026-12-03（T-130）：probe 23 條（A1 例子、空白／隱藏字元／附加符號、emoji、`ﬃ`、`ǅ`、`ŉ`、`İ`）+ 每個結果過 `parseCatalogDocument()`；同 `seed-tools` 嘅 `wheel_key()` 23 / 23 一樣
 - PWA gate: no。Performance gate: no
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）

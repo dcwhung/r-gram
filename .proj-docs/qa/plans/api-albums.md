@@ -18,5 +18,6 @@
     - `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）
 - Probe（scratchpad，唔入 repo）：workerd vitest，經 `src/index.ts` 打真 session cookie；API-050 上載真 WebP；D1 proxy 喺 `UPDATE albums SET cover` 之前改 `updated_at`／`checks`（S-187）；R2 proxy 記低 `get` 嘅 `range`（S-186）；Sanity mutant（W-048 嘅 N19、N21、N30、N31）
 - 2026-11-26（T-116）：`albumCover.test.ts` + 本機 Worker 收管理端出嘅 1200／320 WebP（`/tmp/…/scratchpad/qa-t038-t116/``t116/`）
+- 2026-12-03（T-130，CR-014）：AC-2 `wheelKey` 跟新規則（`¿Frank?` → `¿`，`albumsList.test`）；本機 Worker `GET /api/albums` 新 code 即刻係 `¿`（標記唔儲存，冇 migration）
 - PWA gate: no。Performance gate: no（API-017 約 11 個操作）。Security / Data gate: yes（AC-1、AC-4）
 - Out of scope: 同步本身（`api-sync`）；`info.txt` 文字框（`api-writeback`）；`COVER_FAILED` 儲存（S-185 未建）；D80 統計等用戶確認（U-8）

@@ -27,5 +27,6 @@
 - Probe（scratchpad，唔入 repo）：workerd vitest project，用 repo 嘅 `wrangler.toml`、`migrations/`、`test/applyMigrations.ts`；經 `src/index.ts` 打真 session cookie；本機 D1 / R2。失敗：直接改 D1 嘅值、R2 / D1 proxy（put reject / 回 null、delete reject、prepare throw）。並發：`Promise.all` 多個寫入；put proxy 喺寫入之前插入另一個請求（A→B→A）或者先改 etag（撞上限）。`loadCatalog()` 嘅 fetch 直接叫 Worker handler。預期由 spec 寫，唔抄 developer 嘅 test
 - HTTP smoke：唔使（冇改 middleware 次序；route 經 workerd 打 `src/index.ts`）。唔好 request `wrangler.toml` 嘅真 `MEDIA_BASE`
 - 2026-11-26（T-116）：T0（註解）；本機 Worker 嘅 `catalog.json` 同圖 header（CORS 只回播放端 origin、`max-age=60`／`immutable`、`nosniff`）喺 `/tmp/…/scratchpad/qa-t038-t116/``t116/`
+- 2026-12-03（T-130，CR-014）：`catalogRebuild.test` 期望改做 `¿`、`電`、`…`；本機 Worker：舊 code 生成嘅 catalog（F）→ 新 code 同步冇改 = 唔重新生成（仲係 F）→ 已登入同源頁 `POST /api/catalog/rebuild` = `unchanged: false`、`¿`；再叫 = `unchanged: true`
 - PWA gate: no。Performance gate: no（每個寫入讀兩句 D1 + head / put 一個 R2 object；291 首歌估計 < 170 KB）。Security / Data gate: yes（AC-4、AC-5、AC-8）
 - Out of scope: 管理端提示同重試掣（T-051 起）；~~seed 之後生成~~（CR-007 取消 seed）；Worker 中途被中止嘅窄位（`rebuild.ts` 註解已記）；共用歌詞檔同時寫入嘅窄位（`lyricsCleanup.ts` 註解已記）
