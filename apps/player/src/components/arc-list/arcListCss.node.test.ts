@@ -59,16 +59,26 @@ describe('arcList.css opening', () => {
 });
 
 /*
- * 鍵盤 focus（WCAG 2.4.7）：以前歌單攞到 focus 時框線加粗；冇框之後，只喺鍵盤 focus（focus-visible）
- * 先喺揀中嗰行嘅感應範圍畫虛線（同暗層、歌單欄一樣），平時冇框
+ * 鍵盤 focus（WCAG 2.4.7；Functional Spec D161 🅰️、Plan T-139 A5）：以前歌單攞到 focus 時框線加粗；冇框之後，
+ * 揀中嗰首字下面一條專輯色短線，只喺歌單（listbox）`:focus-visible` 先出（㩒、拖唔出）；淡入淡出用 token，
+ * 減少動態效果即時
  */
 describe('arcList.css keyboard focus', () => {
-    const FOCUSED_ROW = ".arc-listbox:focus-visible [aria-selected='true'] > [data-part='arc-hit']";
+    const SHOWN = '.arc-list:has(.arc-listbox:focus-visible) .arc-focus-line';
 
-    it('should outline the selected row with a dashed line only on keyboard focus', () => {
-        const rule = declarationsOf(FOCUSED_ROW);
-        expect(rule).toContain('stroke: var(--color-paper);');
-        expect(rule).toContain('stroke-dasharray: 8 6;');
-        expect(rule).toMatch(/stroke-width:\s*3;/);
+    it('should hide the focus line unless the list has keyboard focus', () => {
+        expect(declarationsOf('.arc-focus-line {')).toMatch(/opacity:\s*0;/);
+        expect(declarationsOf(SHOWN)).toMatch(/opacity:\s*1;/);
+    });
+
+    it('should fade the focus line with the fade token only when motion is welcome', () => {
+        const fade = CSS.indexOf('transition: opacity var(--motion-feedback-fade)');
+        expect(fade).toBeGreaterThan(CSS.indexOf(MOTION_QUERY));
+        expect(CSS.slice(0, CSS.indexOf(MOTION_QUERY))).not.toContain('transition');
+    });
+
+    it('should not outline the rows or the touch areas', () => {
+        expect(CSS).not.toContain("[data-part='arc-hit']");
+        expect(CSS).not.toContain('.arc-row:focus');
     });
 });

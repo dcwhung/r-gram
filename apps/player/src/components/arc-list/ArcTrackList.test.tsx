@@ -104,6 +104,27 @@ describe('ArcTrackList', () => {
         expect(part(option('第 1 首：歌 1'), 'arc-hit')).toHaveAttribute('x', '334');
     });
 
+    /*
+     * 鍵盤 focus 標示（Functional Spec D161 🅰️、Plan T-139 A5）：中心位置嗰首字下面一條專輯色短線
+     *（歌名 x 439.8 起，長 list.focusLine.length，喺碟心下面 dy）；平時透明，歌單 :focus-visible 先出（arcList.css）
+     */
+    it('should keep an album-colour line under the centre title for keyboard focus', () => {
+        const { container } = renderList(view([row(1), row(2)]));
+        const line = container.querySelector('[data-part="arc-focus-line"]');
+        const { dy, length, width } = PHONE_LAYOUT.list.focusLine;
+        expect(line).toHaveClass('arc-focus-line');
+        expect(line).toHaveAttribute('aria-hidden', 'true');
+        expect(line).toHaveAttribute('stroke', ACCENT);
+        expect(line).toHaveAttribute('stroke-width', String(width));
+        expect(line).toHaveAttribute('d', `M439.8 ${1196 + dy}h${length}`);
+        expect(line?.closest('[role="listbox"]')).toBeNull();
+    });
+
+    it('should draw no focus line for an album without tracks', () => {
+        const { container } = renderList(view([]));
+        expect(container.querySelector('[data-part="arc-focus-line"]')).toBeNull();
+    });
+
     it('should leave a hole in the veil just bigger than the record weight', () => {
         const { container } = renderList(view([row(1)]));
         const veil = container.querySelector('[data-part="arc-veil"]');
