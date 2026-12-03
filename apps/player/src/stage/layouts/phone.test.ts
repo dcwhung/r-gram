@@ -172,11 +172,12 @@ describe('PHONE_LAYOUT', () => {
     });
 
     // T-034：設計稿第 18 版 preloadCard()：logo 560 闊、中心 (540, 860)；BAR = { x: 340, y: 1640, w: 400 }；
-    // 百分比 BAR.y + 56、「R Gram」1802、非官方 · 版本 1846
+    // （T-137 拎走百分比 BAR.y + 56）「R Gram」1802、非官方 · 版本 1846
     it('should carry the Preload text and progress line of the mockup', () => {
         const { preload } = PHONE_LAYOUT;
         expect(preload.bar).toEqual({ x: 340, y: 1640, width: 400, stroke: 4, trackOpacity: 0.25 });
-        expect(preload.percent).toEqual({ x: 540, y: 1696, size: 30, spacing: 6 });
+        // T-137（用戶 2026-12-03）：拎走百分比；「R Gram」同聲明照設計稿嘅位，唔跟住移
+        expect(preload).not.toHaveProperty('percent');
         expect(preload.name).toEqual({ x: 540, y: 1802, size: 34, spacing: 2 });
         expect(preload.notice).toEqual({ x: 540, y: 1846, size: 22, spacing: 3 });
         expect(preload.logo).toMatchObject({ x: 540, y: 860, width: 560 });
