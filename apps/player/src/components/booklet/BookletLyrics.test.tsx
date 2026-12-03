@@ -80,18 +80,11 @@ const reduceMotion = () =>
 
 /* T-082：設計稿第 17、18 版歌書歌詞；Functional Spec D22、D32、D38 */
 describe('BookletLyrics', () => {
-    // 逐句（減少動態效果）：暫停時唔會自己換；連續捲動暫停時跟時鐘（拖進度會滑過去），見 RollingLyrics.test
-    it('should follow the song on the arc for timed lyrics line by line', async () => {
-        reduceMotion();
+    it('should follow the song on the arc for timed lyrics', async () => {
         serve(TIMED);
-        let now = 4.5;
-        renderLyrics(booklet(nextUrl()), () => now);
+        renderLyrics(booklet(nextUrl()), () => 4.5);
         await settle();
         expect(screen.getByRole('group', { name: '歌詞' })).toBeInTheDocument();
-        expect(focusText()).toBe(`${PH(5)}二`);
-        now = 9.2;
-        // 暫停時唔會自己換（決定 5）；畫面再 render（例如時間變）先跟返
-        await settle();
         expect(focusText()).toBe(`${PH(5)}二`);
     });
 
@@ -117,17 +110,20 @@ describe('BookletLyrics', () => {
         expect(container.querySelector('[data-part="lyrics-timed"]')).toBeNull();
     });
 
-    it('should switch line by line with reduced motion', async () => {
+    // 設計稿第 23 版補二：減少動態效果 = 同一個排法，但每個有時間嘅行即時跳到框正中（唔捲）
+    it('should jump from timed row to timed row with reduced motion', async () => {
         reduceMotion();
         serve(TIMED);
-        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 5.5);
         await settle();
-        expect(container.querySelector('[data-part="lyrics-timed"]')).not.toBeNull();
-        expect(container.querySelector('[data-part="lyrics-roll"]')).toBeNull();
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
+        const current = container.querySelector('[aria-current="true"]');
+        expect(focusText()).toBe(`${PH(5)}二`);
+        expect(current).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
     });
 
     // 空白行 = 間奏：唔 highlight 任何一行，框照喺度
-    it('should highlight nothing during an interlude line by line (reduced motion)', async () => {
+    it('should highlight nothing on a timestamp-only row with reduced motion', async () => {
         reduceMotion();
         serve(TIMED);
         renderLyrics(booklet(nextUrl()), () => 7.5);

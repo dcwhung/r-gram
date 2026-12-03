@@ -89,6 +89,24 @@ describe('rollRows', () => {
         });
     });
 
+    // 設計稿第 23 版補二 rollParse()：頭尾冇時間嘅空行唔要（有時間嘅照留）
+    it('should drop untimed blank rows at the start and the end', () => {
+        const lines = [
+            { t: 0, text: '', gap: true },
+            { t: 1000, text: '佔位一' },
+            { t: 2000, text: '', gap: true },
+        ];
+        expect(rollRows(lines).rows).toEqual([{ text: '佔位一', start: 1 }]);
+        const timed = [
+            { t: 500, text: '' },
+            { t: 1000, text: '佔位一' },
+        ];
+        expect(rollRows(timed).rows).toEqual([
+            { text: '', start: 0.5 },
+            { text: '佔位一', start: 1 },
+        ]);
+    });
+
     it('should time a run of blank lines by its first timed blank line', () => {
         const lines = [
             { t: 1000, text: '佔位一' },
@@ -105,6 +123,73 @@ describe('rollRows', () => {
  * 有時間嘅空格同句一樣係一個停站（佢嘅時間到 = 正正喺框中心，框入面空）；冇時間嘅空格（gap）唔係停站，
  * 只係兩個停站之間多行一格（照 maxTravelS 規則）
  */
+/* 設計稿第 23 版補二 ROLL_FILE、rollParse()、rollPosition(t, anchors, rowCount, reduced)（TPL ~1897–1950） */
+describe('rollPosition against mockup version 23 addendum 2', () => {
+    /** [時間（秒）或 null（冇時間嘅空行）, 歌詞]：同設計稿示範一樣嘅結構，字係佔位 */
+    const FILE: [number | null, string][] = [
+        [6.0, '佔位一'],
+        [9.2, '佔位二'],
+        [12.0, '佔位三'],
+        [null, ''],
+        [15.6, '佔位四'],
+        [18.4, '佔位五'],
+        [null, ''],
+        [26.0, ''],
+        [34.0, '佔位六'],
+        [37.0, '佔位七'],
+        [42.0, '佔位八'],
+        [44.6, '佔位九'],
+        [null, ''],
+        [null, ''],
+        [47.8, '佔位十'],
+    ];
+    const lines = FILE.map(([start, text]) =>
+        start === null ? { t: 0, text, gap: true } : { t: start * 1000, text },
+    );
+    const source = rollRows(lines);
+    /** 設計稿 rollParse() + rollPosition() 照抄 */
+    const parsed = (() => {
+        const rows: { start: number | null; empty: boolean }[] = [];
+        FILE.forEach(([start, text]) => {
+            const empty = !text.trim();
+            const last = rows.at(-1);
+            if (empty && last?.empty) {
+                if (last.start === null && start !== null) last.start = start;
+                return;
+            }
+            rows.push({ start, empty });
+        });
+        return rows;
+    })();
+    const anchors = parsed.flatMap((row, i) =>
+        row.start === null ? [] : [[i, row.start] as const],
+    );
+    const mockup = (t: number, reduced: boolean) => {
+        let i = -1;
+        while (i + 1 < anchors.length && anchors[i + 1]![1] <= t) i += 1;
+        if (reduced) return i < 0 ? anchors[0]![0] - 1 : anchors[i]![0];
+        const [fromRow, fromTime] = i < 0 ? [anchors[0]![0] - 1, 0] : anchors[i]!;
+        const [toRow, toTime] = i + 1 < anchors.length ? anchors[i + 1]! : [parsed.length, END_S];
+        const travel = Math.min(6, toTime - fromTime);
+        const move = toTime - travel;
+        return (
+            fromRow +
+            (travel > 0 ? Math.min(1, Math.max(0, (t - move) / travel)) : 0) * (toRow - fromRow)
+        );
+    };
+
+    it('should make the same rows', () => {
+        expect(source.rows.map((row) => row.start)).toEqual(parsed.map((row) => row.start));
+    });
+
+    it.each([
+        0, 3, 6, 10, 13, 14.5, 15.6, 17, 20, 22, 26, 30, 33, 37, 43, 45, 46.5, 47.8, 50, 54, 56,
+    ])('should match the mockup at %s s', (t) => {
+        expect(rollPosition(t, source, END_S, maxTravelS)).toBeCloseTo(mockup(t, false), 10);
+        expect(rollPosition(t, source, END_S, maxTravelS, true)).toBe(mockup(t, true));
+    });
+});
+
 describe('rollPosition with blank rows', () => {
     // 第 0 格 10 s；第 1 格係有時間嘅空格 20 s；第 2 格 40 s；第 3 格 gap 空格；第 4 格 44 s
     const SOURCE_ROWS = {
