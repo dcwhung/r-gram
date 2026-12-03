@@ -8,13 +8,13 @@
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
     Preload 唔顯示百分比（用戶 2026-12-03，已定）：preloadCard 拎走進度線下面嘅百分比數字；進度線同「R Gram / 歌迷自製　非官方 · 版本」照舊。
-    第 23 版 補四（2026-12-03，用戶已定）：「弧線歌詞唔再要 highlight 框」——歌書歌詞（逐句排法、長行試排、第 23 版捲動示範）全部冇框：
-      拎走 focusFrame(…'book-frame')、book-frame 開收過場、捲動示範嘅 data-roll="frame" 同 rollFrameH／frameH／ROLL_ROW_SPAN。
-      而家唱緊嗰句照舊突出：44 粗、最光；其他 32 幼、跟距離變淡；暗層同佢個窿不變。「框」字喺下面嘅說明 = 弧線上嘅中心位置（以前框嘅位置）。
-      第 23 版補三嘅「框高度 = (列數 − 1) × 列距 + 92」規則作廢（冇框）；分列、行距、捲動全部不變。
-      揀歌嘅框照舊：弧線歌單嘅框（focusFrame(…'list-frame')）同歌單開住時唱片壓碟／唱片夾外面嘅白圈。
-    比較用開關（用戶 2026-12-03），未定案：頁頂「highlight 框：顯示／隱藏」——補四之後只影響揀歌嘅框：弧線歌單框同唱片壓碟／唱片夾外面嘅白圈
-      （data-frame="highlight"）；歌書歌詞已經冇框。字同暗層個窿不變。預設 = 顯示。
+    第 23 版 補四（2026-12-03，用戶已定）：「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——全頁冇 highlight 框：
+      ① 歌書歌詞（逐句排法、長行試排、第 23 版捲動示範）：拎走 book-frame 同佢嘅開收過場、捲動示範嘅框（rollFrameH／frameH／ROLL_ROW_SPAN）；
+      ② 弧線歌單：拎走 list-frame 同佢由唱片夾伸出嘅過場（MOTION.listFrameMs、frameOut／frameIn、LIST.frame、focusFrame 全部刪除）；
+      ③ 歌單開住時唱片壓碟（weightFace）同 CD 唱片夾外面嘅白圈：拎走，▶ 照舊。
+      而家嗰句／揀中嗰首照舊突出（歌書：44 粗、最光；歌單：42 粗、最光、歌號專輯色），其他照舊變細變淡；暗層同佢個窿不變。
+      說明入面講「框」嘅地方 = 弧線上嘅中心位置（以前框嘅位置）。第 23 版補三嘅框高度規則作廢；分列、行距、捲動不變。
+      頁頂「highlight 框」比較開關（同日加）已經拎走：冇嘢好比較。
     第 23 版 補三（2026-12-03，用戶已確認：盡量填滿，唔平均分列）：太長嘅句按字數分列（用戶：「先以空格做分行，然後再按字數，分行之間行距要跟其他正常歌詞一樣」）——
       按 44 粗量（行闊 ≈ 425.6，約 9 個中文字），盡量塞、先喺空格斷、一個字都放唔落先逐字斷（wrapLine）；唔再縮字 44 → 32。
       每列喺弧線上當獨立一行，同句與句之間一樣 9.2°；框變高包住而家嗰句全部列。唔喺框入面嘅長句都一樣分列（32 幼、變淡），
@@ -174,8 +174,6 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
-/* 比較用開關（用戶 2026-12-03，未定案）：頁頂「highlight 框：隱藏」= 揀歌嘅框（弧線歌單框、唱片壓碟／唱片夾外面嘅白圈）唔畫；歌書歌詞補四起已經冇框 */
-body.no-frame [data-frame="highlight"] { display: none; }
 /* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
@@ -230,10 +228,9 @@ tr:last-child td { border-bottom: 0; }
     svg.live .tv-drop { animation: tvDrop .45s cubic-bezier(.55, 0, .9, .4) .17s both; }
     svg.live .tv-veil-in { animation: veilIn .5s ease both; }
     /* 第 21 版：㩒碟面 = 歌單欄先收起（向上摺埋兼淡出），收埋先開弧線歌單；取消「歌名由歌單欄飄落弧線」。
-       弧線歌單打開同歌書一樣：暗層同左上白字淡入、框線由唱片夾伸出、歌名由框入面沿弧線展開。時長全部用 --motion-* token */
+       弧線歌單打開同歌書一樣：暗層同左上白字淡入、歌名由中心位置沿弧線展開（第 23 版補四起冇框線）。時長全部用 --motion-* token */
     svg.live .panel-collapse { animation: panelCollapse var(--motion-column-collapse) cubic-bezier(.4, 0, 1, 1) both; }
     svg.live .list-open .list-dim, svg.live .list-info-in { animation: veilIn var(--motion-list-veil) ease both; }
-    svg.live .list-open .list-frame { animation: frameOut var(--motion-list-frame) cubic-bezier(.2, .8, .3, 1) both; }
     svg.live .list-open .list-line { animation: lineFan var(--motion-list-line-fan) cubic-bezier(.2, .8, .3, 1) var(--motion-list-line-fan-delay) both; }
     /* 第 21 版：左上歌名前面嘅音量條，播緊時跳動（假動畫）；暫停（互動格 data-playing）或者減少動態效果就靜止 */
     svg .eq-on .eq-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: eqBounce var(--eq-ms) ease-in-out var(--eq-delay) infinite alternate; }
@@ -257,8 +254,6 @@ tr:last-child td { border-bottom: 0; }
 }
 @keyframes tvRise { from { transform: translateY(1090px); } to { transform: translateY(0); } }
 @keyframes tvDrop { from { transform: translateY(0); } to { transform: translateY(1090px); } }
-@keyframes frameOut { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes frameIn { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes lineFan { from { transform: rotate(var(--spread)); opacity: 0; } to { transform: rotate(0deg); opacity: 1; } }
 @keyframes lineFold { from { transform: rotate(0deg); opacity: 1; } to { transform: rotate(var(--spread)); opacity: 0; } }
 @keyframes creditIn { from { transform: translateX(-16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -283,7 +278,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」——歌書歌詞全部冇框（而家嗰句照舊 44 粗、最光）。揀歌嘅框照舊：弧線歌單框同唱片壓碟外面嘅白圈；頁頂比較開關而家只影響呢兩樣。</p>
+    <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞、弧線歌單、唱片壓碟外面嘅白圈全部拎走。而家嗰句／揀中嗰首照舊粗、最光，其他照舊變細變淡。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
     <p class="lede"><b>第 23 版（2026-12-03，已確認（用戶 2026-12-03））：</b>有時間標記嘅歌詞改做連續向上捲（好似片尾字幕），每句開始唱嗰刻到達框正中；行入框逐漸變光，離開逐漸變暗。見下面「歌詞連續捲動」示範同預設。</p>
@@ -315,14 +310,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <label class="chk"><input type="radio" name="favState" value="yes" checked> 有收藏</label>
             <label class="chk"><input type="radio" name="favState" value="no"> 冇收藏</label>
         </span>
-        <span role="radiogroup" aria-label="highlight 框" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">揀歌 highlight 框（比較用）：
-            <label class="chk"><input type="radio" name="frameState" value="show" checked> 顯示</label>
-            <label class="chk"><input type="radio" name="frameState" value="hide"> 隱藏</label>
-        </span>
     </div>
 
     <h2 style="margin-top:0">歌詞連續捲動（第 23 版，已確認（用戶 2026-12-03））</h2>
-    <p class="lede"><b>第 23 版補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」——歌書歌詞冇框；而家唱緊嗰句照舊 44 粗、最光，其他 32 幼、變淡。下面講「框」嘅地方 = 弧線上嘅中心位置。</p>
+    <p class="lede"><b>第 23 版補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞冇框；而家唱緊嗰句照舊 44 粗、最光，其他 32 幼、變淡。下面講「框」嘅地方 = 弧線上嘅中心位置。</p>
     <p class="lede"><b>用戶 2026-12-03：</b>「依家有時間標籤嘅歌詞係一句彈去下一句，我想要自然咁 scroll 上去，好似 roll 字幕咁」——揀咗<b>連續捲動</b>：歌詞一路慢慢向上行（唔再每句 0.3 秒跳一下）；捲到邊度由播放時間決定，每句啱啱開始唱嗰刻到達框正中；行入框嗰陣逐漸變光、變大、變粗，離開逐漸變暗。弧線排法、框線、框入面斷行、框外長行右邊淡出全部照舊。下面係假時鐘示範（佔位歌詞，唔係真歌詞）：㩒 ▶ 播，拉時間條可以跳位。</p>
     <div class="demo-bar" style="flex-wrap: wrap">
         <button type="button" id="rollPlay" aria-pressed="false">▶ 播放</button>
@@ -392,7 +383,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <li>輕㩒左下大旋鈕（第 21 版：一㩒就開字母盤；或者直接拖住旋鈕打圈）：唱臂、三粒細掣、唱片夾同左上歌名淡出，隻碟停轉；聲照播。</li>
         <li>拖住旋鈕打圈（指針跟手指，鬆手吸附；到 Apollo 18 同 ♥ 就停），或者㩒旁邊滑入嚟嘅碟：左上碟名跟住變，碟名下面即刻出歌單；右上角出現細唱片機，照播緊原本隻碟。再㩒右邊嘅碟可以去到 We Are RubberBand（30 首，歌單可以上下拖）。</li>
         <li>再輕㩒大旋鈕、㩒字母盤以外嘅地方或者 Esc（= 完成；補一：擰完鬆手字母盤留住）：手上拎住嗰隻碟；三粒細掣出返，歌單底部縮短讓位（未揀歌，所以歌書同 MV 兩粒係灰色）；冇唱臂，因為唱片機喺右上角。</li>
-        <li>㩒碟面（或者中間唱片夾）：第 21 版：歌單欄先收起，收埋先開弧線歌單；㩒唱片夾播框入面嗰首：隻碟放入唱片機，落針，細唱片機消失。歌單欄本身純睇：行唔㩒得，只可以上下捲。</li>
+        <li>㩒碟面（或者中間唱片夾）：第 21 版：歌單欄先收起，收埋先開弧線歌單；㩒唱片夾播中心位置嗰首：隻碟放入唱片機，落針，細唱片機消失。歌單欄本身純睇：行唔㩒得，只可以上下捲。</li>
         <li>或者㩒右上角細唱片機：放低隻碟，返去播緊嗰隻碟。</li>
     </ol>
     <p class="lede"><b>新（等你確認）：揀碟就出歌單，歌單純睇。</b>只要字母盤開住（揀緊碟），有冇歌播緊都會喺碟名下面出嗰隻碟嘅歌單；快擰途中唔顯示，停定先出。歌單欄任何時候都唔會觸發播放：行唔㩒得，只可以捲。鬆手之後歌單欄唔收，三粒細掣出返，歌單底部縮短讓位畀細掣：冇歌播緊時唱臂都出返（可以疊喺歌單上面）；有歌播緊而鬆手喺另一隻碟（拎住隻碟），右上角有細唱片機照播，所以冇唱臂。<b>㩒 play = 播呢隻碟第一首；㩒碟面 = 歌單欄收起，開弧線歌單揀歌</b>（兩個歌單唔會同時出現；㩒暗位收返弧線歌單，歌單欄出返）。開始播之後歌單欄收起。</p>
@@ -430,7 +421,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <thead><tr><th>場景</th><th>同 v16 嘅分別</th><th>原因</th></tr></thead>
             <tbody>
                 <tr><td>歌單</td><td>隻碟唔放大，留喺轉盤上面；成部唱片機壓暗；歌名沿住同碟同心嘅弧線排（同歌書一樣）</td><td>唱片夾而家固定喺轉盤正中，隻碟放大就對唔返個孔</td></tr>
-                <tr><td>歌單</td><td>歌名最多約 8 個中文字，再長用「…」收尾</td><td>白色框線要接住唱片夾，闊度有限</td></tr>
+                <tr><td>歌單</td><td>歌名最多約 8 個中文字，再長用「…」收尾</td><td>右邊要喺唱片夾前面收，闊度有限（第 23 版補四起冇框線）</td></tr>
                 <tr><td>歌單</td><td>㩒暗位可以收返歌單（v16 冇講點樣唔揀歌就返出嚟）</td><td>要有路走</td></tr>
                 <tr><td>Favourites 歌單</td><td>歌號 = 收藏次序；左上角歌名下面顯示原本嗰隻碟；未有音檔嘅歌變灰（CR-003：冇上下架）</td><td>Functional Spec D19</td></tr>
                 <tr><td>MV 電視</td><td>▶ ❚❚ ■ 三粒掣由右邊窄板搬去機身下面嗰條，放大咗</td><td>v16 三粒掣中心只隔 17pt，感應範圍一定重疊；而家每粒 44pt 唔重疊</td></tr>
@@ -623,8 +614,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         chromeFadeMs: 320, // 揀碟時唱臂、細掣、唱片夾淡出淡入（SWAP_FADE_MS）
         columnCollapseMs: 240, // 新：㩒碟面時歌單欄收起
         listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
-        listFrameMs: 300, // 框線由唱片夾伸出（同歌書 bookletFrameOutMs）
-        listLineFanMs: 340, // 新：歌名由框入面沿弧線展開（同歌書 bookletLineFanMs）
+        listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
         listLineFanDelayMs: 60,
         eqBarMs: [430, 360, 520], // 新（loop）：音量條每條跳一下嘅時間（三條唔同步）
         flagWaveMs: 2600, // 新（loop）：Preload logo 同「來自香港的樂隊」飄一個來回（示意；正式 app 係布料旗）
@@ -712,7 +702,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const NO_LYRICS = { komorebi: [10] };
     const hasLyrics = (album, no) => !(NO_LYRICS[album] ?? []).includes(no - 1);
     // 歌單：歌名沿住同碟同心嘅弧線排（半徑同歌書一樣；字級、行距、框高、淡出沿用 v16 歌單）
-    const LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, frame: 88, visible: 4.3 };
+    const LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }; // 第 23 版補四：冇框，拎走 frame
     // MV 電視（尺寸沿用 v16 anim.js 嘅 TV）；play / pause / stop 由右邊窄板搬去機身下面嗰條，每粒 44pt 感應範圍唔重疊
     const TV = {
         x: 36, y: 928, w: 1008, h: 900, corner: 50, legs: 92, // 腳加長咗（v16 係 58），等錐形同膠腳睇得清
@@ -808,8 +798,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['拎住另一隻碟：播緊嘅歌名超長', '最細字都放唔落先用「…」', { album: 'juntos', song: false, wheel: 0, away: true, loaded: 'komorebi', loadedTitle: '一首非常非常長的歌名放不下這一欄的時候' }],
         ['Favourites 碟', '黑色碟，全個 logo 喺碟芯下面；指針指住 ♥，♥ 轉紅', { album: 'favourites', song: false, booklet: false, wheel: 0 }],
         ['Favourites 歌單', '歌號 = 收藏次序；左上角歌名下面係原本嗰隻碟；灰色嗰行 = 未有音檔（示意）', { album: 'favourites', song: false, list: true, wheel: 0 }],
-        ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單框線入面「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
-        ['Favourites 歌單（未有收藏）', '框線入面「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
+        ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
+        ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
     const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true };
     const live = { album: 'komorebi', song: false, paused: false, parked: false, booklet: false, list: false, mv: false, mvPaused: false, mvFresh: false, mvClosing: false, bookFresh: false, bookClosing: false, armFresh: false, armSeq: 0, wheel: 0 };
@@ -1034,13 +1024,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
     /**
      * 唱片機中軸嘅唱片夾（v16 drawClamp + drawHubButton）：固定喺轉盤正中，唔跟碟郁。
-     * 冇歌：淨係唱片夾｜歌單：白圈 + play｜播緊：進度圈 + pause｜暫停 / 開咗電視：進度圈 + play
+     * 冇歌：淨係唱片夾｜歌單：play（第 23 版補四起冇白圈）｜播緊：進度圈 + pause｜暫停 / 開咗電視：進度圈 + play
      */
-    /** 補一：壓碟上面嘅 icon 同進度圈：歌單 = 白圈 + play；播緊 = 進度圈 + pause；暫停 = 進度圈 + play；未揀歌 = play */
+    /** 補一：壓碟上面嘅 icon 同進度圈：歌單 = play（補四起冇白圈）；播緊 = 進度圈 + pause；暫停 = 進度圈 + play；未揀歌 = play */
     const weightFace = (st, r, accent, triangle) => {
         const icon = r * WEIGHT.inlay;
         let out = '';
-        if (st.list) return `<circle data-frame="highlight" r="${n(r + 1.5)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(icon * 0.9)}`;
+        if (st.list) return triangle(icon * 0.9); // 第 23 版補四：冇白圈
         if (st.song) {
             const ringR = r * WEIGHT.ring;
             const circ = 2 * Math.PI * ringR;
@@ -1067,7 +1057,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (isVinyl(style)) {
             out += weightFace(st, r, accent, triangle);
         } else if (st.list) {
-            out += `<circle data-frame="highlight" r="${n(r)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(r * 0.62)}`;
+            out += triangle(r * 0.62); // 第 23 版補四：冇白圈
         } else if (st.song) {
             const ringR = r * 0.84;
             const circ = 2 * Math.PI * ringR;
@@ -1868,7 +1858,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         );
     };
     const CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }; // 左邊一欄四行，唔伸入 CD / 轉盤嘅範圍
-    const ARC = { r: 556, step: 9.2, now: 44, other: 32, frame: 92 }; // 弧線半徑比之前（600）縮入一個字位；行距不變（step 同 v16 歌單一樣 9.2°）
+    const ARC = { r: 556, step: 9.2, now: 44, other: 32 }; // 弧線半徑比之前（600）縮入一個字位；行距不變（step 同 v16 歌單一樣 9.2°）
 
     /** 曲詞編監最右邊同轉盤邊嘅最近距離（每行當最長嗰個值咁闊） */
     const creditsGap = () =>
@@ -2044,7 +2034,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 歌書過場嘅 class：prefix-in（啱啱打開）／prefix-out（收返緊）／冇（靜止） */
     const bookMotion = (st, prefix) => (st.bookClosing ? `${prefix}-out` : st.bookFresh ? `${prefix}-in` : '');
 
-    /* ---------- 歌單（㩒碟面）：唱片機壓暗，歌名沿碟弧線排，白色框線接住唱片夾（= play 掣） ---------- */
+    /* ---------- 歌單（㩒碟面）：唱片機壓暗，歌名沿碟弧線排，揀中嗰首喺中心位置（唱片夾 = play 掣；第 23 版補四起冇框） ---------- */
 
     /** 暗層，中間留返唱片夾個窿；㩒暗位 = 收返 */
     const dimLayer = (st, act) => {
@@ -2053,19 +2043,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
     };
 
-    /** 白色框線：左邊圓頭，右邊接住碟芯。以碟芯嗰邊做原點，過場時由唱片夾伸出去 */
-    const focusFrame = (st, radius, height, motionClass = '') => {
-        const [left] = polar(DISC.x, DISC.y, radius, 180);
-        const right = DISC.x - dimHoleRadius(discStyleFor(st, st.album)); // 補一：框線接住暗層個窿
-        const half = height / 2;
-        const path = `<path data-frame="highlight" d="M0 ${-half}H${n(left - 6 - right)}a${half} ${half} 0 0 0 0 ${height}H0" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
-        return `<g transform="translate(${n(right)} ${DISC.y})"><g${motionClass ? ` class="${motionClass}"` : ''}>${path}</g></g>`;
-    };
-
     /*
      * 第 21 版（用戶 2026-12-02）：取消「歌名由歌單欄飄落弧線」（第 19 版 LIST_FLOAT）。
      * 㩒碟面：歌單欄先收起（MOTION.columnCollapseMs），收埋先開弧線歌單；打開同歌書一樣（st.listOpen）：
-     * 暗層同左上白字淡入、框線由唱片夾伸出、歌名由框入面沿弧線展開（--spread = 離框幾多度）。
+     * 暗層同左上白字淡入、歌名由中心位置沿弧線展開（--spread = 離中心幾多度；第 23 版補四起冇框線）。
      */
     const listFocusOf = (st) => st.listFocus ?? (TRACKS[st.album] ?? { focus: 0 }).focus;
     /* 第 20 版：弧線歌單頭尾相接（用戶 2026-11-26：要 loop，但要明顯睇到頭同尾）。
@@ -2091,7 +2072,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const all = (TRACKS[st.album] ?? { rows: [] }).rows;
         const rows = st.listCut ? all.slice(0, st.listCut) : all; // listCut：示範「歌少嘅碟」
         const focus = listFocusOf(st);
-        let out = `<g class="list-dim">${dimLayer(st, 'closelist')}</g>` + focusFrame(st, LIST.r, LIST.frame, 'list-frame');
+        let out = `<g class="list-dim">${dimLayer(st, 'closelist')}</g>`; // 第 23 版補四：冇 highlight 框
         if (st.empty) {
             const [x] = polar(DISC.x, DISC.y, LIST.r, 180);
             out += `<text x="${n(x)}" y="${DISC.y}" dominant-baseline="central" font-family="${CJK}" font-weight="700" font-size="${LIST.focus}" fill="${PAPER}">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
@@ -3037,8 +3018,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     ];
     /* 第 20 版：弧線歌單頭尾相接嘅示範 */
     const LOOP_VIEWS = [
-        ['框入面係最後一首', '下面係接駁位（點 + 短線），再落係第 01 首', { album: 'komorebi', song: false, list: true, wheel: 0, listFocus: TRACKS.komorebi.rows.length - 1 }],
-        ['框入面係第一首', '上面係接駁位，再上係最尾嗰幾首', { album: 'komorebi', song: false, list: true, wheel: 0, listFocus: 0 }],
+        ['中心位置係最後一首', '下面係接駁位（點 + 短線），再落係第 01 首', { album: 'komorebi', song: false, list: true, wheel: 0, listFocus: TRACKS.komorebi.rows.length - 1 }],
+        ['中心位置係第一首', '上面係接駁位，再上係最尾嗰幾首', { album: 'komorebi', song: false, list: true, wheel: 0, listFocus: 0 }],
         ['歌少嘅碟（3 首）', '每首只出現一次：上面只得接駁位，三首都喺下面', { album: 'juntos', song: false, list: true, wheel: 0, listFocus: 0, listCut: 3 }],
     ];
     /* 第 22 版：有收藏／冇收藏（冇收藏 = 冇 ♥ 碟）。favourites 指定咗，唔跟頁頂嘅切換 */
@@ -3109,10 +3090,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         renderUpdateDemos();
         renderLoopCards();
         playPanelDemo();
-    }));
-    /* 比較用開關（用戶 2026-12-03，未定案）：隱藏揀歌嘅 highlight 框（弧線歌單框、白圈；只係加 body class，唔使重畫） */
-    document.querySelectorAll('input[name="frameState"]').forEach((input) => input.addEventListener('change', (event) => {
-        document.body.classList.toggle('no-frame', event.target.value === 'hide');
     }));
     /* 第 21 版：MOTION token 寫入 CSS 變數（--motion-column-collapse 等），CSS 唔寫死秒數 */
     const cssVar = (name) => `--motion-${name.replace(/Ms$/, '').replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
