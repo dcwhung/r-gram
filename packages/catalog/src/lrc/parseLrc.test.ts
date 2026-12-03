@@ -246,6 +246,60 @@ describe('parseLrc: blank lines between sung lines', () => {
         ]);
     });
 
+    // 設計稿第 23 版補二（rollParse）：連續嘅空行同只有時間嘅行合併做一行，用第一個只有時間嘅行
+    it('should fold a run of blank and timestamp-only lines into its first timed line', () => {
+        const source = '[00:01.00]一\n[00:03.00]\n\n[00:04.00]\n[00:04.50]\n\n[00:05.00]二';
+        expect(parseLrc(source)).toEqual({
+            lines: [
+                { t: 1_000, text: '一' },
+                { t: 3_000, text: '' },
+                { t: 5_000, text: '二' },
+            ],
+            errors: [],
+        });
+    });
+
+    it('should keep timestamp-only lines before the first and after the last sung line', () => {
+        const source = '\n[00:00.00]\n\n[00:01.00]一\n\n[00:09.00]\n\n';
+        expect(parseLrc(source).lines).toEqual([
+            { t: 0, text: '' },
+            { t: 1_000, text: '一' },
+            { t: 9_000, text: '' },
+        ]);
+    });
+
+    // 設計稿 ROLL_FILE 嘅形狀（佔位文字）：空行、「空行 + 只有時間嘅行」、兩個連續空行
+    it('should give the rows of the design source example', () => {
+        const source = [
+            '[00:06.00]句一',
+            '[00:09.20]句二',
+            '[00:12.00]句三',
+            '',
+            '[00:15.60]句四',
+            '[00:18.40]句五',
+            '',
+            '[00:26.00]',
+            '[00:34.00]句六',
+            '[00:44.60]句九',
+            '',
+            '',
+            '[00:47.80]最後一句',
+        ].join('\n');
+        expect(parseLrc(source).lines).toEqual([
+            { t: 6_000, text: '句一' },
+            { t: 9_200, text: '句二' },
+            { t: 12_000, text: '句三' },
+            spacer(15_600),
+            { t: 15_600, text: '句四' },
+            { t: 18_400, text: '句五' },
+            { t: 26_000, text: '' },
+            { t: 34_000, text: '句六' },
+            { t: 44_600, text: '句九' },
+            spacer(47_800),
+            { t: 47_800, text: '最後一句' },
+        ]);
+    });
+
     it('should treat metadata between blank lines as part of the same run', () => {
         expect(parseLrc('[00:01.00]一\n\n[ar:佔位]\n\n[00:05.00]二').lines).toEqual([
             { t: 1_000, text: '一' },
