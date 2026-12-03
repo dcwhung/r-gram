@@ -5,6 +5,7 @@ import {
     glideStart,
     rollGlide,
     type RollClock,
+    rollCurrent,
     rollPosition,
     rollStarts,
     smoothTime,
@@ -14,7 +15,8 @@ const { maxTravelS } = PHONE_LAYOUT.booklet.lyrics.roll;
 /** 設計稿第 23 版 ROLL_LYRICS 嘅開始時間（只用時間，唔用字） */
 const STARTS = [6.0, 9.2, 12.0, 15.6, 18.4, 34.0, 37.0, 42.0, 44.6, 47.8];
 const END_S = 56;
-const at = (t: number, end: number | null = END_S) => rollPosition(t, STARTS, end, maxTravelS);
+const SOURCE = { starts: STARTS, ends: STARTS.map(() => null) };
+const at = (t: number, end: number | null = END_S) => rollPosition(t, SOURCE, end, maxTravelS);
 
 /** 設計稿 rollPosition()（第 23 版 TPL ~1892）照抄，用嚟對答案 */
 const mockup = (t: number, starts: number[], endS: number) => {
@@ -65,17 +67,66 @@ describe('rollPosition', () => {
 });
 
 describe('rollStarts', () => {
-    it('should take the start in seconds of every line with words, skipping blank lines', () => {
+    it('should take every line with words, and the blank line ending it, skipping blank lines', () => {
         const lines = [
             { t: 1000, text: '佔位一' },
             { t: 4000, text: '  ' },
+            { t: 5000, text: '' },
             { t: 6500, text: '佔位二' },
+            { t: 8000, text: '佔位三' },
         ];
         expect(rollStarts(lines)).toEqual({
-            starts: [1, 6.5],
-            texts: ['佔位一', '佔位二'],
-            indexes: [0, 2],
+            starts: [1, 6.5, 8],
+            ends: [4, null, null],
+            texts: ['佔位一', '佔位二', '佔位三'],
+            indexes: [0, 3, 4],
         });
+    });
+});
+
+/*
+ * 空白行（冇字嘅時間標記，例如間奏記號；用戶 2026-12-03）：唔佔弧線上嘅位。佢嘅時間一到，上一句就開始離開框；
+ * 空白行生效期間框入面係空（上下兩句各離框半格）；之後照 maxTravelS 規則行到下一句（下一句開始唱嗰刻到框正中）。
+ * 間隔短過 maxTravelS = 由空白行嘅時間起一路勻速行到下一句
+ */
+describe('rollPosition with blank lines', () => {
+    // 第 0 句 10 s 開始，20 s 有空白行，40 s 第 1 句；第 1 句 44 s 開始，46 s 有空白行，49 s 第 2 句；50 s 尾句（後面有空白行 52 s）
+    const BLANKS = { starts: [10, 40, 49, 50], ends: [20, 46, null, 52] };
+    const pos = (t: number, end: number | null = 70) => rollPosition(t, BLANKS, end, maxTravelS);
+
+    it('should keep the line in the frame until the blank line', () => {
+        expect(pos(10)).toBe(0);
+        expect(pos(19.9)).toBe(0);
+    });
+
+    it('should start leaving at the blank line and leave the frame empty over a long gap', () => {
+        expect(pos(20 + maxTravelS / 4)).toBeCloseTo(0.25, 10);
+        expect(pos(20 + maxTravelS / 2)).toBe(0.5);
+        expect(pos(30)).toBe(0.5);
+        expect(pos(40 - maxTravelS / 2)).toBe(0.5);
+        expect(pos(40 - maxTravelS / 4)).toBeCloseTo(0.75, 10);
+        expect(pos(40)).toBe(1);
+    });
+
+    it('should travel evenly from the blank line to the next line when the gap is short', () => {
+        expect(pos(46)).toBe(1);
+        expect(pos(47.5)).toBeCloseTo(1.5, 10);
+        expect(pos(49)).toBe(2);
+    });
+
+    it('should let the last line leave from its blank line', () => {
+        expect(pos(51.9)).toBe(3);
+        expect(pos(52 + maxTravelS / 2)).toBeCloseTo(3.5, 10);
+        expect(pos(52 + maxTravelS)).toBe(4);
+        expect(pos(60, null)).toBe(4);
+    });
+
+    it('should mark no line as the current one while a blank line is on', () => {
+        expect(rollCurrent(15, BLANKS)).toBe(0);
+        expect(rollCurrent(25, BLANKS)).toBeNull();
+        expect(rollCurrent(40, BLANKS)).toBe(1);
+        expect(rollCurrent(5, BLANKS)).toBeNull();
+        expect(rollCurrent(53, BLANKS)).toBeNull();
     });
 });
 

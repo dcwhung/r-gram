@@ -62,7 +62,21 @@ const renderLyrics = (view: BookletView, clock = () => 0, playing = false) =>
 
 /** 等 fetch 同 JSON 讀完 */
 const settle = () => act(async () => {});
-const focusText = () => document.querySelector('[aria-current="true"]')?.textContent;
+/** 而家嗰句讀屏讀到嘅字（連續捲動每句有粗幼兩份，其中一份 aria-hidden） */
+const focusText = () => {
+    const current = document.querySelector('[aria-current="true"]');
+    if (!current) return undefined;
+    const texts = [...current.querySelectorAll('text')];
+    return texts
+        .filter((text) => !text.closest('[aria-hidden="true"]'))
+        .map((text) => text.textContent)
+        .join('');
+};
+const reduceMotion = () =>
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({ matches: true })),
+    );
 
 /* T-082：設計稿第 17、18 版歌書歌詞；Functional Spec D22、D32、D38 */
 describe('BookletLyrics', () => {
@@ -102,10 +116,7 @@ describe('BookletLyrics', () => {
     });
 
     it('should switch line by line with reduced motion', async () => {
-        vi.stubGlobal(
-            'matchMedia',
-            vi.fn(() => ({ matches: true })),
-        );
+        reduceMotion();
         serve(TIMED);
         const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
         await settle();
@@ -114,12 +125,22 @@ describe('BookletLyrics', () => {
     });
 
     // 空白行 = 間奏：唔 highlight 任何一行，框照喺度
-    it('should highlight nothing during an interlude', async () => {
+    it('should highlight nothing during an interlude line by line (reduced motion)', async () => {
+        reduceMotion();
         serve(TIMED);
         renderLyrics(booklet(nextUrl()), () => 7.5);
         await settle();
         expect(focusText()).toBeUndefined();
         expect(document.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+    });
+
+    // T-135（用戶 2026-12-03）：連續捲動時空白行唔佔弧線上嘅位；佢一到，上一句開始離框，框入面冇句
+    it('should empty the frame during a blank line while rolling', async () => {
+        serve(TIMED);
+        renderLyrics(booklet(nextUrl()), () => 7.5);
+        await settle();
+        expect(focusText()).toBeUndefined();
+        expect(document.querySelectorAll('[data-roll-line]')).toHaveLength(3);
     });
 
     it('should show plain lyrics as one scrolling column without a frame', async () => {
@@ -287,9 +308,10 @@ describe('BookletLyrics', () => {
         const url = nextUrl();
         const { container, rerender } = renderLyrics(booklet(url, 'komorebi-01'), () => 4.5);
         await settle();
-        const before = container.querySelector('[data-part="lyrics-timed"]');
+        const before = container.querySelector('[data-part="lyrics-roll"]');
+        expect(before).not.toBeNull();
         rerender(tree(booklet(url, 'komorebi-02'), () => 4.5));
-        expect(container.querySelector('[data-part="lyrics-timed"]')).not.toBe(before);
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBe(before);
         serve(PLAIN);
         const plainUrl = nextUrl();
         rerender(tree(booklet(plainUrl, 'komorebi-03')));

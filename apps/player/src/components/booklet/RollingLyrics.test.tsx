@@ -72,8 +72,11 @@ describe('RollingLyrics', () => {
     it('should follow the clock frame by frame while playing', () => {
         const clock = { t: 9 };
         const { container } = renderRoll(clock);
-        clock.t = 10.5;
-        act(() => vi.advanceTimersByTime(20));
+        // 播緊：每格行 0.1 秒（唔係跳位）
+        for (let frame = 0; frame < 15; frame += 1) {
+            clock.t += 0.1;
+            act(() => vi.advanceTimersByTime(17));
+        }
         const strong = Number(part(container, 1, 'strong')?.getAttribute('fill-opacity'));
         expect(strong).toBeGreaterThan(0);
         expect(strong).toBeLessThan(1);
