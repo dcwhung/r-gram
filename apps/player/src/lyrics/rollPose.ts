@@ -1,13 +1,12 @@
 /*
- * 有時間標記嘅歌詞連續捲動：每句每格嘅樣（純函數；T-135；設計稿第 23 版 rollOpacity()、rollApply()）。
- * 座標以碟心做 0：句喺同碟同心嘅弧線上 polar(碟心, arc.r, 180 − u)（同第 22 版逐句排法一樣），u = 離框幾多度。
- * 光暗、大細、粗幼全部連續變：
- * - 一列句：粗（strong）同幼（plain）兩份交替，大細由 arc.other 到佢喺框入面嘅字級（scale）
- * - 多列句：框入面嘅幾列（strong）同框外嘅一列（plain）喺 roll.crossfade 之間交替
+ * 有時間標記嘅歌詞連續捲動：每格嘅樣（純函數；T-135、T-138；設計稿第 23 版補三 rollOpacity()、rollApply()）。
+ * - 光暗、大細、粗幼按「離框幾多項」（d）計，一句嘅幾列一齊變：粗（strong）同幼（plain）兩份按 near = 1 − d 交替，
+ *   大細由 arc.other 到 arc.now（字用 arc.now 畫，scale 縮）
+ * - 位置按「離框幾多格」（k）計：每列喺同碟同心嘅弧線上 polar(碟心, arc.r, 180 − k × stepDeg)，座標以碟心做 0
  * 光暗係每份自己嘅 fill-opacity（光暗 × 交替比例）：文字層一律唔用 opacity（T-133：WebKit 會剪中文字頂）
  */
 import { polar } from '../stage/geometry';
-import type { FadeRange, LyricFade, StageLayout } from '../stage/layouts';
+import type { LyricFade, StageLayout } from '../stage/layouts';
 
 /** 框嘅角度：碟心正左面 */
 const FOCUS_DEG = 180;
@@ -16,45 +15,46 @@ const ORIGIN = { x: 0, y: 0 };
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
-/** 離框 distance 句嘅光暗：框入面 1，一句外 fade.near，再遠每句減 fade.step，最淡 fade.min（設計稿 rollOpacity()） */
+/** 離框 distance 項嘅光暗：框入面 1，一項外 fade.near，再遠每項減 fade.step，最淡 fade.min（設計稿 rollOpacity()） */
 export const rollAlpha = (distance: number, fade: LyricFade): number =>
     distance <= 1
         ? lerp(1, fade.near, distance)
         : Math.max(fade.min, fade.near - (distance - 1) * fade.step);
 
-export interface RollPose {
+export interface RollLook {
+    scale: number;
+    /** 粗、幼兩份各自嘅 fill-opacity */
+    strong: number;
+    plain: number;
+}
+
+/** 一句（佢全部列）離框 distance 項時嘅樣 */
+export const rollLook = (distance: number, layout: StageLayout): RollLook => {
+    const { arc } = layout.booklet.lyrics;
+    const near = clamp01(1 - distance);
+    const alpha = rollAlpha(distance, arc.fade);
+    return {
+        scale: lerp(arc.other, arc.now, near) / arc.now,
+        strong: alpha * near,
+        plain: alpha * (1 - near),
+    };
+};
+
+export interface RollRowPoint {
     x: number;
     y: number;
-    scale: number;
-    /** 兩份各自嘅 fill-opacity */
-    parts: { strong: number; plain: number };
+    /** 離框超過 roll.visibleSteps 格唔畫 */
     hidden: boolean;
 }
 
-/** 入框比例：一列句 = 1 − 距離；多列句 = 喺 crossfade 範圍入面由 0 到 1 */
-const inFrame = (wrapped: boolean, distance: number, crossfade: FadeRange) =>
-    wrapped
-        ? clamp01((crossfade.to - distance) / (crossfade.to - crossfade.from))
-        : clamp01(1 - distance);
-
-export const rollPose = (
-    line: { rows: readonly string[]; size: number },
-    distance: number,
-    angle: number,
-    layout: StageLayout,
-): RollPose => {
+/** 離框 offset 格（正 = 框下面）嗰列喺弧線上嘅位置 */
+export const rollRowPoint = (offset: number, layout: StageLayout): RollRowPoint => {
     const { arc, booklet } = layout;
-    const { roll, arc: look } = booklet.lyrics;
-    const wrapped = line.rows.length > 1;
-    const near = inFrame(wrapped, distance, roll.crossfade);
-    const alpha = rollAlpha(distance, look.fade);
-    const scale = wrapped ? 1 : lerp(look.other, line.size, clamp01(1 - distance)) / line.size;
+    const angle = offset * arc.stepDeg;
     const point = polar(ORIGIN, arc.r, FOCUS_DEG - angle);
     return {
         x: point.x,
         y: point.y,
-        scale,
-        parts: { strong: alpha * near, plain: alpha * (1 - near) },
-        hidden: Math.abs(angle) > roll.visibleSteps * arc.stepDeg,
+        hidden: Math.abs(offset) > booklet.lyrics.roll.visibleSteps,
     };
 };

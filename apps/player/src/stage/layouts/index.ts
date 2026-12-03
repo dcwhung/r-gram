@@ -7,8 +7,6 @@ export type {
     BookletFrameLayout,
     BookletLayout,
     BookletLyricsLayout,
-    FadeRange,
-    LongLyricsLayout,
     LyricFade,
     PlainLyricsLayout,
     RollLyricsLayout,
