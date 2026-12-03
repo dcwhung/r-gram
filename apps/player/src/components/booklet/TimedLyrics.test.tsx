@@ -64,6 +64,31 @@ describe('TimedLyrics', () => {
         expect(container.querySelector('[data-index="1"] text')).not.toHaveAttribute('mask');
     });
 
+    /*
+     * T-133（iPhone 15 實機，2026-12-03）：其他行（淡色）中文字頂被剪，而家嗰行（唔透明）冇事。WebKit 畫半透明嘅
+     * 組會先剪到字框，個框按第一個字體（只有 Latin 字嘅 'RB Slab Light'）嘅高度計。淡色改用 fill-opacity
+     *（傳落 <text>，唔開透明圖層），數值同之前一樣
+     */
+    it('should tint the other lines with fill-opacity and never with opacity', () => {
+        const { container } = renderTimed(LINES, 7.5);
+        const lines = [...container.querySelectorAll<SVGGElement>('.lyric-line')];
+        expect(lines.length).toBeGreaterThan(1);
+        lines.forEach((line) => expect(line.style.opacity).toBe(''));
+        const focus = container.querySelector<SVGGElement>('.lyric-line[aria-current="true"]');
+        expect(focus?.style.fillOpacity).toBe('1');
+        const others = lines.filter((line) => line !== focus);
+        others.forEach((line) => expect(Number(line.style.fillOpacity)).toBeLessThan(1));
+        others.forEach((line) => expect(Number(line.style.fillOpacity)).toBeGreaterThan(0));
+    });
+
+    // T-133：mask 入面嘅內容會繼承行嘅 fill-opacity，右邊淡出嘅 mask 要寫死 1，唔好淡兩次
+    it('should keep the fade-out mask of a cut line at full strength', () => {
+        const { container } = renderTimed(LINES, 7.5);
+        const shapes = [...container.querySelectorAll('.lyric-line mask rect')];
+        expect(shapes.length).toBeGreaterThan(0);
+        shapes.forEach((shape) => expect(shape).toHaveAttribute('fill-opacity', '1'));
+    });
+
     // 開場過場：每行由而家嗰行嘅位置沿弧線轉出嚟（--spread = k × 9.2°）
     it('should give each line its spread for the opening transition', () => {
         const { container } = renderTimed(LINES, 1.5);
