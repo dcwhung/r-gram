@@ -2,7 +2,7 @@
  * 有時間標記嘅歌詞連續捲動：每句嘅樣同角度（純函數；T-135；設計稿第 23 版補一 rollRows()、rollLayout()、rollAngles()、
  * rollFrameH()）。位置 p 見 rollPosition。
  * 每句喺框入面嘅樣：一列放得落就縮字（arc.now → arc.nowMin），再放唔落就斷成幾列（long.size）。
- * 行距同第 22 版逐句排法（timedLayout 嘅弧線）一樣：每句沿弧線（arc.r）相隔 arc.stepDeg。多列句令框變高
+ * 行距同第 22 版逐句排法（以前 timedLayout 嘅弧線）一樣：每句沿弧線（arc.r）相隔 arc.stepDeg。多列句令框變高
  *（列數 × long.pitch + long.pad），隔籬句各推開框多咗嘅高度一半（extraDeg，換算做弧度角）；呢個推開只喺佢近框時打開
  *（roll.open），離開收返。p 嗰句永遠喺框正中，所以每句開始唱嗰刻正正喺框中心；p 係整數時位置同逐句排法一模一樣。
  */

@@ -29,7 +29,7 @@ describe('rollPose', () => {
         expect(pose.parts).toEqual({ strong: 1, plain: 0 });
     });
 
-    // 同第 22 版逐句排法一樣（timedLayout arcPoint）：第 k 句喺 polar(碟心, arc.r, 180 − k × step)，字 32、普通字重
+    // 同第 22 版逐句排法一樣（以前 timedLayout 嘅 arcPoint）：第 k 句喺 polar(碟心, arc.r, 180 − k × step)，字 32、普通字重
     it.each([-3, -1, 1, 2, 3])('should sit where the per-line booklet puts line %s', (k) => {
         const pose = rollPose(single, Math.abs(k), k * stepDeg, layout);
         const point = polar(disc, r, 180 - k * stepDeg);

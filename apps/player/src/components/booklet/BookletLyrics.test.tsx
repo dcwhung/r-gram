@@ -1,7 +1,10 @@
 import type { LyricsJson } from '@r-gram/catalog';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { BookletView } from '../../app/bookletView';
-import { LYRIC_TICK_MS, LYRICS_FETCH_TIMEOUT_MS } from '../../config/limits';
+import { LYRICS_FETCH_TIMEOUT_MS } from '../../config/limits';
+
+/** 幾格畫面（連續捲動每格跟時鐘） */
+const FRAMES_MS = 100;
 import { PlaybackClock } from '../../lyrics/PlaybackClock';
 import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
@@ -96,7 +99,7 @@ describe('BookletLyrics', () => {
         await act(() => vi.advanceTimersByTimeAsync(0));
         expect(focusText()).toBe(`${PH(5)}一`);
         now = 4.1;
-        await act(() => vi.advanceTimersByTimeAsync(LYRIC_TICK_MS));
+        await act(() => vi.advanceTimersByTimeAsync(FRAMES_MS));
         expect(focusText()).toBe(`${PH(5)}二`);
         vi.useRealTimers();
     });

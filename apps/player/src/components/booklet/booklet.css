@@ -136,17 +136,6 @@
     .booklet--out .booklet-plain-fade {
         animation: booklet-fade-out var(--motion-scene-booklet-plain-out) ease both;
     }
-
-    /* 唱到下一行：成組移去新位置（位置、透明度、字級；設計稿冇定時長，T-082）。透明度係 fill-opacity（T-133） */
-    .lyric-line {
-        transition:
-            transform var(--motion-scene-lyric-advance) cubic-bezier(0.2, 0.8, 0.3, 1),
-            fill-opacity var(--motion-scene-lyric-advance) ease;
-    }
-
-    .lyric-text {
-        transition: font-size var(--motion-scene-lyric-advance) cubic-bezier(0.2, 0.8, 0.3, 1);
-    }
 }
 
 @keyframes booklet-fade-in {
