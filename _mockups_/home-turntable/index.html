@@ -7,6 +7,10 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    第 23 版 補一（2026-12-03，用戶已提出）：框外（等緊入框／已經出框）嘅行距太闊——以前每句都按喺框入面斷行嘅高度預留。
+      用戶補充：「歌詞間距要好似之前咁，均等」——而家每句沿弧線相隔 ARC.step 9.2°（半徑 ARC.r 556），同第 22 版逐句排法一模一樣（字款都一樣）；
+      多列句只令框變高，前後嘅句由框邊起計照舊均等（各推開框多咗嘅高度一半，換算做角度）；呢個推開只喺佢行近同入框時連續打開、離開時收返
+      （rollAngles：離框 1 句開始打開，0.6 句全開（ROLL.openRange）；一列 ↔ 幾列交替喺 0.7 → 0.5 句（ROLL.crossfade）），每句開始唱嗰刻照舊正正喺框中心。其他第 23 版預設不變。
     第 23 版（2026-12-03，已確認（用戶 2026-12-03））：有時間標記嘅歌詞改做連續捲動（好似片尾字幕；用戶 2026-12-03 揀咗「連續」）。
       捲動位置 = 播放時間喺相鄰兩句開始時間之間插值（rollPosition），每句啱啱開始唱嗰刻到達框正中；行經過框時逐漸變光、離開逐漸變暗
       （字級、透明度、粗幼都係連續變，冇一下切換）。保留弧線排法、固定框線、框入面斷行（D22 修訂 / CR-003）、框外長行右邊淡出。
@@ -261,6 +265,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
     <p class="lede"><b>第 23 版（2026-12-03，已確認（用戶 2026-12-03））：</b>有時間標記嘅歌詞改做連續向上捲（好似片尾字幕），每句開始唱嗰刻到達框正中；行入框逐漸變光，離開逐漸變暗。見下面「歌詞連續捲動」示範同預設。</p>
     <p class="lede"><b>第 22 版 補四（2026-12-03，用戶已定）：</b>收字母盤時字母唔再縮返入旋鈕，改為同底盤一齊淡出（0.22 秒）；打開嘅過場不變。</p>
     <p class="lede"><b>第 22 版 補三（2026-12-02，已確認（用戶 2026-12-03））：</b>擰碟時碟沿住弧線行（好似旋轉木馬），唔會再擠埋一齊；擰緊旋鈕時碟疊連續跟住手指，鬆手先吸附最近一隻碟。碟大細同位置不變（全大，每隻相隔 56°）。</p>
@@ -311,7 +316,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <tr><td>最後一句之後</td><td>留喺框入面，首歌完結前 6 秒先行走</td></tr>
             <tr><td>暫停</td><td>即刻停喺當時嘅位置；再播由同一位置繼續</td></tr>
             <tr><td>跳位 / 拖進度</td><td>跳位：0.3 秒快速滑去新位置（減少動態效果：即時）；拖住進度條：跟住手指</td></tr>
-            <tr><td>好長嘅句（框入面斷成幾列）</td><td>每句按實際列數預留高度，所以行距唔會中途跳；框嘅高度喺兩句之間連續變；入框前同出框後係一列、右邊淡出，入框途中淡入成幾列（示範：第 7 句）</td></tr>
+            <tr><td>好長嘅句（框入面斷成幾列）</td><td>補一：框外每句都係一列嘅行距；多列句嘅額外高度喺佢行近、入框時先連續打開，離開時收返（行距唔會跳）；框嘅高度喺兩句之間連續變；入框前同出框後係一列、右邊淡出，入框途中淡入成幾列（示範：第 7 句）</td></tr>
             <tr><td>減少動態效果</td><td>唔捲：每句開始唱嗰刻即時換（同而家一樣）</td></tr>
             <tr><td>效能</td><td>每句一個組，每格只改 transform 同 opacity；由播放時鐘推（rAF），唔係逐格加一段距離</td></tr>
             <tr><td>框線邊</td><td>兩句之間行過框嘅上下邊：照舊，唔柔化（用戶 2026-12-03 確認）</td></tr>
@@ -1885,11 +1890,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     ];
     /*
      * maxTravelS：兩句之間最多用幾多秒行（間奏長過呢個就先停，到下一句前先行）；endS：示範首歌幾長；
-     * pitch：一列句之間嘅距離（等於 ARC.step 9.2° 喺半徑 556 嘅弧長）；rowPitch / rowSize：框入面斷行；
-     * frame：一列時框高；pad：多列時框上下留位；gap：多列句同隔籬句之間額外留位；
-     * fadeFar：框外長行右邊淡出長度；fadeBand / bandHalf：唱片壓碟高度範圍內，右邊喺壓碟前面收；crossfade：多列 ↔ 一列交替嘅距離範圍
+     * 行距：補一起用第 22 版逐句嘅 ARC.step（9.2°，半徑 ARC.r 556）同 ARC.frame（92）；rowPitch / rowSize：框入面斷行；
+     * pad：多列時框上下留位；visibleSteps：框上下最多見到幾多句嘅距離；
+     * fadeFar：框外長行右邊淡出長度；fadeBand / bandHalf：唱片壓碟高度範圍內，右邊喺壓碟前面收；crossfade：多列 ↔ 一列交替嘅距離範圍；openRange：多列句令隔籬句推開嘅距離範圍
      */
-    const ROLL = { maxTravelS: 6, endS: 56, pitch: 89, rowPitch: 44, rowSize: 32, frame: 92, pad: 34, gap: 14, fadeFar: 110, fadeBand: 40, bandHalf: 120, crossfade: [0.55, 0.85], seekGlideMs: 300, visible: 560 };
+    const ROLL = { maxTravelS: 6, endS: 56, rowPitch: 44, rowSize: 32, pad: 34, fadeFar: 110, fadeBand: 40, bandHalf: 120, crossfade: [0.5, 0.7], openRange: [0.6, 1], seekGlideMs: 300, visibleSteps: 6 };
     /** 播放時間 t → 捲動位置（小數句號）：-1 = 第一句之前（框入面空），n = 最後一句之後（行走咗） */
     const rollPosition = (t, starts, reduced) => {
         let i = -1;
@@ -1913,19 +1918,39 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const bandRight = DISC.x - dimHoleRadius(discStyleFor(st, st.album)) - LONG.rim; // 壓碟前面
         const width = bandRight - ROLL.fadeBand - left;
         const lines = ROLL_LYRICS.map(([start, text]) => ({ start, text, ...rollRows(text, width) }));
-        // 每句佔幾高：一列 = pitch；多列 = 列數 × rowPitch + 框上下留位 + 兩邊 gap
-        lines.forEach((line) => { line.h = line.rows.length > 1 ? Math.max(ROLL.pitch, line.rows.length * ROLL.rowPitch + ROLL.pad + ROLL.gap * 2) : ROLL.pitch; line.frameH = line.rows.length > 1 ? line.rows.length * ROLL.rowPitch + ROLL.pad : ROLL.frame; });
-        let y = 0;
-        lines.forEach((line, i) => { if (i) y += (lines[i - 1].h + line.h) / 2; line.y = y; });
+        // 第 23 版補一（用戶 2026-12-03：「歌詞間距要好似之前咁，均等」）：同第 22 版逐句嗰款一模一樣——每句沿弧線（半徑 ARC.r）
+        // 相隔 ARC.step（9.2°）。多列句喺框入面令框變高：只有佢自己同框跟住變高，隔籬嘅句由框邊起計照舊均等，
+        // 即係佢前後嘅句各推開「框多咗嘅高度」嘅一半（extraDeg，換算做弧度角），行近／入框時先打開，離開收返（rollAngles）
+        const degPerUnit = 180 / (Math.PI * ARC.r);
+        lines.forEach((line) => {
+            const multi = line.rows.length > 1;
+            line.frameH = multi ? line.rows.length * ROLL.rowPitch + ROLL.pad : ARC.frame;
+            line.extraDeg = (line.frameH - ARC.frame) * degPerUnit;
+        });
         return { lines, left, bandRight };
     };
-    /** 捲動位置 p 喺邊個高度（頭尾以外按 pitch 延伸） */
-    const rollY = (lines, p) => {
-        const last = lines.length - 1;
-        if (p <= 0) return lines[0].y + p * ROLL.pitch;
-        if (p >= last) return lines[last].y + (p - last) * ROLL.pitch;
-        const i = Math.floor(p);
-        return lerp(lines[i].y, lines[i + 1].y, p - i);
+    /**
+     * 第 23 版補一：捲動位置 p 時每句離框幾多度（u；正數 = 喺框下面）。相鄰兩句相隔 ARC.step + 兩句「打開咗」嘅 extraDeg 各一半；
+     * 打開幾多：離框 ≥ openRange[1]（1 句）全收，≤ openRange[0]（0.6 句）全開，中間線性；「一列 ↔ 幾列」交替（crossfade 0.7 → 0.5 句）喺打開咗 75% 之後先開始。
+     * p 嗰句（小數）永遠喺框正中，所以每句開始唱嗰刻正正喺框中心；p 係整數時位置同第 22 版逐句排法完全一樣
+     */
+    const rollAngles = (lines, p) => {
+        const [c0, c1] = ROLL.openRange; // 打開早過「一列 → 幾列」（crossfade）：幾列出現嗰陣（離框 0.7 句）位置已經開咗 75%
+        const open = (j) => (j >= 0 && j < lines.length ? lines[j].extraDeg * clamp01((c1 - Math.abs(j - p)) / (c1 - c0)) : 0);
+        const space = (j) => ARC.step + (open(j) + open(j + 1)) / 2; // 第 j 句同第 j + 1 句之間
+        const a = Math.floor(p);
+        const us = new Array(lines.length);
+        let u = -(p - a) * space(a); // 第 a 句（可以係 −1：第一句之前）
+        for (let j = a; j < lines.length; j += 1) {
+            if (j >= 0) us[j] = u;
+            u += space(j);
+        }
+        u = -(p - a) * space(a);
+        for (let j = a - 1; j >= 0; j -= 1) {
+            u -= space(j);
+            if (j < lines.length) us[j] = u;
+        }
+        return us;
     };
     const rollFrameH = (lines, p) => {
         const i = Math.max(0, Math.min(lines.length - 1, Math.floor(p)));
@@ -1946,7 +1971,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         out += `<path data-roll="frame" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`;
         let rows = '';
         lines.forEach((line, i) => {
-            const text = (weight, size, value, y = 0) => `<text x="0" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="${weight}" font-size="${size}" fill="${PAPER}">${esc(value)}</text>`;
+            // 補一：字款同第 22 版逐句一樣（CJK）
+            const text = (weight, size, value, y = 0) => `<text x="0" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${weight}" font-size="${size}" fill="${PAPER}">${esc(value)}</text>`;
             let body;
             if (line.rows.length > 1) {
                 // 多列：框入面嘅幾列（粗）同框外嘅一列（幼、右邊淡出）交替
@@ -1964,13 +1990,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 捲動位置 p 時每句嘅位置同光暗（只改 transform / opacity；框線高度變先改 path） */
     const rollApply = (root, layout, p, st) => {
         const { lines } = layout;
-        const baseY = rollY(lines, p);
+        const angles = rollAngles(lines, p);
         lines.forEach((line, i) => {
             const el = root.querySelector(`[data-roll-line="${i}"]`);
-            const dy = line.y - baseY;
+            const u = angles[i];
             const d = Math.abs(i - p);
-            if (Math.abs(dy) > ROLL.visible) { el.setAttribute('opacity', '0'); return; }
-            const x = DISC.x - Math.sqrt(Math.max(0, ARC.r ** 2 - dy ** 2));
+            if (Math.abs(u) > ROLL.visibleSteps * ARC.step) { el.setAttribute('opacity', '0'); return; }
+            const [x, y] = polar(DISC.x, DISC.y, ARC.r, 180 - u); // 同第 22 版逐句：polar(碟心, ARC.r, 180 − k × ARC.step)
+            const dy = y - DISC.y;
             const near = clamp01(1 - d);
             el.setAttribute('opacity', n(rollOpacity(d) * 100) / 100);
             if (line.rows.length > 1) {
