@@ -2,17 +2,14 @@ import type { LyricLine } from '@r-gram/catalog';
 import { useMemo, useRef } from 'react';
 import { t } from '../../i18n/t';
 import { usePlaybackClock } from '../../lyrics/PlaybackClock';
-import { rollLines } from '../../lyrics/rollLayout';
+import { rollItems } from '../../lyrics/rollLayout';
 import { rollPosition, rollRows } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { useSvgId } from '../svgId';
-import { BookletFrame } from './BookletParts';
 import { RollLineView } from './RollLineView';
-import { RollMask } from './RollMask';
 import { type RollModel, useRoll } from './useRoll';
 
-/** 框入面嗰句用粗體量（同 TimedLyrics 一樣） */
+/** 斷行用框入面嘅字量：粗體（設計稿補三：44 粗） */
 const BOLD = 700;
 
 interface RollingLyricsProps {
@@ -33,47 +30,53 @@ const useModel = (lines: readonly LyricLine[], layout: StageLayout, measure: Tex
         const source = rollRows(lines);
         const bold = (text: string, size: number) =>
             measure(text, { family: 'mixed', size, weight: BOLD, spacing: 0 });
-        const texts = source.rows.map((row) => row.text);
-        return { lines: rollLines(texts, layout, bold), source };
+        const items = rollItems(
+            source.rows.map((row) => row.text),
+            layout,
+            bold,
+        );
+        // 每項佔幾格（分咗幾列）：捲動位置用格計（T-138）
+        const rows = source.rows.map((row, index) => ({
+            ...row,
+            span: items[index]?.rows.length ?? 1,
+        }));
+        return { items, source: { rows } };
     }, [lines, layout, measure]);
 
 /**
- * 有時間標記嘅歌詞連續捲動（T-135；CR-016 D149–D152；設計稿第 23 版「歌詞連續捲動」）：好似片尾字幕咁一路向上行，
- * 每句開始唱嗰刻到達框正中；入框逐漸變光、變大、變粗。框線（高度喺兩句之間連續變）+ 全部句（每句一組）。
- * 位置同光暗每格由 useRoll 直接改（transform、fill-opacity），唔經 render。右邊淡出用一個固定 mask。
- * 打開歌書時同 TimedLyrics 一樣：框由唱片壓碟伸出、每句由框沿弧線轉出嚟。座標：句以碟心做 0
+ * 有時間標記嘅歌詞連續捲動（T-135、T-138；CR-016、CR-017；設計稿第 23 版補三、補四「歌詞連續捲動」）：好似片尾字幕咁
+ * 一路向上行，每句開始唱嗰刻佢幾列嘅中心到達弧線嘅中心位（碟心正左面；下面講「框」= 呢個位，補四起冇 highlight 框）；
+ * 行近中心逐漸變光、變大、變粗（而家嗰句 44 粗、最光）。長句按字數分列，每列一格沿弧線（中心內外一樣）。
+ * 位置同光暗每格由 useRoll 直接改（transform、fill-opacity），唔經 render。所有列都喺行闊之內（唔使右邊淡出）。
+ * 打開歌書時每列由中心沿弧線轉出嚟。座標：列以碟心做 0
  */
 export const RollingLyrics = (props: RollingLyricsProps) => {
     const { layout, lines, measure } = props;
     const clock = usePlaybackClock();
     const model = useModel(lines, layout, measure);
     const root = useRef<SVGGElement>(null);
-    const maskId = useSvgId('roll-mask');
     const { playing, durationSec, reduced, positionSec } = props;
     useRoll(root, model, layout, clock, { playing, durationSec, reduced, positionSec });
     const { roll } = layout.booklet.lyrics;
-    // 打開嗰刻嘅位置：開場時每句由框沿弧線轉出嚟幾多度
+    // 打開嗰刻嘅位置（格）：開場時每列由中心沿弧線轉出嚟幾多度
     const opening = rollPosition(clock(), model.source, durationSec, roll.maxTravelS, reduced);
-    const { disc, arc } = layout;
+    const { disc } = layout;
     return (
         <g ref={root} data-part="lyrics-roll" pointerEvents="none">
-            <BookletFrame layout={layout} height={layout.booklet.frame.height} />
             <g
                 role="group"
                 aria-label={t('booklet.lyrics')}
                 transform={`translate(${disc.x} ${disc.y})`}
             >
-                <RollMask id={maskId} layout={layout}>
-                    {model.lines.map((line, index) => (
-                        <RollLineView
-                            key={index}
-                            line={line}
-                            index={index}
-                            layout={layout}
-                            spread={(index - opening) * arc.stepDeg}
-                        />
-                    ))}
-                </RollMask>
+                {model.items.map((item, index) => (
+                    <RollLineView
+                        key={index}
+                        item={item}
+                        index={index}
+                        layout={layout}
+                        opening={opening}
+                    />
+                ))}
             </g>
         </g>
     );

@@ -70,16 +70,14 @@ export const MOTION = {
         bookletCloseMs: 240,
         /*
          * 歌書嘅各部分（設計稿第 18 版 book-in／book-out；Technical Spec「歌書過場」；T-072）。
-         * 打開：暗層同左上白字淡入 300；框線由唱片夾向左伸出 300；曲詞編監逐行由左滑入 240（第 i 行遲 40 + i × 40）。
-         * 收返：暗層同白字淡出 240；框線縮返入唱片夾 220；曲詞編監淡出 160
+         * 打開：暗層同左上白字淡入 300；曲詞編監逐行由左滑入 240（第 i 行遲 40 + i × 40）。
+         * 收返：暗層同白字淡出 240；曲詞編監淡出 160。第 23 版補四：冇框線（佢嘅 300／220 拎走）
          */
         bookletVeilInMs: 300,
-        bookletFrameOutMs: 300,
         bookletCreditInMs: 240,
         bookletCreditDelayMs: 40,
         bookletCreditStepMs: 40,
         bookletVeilOutMs: 240,
-        bookletFrameInMs: 220,
         bookletCreditOutMs: 160,
         /*
          * 歌書歌詞（T-082；設計稿 book-in／book-out）：打開時弧線歌詞由而家嗰行沿弧線展開 340（遲 60）、

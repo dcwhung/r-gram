@@ -87,12 +87,10 @@
     --motion-scene-booklet-close: 240ms;
     /* 歌書各部分（T-072；設計稿第 18 版 book-in／book-out） */
     --motion-scene-booklet-veil-in: 300ms;
-    --motion-scene-booklet-frame-out: 300ms;
     --motion-scene-booklet-credit-in: 240ms;
     --motion-scene-booklet-credit-delay: 40ms;
     --motion-scene-booklet-credit-step: 40ms;
     --motion-scene-booklet-veil-out: 240ms;
-    --motion-scene-booklet-frame-in: 220ms;
     --motion-scene-booklet-credit-out: 160ms;
     /* 歌書歌詞（T-082） */
     --motion-scene-booklet-line-fan: 340ms;

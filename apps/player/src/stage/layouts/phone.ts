@@ -143,47 +143,32 @@ const ARC_LIST = {
 } as const;
 
 /*
- * 歌書（T-072）照設計稿第 18 版 CREDITS、ARC.frame、dimLayer()、focusFrame()：曲詞編監 x 74、第一行基線 446、
- * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8；框高 92、圓頭前面 6、線粗 3。
+ * 歌書（T-072）照設計稿第 18 版 CREDITS、dimLayer()：曲詞編監 x 74、第一行基線 446、
+ * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8。第 23 版補四：冇 highlight 框（ARC.frame 拎走）。
  * 名太長設計稿冇畫：縮字最細 20（每次 2），再放唔落先「…」；轉盤上面嘅高度右邊停喺同碟名一樣嘅位
  */
 /*
- * 歌書歌詞（T-082）照設計稿第 17、18 版：ARC = { now: 44, other: 32 }、其他行 opacity 0.7 − (|k| − 1) × 0.2（最淡 0.18）、
- * 上下各 3 行（LYRICS 七行）；D22：而家嗰行縮到 32（每次 2，同左上歌名一樣）。LONG = { size: 32, pitch: 44, pad: 34,
- * inset: 24, rim: 10, gap: 14, other: 28, otherPitch: 50, around: 3, fade: 110, edge: W − 40 }、
- * opacity 0.74 − (|k| − 1) × 0.22；CLAMP_BAND、PLAIN_RIGHT = 唱片夾窿 + 20。PLAIN_LAYOUT = { x: 230, top: 690,
- * bottom: 1650, size: 30 }、PLAIN = { pitch: 1.45, fade: 110, indent: 1 }。
- * 設計稿冇畫：框入面最多 12 列（框高 562，仍然喺曲詞編監同旋鈕之間）
+ * 歌書歌詞（T-082）照設計稿第 17、18 版：ARC = { now: 44, other: 32 }、離框嘅行 opacity 0.7 − (|k| − 1) × 0.2（最淡 0.18）；
+ * LONG.rim 10（唱片壓碟前面留嘅位）；PLAIN_RIGHT = 唱片夾窿 + 20。PLAIN_LAYOUT = { x: 230, top: 690, bottom: 1650,
+ * size: 30 }、PLAIN = { pitch: 1.45, fade: 110, indent: 1 }。nowMin 32 = 冇歌詞嘅提示字級
  */
 const BOOKLET_LYRICS = {
     hubGap: 20,
-    edgeGap: 40,
-    cutFade: 110,
     rim: 10,
     arc: {
         now: 44,
         nowMin: 32,
-        nowStep: 2,
         other: 32,
         fade: { near: 0.7, step: 0.2, min: 0.18 },
     },
-    long: {
-        size: 32,
-        pitch: 44,
-        pad: 34,
-        maxRows: 12,
-    },
     plain: { x: 230, top: 690, bottom: 1650, size: 30, pitch: 1.45, indentEm: 1, fade: 110 },
     /*
-     * 連續捲動（T-135；設計稿第 23 版補一 ROLL）：行距同第 22 版逐句一樣（arc.r、arc.stepDeg、frame.height、字 44 / 32）；
-     * 多列句只喺近框時推開隔籬句（open），幾列 ↔ 一列交替（crossfade）
+     * 連續捲動（T-135、T-138；設計稿第 23 版補三 ROLL = { maxTravelS: 6, hubGap: 40, visibleSteps: 6 }）：
+     * 每列一格，沿弧線（arc.r、arc.stepDeg）；行闊去到唱片壓碟前面再留 hubGap
      */
     roll: {
         maxTravelS: 6,
-        open: { from: 0.6, to: 1 },
-        crossfade: { from: 0.5, to: 0.7 },
-        fadeBand: 40,
-        bandHalf: 120,
+        hubGap: 40,
         visibleSteps: 6,
     },
 } as const;
@@ -201,7 +186,6 @@ const BOOKLET = {
         step: 2,
         maxRight: DESIGN_WIDTH - INFO_X,
     },
-    frame: { height: 92, gap: 6, stroke: 3 },
     lyrics: BOOKLET_LYRICS,
 } as const;
 

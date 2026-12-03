@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
-import type { RollLine } from '../../lyrics/rollLayout';
+import type { RollItem } from '../../lyrics/rollLayout';
 import {
     nextStopTime,
     type RollClock,
@@ -16,8 +16,9 @@ import { applyRoll, collectRollNodes } from './rollDom';
 const MS_PER_SECOND = 1000;
 
 export interface RollModel {
-    lines: readonly RollLine[];
-    /** 每格（句、空白格）嘅時間 */
+    /** 每句（空白格都算一項）嘅分列同格 */
+    items: readonly RollItem[];
+    /** 每項嘅時間同佔幾格 */
     source: RollSource;
 }
 
@@ -63,7 +64,7 @@ const createStep = (
         const input = { t: read.raw, now: at, playing, target };
         last = last && !reduced ? rollGlide(last, input) : { ...input, shown: target, glide: null };
         const frame = { p: last.shown, current: rollCurrent(read.t, model.source) };
-        applyRoll(root, model.lines, frame, layout);
+        applyRoll(root, model.items, frame, layout);
         return nextAfter(current, last.glide !== null, read.t, model.source);
     };
 };
@@ -107,7 +108,7 @@ export const useRoll = (
     useLayoutEffect(() => {
         const element = root.current;
         if (!element) return undefined;
-        const nodes = collectRollNodes(element, model.lines.length);
+        const nodes = collectRollNodes(element, model.items);
         const step = createStep(model, layout, clock, () => liveRef.current);
         const loop = createLoop((at) => step(at, nodes));
         wake.current = loop.wake;

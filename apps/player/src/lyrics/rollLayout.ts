@@ -1,97 +1,70 @@
 /*
- * 有時間標記嘅歌詞連續捲動：每句嘅樣同角度（純函數；T-135；設計稿第 23 版補一 rollRows()、rollLayout()、rollAngles()、
- * rollFrameH()）。位置 p 見 rollPosition。
- * 每句喺框入面嘅樣：一列放得落就縮字（arc.now → arc.nowMin），再放唔落就斷成幾列（long.size）。
- * 行距同第 22 版逐句排法（以前 timedLayout 嘅弧線）一樣：每句沿弧線（arc.r）相隔 arc.stepDeg。多列句令框變高
- *（列數 × long.pitch + long.pad），隔籬句各推開框多咗嘅高度一半（extraDeg，換算做弧度角）；呢個推開只喺佢近框時打開
- *（roll.open），離開收返。p 嗰句永遠喺框正中，所以每句開始唱嗰刻正正喺框中心；p 係整數時位置同逐句排法一模一樣。
+ * 有時間標記嘅歌詞連續捲動：每句分列同佔幾格（純函數；T-138；CR-017 D153–D155；設計稿第 23 版補三、補四 rollRows()、
+ * rollLayout()、rollItemPos()）。位置 p 見 rollPosition。
+ * 斷行：用框入面嘅字（arc.now 44，粗體量）喺行闊之內盡量塞（wrapLine）：先喺空格斷，一個詞放唔落先逐字斷；唔縮字。
+ * 每句只計一次，捲動時唔變（框外都係一樣嘅分列）。每列喺弧線上當一格（slot），格與格之間 arc.stepDeg（同句與句一樣）；
+ * 句嘅中心 = 第一格 + (列數 − 1) ÷ 2。冇 highlight 框（補四：唔再計框高）。
  */
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
-import type { FadeRange, StageLayout } from '../stage/layouts';
-import { fitLyricLine } from './fitLyricLine';
-import type { MeasureAt } from './wrapLine';
+import type { StageLayout } from '../stage/layouts';
+import { type MeasureAt, wrapLine } from './wrapLine';
 
-export interface RollLine {
+/** 框入面嘅列唔縮入（幾列都跟弧線） */
+const NO_INDENT = 0;
+
+export interface RollItem {
+    /** 句嘅字；空白格 = '' */
     text: string;
-    /** 一列 = 字級（縮咗都算）；多列 = long.size */
-    size: number;
+    /** 分咗嘅列（空白格 = ['']，一格冇字） */
     rows: string[];
-    /** 喺框入面時框有幾高 */
-    frameHeight: number;
-    /** 喺框入面時隔籬句推開幾多（框多咗嘅高度換算做弧度角，度） */
-    extraDeg: number;
+    /** 第一列嘅格號 */
+    slot0: number;
+    /** 幾列嘅中心（格號）：開始唱嗰刻喺弧線嘅中心位（以前框嘅位置） */
+    centre: number;
 }
 
-const DEG_PER_RAD = 180 / Math.PI;
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
-
-/** 框入面可以用嘅闊度：弧線左邊去到壓碟前面（壓碟 + rim）再減 fadeBand（設計稿 rollLayout() 嘅 width） */
+/** 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6） */
 export const rollTextWidth = (layout: StageLayout): number => {
     const { arc, booklet, disc } = layout;
-    const bandRight = disc.x - dimHoleRadius(layout, hubKindFor()) - booklet.lyrics.rim;
-    return bandRight - booklet.lyrics.roll.fadeBand - (disc.x - arc.r);
+    const hubRight = disc.x - dimHoleRadius(layout, hubKindFor()) - booklet.lyrics.rim;
+    return hubRight - booklet.lyrics.roll.hubGap - (disc.x - arc.r);
 };
 
-const rollLine = (text: string, layout: StageLayout, measure: MeasureAt): RollLine => {
-    const { arc, long } = layout.booklet.lyrics;
+const rowsOf = (text: string, layout: StageLayout, measure: MeasureAt): string[] => {
+    if (text === '') return [''];
     const spec = {
-        size: arc.now,
-        minSize: arc.nowMin,
-        step: arc.nowStep,
+        size: layout.booklet.lyrics.arc.now,
         width: rollTextWidth(layout),
-        wrapSize: long.size,
-        maxRows: long.maxRows,
+        indentEm: NO_INDENT,
     };
-    const { size, rows } = fitLyricLine(text, spec, measure);
-    const single = layout.booklet.frame.height;
-    const frameHeight = rows.length > 1 ? rows.length * long.pitch + long.pad : single;
-    const extraDeg = ((frameHeight - single) * DEG_PER_RAD) / layout.arc.r;
-    return { text, size, rows, frameHeight, extraDeg };
+    return wrapLine(text, spec, measure).map((row) => row.text);
 };
 
-/** 每句喺框入面嘅樣（字用粗體量，同框入面一樣） */
-export const rollLines = (
+/** 每句（空白格都算一項）嘅分列同格；measure 用框入面嘅字（粗體）量 */
+export const rollItems = (
     texts: readonly string[],
     layout: StageLayout,
     measure: MeasureAt,
-): RollLine[] => texts.map((text) => rollLine(text, layout, measure));
-
-/**
- * 捲動位置 p 時每句離框幾多度（正 = 喺框下面）：相鄰兩句相隔 stepDeg + 兩句「打開咗」嘅 extraDeg 各一半；
- * 離框 ≥ open.to 全收，≤ open.from 全開（設計稿 rollAngles()）
- */
-export const rollAngles = (
-    lines: readonly RollLine[],
-    p: number,
-    open: FadeRange,
-    stepDeg: number,
-): number[] => {
-    const opened = (j: number) =>
-        (lines[j]?.extraDeg ?? 0) * clamp01((open.to - Math.abs(j - p)) / (open.to - open.from));
-    const space = (j: number) => stepDeg + (opened(j) + opened(j + 1)) / 2;
-    const anchor = Math.floor(p);
-    const start = (anchor - p) * space(anchor);
-    const angles = new Array<number>(lines.length).fill(0);
-    let u = start;
-    for (let j = anchor; j < lines.length; j += 1) {
-        if (j >= 0) angles[j] = u;
-        u += space(j);
-    }
-    u = start;
-    for (let j = anchor - 1; j >= 0; j -= 1) {
-        u -= space(j);
-        if (j < lines.length) angles[j] = u;
-    }
-    return angles;
+): RollItem[] => {
+    let slot = 0;
+    return texts.map((text) => {
+        const rows = rowsOf(text, layout, measure);
+        const slot0 = slot;
+        slot += rows.length;
+        return { text, rows, slot0, centre: slot0 + (rows.length - 1) / 2 };
+    });
 };
 
-/** 框高：兩句之間連續變（設計稿 rollFrameH()）；頭尾以外用最近嗰句 */
-export const rollFrameHeight = (lines: readonly RollLine[], p: number): number => {
-    const last = lines.length - 1;
-    const clamp = (index: number) => Math.max(0, Math.min(last, index));
-    const from = lines[clamp(Math.floor(p))]?.frameHeight ?? 0;
-    const to = lines[clamp(Math.ceil(p))]?.frameHeight ?? from;
-    return lerp(from, to, p - Math.floor(p));
+/** 捲動位置 p（格）→ 第幾項（小數）：喺相鄰兩項嘅中心之間線性，頭尾之外按格數延伸（設計稿 rollItemPos()） */
+export const rollItemPos = (items: readonly RollItem[], p: number): number => {
+    const first = items[0];
+    const last = items.at(-1);
+    if (!first || !last) return p;
+    if (p <= first.centre) return p - first.centre;
+    for (let k = 0; k + 1 < items.length; k += 1) {
+        const a = items[k]?.centre ?? 0;
+        const b = items[k + 1]?.centre ?? a;
+        if (p <= b) return k + (p - a) / (b - a);
+    }
+    return items.length - 1 + (p - last.centre);
 };

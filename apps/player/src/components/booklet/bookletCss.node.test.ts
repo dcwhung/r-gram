@@ -27,6 +27,11 @@ describe('booklet.css', () => {
         expect(motionBlock()).toContain('var(--motion-scene-booklet-veil-out)');
     });
 
+    // 設計稿第 23 版補四（用戶 2026-12-03）：歌書冇 highlight 框，冇框線嘅樣同開收過場
+    it('should have no highlight frame style or motion', () => {
+        expect(CSS).not.toMatch(/booklet-frame/);
+    });
+
     // T-082：歌詞嘅開收喺 media query 入面（減少動態效果 = 直接切換）；T-135 起捲動由 JS 每格做，冇 CSS transition
     it('should fan the lyric lines out only with motion', () => {
         expect(motionBlock()).toContain('var(--motion-scene-booklet-line-fan)');

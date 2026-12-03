@@ -15,7 +15,7 @@ import { LyricsNotice } from './LyricsNotice';
 const wordsOf = (state: LyricsState) =>
     state.status === 'ready' && hasWords(state.lyrics) ? state.lyrics : null;
 
-/** 框入面嘅提示：冇歌詞（冇檔或者全部空白）、攞唔到；攞緊、有歌詞 = 冇提示 */
+/** 中心位（以前框嘅位置）嘅提示：冇歌詞（冇檔或者全部空白）、攞唔到；攞緊、有歌詞 = 冇提示 */
 const noticeOf = (state: LyricsState): string | null => {
     if (state.status === 'failed') return t('booklet.lyricsFailed');
     if (state.status === 'none') return t('booklet.noLyrics');
@@ -35,9 +35,9 @@ interface BookletLyricsProps {
 
 /**
  * 歌書嘅歌詞（T-082；Functional Spec D22、D32、D38，Technical Spec「歌書歌詞版面」）：揀邊個版面跟歌詞檔嘅 `synced`：
- * 有時間標記 = 連續捲動（T-135，CR-016；RollingLyrics：弧線、框；減少動態效果 = 每個有時間嘅行即時跳）；
- * 冇 = 直身一欄（PlainLyrics），冇框。攞緊：乜都唔畫（連框都冇，T-134：未知有冇時間標記）；
- * 冇歌詞、攞唔到：框嘅位置一行提示、冇框（設計稿冇畫，同冇歌嘅歌單一樣做法，D39）。換歌 = 由頭排（以歌做 key）
+ * 有時間標記 = 連續捲動（T-135、T-138，CR-016、CR-017；RollingLyrics：弧線；減少動態效果 = 每個有時間嘅行即時跳）；
+ * 冇 = 直身一欄（PlainLyrics）。攞緊：乜都唔畫（未知有冇時間標記）；冇歌詞、攞唔到：中心位一行提示
+ *（設計稿冇畫，同冇歌嘅歌單一樣做法，D39）。設計稿第 23 版補四：任何情況都冇 highlight 框。換歌 = 由頭排（以歌做 key）
  */
 export const BookletLyrics = (props: BookletLyricsProps) => {
     const { layout, booklet, measure, playing } = props;

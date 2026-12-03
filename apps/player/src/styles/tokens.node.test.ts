@@ -63,12 +63,10 @@ describe('tokens.css', () => {
         ['--motion-scene-booklet-open', MOTION.scene.bookletOpenMs],
         ['--motion-scene-booklet-close', MOTION.scene.bookletCloseMs],
         ['--motion-scene-booklet-veil-in', MOTION.scene.bookletVeilInMs],
-        ['--motion-scene-booklet-frame-out', MOTION.scene.bookletFrameOutMs],
         ['--motion-scene-booklet-credit-in', MOTION.scene.bookletCreditInMs],
         ['--motion-scene-booklet-credit-delay', MOTION.scene.bookletCreditDelayMs],
         ['--motion-scene-booklet-credit-step', MOTION.scene.bookletCreditStepMs],
         ['--motion-scene-booklet-veil-out', MOTION.scene.bookletVeilOutMs],
-        ['--motion-scene-booklet-frame-in', MOTION.scene.bookletFrameInMs],
         ['--motion-scene-booklet-credit-out', MOTION.scene.bookletCreditOutMs],
         ['--motion-scene-booklet-line-fan', MOTION.scene.bookletLineFanMs],
         ['--motion-scene-booklet-line-fan-delay', MOTION.scene.bookletLineFanDelayMs],
@@ -106,12 +104,14 @@ describe('tokens.css', () => {
         expect(token(name)).toBe(`${ms}ms`);
     });
 
-    // T-121（D127）：LIST_FLOAT 嘅 token 拎走；T-139（設計稿第 23 版補四）：弧線歌單冇框，框線時長拎走
+    // T-121（D127）：LIST_FLOAT 嘅 token 拎走；設計稿第 23 版補四：T-139 弧線歌單冇框，框線時長拎走；T-138 歌書框線開收嘅 token 拎走
     it.each([
         '--motion-scene-list-row-float',
         '--motion-scene-list-frame-delay',
         '--motion-scene-list-ghost-out',
         '--motion-scene-list-frame',
+        '--motion-scene-booklet-frame-out',
+        '--motion-scene-booklet-frame-in',
     ])('should no longer define %s', (name) => {
         expect(token(name)).toBeUndefined();
     });

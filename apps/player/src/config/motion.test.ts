@@ -145,18 +145,18 @@ describe('motion tokens', () => {
         expect(tvCloseMs).toBeGreaterThanOrEqual(tvDropDelayMs + tvDropMs);
     });
 
-    // T-072：設計稿第 18 版 book-in／book-out（暗層、框線、曲詞編監）
+    // T-072：設計稿第 18 版 book-in／book-out（暗層、曲詞編監）；第 23 版補四：冇框線，佢嘅開收時長拎走
     it('should use the booklet part timings of mockup version 18', () => {
         expect(MOTION.scene).toMatchObject({
             bookletVeilInMs: 300,
-            bookletFrameOutMs: 300,
             bookletCreditInMs: 240,
             bookletCreditDelayMs: 40,
             bookletCreditStepMs: 40,
             bookletVeilOutMs: 240,
-            bookletFrameInMs: 220,
             bookletCreditOutMs: 160,
         });
+        expect(MOTION.scene).not.toHaveProperty('bookletFrameOutMs');
+        expect(MOTION.scene).not.toHaveProperty('bookletFrameInMs');
     });
 
     // 收返完先轉場景狀態：每部分都喺 bookletCloseMs 之內完；打開最遲嗰行曲詞編監（第 4 行）喺 bookletOpenMs 完
@@ -168,10 +168,8 @@ describe('motion tokens', () => {
             LAST_CREDIT * scene.bookletCreditStepMs +
             scene.bookletCreditInMs;
         expect(lastCreditEnd).toBe(scene.bookletOpenMs);
-        expect(Math.max(scene.bookletVeilInMs, scene.bookletFrameOutMs)).toBeLessThanOrEqual(
-            scene.bookletOpenMs,
-        );
-        const closing = [scene.bookletVeilOutMs, scene.bookletFrameInMs, scene.bookletCreditOutMs];
+        expect(scene.bookletVeilInMs).toBeLessThanOrEqual(scene.bookletOpenMs);
+        const closing = [scene.bookletVeilOutMs, scene.bookletCreditOutMs];
         expect(Math.max(...closing)).toBe(scene.bookletCloseMs);
     });
 

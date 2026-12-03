@@ -1,10 +1,11 @@
 /*
- * 有時間標記嘅歌詞連續捲動：位置（純函數；T-135；CR-016 D149–D152；設計稿第 23 版 rollPosition()、rollTick()）。
- * 弧線上每一格（row）= 一句，或者一段空白行（連住幾個當一格；用戶 2026-12-03）。捲動位置 p = 小數格號。
- * 停站 = 有時間嘅格（句、只有時間標記嘅空白行）：佢嘅時間到 p 正正係佢（到達框正中；空白格 = 框入面空）。
- * 兩個停站之間勻速行（中間冇時間嘅 gap 空格（T-136）= 多行一格）；相隔超過 maxTravelS 先停，到下一站前 maxTravelS 先行。
- * 第一站之前由上一格行上嚟；最後一站之後首歌完結前 maxTravelS 行走一格（長度未知 = 停喺度）。
- * 頭尾冇時間嘅空格唔要。減少動態效果：唔捲，每個停站時間到即時跳過去（設計稿第 23 版補二 rollPosition(…, reduced)）。
+ * 有時間標記嘅歌詞連續捲動：位置（純函數；T-135、T-138；CR-016、CR-017 D154；設計稿第 23 版補三 rollLayout() 嘅 anchors、
+ * rollPosition()）。每一項（row）= 一句，或者一段空白行（連住幾個當一項；用戶 2026-12-03）；一句分咗幾列就佔幾格
+ *（span），空白行一格。捲動位置 p = 小數格號（slot）。
+ * 停站 = 有時間嘅項（句、只有時間標記嘅空白行）嘅中心（第一格 + (span − 1) ÷ 2）：佢嘅時間到 p 正正係佢（到達框正中）。
+ * 兩個停站之間勻速行（A 一半 + 中間冇時間嘅 gap 空格（T-136）+ B 一半）；相隔超過 maxTravelS 先停，到下一站前 maxTravelS 先行。
+ * 第一站之前由第一格上面一格行上嚟；最後一站之後首歌完結前 maxTravelS 行去最尾一格下面一格（長度未知 = 停喺度）。
+ * 頭尾冇時間嘅空格唔要。減少動態效果：唔捲，每個停站時間到即時跳過去（停站 = 句中心，可以係半格）。
  * 跳位用 lyricSeekGlideMs 緩出滑過去；播放位置一段段跳時按真時間推前（R-039）。
  */
 import type { LyricLine } from '@r-gram/catalog';
@@ -17,10 +18,14 @@ const NONE = -1;
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
-/** 一格：句嘅字（空白格 = ''）同開始時間（秒；冇時間嘅 gap 空格 = null） */
+/** 第一格上面嗰格：第一句之前框入面空 */
+const BEFORE_FIRST = -1;
+
+/** 一項：句嘅字（空白格 = ''）、開始時間（秒；冇時間嘅 gap 空格 = null）、佔幾格（分咗幾列；冇 = 1） */
 export interface RollRow {
     text: string;
     start: number | null;
+    span?: number;
 }
 
 export interface RollSource {
@@ -75,23 +80,33 @@ const lastStop = (t: number, rows: readonly RollRow[]) => {
     return found;
 };
 
-/** 下一個停站（格號）；冇 = NONE */
-const nextStop = (rows: readonly RollRow[], after: number) =>
-    rows.findIndex((row, index) => index > after && row.start !== null);
+interface Anchor {
+    /** 格號（中心） */
+    at: number;
+    /** 時間（秒） */
+    s: number;
+}
+
+/** 停站（有時間嘅項嘅中心）；前面加第一格上面一格（0 秒），後面加最尾一格下面一格（首歌完；未知 = 永遠唔到） */
+const anchorsOf = (rows: readonly RollRow[], endS: number | null): Anchor[] => {
+    const anchors: Anchor[] = [{ at: BEFORE_FIRST, s: 0 }];
+    let slot = 0;
+    rows.forEach((row) => {
+        const span = row.span ?? 1;
+        if (row.start !== null) anchors.push({ at: slot + (span - 1) / 2, s: row.start });
+        slot += span;
+    });
+    anchors.push({ at: slot, s: endS ?? Infinity });
+    return anchors;
+};
 
 /**
- * 播放時間 t（秒）→ 捲動位置：由 from 格（時間 fromS）行去 to 格（時間 toS），最多用 maxTravelS，
- * 行完啱啱到 toS（設計稿 rollPosition()）
+ * 播放時間 t（秒）→ 捲動位置：由 from 錨行去 to 錨，最多用 maxTravelS，行完啱啱到 to.s（設計稿 rollPosition()）
  */
-const travel = (
-    t: number,
-    from: { row: number; s: number },
-    to: { row: number; s: number },
-    maxTravelS: number,
-) => {
+const travel = (t: number, from: Anchor, to: Anchor, maxTravelS: number) => {
     const span = Math.min(maxTravelS, to.s - from.s);
     const k = span > 0 ? clamp01((t - (to.s - span)) / span) : 0;
-    return from.row + (to.row - from.row) * k;
+    return from.at + (to.at - from.at) * k;
 };
 
 export const rollPosition = (
@@ -101,20 +116,13 @@ export const rollPosition = (
     maxTravelS: number,
     reduced = false,
 ): number => {
-    const at = lastStop(t, rows);
-    const next = nextStop(rows, at);
-    if (reduced) return at === NONE ? next - 1 : at;
-    const fromS = at === NONE ? 0 : (rows[at]?.start ?? 0);
-    if (next !== NONE) {
-        const from = at === NONE ? next - 1 : at;
-        return travel(
-            t,
-            { row: from, s: fromS },
-            { row: next, s: rows[next]?.start ?? 0 },
-            maxTravelS,
-        );
-    }
-    return travel(t, { row: at, s: fromS }, { row: at + 1, s: endS ?? Infinity }, maxTravelS);
+    const anchors = anchorsOf(rows, endS);
+    // 最後一個時間到咗嘅錨（唔計結尾錨）
+    let index = 0;
+    while (index + 2 < anchors.length && (anchors[index + 1]?.s ?? Infinity) <= t) index += 1;
+    const from = anchors[index] ?? { at: BEFORE_FIRST, s: 0 };
+    if (reduced) return from.at;
+    return travel(t, from, anchors[index + 1] ?? from, maxTravelS);
 };
 
 /** 而家唱緊邊句（讀屏 aria-current）：最後一個時間到咗嘅停站係句先算；第一站之前、空白格 = null */

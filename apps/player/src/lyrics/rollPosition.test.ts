@@ -228,6 +228,52 @@ describe('rollPosition with blank rows', () => {
 });
 
 /*
+ * T-138（CR-017 D154）：設計稿第 23 版補三 rollLayout() 嘅 anchors、rollPosition()：位置用格（slot）計，
+ * 每列一格；停站 = 有時間嘅項嘅中心（第一列 + (列數 − 1) ÷ 2）；開頭錨 = 第一格 − 1（0 秒），結尾錨 = 最後一格 + 1
+ */
+describe('rollPosition with wrapped lines', () => {
+    // 甲 1 列 10 s（格 0）；乙 3 列 14 s（格 1–3，中心 2）；gap 空格（格 4）；丙 2 列 20 s（格 5–6，中心 5.5）
+    const WRAPPED = {
+        rows: [
+            { text: '甲', start: 10, span: 1 },
+            { text: '乙', start: 14, span: 3 },
+            { text: '', start: null },
+            { text: '丙', start: 20, span: 2 },
+        ],
+    };
+    const pos = (t: number, reduced = false) => rollPosition(t, WRAPPED, 40, maxTravelS, reduced);
+
+    it('should centre the rows of each line in the frame when it starts (A3)', () => {
+        expect(pos(10)).toBe(0);
+        expect(pos(14)).toBe(2);
+        expect(pos(20)).toBe(5.5);
+    });
+
+    it('should travel half of A, the spacer and half of B between their starts', () => {
+        expect(pos(17)).toBeCloseTo(2 + (5.5 - 2) / 2, 10);
+        expect(pos(12)).toBeCloseTo(1, 10);
+    });
+
+    it('should start one slot above the first row and end one slot below the last', () => {
+        expect(pos(0)).toBe(-1);
+        expect(pos(10 - maxTravelS / 2)).toBeCloseTo(-0.5, 10);
+        expect(pos(40 - maxTravelS / 2)).toBeCloseTo(5.5 + (7 - 5.5) / 2, 10);
+        expect(pos(40)).toBe(7);
+    });
+
+    it('should jump to the centre of each line with reduced motion', () => {
+        expect(pos(5, true)).toBe(-1);
+        expect(pos(15, true)).toBe(2);
+        expect(pos(21, true)).toBe(5.5);
+    });
+
+    it('should mark the line by its index, not its slot', () => {
+        expect(rollCurrent(21, WRAPPED)).toBe(3);
+        expect(nextStopTime(15, WRAPPED)).toBe(20);
+    });
+});
+
+/*
  * CR-016 R-039：播放位置唔係每格都變（店入面約每秒 4 次；有啲瀏覽器 currentTime 都係一段段跳）。
  * 播緊而位置未變 = 由上次變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S，等卡住時唔會越行越遠）；暫停 = 唔郁
  */

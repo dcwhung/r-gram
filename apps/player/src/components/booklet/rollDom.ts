@@ -1,38 +1,50 @@
 /*
- * 連續捲動每格寫入畫面（T-135；設計稿第 23 版 rollApply()）：只改 transform、fill-opacity、visibility 同框線 path，
- * 冇變就唔寫（每格好多句都唔使郁）。唔經 React render。文字層一律唔用 opacity（T-133）。
+ * 連續捲動每格寫入畫面（T-135、T-138；設計稿第 23 版補三、補四 rollApply()）：只改每列嘅 transform、visibility、
+ * 兩份字嘅 fill-opacity；冇變就唔寫（每格好多列都唔使郁）。唔經 React render。冇 highlight 框（補四）。
+ * 文字層一律唔用 opacity（T-133）。
  */
-import { type RollLine, rollAngles, rollFrameHeight } from '../../lyrics/rollLayout';
-import { type RollPose, rollPose } from '../../lyrics/rollPose';
+import { type RollItem, rollItemPos } from '../../lyrics/rollLayout';
+import { type RollLook, rollLook, type RollRowPoint, rollRowPoint } from '../../lyrics/rollPose';
 import type { StageLayout } from '../../stage/layouts';
 import { px, ratio } from '../svgNumber';
-import { framePath } from './BookletParts';
 
-interface LineNodes {
-    line: SVGGElement;
+interface RowNodes {
+    row: SVGGElement;
     strong: SVGGElement;
     plain: SVGGElement;
 }
 
+interface ItemNodes {
+    line: SVGGElement;
+    rows: RowNodes[];
+}
+
 export interface RollNodes {
-    lines: LineNodes[];
-    frame: SVGPathElement | null;
+    items: ItemNodes[];
     /** 上次寫入嘅值（element → attribute → value） */
     written: WeakMap<Element, Map<string, string>>;
 }
 
 const pick = (root: Element, selector: string) => root.querySelector<SVGGElement>(selector);
 
-export const collectRollNodes = (root: Element, count: number): RollNodes => {
-    const lines: LineNodes[] = [];
-    for (let index = 0; index < count; index += 1) {
-        const line = pick(root, `[data-roll-line="${index}"]`);
-        const strong = line && pick(line, '[data-roll-part="strong"]');
-        const plain = line && pick(line, '[data-roll-part="plain"]');
-        if (line && strong && plain) lines.push({ line, strong, plain });
+const collectRows = (line: Element, count: number): RowNodes[] => {
+    const rows: RowNodes[] = [];
+    for (let at = 0; at < count; at += 1) {
+        const row = pick(line, `[data-roll-row="${at}"]`);
+        const strong = row && pick(row, '[data-roll-part="strong"]');
+        const plain = row && pick(row, '[data-roll-part="plain"]');
+        if (row && strong && plain) rows.push({ row, strong, plain });
     }
-    const frame = root.querySelector<SVGPathElement>('[data-part="booklet-frame"]');
-    return { lines, frame, written: new WeakMap() };
+    return rows;
+};
+
+export const collectRollNodes = (root: Element, items: readonly RollItem[]): RollNodes => {
+    const found: ItemNodes[] = [];
+    items.forEach((item, index) => {
+        const line = pick(root, `[data-roll-line="${index}"]`);
+        if (line) found.push({ line, rows: collectRows(line, item.rows.length) });
+    });
+    return { items: found, written: new WeakMap() };
 };
 
 /** 同上次唔同先寫；null = 拎走 */
@@ -46,22 +58,16 @@ const write = (nodes: RollNodes, element: Element, name: string, value: string |
     else element.setAttribute(name, value);
 };
 
-const applyLine = (nodes: RollNodes, target: LineNodes, pose: RollPose, current: boolean) => {
-    write(nodes, target.line, 'visibility', pose.hidden ? 'hidden' : null);
-    write(nodes, target.line, 'aria-current', current ? 'true' : null);
-    if (pose.hidden) return;
-    const scale = ratio(pose.scale);
-    write(
-        nodes,
-        target.line,
-        'transform',
-        `translate(${px(pose.x)} ${px(pose.y)}) scale(${scale})`,
-    );
-    write(nodes, target.strong, 'fill-opacity', String(ratio(pose.parts.strong)));
-    write(nodes, target.plain, 'fill-opacity', String(ratio(pose.parts.plain)));
+const applyRow = (nodes: RollNodes, target: RowNodes, point: RollRowPoint, look: RollLook) => {
+    write(nodes, target.row, 'visibility', point.hidden ? 'hidden' : null);
+    if (point.hidden) return;
+    const transform = `translate(${px(point.x)} ${px(point.y)}) scale(${ratio(look.scale)})`;
+    write(nodes, target.row, 'transform', transform);
+    write(nodes, target.strong, 'fill-opacity', String(ratio(look.strong)));
+    write(nodes, target.plain, 'fill-opacity', String(ratio(look.plain)));
 };
 
-/** 一格：顯示嘅捲動位置 p，同而家唱緊嘅句（讀屏 aria-current；跟播放時間，唔跟滑緊嘅位置；冇 = null） */
+/** 一格：顯示嘅捲動位置 p（格），同而家唱緊嘅句（讀屏 aria-current；跟播放時間，唔跟滑緊嘅位置；冇 = null） */
 export interface RollFrame {
     p: number;
     current: number | null;
@@ -69,16 +75,19 @@ export interface RollFrame {
 
 export const applyRoll = (
     nodes: RollNodes,
-    lines: readonly RollLine[],
+    items: readonly RollItem[],
     { p, current }: RollFrame,
     layout: StageLayout,
 ): void => {
-    const angles = rollAngles(lines, p, layout.booklet.lyrics.roll.open, layout.arc.stepDeg);
-    nodes.lines.forEach((target, index) => {
-        const line = lines[index];
-        if (!line) return;
-        const pose = rollPose(line, Math.abs(index - p), angles[index] ?? 0, layout);
-        applyLine(nodes, target, pose, index === current);
+    // 光暗、大細按離框幾多項（一句嘅幾列一齊變）；位置按離框幾多格（每列一格）
+    const q = rollItemPos(items, p);
+    nodes.items.forEach((target, index) => {
+        const item = items[index];
+        if (!item) return;
+        write(nodes, target.line, 'aria-current', index === current ? 'true' : null);
+        const look = rollLook(Math.abs(index - q), layout);
+        target.rows.forEach((row, at) =>
+            applyRow(nodes, row, rollRowPoint(item.slot0 + at - p, layout), look),
+        );
     });
-    if (nodes.frame) write(nodes, nodes.frame, 'd', framePath(layout, rollFrameHeight(lines, p)));
 };
