@@ -33,6 +33,27 @@ describe('parseLyricsJson', () => {
         });
     });
 
+    // T-136：同步歌詞嘅空行 spacer（`gap: true`，t = 下一行）照收，排喺下一行前面
+    it('should keep the spacers of timed lyrics before their next line', () => {
+        const json = {
+            synced: true,
+            lines: [
+                { t: 1000, text: '佔位一' },
+                { t: 2000, text: '', gap: true },
+                { t: 2000, text: '佔位二' },
+            ],
+        };
+        expect(parseLyricsJson(json)).toEqual(json);
+    });
+
+    it('should ignore a gap flag that is not true', () => {
+        const json = { synced: true, lines: [{ t: 1000, text: '佔位一', gap: 'yes' }] };
+        expect(parseLyricsJson(json)).toEqual({
+            synced: true,
+            lines: [{ t: 1000, text: '佔位一' }],
+        });
+    });
+
     it('should sort timed lines that arrive out of order, keeping equal times in order', () => {
         const json = {
             synced: true,

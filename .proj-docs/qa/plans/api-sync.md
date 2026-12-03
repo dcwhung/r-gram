@@ -17,12 +17,13 @@
 - Scope files:
     - `apps/api/src/sync/**`、`apps/api/src/media/{applyGuard,errors,listing,songTextFile}.ts`
     - `packages/catalog/src/{sync,album-info,text,scan}/**`（連 `*.test.ts`）
-    - `apps/api/test/{syncFolder,syncLimits,syncMessages,syncOverview,syncRemovals,songTextFile,lyricsCleanupBatch,rereadSongTexts}.test.ts`、`test/syncFixtures.ts`（`rereadSongTexts` 2026-11-27 加，S-288）
-    - 1-hop（唔喺呢條鏈 freeze）：`tracks/{insertNumbered,store,songText,lyricsCleanup}.ts`（`api-tracks`）；`albums/{store,rows}.ts`（`api-albums`）；`api/routes.ts`、`config.ts`、`i18n/zh-Hant.ts`、`migrations/{0001_init,0002_reread_song_texts}.sql`（`api-auth`）；`song-text`（`catalog-song-text`）；`schema/{ids,releaseCategory}.ts`（`catalog-core`）
+    - `apps/api/test/{syncFolder,syncLimits,syncMessages,syncOverview,syncRemovals,songTextFile,lyricsCleanupBatch,rereadSongTexts,rereadSongTextsForSpacers}.test.ts`、`test/syncFixtures.ts`（`rereadSongTexts` 2026-11-27 加，S-288；`rereadSongTextsForSpacers` 2026-12-03 加，T-136）
+    - 1-hop（唔喺呢條鏈 freeze）：`tracks/{insertNumbered,store,songText,lyricsCleanup}.ts`（`api-tracks`）；`albums/{store,rows}.ts`（`api-albums`）；`api/routes.ts`、`config.ts`、`i18n/zh-Hant.ts`、`migrations/{0001_init,0002_reread_song_texts,0003_reread_song_texts_for_spacers}.sql`（`api-auth`）；`song-text`（`catalog-song-text`）；`schema/{ids,releaseCategory}.ts`（`catalog-core`）
 - Commands:
     - `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）
 - Probe（repo 外 clone，唔入 repo）：workerd vitest，經 `src/index.ts` 打真 session cookie；本機 D1 / R2 由空開始，自己砌假 bucket（2–3 個資料夾、冇 `info.txt`、冇音檔嘅歌、歌名唔吻合、`cover.jpg`／`cover2.png`、同步／純文字歌詞、`_fonts/`、名唔啱嘅資料夾）；故障用 binding proxy（R2 `get` reject、`list` truncated）；D1 / R2 計數 proxy 量操作數。Sanity mutant：每個 review 修正至少一個
 - 2026-11-26（T-116）：`syncOverview.test.ts` + 本機 Worker 真同步（`/tmp/…/scratchpad/qa-t038-t116/``t116/admin.cjs`）
 - 2026-11-27（song-text-credit-gap）：本機 S2：舊 code（`4bde20b`）同步擁有人格式佔位檔 → `wrangler d1 migrations apply --local` 套 0002 → 新 code 同步 → 再同步；共用 `--persist-to` state（scratchpad `qa-songtext/`）
+- 2026-12-03（T-136）：AC-12 同樣適用 migration 0003；本機 S2：舊 code（`d7aa9c1`）同步 → `migrate:local` 套 0003 → 新 code 同步 → 再同步；媒體 bucket 前後 object／blob 一樣（scratchpad `qa-t136/`）
 - PWA gate: no。Performance gate: yes（操作數，AC-10）。Security / Data gate: yes（AC-6、AC-7、AC-10）
 - Out of scope: 寫返 bucket（`api-writeback`）；API-017 封面結果（`api-albums`）；管理端畫面同瀏覽器封面處理（T-055）；`COVER_FAILED` 儲存（S-185 未建）；真 R2 行為（B-060 ②、T-028）

@@ -1,7 +1,7 @@
 /*
  * 歌詞檔（Technical Spec API-072：`{ synced, lines }`；CR-003 D32）嘅檢查（純函數）。播放端只信形狀啱嘅檔：
  * - synced = true：每行 `{ t: 毫秒（≥ 0 嘅有限數）, text }`；Worker 已經排好序，萬一冇排就喺度排（穩定排序）。
- *   空格（T-136）`gap: true` 照留，其他值唔要
+ *   空行 spacer（T-136）多一個 `gap: true`（t = 下一行，排喺佢前面）；`gap` 唔係 true 就當冇
  * - synced = false：每行 `{ text }`；空白 = 分段
  * 形狀唔啱 = null（當攞唔到，歌書顯示「未能載入歌詞」）。文字原樣，唔翻譯、唔改。
  */
@@ -10,10 +10,7 @@ import type { LyricLine, LyricsJson, PlainLyricLine } from '@r-gram/catalog';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
 
-/** 後端加嘅空格（T-136）：冇自己嘅時間，t 只係下一句嘅時間；連續捲動當佢係冇時間嘅空行（T-135） */
-export type TimedLine = LyricLine & { gap?: true };
-
-const timedLine = (value: unknown): TimedLine | null => {
+const timedLine = (value: unknown): LyricLine | null => {
     if (!isRecord(value) || typeof value.text !== 'string') return null;
     const { t } = value;
     if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) return null;
