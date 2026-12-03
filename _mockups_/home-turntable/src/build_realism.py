@@ -25,6 +25,9 @@ DEFS = f'''
         <image id="tKnurl" href="{data_uri('knurl')}" x="-1" y="-1" width="2" height="2"/>
         <linearGradient id="gRimSpec" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
         <radialGradient id="gWarmLight" cx="22%" cy="8%" r="105%"><stop offset="0" stop-color="#fffaf0" stop-opacity=".55"/><stop offset=".55" stop-color="#f3ead9" stop-opacity="0"/><stop offset="1" stop-color="#6b5a3e" stop-opacity=".16"/></radialGradient>
+        <linearGradient id="gArmCylY" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6e6f71"/><stop offset=".22" stop-color="#f8f8f8"/><stop offset=".5" stop-color="#b9babc"/><stop offset=".82" stop-color="#8b8c8e"/><stop offset="1" stop-color="#58595b"/></linearGradient>
+        <linearGradient id="gArmCylX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e6f71"/><stop offset=".24" stop-color="#f8f8f8"/><stop offset=".55" stop-color="#b9babc"/><stop offset=".85" stop-color="#858688"/><stop offset="1" stop-color="#535456"/></linearGradient>
+        <linearGradient id="gHeadshell" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#55565a"/><stop offset=".3" stop-color="#36373a"/><stop offset="1" stop-color="#151517"/></linearGradient>
         <filter id="fContact" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>'''
 
 CSS = '''
@@ -33,10 +36,13 @@ CSS = '''
     .real-mul { mix-blend-mode: multiply; }
     .real-scr { mix-blend-mode: screen; }
     html.real-off .real { display: none; }
+    #armSwitch { position: fixed; top: 64px; right: 12px; z-index: 99; padding: 8px 12px; border-radius: 14px; background: #111; color: #fff; font: 600 14px/1 system-ui, sans-serif; display: flex; gap: 10px; align-items: center; }
+    #armSwitch a { color: #9fd3ff; }
     #realToggle { position: fixed; top: 12px; right: 12px; z-index: 99; padding: 10px 16px; border-radius: 999px; border: 0; font: 600 15px/1 system-ui, sans-serif; background: #111; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
 '''
 
-TOGGLE = '''<button type="button" id="realToggle" aria-pressed="true">擬真：開</button>
+TOGGLE = '''<nav id="armSwitch" aria-label="唱臂版本">唱臂：<a href="?arm=off">原本</a><a href="?arm=a">A SVG</a><a href="?arm=b">B 3D</a><a href="?arm=c">C AI 圖</a></nav>
+<button type="button" id="realToggle" aria-pressed="true">擬真：開</button>
 <script>
     (() => {
         const btn = document.getElementById('realToggle');
@@ -46,6 +52,16 @@ TOGGLE = '''<button type="button" id="realToggle" aria-pressed="true">擬真：�
     })();
 </script>
 '''
+
+def sprite_uri(name: str) -> str:
+    """b / c 唱臂圖：未生成就留空（tonearm.js 會退返 SVG 版）。"""
+    return data_uri(name) if (TEX / f'{name}.webp').exists() else ''
+
+
+ARM_JS = ((SRC / 'realism' / 'tonearm.js').read_text(encoding='utf-8')
+          .replace('__ARM_3D__', sprite_uri('arm-3d'))
+          .replace('__BASE_3D__', sprite_uri('base-3d'))
+          .replace('__ARM_AI__', sprite_uri('arm-ai')))
 
 PATCHES = [
     # 樣式 + 切換掣
@@ -98,6 +114,9 @@ PATCHES = [
      ' out += `<g class="real"><rect x="6" y="-12" width="30" height="3" rx="1.5" fill="#fff" opacity=".18"/>'
      '<circle cx="12" cy="-6" r="2.4" fill="#9a9a9a"/><circle cx="12" cy="6" r="2.4" fill="#9a9a9a"/>'
      '<path d="M36 0L43 0" stroke="#c8c8c8" stroke-width="1.6" stroke-linecap="round"/><circle cx="43.5" cy="0" r="1.3" fill="#111"/></g>`;'),
+    # 擬真唱臂：原本嘅 tonearm 改名，新嘅喺 knob 前面插入（src/realism/tonearm.js）
+    ('    const tonearm = (st) => {', '    const tonearmOrig = (st) => {'),
+    ('    const knob = (st) => {', ARM_JS + '    const knob = (st) => {'),
     # 截圖用：露出 scene / VIEWS
     ('    const render = () => {', '    window.__preview = { scene, VIEWS };\n    const render = () => {'),
     # 9. 大旋鈕：真滾花齒圈
