@@ -22,6 +22,8 @@ interface RollingLyricsProps {
     playing: boolean;
     /** 全長（秒）；未知 = 最後一句一直留喺框入面 */
     durationSec: number | null;
+    /** 已播（秒；store 嘅，一秒一格、跳位即刻變）：暫停時變咗先行一格（W-086） */
+    positionSec: number;
     /** 減少動態效果：同一個排法，每個有時間嘅行即時跳到框正中（設計稿第 23 版補二） */
     reduced: boolean;
 }
@@ -47,8 +49,8 @@ export const RollingLyrics = (props: RollingLyricsProps) => {
     const model = useModel(lines, layout, measure);
     const root = useRef<SVGGElement>(null);
     const maskId = useSvgId('roll-mask');
-    const { playing, durationSec, reduced } = props;
-    useRoll(root, model, layout, clock, { playing, durationSec, reduced });
+    const { playing, durationSec, reduced, positionSec } = props;
+    useRoll(root, model, layout, clock, { playing, durationSec, reduced, positionSec });
     const { roll } = layout.booklet.lyrics;
     // 打開嗰刻嘅位置：開場時每句由框沿弧線轉出嚟幾多度
     const opening = rollPosition(clock(), model.source, durationSec, roll.maxTravelS, reduced);

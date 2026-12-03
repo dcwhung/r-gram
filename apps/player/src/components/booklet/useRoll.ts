@@ -1,15 +1,19 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import type { RollLine } from '../../lyrics/rollLayout';
 import {
+    nextStopTime,
     type RollClock,
     rollCurrent,
     rollGlide,
     rollPosition,
     type RollSource,
+    type SmoothClock,
     smoothTime,
 } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import { applyRoll, collectRollNodes } from './rollDom';
+
+const MS_PER_SECOND = 1000;
 
 export interface RollModel {
     lines: readonly RollLine[];
@@ -22,39 +26,69 @@ interface Live {
     durationSec: number | null;
     /** 減少動態效果：唔捲，每個有時間嘅行即時跳過去（唔滑） */
     reduced: boolean;
+    /** 播放 store 嘅位置（一秒一格；鎖屏跳位、換歌即刻變）：變咗 = 行一格（暫停時冇每格睇，W-086） */
+    positionSec: number;
 }
+
+/** 行完一格之後：下一格畫面、過幾多毫秒再行（減少動態效果等下一個有時間嘅格）、唔使再行 */
+type RollNext = 'frame' | number | null;
 
 const now = () => performance.now();
 
-/** 一格：讀播放時鐘（未更新就推前，R-039）→ 目標位置 → 跳位就滑 → 寫入畫面 */
+/** Technical Spec CR-016：滑緊、或者播緊（冇減少動態效果）先排 rAF；暫停 = 唔排；減少動態效果 = 下一站嗰刻 */
+const nextAfter = (live: Live, gliding: boolean, t: number, source: RollSource): RollNext => {
+    if (gliding || (live.playing && !live.reduced)) return 'frame';
+    if (!live.playing) return null;
+    const stop = nextStopTime(t, source);
+    return stop === null ? null : (stop - t) * MS_PER_SECOND;
+};
+
+/** 一格：讀播放時鐘（未更新就推前，R-039）→ 目標位置 → 跳位就滑 → 寫入畫面 → 幾時再行 */
 const createStep = (
     model: RollModel,
     layout: StageLayout,
     clock: () => number,
     live: () => Live,
 ) => {
-    let smooth = { raw: clock(), rawAt: now() };
+    let smooth: SmoothClock = { raw: clock(), rawAt: now(), playing: false };
     let last: RollClock | null = null;
-    return (at: number, root: ReturnType<typeof collectRollNodes>) => {
-        const { playing, durationSec, reduced } = live();
+    return (at: number, root: ReturnType<typeof collectRollNodes>): RollNext => {
+        const current = live();
+        const { playing, durationSec, reduced } = current;
         const read = smoothTime(smooth, { raw: clock(), now: at, playing: playing && !reduced });
         smooth = read;
         const { maxTravelS } = layout.booklet.lyrics.roll;
         const target = rollPosition(read.t, model.source, durationSec, maxTravelS, reduced);
         const input = { t: read.raw, now: at, playing, target };
         last = last && !reduced ? rollGlide(last, input) : { ...input, shown: target, glide: null };
-        applyRoll(
-            root,
-            model.lines,
-            { p: last.shown, current: rollCurrent(read.t, model.source) },
-            layout,
-        );
+        const frame = { p: last.shown, current: rollCurrent(read.t, model.source) };
+        applyRoll(root, model.lines, frame, layout);
+        return nextAfter(current, last.glide !== null, read.t, model.source);
     };
 };
 
+/** 排下一格（rAF 或者計時器）；每次行之前、收埋時清走排咗嘅 */
+const createLoop = (step: (at: number) => RollNext) => {
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+    };
+    // 時間一律用 performance.now()（同滑動開始嗰刻同一個鐘）
+    const run = () => {
+        stop();
+        const next = step(now());
+        if (next === 'frame') frame = requestAnimationFrame(run);
+        else if (next !== null) timer = setTimeout(run, next);
+    };
+    return { wake: run, stop };
+};
+
 /**
- * 歌詞連續捲動（T-135；CR-016）：mount 嗰下即刻排好（唔會閃），之後每格（requestAnimationFrame）跟播放時鐘。
- * 暫停時照睇（拖進度、鎖屏跳位都會滑過去），但位置冇變就乜都唔寫。播緊未、全長由 ref 讀，唔使重新開始
+ * 歌詞連續捲動（T-135；CR-016）：mount 嗰下即刻排好（唔會閃）。播緊（冇減少動態效果）或者跳位滑緊先每格
+ * （requestAnimationFrame）跟播放時鐘；暫停 = 唔排，播放位置、播緊未、全長變咗先行一格（鎖屏跳位就滑到完）；
+ * 減少動態效果播緊 = 下一個有時間嘅格嗰刻先行（W-086）。歌書收埋 = 取消。播緊未等由 ref 讀，唔使重新開始
  */
 export const useRoll = (
     root: RefObject<SVGGElement | null>,
@@ -64,7 +98,9 @@ export const useRoll = (
     live: Live,
 ): void => {
     const liveRef = useRef(live);
-    useEffect(() => {
+    const wake = useRef<() => void>(() => undefined);
+    // layout effect（唔係 effect）：下面重新開始時讀到嘅係呢次 render 嘅值
+    useLayoutEffect(() => {
         liveRef.current = live;
     });
     useLayoutEffect(() => {
@@ -72,12 +108,13 @@ export const useRoll = (
         if (!element) return undefined;
         const nodes = collectRollNodes(element, model.lines.length);
         const step = createStep(model, layout, clock, () => liveRef.current);
-        let frame = 0;
-        const tick = (at: number) => {
-            step(at, nodes);
-            frame = requestAnimationFrame(tick);
-        };
-        tick(now());
-        return () => cancelAnimationFrame(frame);
+        const loop = createLoop((at) => step(at, nodes));
+        wake.current = loop.wake;
+        loop.wake();
+        return loop.stop;
     }, [root, model, layout, clock]);
+    const { playing, reduced, durationSec, positionSec } = live;
+    useEffect(() => {
+        wake.current();
+    }, [playing, reduced, durationSec, positionSec]);
 };

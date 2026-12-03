@@ -64,6 +64,7 @@ export const BookletLayer = ({ layout, view, measure, handlers, booklet }: Bookl
                     onClose={booklet.close}
                     playing={view.playing}
                     durationSec={view.durationSec}
+                    positionSec={view.positionSec}
                 />
             )}
             <g ref={buttons} transform={`translate(0 ${px(extraUnits)})`}>

@@ -69,6 +69,8 @@ export interface HomeView extends FavouriteParts {
     progress: number;
     /** 全長（秒）；未知 = null（歌詞連續捲動嘅尾段用，T-135） */
     durationSec: number | null;
+    /** 已播（秒；一秒一格、跳位即刻變）：歌書歌詞暫停時位置變咗先行一格（T-135 W-086） */
+    positionSec: number;
     /**
      * 「第 nn 首 · 」後面：已播 / 全長 `m:ss / m:ss`（D130）；全長未知（metadata 未到）只出已播；
      * 載入失敗 = 一行錯誤提示（US-004）
@@ -183,6 +185,7 @@ const elapsedText = (positionSec: number, durationSec: number | null) =>
 const timing = ({ positionSec, durationSec }: PlaybackState, failed: boolean) => ({
     progress: knownLength(durationSec) ? Math.min(1, positionSec / durationSec) : 0,
     durationSec: knownLength(durationSec) ? durationSec : null,
+    positionSec,
     timeText: failed ? t('track.failed') : elapsedText(positionSec, durationSec),
     failed,
 });

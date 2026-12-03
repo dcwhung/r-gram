@@ -124,22 +124,30 @@ export const rollCurrent = (t: number, { rows }: RollSource): number | null => {
 };
 
 export interface SmoothClock {
-    /** 上次讀到嘅播放位置同佢變嗰刻（performance.now 毫秒） */
+    /** 上次讀到嘅播放位置同佢變（或者開始播）嗰刻（performance.now 毫秒） */
     raw: number;
     rawAt: number;
+    playing: boolean;
 }
 
-/** 播放位置未變而播緊：由變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S）；暫停 = 唔郁 */
+/**
+ * 播放位置未變而播緊：由變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S）；暫停 = 唔郁。
+ * 位置變咗、暫停緊、啱啱再播（W-086：暫停期間冇讀）= 由呢刻重新計
+ */
 export const smoothTime = (
     clock: SmoothClock,
     reading: { raw: number; now: number; playing: boolean },
 ): SmoothClock & { t: number } => {
-    if (reading.raw !== clock.raw) return { raw: reading.raw, rawAt: reading.now, t: reading.raw };
-    const ahead = reading.playing
-        ? Math.min(CLOCK_EXTRAPOLATE_MAX_S, (reading.now - clock.rawAt) / MS_PER_SECOND)
-        : 0;
-    return { ...clock, t: clock.raw + ahead };
+    const { raw, now, playing } = reading;
+    if (raw !== clock.raw || !playing || !clock.playing)
+        return { raw, rawAt: now, playing, t: raw };
+    const ahead = Math.min(CLOCK_EXTRAPOLATE_MAX_S, (now - clock.rawAt) / MS_PER_SECOND);
+    return { ...clock, t: raw + ahead };
 };
+
+/** t 之後下一個有時間嘅格幾時開始（秒）；冇 = null（減少動態效果到時先再行一格，W-086） */
+export const nextStopTime = (t: number, { rows }: RollSource): number | null =>
+    rows.find((row) => row.start !== null && row.start > t)?.start ?? null;
 
 export interface Glide {
     from: number;

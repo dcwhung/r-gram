@@ -29,6 +29,8 @@ interface BookletLyricsProps {
     playing: boolean;
     /** 全長（秒）；未知 = null（T-135：連續捲動嘅尾段） */
     durationSec?: number | null;
+    /** 已播（秒；store 嘅，一秒一格）：暫停時變咗歌詞先行一格（W-086） */
+    positionSec?: number;
 }
 
 /**
@@ -63,6 +65,7 @@ export const BookletLyrics = (props: BookletLyricsProps) => {
                     measure={measure}
                     playing={playing}
                     durationSec={props.durationSec ?? null}
+                    positionSec={props.positionSec ?? 0}
                     reduced={prefersReducedMotion()}
                 />
             ) : null}
