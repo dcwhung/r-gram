@@ -53,6 +53,8 @@ describe('useHome resume on reopen', () => {
         expect(view?.armPose).toBe('parked');
         expect(view?.spindle).toBe('paused');
         expect(view?.timeText).toBe('1:15 / 2:30');
+        // W-085（T-135）：歌書嘅歌詞時鐘同時間一樣係記低嘅位置
+        expect(result.current.clock()).toBe(75);
         expect(view?.progress).toBe(0.5);
         expect(view?.trackColumn).toBeNull();
         expect(playback).toMatchObject({ status: 'paused', pauseReason: 'restore' });
