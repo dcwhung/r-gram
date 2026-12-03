@@ -1,16 +1,28 @@
+import { useRef } from 'react';
 import { APP_VERSION } from '../../config/appVersion';
 import { t } from '../../i18n/t';
 import type { PreloadLayout } from '../../stage/layouts';
 import { pressable } from '../pressable';
+import { useBarMotion } from './useBarMotion';
 
 const PERCENT = 100;
-const PERCENT_DIGITS = 3;
 const HALF = 2;
 
-/** 進度線同三位數百分比（設計稿第 18 版 preloadCard()；US-001「底部有進度線同三位數百分比」） */
-export const ProgressLine = ({ layout, progress }: { layout: PreloadLayout; progress: number }) => {
-    const { bar, percent } = layout;
-    const value = Math.round(progress * PERCENT);
+interface ProgressLineProps {
+    layout: PreloadLayout;
+    progress: number;
+    /** 填色嘅過場仲行緊未（T-137：Preload 等進度線行到盡頭先淡出） */
+    onMoving: (moving: boolean) => void;
+}
+
+/**
+ * 進度線（設計稿第 18 版 preloadCard()；US-001）。T-137（用戶 2026-12-03）：唔顯示百分比數字
+ *（數字即時跳、進度線慢慢行，會見到「100」而條線未滿）；讀屏照讀 progressbar 嘅數值
+ */
+export const ProgressLine = ({ layout, progress, onMoving }: ProgressLineProps) => {
+    const { bar } = layout;
+    const fill = useRef<SVGPathElement>(null);
+    useBarMotion(fill, progress, onMoving);
     const line = `M${bar.x} ${bar.y}h${bar.width}`;
     return (
         <g
@@ -19,7 +31,7 @@ export const ProgressLine = ({ layout, progress }: { layout: PreloadLayout; prog
             aria-label={t('preload.loading')}
             aria-valuemin={0}
             aria-valuemax={PERCENT}
-            aria-valuenow={value}
+            aria-valuenow={Math.round(progress * PERCENT)}
         >
             <path
                 d={line}
@@ -28,6 +40,7 @@ export const ProgressLine = ({ layout, progress }: { layout: PreloadLayout; prog
                 opacity={bar.trackOpacity}
             />
             <path
+                ref={fill}
                 data-part="bar-fill"
                 d={line}
                 className="preload-bar preload-bar-fill"
@@ -37,17 +50,6 @@ export const ProgressLine = ({ layout, progress }: { layout: PreloadLayout; prog
                 strokeDasharray="1 1"
                 style={{ strokeDashoffset: 1 - progress }}
             />
-            <text
-                data-part="percent"
-                className="preload-percent"
-                aria-hidden="true"
-                x={percent.x}
-                y={percent.y}
-                fontSize={percent.size}
-                letterSpacing={percent.spacing}
-            >
-                {String(value).padStart(PERCENT_DIGITS, '0')}
-            </text>
         </g>
     );
 };

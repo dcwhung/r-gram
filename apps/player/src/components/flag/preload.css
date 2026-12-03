@@ -37,7 +37,7 @@
     height: 100%;
 }
 
-/* 進度線同百分比：開場之後先淡入（v16 seg(t, 0.2, 0.5)） */
+/* 進度線：開場之後先淡入（v16 seg(t, 0.2, 0.5)） */
 .preload-progress {
     animation: preload-in var(--motion-scene-preload-bar-in) ease-out
         var(--motion-scene-preload-bar-delay) both;
@@ -60,19 +60,12 @@
     transition: stroke-dashoffset var(--motion-scene-preload-step) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.preload-percent,
 .preload-name,
 .preload-notice,
 .preload-message,
 .preload-retry-text {
     fill: var(--color-paper);
     text-anchor: middle;
-}
-
-.preload-percent {
-    font-family: var(--font-slab-light);
-    /* v16：百分比比進度線淡少少 */
-    opacity: 0.8;
 }
 
 .preload-name {

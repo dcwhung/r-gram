@@ -232,7 +232,6 @@ const PRELOAD = {
         wordmark: { from: WORDMARK_FROM_PX / LOGO_PNG_WIDTH, to: WORDMARK_TO_PX / LOGO_PNG_WIDTH },
     },
     bar: { x: 340, y: PRELOAD_BAR_Y, width: 400, stroke: 4, trackOpacity: 0.25 },
-    percent: { x: PRELOAD_CENTRE, y: PRELOAD_BAR_Y + 56, size: 30, spacing: 6 },
     name: { x: PRELOAD_CENTRE, y: 1802, size: 34, spacing: 2 },
     notice: { x: PRELOAD_CENTRE, y: 1846, size: 22, spacing: 3 },
     failure: {
