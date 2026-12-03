@@ -24,8 +24,6 @@ export const MOTION = {
         dialKeyMs: 260,
         /** 打開時每個字母遲幾耐（順時針逐個出） */
         dialKeyOpenStepMs: 14,
-        /** 收返時每個字母遲幾耐（由最尾一格先收） */
-        dialKeyCloseStepMs: 8,
         /** 字母（同細點）淡入淡出（設計稿第 18 版 dialkey 嘅 opacity） */
         dialKeyFadeMs: 180,
         /** 字母盤底盤淡入淡出（設計稿 dialplate 嘅 opacity） */

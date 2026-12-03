@@ -39,7 +39,7 @@ const keyStyle = (
     return {
         transform: `translate(${px(at.x)}px, ${px(at.y)}px) scale(${ratio(k)})`,
         opacity: open ? 1 : 0,
-        transitionDelay: open ? `${Math.round(dialKeyDelayMs(pos, positions, true))}ms` : undefined,
+        transitionDelay: open ? `${Math.round(dialKeyDelayMs(pos, positions))}ms` : undefined,
     };
 };
 
