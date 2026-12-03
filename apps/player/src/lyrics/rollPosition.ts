@@ -130,7 +130,12 @@ export interface SmoothClock {
     playing: boolean;
     /** 開始播之後位置郁過未（未郁 = 未出聲，例如唱臂開場：唔推前，CUI-0001） */
     moved: boolean;
+    /** 上一格畀出去嘅時間（秒） */
+    t: number;
 }
+
+/** 播緊而新讀數落後上一格（未夠跳位）：停喺上一格等佢追上，唔倒退（CUI-0001） */
+const forwardOnly = (t: number, last: number) => (t < last && last - t < SEEK_JUMP_S ? last : t);
 
 /**
  * 播放位置未變而播緊：由變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S）；暫停 = 唔郁。
@@ -139,14 +144,16 @@ export interface SmoothClock {
 export const smoothTime = (
     clock: SmoothClock,
     reading: { raw: number; now: number; playing: boolean },
-): SmoothClock & { t: number } => {
+): SmoothClock => {
     const { raw, now, playing } = reading;
     if (!playing || !clock.playing) return { raw, rawAt: now, playing, moved: false, t: raw };
-    if (raw !== clock.raw) return { raw, rawAt: now, playing, moved: true, t: raw };
+    if (raw !== clock.raw) {
+        return { raw, rawAt: now, playing, moved: true, t: forwardOnly(raw, clock.t) };
+    }
     const ahead = clock.moved
         ? Math.min(CLOCK_EXTRAPOLATE_MAX_S, (now - clock.rawAt) / MS_PER_SECOND)
         : 0;
-    return { ...clock, t: raw + ahead };
+    return { ...clock, t: forwardOnly(raw + ahead, clock.t) };
 };
 
 /** t 之後下一個有時間嘅格幾時開始（秒）；冇 = null（減少動態效果到時先再行一格，W-086） */
