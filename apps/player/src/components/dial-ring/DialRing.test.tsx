@@ -100,6 +100,26 @@ describe('DialRing', () => {
         expect(key.style.opacity).toBe('0');
     });
 
+    // T-132：收返時字母同底盤一齊淡走，唔逐個遲（CSS 用 data-open 揀收返嘅過場）
+    it('should close every letter at once, with the plate', () => {
+        const container = renderRing(10, false);
+        expect(container.querySelector('[data-part="dial-ring"]')).toHaveAttribute(
+            'data-open',
+            'false',
+        );
+        const delays = [...container.querySelectorAll<SVGElement>('[data-part="dial-key"]')].map(
+            (key) => key.style.transitionDelay,
+        );
+        expect(new Set(delays)).toEqual(new Set(['']));
+    });
+
+    it('should mark the ring open while open', () => {
+        expect(renderRing(10, true).querySelector('[data-part="dial-ring"]')).toHaveAttribute(
+            'data-open',
+            'true',
+        );
+    });
+
     /* CR-013 D141：冇收藏 = 冇 ♥ 格：每隻真碟一格，鋪滿成條弧；最後一隻真碟照有專輯色弧 */
     describe('without the heart', () => {
         const REAL_KEYS = KEYS.slice(0, -1);

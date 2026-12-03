@@ -22,4 +22,18 @@ describe('dialRing.css', () => {
         expect(rule).toContain('--motion-scene-scale-respread');
         expect(rule).toContain('transition-delay: 0ms');
     });
+
+    /*
+     * T-132（用戶 2026-12-03 揀方案 1；設計稿第 22 版補四）：收返時字母同底盤一齊淡走（dialPlateFade，唔逐個遲、
+     * 唔向內縮）；淡走完位置先即刻（0 秒）跳返起點，等下次打開照彈出。打開不變；減少動態效果冇過場
+     */
+    it('should fade the letters out with the plate on close, then jump them home', () => {
+        const motionAt = CSS.indexOf(MOTION_QUERY);
+        const selector = ".dial-ring[data-open='false'] .dial-key";
+        expect(declarationsOf(CSS.slice(0, motionAt), selector)).toBe('');
+        const rule = declarationsOf(CSS.slice(motionAt), selector);
+        expect(rule).toContain('opacity var(--motion-scene-dial-plate-fade) ease');
+        expect(rule).toContain('transform 0s linear var(--motion-scene-dial-plate-fade)');
+        expect(rule).not.toContain('--motion-scene-dial-key');
+    });
 });
