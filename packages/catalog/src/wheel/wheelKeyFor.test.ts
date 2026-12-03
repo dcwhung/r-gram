@@ -30,8 +30,12 @@ describe('wheelKeyFor', () => {
         expect(wheelKeyFor(title)).toBe(expected);
     });
 
-    it('should keep a leading digit', () => {
-        expect(wheelKeyFor('18 Songs')).toBe('1');
+    // Plan T-130 A1：數字開頭就用個數字（`1/2` → `1`）
+    it.each([
+        ['18 Songs', '1'],
+        ['1/2', '1'],
+    ])('should keep the leading digit of %j (%j)', (title, expected) => {
+        expect(wheelKeyFor(title)).toBe(expected);
     });
 
     // 空格（連全形空格、不換行空格）同睇唔到嘅字元（零寬、bidi 控制、BOM）唔算「第一個字」
