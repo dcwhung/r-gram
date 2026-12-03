@@ -59,7 +59,7 @@ export const KnobScale = ({
 }: KnobScaleProps) => {
     const slots = heartShown ? positions : positions + 1;
     return (
-        <g data-part="knob-scale" aria-hidden="true">
+        <g data-part="knob-scale" aria-hidden="true" pointerEvents="none">
             {Array.from({ length: slots }, (_, pos) => (
                 <Tick
                     key={pos}
