@@ -68,8 +68,11 @@
             transform 0s linear var(--motion-scene-dial-plate-fade);
     }
 
-    /* D141：有冇 ♥ 碟一變，字母同刻度線一齊轉去新位置（唔逐個遲、唔回彈；inline 嘅 transition-delay 喺呢度蓋過） */
-    .dial-ring[data-respread='true'] .dial-key {
+    /*
+     * D141：有冇 ♥ 碟一變，字母同刻度線一齊轉去新位置（唔逐個遲、唔回彈；inline 嘅 transition-delay 喺呢度蓋過）。
+     * 只限開住（S-328）：收返時一律用上面 T-132 嘅淡走，就算啱啱重新分佈緊
+     */
+    .dial-ring[data-open='true'][data-respread='true'] .dial-key {
         transition:
             transform var(--motion-scene-scale-respread) cubic-bezier(0.4, 0, 0.2, 1),
             opacity var(--motion-scene-dial-key-fade) ease;
