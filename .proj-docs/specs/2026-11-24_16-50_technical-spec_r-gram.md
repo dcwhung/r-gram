@@ -1,10 +1,10 @@
 # Technical Spec：R Gram（播放端 PWA + 內容管理 Backend）
 
-**版本**：v1.19
-**日期**：2026-12-03 18:00（v1.18：2026-12-03 17:00；v1.17：2026-12-03 15:00；v1.16：2026-12-03 12:00；v1.15：2026-12-03 10:00；v1.14：2026-12-03 09:00；v1.13：2026-12-02 16:00；v1.12：2026-12-02 10:30；v1.11：2026-11-27 00:30；v1.10：2026-11-26 17:50；v1.9：2026-11-26 16:30；v1.8：2026-11-26 11:40；v1.7：2026-11-26 10:30；v1.6：2026-11-25 21:10；v1.5：2026-11-25 19:36；v1.4：2026-11-25 16:40；v1.3：2026-11-25 12:40；v1.2：2026-11-25 08:06；v1.1 Approved：2026-11-25 00:07；v1.1 補二：00:01；v1.1 補一：2026-11-24 23:52；v1.0：2026-11-24 16:50；v1.1 初稿：23:18）
+**版本**：v1.20
+**日期**：2026-12-03 22:00（v1.19：2026-12-03 18:00；v1.18：2026-12-03 17:00；v1.17：2026-12-03 15:00；v1.16：2026-12-03 12:00；v1.15：2026-12-03 10:00；v1.14：2026-12-03 09:00；v1.13：2026-12-02 16:00；v1.12：2026-12-02 10:30；v1.11：2026-11-27 00:30；v1.10：2026-11-26 17:50；v1.9：2026-11-26 16:30；v1.8：2026-11-26 11:40；v1.7：2026-11-26 10:30；v1.6：2026-11-25 21:10；v1.5：2026-11-25 19:36；v1.4：2026-11-25 16:40；v1.3：2026-11-25 12:40；v1.2：2026-11-25 08:06；v1.1 Approved：2026-11-25 00:07；v1.1 補二：00:01；v1.1 補一：2026-11-24 23:52；v1.0：2026-11-24 16:50；v1.1 初稿：23:18）
 **作者**：Architect Agent（v1.2–v1.15：Project Manager Agent 跟 CR-003 至 CR-014 同步；v1.10 嘅播放架構嚟自 Architect 嘅 spike 報告；標明「由 T-xxx 定案」嘅技術細節留畀嗰個任務）
-**關聯 Functional Spec**：v1.19（v1.19 = CR-016：有時間標記嘅歌詞連續捲動；v1.18 = CR-015：收字母盤淡出、歌書 highlight 框幾時出；v1.17 = CR-014：字母盤標記一律用第一個字；v1.16 = CR-013 補充：第 22 版補二、補三：成個字母盤圓擰碟、碟疊全大 56°、沿弧線、連續跟手指；v1.15 = CR-013：播放端設計稿第 22 版同補一：細唱片機狀態 icon、字母盤圈可以擰、冇收藏就冇 ♥ 碟、大唱片機 ↔ 細唱片機過場；v1.14 = CR-012：播放端設計稿第 21 版（連補一、補二）、續播、歌曲文字標籤段、主畫面 App 舞台高度；v1.13 = CR-011：舞台延伸到安全區外、頁面底色、MV 電視、收藏同播放嘅邊界、旗幟驗收、正式部署；v1.12 = CR-010：真機 spike 結果、打橫改返「請打直」、旋鈕取消、播放同 MV 音訊、Preload 旗幟、臨時測試 catalog、先做後端；v1.11 = CR-009：版本掣、手機打橫轉返、弧線歌單同旋鈕頭尾相接、播完最後一首、app icon 細尺寸（播放端設計稿第 20 版）；v1.10 = CR-008：揀碟同歌單欄（播放端設計稿第 19 版）、旋鈕、弧線歌單、更新、logo；v1.9 = CR-007：媒體 bucket 係唯一資料來源、`info.txt`、管理端 = 同步 + 文字框；v1.8 = CR-006：掃描係主要資料來源、初始資料只入專輯、歌號跟檔名、只有年份；v1.7 = CR-005 補充：播放端設計稿第 18 版確認；包括 CR-001 歌曲 credit、CR-002 播放端介面定稿、CR-003 管理端儲存即生效同歌曲文字框、CR-004 掃描範圍、媒體 bucket、資料夾命名、字體、內容資料、CR-005 兩張封面、封面放大、掃描以音檔做錨、左上長歌名、播緊時揀碟、字重）`2026-11-24_16-13_functional-spec_r-gram.md`
-**狀態**：**v1.19**（CR-016）：加「CR-016 對技術設計的影響」：`rollPosition` 等純函數、rAF 連續時鐘、每格只改 transform 同 `fill-opacity`、跳位滑動、長句交替、拎走一格一格嘅 tick（T-135）。**以下係 v1.18**（CR-015 同 2026-12-03 修正）：加「2026-12-03 修正：T-132、T-133、T-134」：收字母盤字母用 `dialPlateFadeMs` 同底盤一齊淡出；有時間標記嘅歌詞行用 `fill-opacity`（延伸 T-118 規則）；`BookletFrame` 只喺有時間標記嘅歌詞到咗先畫。**以下係 v1.17**（T-131 實際做咗嘅嘢）：T-131 只合併第一步：碟疊每隻碟嘅落影改用一張共用靜止圖（碟光柵 ¼ 大細、Preload 之後預先砌），唔再每隻碟逐格做高斯模糊；用戶 2026-12-03 iPhone 15 確認唔再頓。碟面點陣快取（branch `perf/t131-disc-raster-cache`）**擱置、冇合併**（backlog）。**以下係 v1.16**（技術決定 T-131，冇 CR：畫面同 Functional Spec 不變）。加「T-131 碟面點陣快取」：轉碟時見到嘅碟面各自光柵化一次、當一張圖畫；最多 5 隻（後 1 + 而家 + 前 3，跟轉動方向）；空閒時逐隻砌、快擰時暫停；未砌好用 SVG；移出窗口即釋放；記憶體上限約 5 × 9.4 MB（dpr 3）。**以下係 v1.15**（CR-014）。加「CR-014 對技術設計的影響」：`wheelKeyFor()` 改為第一個非空白 code point（符號照用），部署同 catalog 重新生成（T-130）。今次冇改 code。**以下係 v1.14**（CR-013 補充）。加「CR-013 → 補充：第 22 版補二、補三」：成個圓（到 288）擰碟、圓入面輕㩒淨係旋鈕有反應（T-128）；`orbit` `stepDeg` 56、`scale` 1、`orbitTransform` 沿弧線、`stackPos` 連續跟手指（T-129）。今次冇改 code。**以下係 v1.13（CR-013）嘅狀態**：跟 Functional Spec v1.15 更新（見「CR-013 對技術設計的影響」）：細唱片機 icon（`MINI_ICON`，T-124）；字母盤環命中同環上拖 = 擰、輕㩒冇反應（T-125）；冇收藏就冇 ♥ 碟、刻度格數跟收藏、`scaleRespreadMs`（T-126）；唱片機替身層過場、`miniReturnMs`（T-127）；記錄碟面靜止層共用一張圖（`vinylLayer`、上限 1536、Preload 之後預先砌）；圖案黑膠數值更正（S-304）；診斷面板已拎走。今次冇改 code。**以下係 v1.12（CR-012）嘅狀態**：跟 Functional Spec v1.14 更新（見「CR-012 對技術設計的影響」）：碟款（`discStyleFor`、`DISC_STYLES`、`WEIGHT`、`SPINDLE_PIN`）、唱片壓碟同中軸、暗層窿、轉碟層次、唱臂切線（T-119）；旋鈕連續跟手指、拎走 `useSeamJump` 同碟疊循環、輕㩒開收、外面一下只收（T-120）；ⓘ、音量條、已播 / 全長、㩒碟面先收歌單欄、拎走 `LIST_FLOAT`（T-121）；Preload 副題（T-122）；續播 `rgram.resume.v1` 加 `durationSec`（T-062）；`fill-opacity` 規則同碟滑動時嘅中軸（T-118）；`parseSongText()` 標籤段、migration 0002、Worker 0.1.1；主畫面 App 舞台高度（100lvh）；`isLatin`；Bundle 字眼。今次冇改 code。**以下係 v1.11（CR-011）嘅狀態**：跟 Functional Spec v1.13 更新（見「CR-011 對技術設計的影響」）：舞台延伸到安全區外嘅合約（`safeRect`／`bleedRect`、覆蓋層範圍、淨空測試；T-117 進行中）；頁面底色跟場景（`6068c78`）；MV 電視：`.tv-veil` 用 `backdrop-filter`（取代 D105 嘅 MV 部分）、兩粒旋鈕嘅常數、被拒嘅自動播、鎖機暫停一次；收藏 `useKept()` 同 `refreshQueue`；播放邊界（D109 範圍、網絡錯誤、W-064、D110、隨機唔會播完）；旗幟實機 60.1 fps，驗收通過；正式部署改 Cloudflare Workers Builds（push 即部署兼套用 migration），唔再做 `deploy-api.yml`。原位加 ⚠️ CR-011：實現注意事項 13、「過場動畫」MV 電視一行、部署架構（CI/CD、`deploy-api.yml`、Secret、dashboard 第 6 項）、技術風險「旗幟 canvas」、「CR-010 → 模糊背景」同「冇設計嘅同步頁同部署準備」。今次冇改 code。**以下係 v1.10（CR-010）嘅狀態**：跟 Functional Spec v1.12 同 spike 報告（`reports/2026-11-26_17-10_spike-report_T-011.md`）更新（見「CR-010 對技術設計嘅影響」）：播放架構定案（`audioEngine` 介面同合約、controller 外部 store、開場「停喺 0」、Media Session 規則、`PlaybackStatus` 加 `error`；取代實現注意事項 1–4 同數據流 B）；MV 音訊只用 `GainNode`、一個 `<video>`、`audioSession`；模糊用 CSS `blur()`；旗幟改 WebGL（T-114）；手機打橫**撤回 D96**，T-039 嘅 `rotate-notice` 照用，真機量度留底；旋鈕取消（`useSeamJump`）；臨時測試 catalog（T-113）；冇設計嘅同步頁（`apps/admin`、`[assets]`、`ADMIN_EMAILS` 改 secret、private bucket 改名 `rb-discography-catalog`、Worker `https://r-gram-api.dcwhung.workers.dev`；T-116）；B-090 ① 實作對齊（版本掣經 prop、`info.update`、`update.applyLabel`、`UpdateNotice`、`updateBox.test.ts`；`rowStep` 已刪）。今次冇改 code。**以下係 v1.9（CR-009）嘅狀態**（入面「手機打橫轉返」已由 CR-010 撤回）：跟 Functional Spec v1.11 更新（見「CR-009 對技術設計嘅影響」）：版本掣（`useUpdateStatus`／`applyNow` 經 context 入 `TopGroup`，喺弧線歌單暗層下面；拎走 `update-prompt`、`data-trap-stop`）；手機打橫轉返（`quarterTurn`、舞台轉 ±90°、`fitStage` 對調闊高、安全區轉、`toStagePoint`；`useDragScroll` 要改、`useKnobTurn` 唔使改；拎走 `rotate-notice` 同 `Stage covered`）；弧線歌單圈（`ring = N + 1`、`loopWindow`、接駁位、圈上吸附、頭尾相接鍵盤、`LIST_FLOAT` 摺返行原地淡入）；旋鈕唔夾、`stackOffset`、碟疊次序；播完最後一首（`ended` → 3 秒 → `idle`）；favicon 16／32／48、maskable 192。對照 code 改正：「手機橫版」係舞台照 render 再蓋住（唔係「唔 render」）；`pwa/` 有七個檔。今次冇改 code。**以下係 v1.8（CR-008）嘅狀態**（入面實現注意事項 12 嘅提示部分已由 CR-009 取代）：跟 Functional Spec v1.10 更新（見「CR-008 對技術設計嘅影響」）：播放端揀碟嘅顯示規則（`showsColumn`、`trackChosen`、細掣、唱臂、細唱片機；場景 × 載入／拎住 × 字母盤表）；拎走 `playHeldTrack`、`startHeld`、歌單欄行嘅 focus 同 D57 例外；反轉「拎住嘅碟唔開弧線歌單」同「字母盤開住㩒碟面入歌單」；唱片夾 `playFirst`；`heldTracks.bottomIdle` 取代 `bottomHeld`；歌單欄飄落同飄落弧線嘅 motion token；淨空規則改寫；更新規則（取代實現注意事項 12）。另外「實作對齊」：`breakAt()`（B-070）、旋鈕 `slider`（B-077 ②）、S-173／S-174／S-176（B-080）、API-017／018／019／040／041 嘅回應、錯誤碼同操作數（B-081 ④）。只影響 `apps/player`（T-108）；Backend 只係文件回寫。今次冇改 code。**以下係 v1.7（CR-007）嘅狀態**：跟 Functional Spec v1.9 更新（見「CR-007 對技術設計嘅影響」）：媒體 bucket 係唯一來源，D1 係索引；專輯由資料夾名（`parseAlbumFolder()`）同 `info.txt`（`parseAlbumInfo()`）；曲目由 `info.txt`，冇音檔 = 灰色；`albums` 刪 `label`、`wheel_key`、`sort_order`，加 `info_etag`、`checks`，`folder` NOT NULL UNIQUE；`tracks` 刪 `subtitle`、手動指定、參考欄，加 `text_key`；內容檔刪 `label`、`subtitle`；全 bucket 同步（API-033、034、035）、封面結果（API-017）、寫返 bucket（API-018、019、040、041）；取消 API-011、013、014、015、020、021、022、024、030、031、032、043；初始資料 seed 拎走；已完成 code 嘅保留／改寫／拎走清單連任務 T-103–T-106。標 🅰️ 嘅對應 Functional Spec D66–D81 嘅 PM 建議，照建議做。今次冇改 code。**以下係 v1.6（CR-006）嘅狀態**（入面掃描、seed、歌號 API 嘅設計已由 CR-007 取代）：跟 Functional Spec v1.8 更新（見「CR-006 對技術設計嘅影響」）：掃描建立歌曲（API-030 加 `newTracks`、`audioMissing`；API-031 加 `create`、`clearAudio`）；歌號 = 檔名歌號、可以跳號，刪歌唔重編，API-023 取消，API-020 要 `no`、API-021 可以改 `no`；歌 id 建立時 `<albumId>-<NN>`、之後不變；`albums.release_date`、`albums.type` 刪走，`year` 直接輸入（API-011、API-013、內容檔）；seed（T-027）只入專輯；`.mp3`、手動指定音檔、`cover2.png` 定案；字體檔 `_fonts/lubalin-graph-book.otf`。列出已完成 code 要改嘅檔（新任務 T-101、T-102；T-025、T-027 改範圍）。標 🅰️ 嘅對應 Functional Spec D60–D62、D64、D65 同 D63 細項：PM 建議，照建議做。今次冇改 code。**以下係 v1.5（CR-005 補充：播放端設計稿第 18 版用戶 2026-11-25 已確認，source commit `4e739cd`）嘅狀態**：加「補充：播放端設計稿第 18 版確認嘅技術設計」：載入嘅碟（播放 store `albumId`）同顯示嘅碟（`viewAlbumId`）分開、衍生狀態 `holding`（拎住另一隻碟）、細唱片機元件、拎住嘅碟嘅歌單欄（欄內捲動）、版面數字入 `stage/layouts/phone.ts`、motion token `chromeFadeMs`、細唱片機出現時碟名闊度收窄；D51、22 格嘅數值定案。只影響 `apps/player`；Backend、API、資料庫、內容檔唔受影響。今次冇改 code。**以下係 v1.4（CR-005）嘅狀態**（入面「第 18 版數值等用戶確認」已由 v1.5 回答）：跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：類別短名同次序確認；封面細過 1200 由管理端放大（Worker 規則不變）；掃描以音檔做錨；第二張封面（`albums.cover2`／`thumb2`／`cover2_source_etag`、內容檔可選欄、API-013、掃描）；播放端每次開 app 隨機揀封面；左上歌名兩行；播緊時揀碟淡出淡入；字重唔模擬粗體（見「CR-005 對技術設計嘅影響」）。對應播放端設計稿第 18 版（commit `ae30893`）嘅數值**等用戶確認**；Functional Spec D44、D49、D54 兩個例外、D55 `cover2.png` 仍然待確認。**以下係 v1.3（CR-004）嘅狀態**（D43、D47、D48 已由 CR-005 回答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌；並回寫專輯、歌曲、封面 API 開發時定落嚟嘅細節（見「CR-004 對技術設計嘅影響」）。對應 Functional Spec D43（短名串法）、D44（`type` 欄）、D47、D48、D49 嘅部分**待用戶確認**；標「T-xxx 定案」嘅係技術做法。**以下係 v1.2（CR-003）嘅狀態，仍然有效**：跟用戶 2026-11-25 嘅 14 項決定（已確認）更新。對應 Functional Spec D30–D39 嘅設計：**用戶 2026-11-25 已確認 D30、D31、D32、D34、D36–D39**（「嗰 8 條跟建議」；D31 由已確認嘅決定 8 加 D32、D37 完全決定）；D33（儲存欄位）係技術決定，唔使用戶確認；D35（統計項目）等管理端設計稿第 2 版確認。**播放端設計稿第 17 版用戶 2026-11-25 已確認**（包埋第 16 版嘅內容；對應嘅技術設計見「播放端設計稿第 17 版嘅技術設計」）。管理端設計稿第 2 版同 Implementation Plan A-7、A-8 仍然等用戶確認，靠佢哋嘅任務唔開工。v1.1 用戶 2026-11-25 已確認。之後改動要行 Change Request
+**關聯 Functional Spec**：v1.20（v1.20 = CR-017：長句按字數分列（第 23 版補三）與已合併工作補錄；v1.19 = CR-016：有時間標記嘅歌詞連續捲動；v1.18 = CR-015：收字母盤淡出、歌書 highlight 框幾時出；v1.17 = CR-014：字母盤標記一律用第一個字；v1.16 = CR-013 補充：第 22 版補二、補三：成個字母盤圓擰碟、碟疊全大 56°、沿弧線、連續跟手指；v1.15 = CR-013：播放端設計稿第 22 版同補一：細唱片機狀態 icon、字母盤圈可以擰、冇收藏就冇 ♥ 碟、大唱片機 ↔ 細唱片機過場；v1.14 = CR-012：播放端設計稿第 21 版（連補一、補二）、續播、歌曲文字標籤段、主畫面 App 舞台高度；v1.13 = CR-011：舞台延伸到安全區外、頁面底色、MV 電視、收藏同播放嘅邊界、旗幟驗收、正式部署；v1.12 = CR-010：真機 spike 結果、打橫改返「請打直」、旋鈕取消、播放同 MV 音訊、Preload 旗幟、臨時測試 catalog、先做後端；v1.11 = CR-009：版本掣、手機打橫轉返、弧線歌單同旋鈕頭尾相接、播完最後一首、app icon 細尺寸（播放端設計稿第 20 版）；v1.10 = CR-008：揀碟同歌單欄（播放端設計稿第 19 版）、旋鈕、弧線歌單、更新、logo；v1.9 = CR-007：媒體 bucket 係唯一資料來源、`info.txt`、管理端 = 同步 + 文字框；v1.8 = CR-006：掃描係主要資料來源、初始資料只入專輯、歌號跟檔名、只有年份；v1.7 = CR-005 補充：播放端設計稿第 18 版確認；包括 CR-001 歌曲 credit、CR-002 播放端介面定稿、CR-003 管理端儲存即生效同歌曲文字框、CR-004 掃描範圍、媒體 bucket、資料夾命名、字體、內容資料、CR-005 兩張封面、封面放大、掃描以音檔做錨、左上長歌名、播緊時揀碟、字重）`2026-11-24_16-13_functional-spec_r-gram.md`
+**狀態**：**v1.20**（CR-017）：加「CR-017 對技術設計的影響」：長句用 `wrapLine` 44 粗分列、不再縮字；每列一格（slot）、列距 `arc.stepDeg`；句中心做停站；框高 =（列數 − 1）× 弦長 + 92；拿走右邊淡出 mask、`roll.open`、`roll.crossfade` 等（最後清單由 T-138 確認）。補錄 T-135 實際合併的做法（第 23 版補一、補二；續播時的歌詞時鐘、只准向前的平滑時鐘、排格）、T-136（歌詞 JSON 空行 spacer `{ t, text: '', gap: true }`、migration 0003、Worker 0.1.2、`line_count`）、T-137（Preload 不顯示百分比、進度線滿了才淡出，上限 1060 ms）。**以下係 v1.19**（CR-016）：加「CR-016 對技術設計的影響」：`rollPosition` 等純函數、rAF 連續時鐘、每格只改 transform 同 `fill-opacity`、跳位滑動、長句交替、拎走一格一格嘅 tick（T-135）。**以下係 v1.18**（CR-015 同 2026-12-03 修正）：加「2026-12-03 修正：T-132、T-133、T-134」：收字母盤字母用 `dialPlateFadeMs` 同底盤一齊淡出；有時間標記嘅歌詞行用 `fill-opacity`（延伸 T-118 規則）；`BookletFrame` 只喺有時間標記嘅歌詞到咗先畫。**以下係 v1.17**（T-131 實際做咗嘅嘢）：T-131 只合併第一步：碟疊每隻碟嘅落影改用一張共用靜止圖（碟光柵 ¼ 大細、Preload 之後預先砌），唔再每隻碟逐格做高斯模糊；用戶 2026-12-03 iPhone 15 確認唔再頓。碟面點陣快取（branch `perf/t131-disc-raster-cache`）**擱置、冇合併**（backlog）。**以下係 v1.16**（技術決定 T-131，冇 CR：畫面同 Functional Spec 不變）。加「T-131 碟面點陣快取」：轉碟時見到嘅碟面各自光柵化一次、當一張圖畫；最多 5 隻（後 1 + 而家 + 前 3，跟轉動方向）；空閒時逐隻砌、快擰時暫停；未砌好用 SVG；移出窗口即釋放；記憶體上限約 5 × 9.4 MB（dpr 3）。**以下係 v1.15**（CR-014）。加「CR-014 對技術設計的影響」：`wheelKeyFor()` 改為第一個非空白 code point（符號照用），部署同 catalog 重新生成（T-130）。今次冇改 code。**以下係 v1.14**（CR-013 補充）。加「CR-013 → 補充：第 22 版補二、補三」：成個圓（到 288）擰碟、圓入面輕㩒淨係旋鈕有反應（T-128）；`orbit` `stepDeg` 56、`scale` 1、`orbitTransform` 沿弧線、`stackPos` 連續跟手指（T-129）。今次冇改 code。**以下係 v1.13（CR-013）嘅狀態**：跟 Functional Spec v1.15 更新（見「CR-013 對技術設計的影響」）：細唱片機 icon（`MINI_ICON`，T-124）；字母盤環命中同環上拖 = 擰、輕㩒冇反應（T-125）；冇收藏就冇 ♥ 碟、刻度格數跟收藏、`scaleRespreadMs`（T-126）；唱片機替身層過場、`miniReturnMs`（T-127）；記錄碟面靜止層共用一張圖（`vinylLayer`、上限 1536、Preload 之後預先砌）；圖案黑膠數值更正（S-304）；診斷面板已拎走。今次冇改 code。**以下係 v1.12（CR-012）嘅狀態**：跟 Functional Spec v1.14 更新（見「CR-012 對技術設計的影響」）：碟款（`discStyleFor`、`DISC_STYLES`、`WEIGHT`、`SPINDLE_PIN`）、唱片壓碟同中軸、暗層窿、轉碟層次、唱臂切線（T-119）；旋鈕連續跟手指、拎走 `useSeamJump` 同碟疊循環、輕㩒開收、外面一下只收（T-120）；ⓘ、音量條、已播 / 全長、㩒碟面先收歌單欄、拎走 `LIST_FLOAT`（T-121）；Preload 副題（T-122）；續播 `rgram.resume.v1` 加 `durationSec`（T-062）；`fill-opacity` 規則同碟滑動時嘅中軸（T-118）；`parseSongText()` 標籤段、migration 0002、Worker 0.1.1；主畫面 App 舞台高度（100lvh）；`isLatin`；Bundle 字眼。今次冇改 code。**以下係 v1.11（CR-011）嘅狀態**：跟 Functional Spec v1.13 更新（見「CR-011 對技術設計的影響」）：舞台延伸到安全區外嘅合約（`safeRect`／`bleedRect`、覆蓋層範圍、淨空測試；T-117 進行中）；頁面底色跟場景（`6068c78`）；MV 電視：`.tv-veil` 用 `backdrop-filter`（取代 D105 嘅 MV 部分）、兩粒旋鈕嘅常數、被拒嘅自動播、鎖機暫停一次；收藏 `useKept()` 同 `refreshQueue`；播放邊界（D109 範圍、網絡錯誤、W-064、D110、隨機唔會播完）；旗幟實機 60.1 fps，驗收通過；正式部署改 Cloudflare Workers Builds（push 即部署兼套用 migration），唔再做 `deploy-api.yml`。原位加 ⚠️ CR-011：實現注意事項 13、「過場動畫」MV 電視一行、部署架構（CI/CD、`deploy-api.yml`、Secret、dashboard 第 6 項）、技術風險「旗幟 canvas」、「CR-010 → 模糊背景」同「冇設計嘅同步頁同部署準備」。今次冇改 code。**以下係 v1.10（CR-010）嘅狀態**：跟 Functional Spec v1.12 同 spike 報告（`reports/2026-11-26_17-10_spike-report_T-011.md`）更新（見「CR-010 對技術設計嘅影響」）：播放架構定案（`audioEngine` 介面同合約、controller 外部 store、開場「停喺 0」、Media Session 規則、`PlaybackStatus` 加 `error`；取代實現注意事項 1–4 同數據流 B）；MV 音訊只用 `GainNode`、一個 `<video>`、`audioSession`；模糊用 CSS `blur()`；旗幟改 WebGL（T-114）；手機打橫**撤回 D96**，T-039 嘅 `rotate-notice` 照用，真機量度留底；旋鈕取消（`useSeamJump`）；臨時測試 catalog（T-113）；冇設計嘅同步頁（`apps/admin`、`[assets]`、`ADMIN_EMAILS` 改 secret、private bucket 改名 `rb-discography-catalog`、Worker `https://r-gram-api.dcwhung.workers.dev`；T-116）；B-090 ① 實作對齊（版本掣經 prop、`info.update`、`update.applyLabel`、`UpdateNotice`、`updateBox.test.ts`；`rowStep` 已刪）。今次冇改 code。**以下係 v1.9（CR-009）嘅狀態**（入面「手機打橫轉返」已由 CR-010 撤回）：跟 Functional Spec v1.11 更新（見「CR-009 對技術設計嘅影響」）：版本掣（`useUpdateStatus`／`applyNow` 經 context 入 `TopGroup`，喺弧線歌單暗層下面；拎走 `update-prompt`、`data-trap-stop`）；手機打橫轉返（`quarterTurn`、舞台轉 ±90°、`fitStage` 對調闊高、安全區轉、`toStagePoint`；`useDragScroll` 要改、`useKnobTurn` 唔使改；拎走 `rotate-notice` 同 `Stage covered`）；弧線歌單圈（`ring = N + 1`、`loopWindow`、接駁位、圈上吸附、頭尾相接鍵盤、`LIST_FLOAT` 摺返行原地淡入）；旋鈕唔夾、`stackOffset`、碟疊次序；播完最後一首（`ended` → 3 秒 → `idle`）；favicon 16／32／48、maskable 192。對照 code 改正：「手機橫版」係舞台照 render 再蓋住（唔係「唔 render」）；`pwa/` 有七個檔。今次冇改 code。**以下係 v1.8（CR-008）嘅狀態**（入面實現注意事項 12 嘅提示部分已由 CR-009 取代）：跟 Functional Spec v1.10 更新（見「CR-008 對技術設計嘅影響」）：播放端揀碟嘅顯示規則（`showsColumn`、`trackChosen`、細掣、唱臂、細唱片機；場景 × 載入／拎住 × 字母盤表）；拎走 `playHeldTrack`、`startHeld`、歌單欄行嘅 focus 同 D57 例外；反轉「拎住嘅碟唔開弧線歌單」同「字母盤開住㩒碟面入歌單」；唱片夾 `playFirst`；`heldTracks.bottomIdle` 取代 `bottomHeld`；歌單欄飄落同飄落弧線嘅 motion token；淨空規則改寫；更新規則（取代實現注意事項 12）。另外「實作對齊」：`breakAt()`（B-070）、旋鈕 `slider`（B-077 ②）、S-173／S-174／S-176（B-080）、API-017／018／019／040／041 嘅回應、錯誤碼同操作數（B-081 ④）。只影響 `apps/player`（T-108）；Backend 只係文件回寫。今次冇改 code。**以下係 v1.7（CR-007）嘅狀態**：跟 Functional Spec v1.9 更新（見「CR-007 對技術設計嘅影響」）：媒體 bucket 係唯一來源，D1 係索引；專輯由資料夾名（`parseAlbumFolder()`）同 `info.txt`（`parseAlbumInfo()`）；曲目由 `info.txt`，冇音檔 = 灰色；`albums` 刪 `label`、`wheel_key`、`sort_order`，加 `info_etag`、`checks`，`folder` NOT NULL UNIQUE；`tracks` 刪 `subtitle`、手動指定、參考欄，加 `text_key`；內容檔刪 `label`、`subtitle`；全 bucket 同步（API-033、034、035）、封面結果（API-017）、寫返 bucket（API-018、019、040、041）；取消 API-011、013、014、015、020、021、022、024、030、031、032、043；初始資料 seed 拎走；已完成 code 嘅保留／改寫／拎走清單連任務 T-103–T-106。標 🅰️ 嘅對應 Functional Spec D66–D81 嘅 PM 建議，照建議做。今次冇改 code。**以下係 v1.6（CR-006）嘅狀態**（入面掃描、seed、歌號 API 嘅設計已由 CR-007 取代）：跟 Functional Spec v1.8 更新（見「CR-006 對技術設計嘅影響」）：掃描建立歌曲（API-030 加 `newTracks`、`audioMissing`；API-031 加 `create`、`clearAudio`）；歌號 = 檔名歌號、可以跳號，刪歌唔重編，API-023 取消，API-020 要 `no`、API-021 可以改 `no`；歌 id 建立時 `<albumId>-<NN>`、之後不變；`albums.release_date`、`albums.type` 刪走，`year` 直接輸入（API-011、API-013、內容檔）；seed（T-027）只入專輯；`.mp3`、手動指定音檔、`cover2.png` 定案；字體檔 `_fonts/lubalin-graph-book.otf`。列出已完成 code 要改嘅檔（新任務 T-101、T-102；T-025、T-027 改範圍）。標 🅰️ 嘅對應 Functional Spec D60–D62、D64、D65 同 D63 細項：PM 建議，照建議做。今次冇改 code。**以下係 v1.5（CR-005 補充：播放端設計稿第 18 版用戶 2026-11-25 已確認，source commit `4e739cd`）嘅狀態**：加「補充：播放端設計稿第 18 版確認嘅技術設計」：載入嘅碟（播放 store `albumId`）同顯示嘅碟（`viewAlbumId`）分開、衍生狀態 `holding`（拎住另一隻碟）、細唱片機元件、拎住嘅碟嘅歌單欄（欄內捲動）、版面數字入 `stage/layouts/phone.ts`、motion token `chromeFadeMs`、細唱片機出現時碟名闊度收窄；D51、22 格嘅數值定案。只影響 `apps/player`；Backend、API、資料庫、內容檔唔受影響。今次冇改 code。**以下係 v1.4（CR-005）嘅狀態**（入面「第 18 版數值等用戶確認」已由 v1.5 回答）：跟用戶 2026-11-25 嘅 8 項決定（已確認）更新：類別短名同次序確認；封面細過 1200 由管理端放大（Worker 規則不變）；掃描以音檔做錨；第二張封面（`albums.cover2`／`thumb2`／`cover2_source_etag`、內容檔可選欄、API-013、掃描）；播放端每次開 app 隨機揀封面；左上歌名兩行；播緊時揀碟淡出淡入；字重唔模擬粗體（見「CR-005 對技術設計嘅影響」）。對應播放端設計稿第 18 版（commit `ae30893`）嘅數值**等用戶確認**；Functional Spec D44、D49、D54 兩個例外、D55 `cover2.png` 仍然待確認。**以下係 v1.3（CR-004）嘅狀態**（D43、D47、D48 已由 CR-005 回答）：跟用戶 2026-11-25 嘅 5 項決定（已確認）更新：掃描連封面來源同歌曲文字檔、媒體 bucket `rb-discography`、資料夾名 `<類別>-<NN>-<id>`、字體來源、內容資料 21 個發行／291 首歌；並回寫專輯、歌曲、封面 API 開發時定落嚟嘅細節（見「CR-004 對技術設計嘅影響」）。對應 Functional Spec D43（短名串法）、D44（`type` 欄）、D47、D48、D49 嘅部分**待用戶確認**；標「T-xxx 定案」嘅係技術做法。**以下係 v1.2（CR-003）嘅狀態，仍然有效**：跟用戶 2026-11-25 嘅 14 項決定（已確認）更新。對應 Functional Spec D30–D39 嘅設計：**用戶 2026-11-25 已確認 D30、D31、D32、D34、D36–D39**（「嗰 8 條跟建議」；D31 由已確認嘅決定 8 加 D32、D37 完全決定）；D33（儲存欄位）係技術決定，唔使用戶確認；D35（統計項目）等管理端設計稿第 2 版確認。**播放端設計稿第 17 版用戶 2026-11-25 已確認**（包埋第 16 版嘅內容；對應嘅技術設計見「播放端設計稿第 17 版嘅技術設計」）。管理端設計稿第 2 版同 Implementation Plan A-7、A-8 仍然等用戶確認，靠佢哋嘅任務唔開工。v1.1 用戶 2026-11-25 已確認。之後改動要行 Change Request
 
 **參考實作**：`dcwhung/903-player`（commit `38a6176`）。下面寫「同 903-player」嘅地方，即係做法已經喺嗰個 repo 行緊，可以直接參考對應檔案。
 
@@ -539,6 +539,8 @@ POST /api/albums/:id/scan/apply（body = 管理員確認咗嘅項目）
 
 `t` 係毫秒、已按時間排序、已套用 `[offset:]`；空白 `text` = 間奏（唔 highlight 任何一行）。
 
+⚠️ CR-017（T-136，Functional Spec D157）：歌詞檔入面兩句之間嘅空行（連續幾行都係）出一行 spacer `{ "t": <下一句嘅 t>, "text": "", "gap": true }`，排喺下一句前面；`gap` = 冇自己嘅時間（播放端唔當停站，只係經過）。只有時間標記嘅行 = `{ "t", "text": "" }`（冇 `gap`，係停站）；同空行連埋就合併做一行，用第一個時間。頭尾冇時間嘅空行唔要。舊播放端唔睇 `gap`，照收。詳見「CR-017 → T-136」。
+
 ⚠️ CR-003（Functional Spec D32，已確認）：加 `synced`。純文字歌詞係 `{ "synced": false, "lines": [{ "text": "第一句歌詞" }, { "text": "" }] }`：冇 `t`，空白 `text` = 分段；播放端唔行 `activeLine()`，歌書唔跟歌行（顯示方式：Functional Spec D38，已確認；設計稿第 17 版修訂為直身一欄，自動斷行、上下捲。JSON 格式唔使改：斷行只喺播放端顯示時做，空白 `text` 照舊係分段）。
 
 ---
@@ -609,7 +611,7 @@ D1（SQLite）。時間欄一律 ISO 8601 UTC 字串（session 過期用 epoch m
 | source | TEXT | NOT NULL | ⚠️ CR-003：歌曲文字入面歌詞部分嘅原文（回填文字框用）；之前叫 `lrc` |
 | synced | INTEGER | NOT NULL CHECK IN (0, 1) | ⚠️ CR-003（D32 已確認）：1 = 有時間標記；0 = 純文字 |
 | json_name | TEXT | NOT NULL | R2 `lyrics/<hash>.json` 檔名（生成 catalog 時直接引用） |
-| line_count | INTEGER | NOT NULL | |
+| line_count | INTEGER | NOT NULL | ⚠️ CR-017（review T-136 S-338）：歌詞 JSON `lines` 嘅行數，連 spacer、一行幾個時間戳拆出嚟嘅行、純文字分段空行；唔係「幾多句」（要顯示句數就數有字嘅行） |
 | updated_at | TEXT | NOT NULL | |
 
 獨立一張表：歌曲列表查詢唔使拎歌詞原文。
@@ -709,7 +711,7 @@ Key 名集中喺 `config/storageKeys.ts`；讀取時驗 shape，壞咗就當冇�
 | 項目 | 設計 |
 | --- | --- |
 | 預期負載 | 自用：個位數用戶；Worker / D1 / R2 用量遠低於免費額度級別，唔使做容量規劃 |
-| 首次載入 | Preload 期間並行載：catalog（有 timeout，失敗用本機版本）、當前專輯封面、字體。進度 = 已完成項目 ÷ 總數。⚠️ CR-004：字體一項有逾時；bucket 字體失敗就用內建 Rokkitt，唔卡住 |
+| 首次載入 | Preload 期間並行載：catalog（有 timeout，失敗用本機版本）、當前專輯封面、字體。進度 = 已完成項目 ÷ 總數。⚠️ CR-004：字體一項有逾時；bucket 字體失敗就用內建 Rokkitt，唔卡住。⚠️ CR-017（D159，T-137）：畫面唔顯示百分比；進度線行完先淡出（見「CR-017 → T-137」） |
 | Bundle | 電視、歌詞、Info、非手機版面各自 lazy chunk；主 chunk 只有 Preload + 主頁 + Wheel + 歌單 + 播放。⚠️ CR-012（實作對齊，S-278）：歌書同歌詞冇獨立 chunk，隨主 chunk |
 | 圖片 | 每張封面兩個尺寸：`cover` 1200（揀中嘅碟）、`thumb` 320（Wheel 兩旁嘅碟）；hash 檔名 + `immutable`；Service Worker CacheFirst |
 | 歌詞 | 唔放入 catalog；㩒歌詞掣或者歌開始播時先載嗰首歌嘅 JSON；CacheFirst |
@@ -800,7 +802,7 @@ Key 名集中喺 `config/storageKeys.ts`；讀取時驗 shape，壞咗就當冇�
 4. **Media Session**：每次換歌更新 `metadata`（歌名、碟名、封面 `thumb` + `cover`）；註冊 `play`、`pause`、`previoustrack`、`nexttrack`、`seekto`。⚠️ CR-010：由 controller 擁有；狀態跟 element 事件、設 `playbackState` 同 `setPositionState`、`seekbackward`／`seekforward`／`stop` 設 `null`；見「CR-010 → 播放架構 → Media Session」
 5. **播放隊列係純函數**（`playback/queue.ts`）：輸入（歌曲列表、當前歌、模式、隨機數來源）→ 輸出下一首。隨機數來源由外面注入，test 先可以固定結果。Shuffle 用 Fisher–Yates，一輪之內唔重覆；只計有 `audio` 嘅歌。
 6. **Favourites 係虛擬專輯**：`favouritesAlbum(catalog, favourites)` 砌出一個同真專輯同型別嘅物件（id = 保留字 `favourites`），Wheel、歌單、隊列全部當普通專輯用，唔使特別分支。catalog 入面搵唔到嘅收藏歌保留喺本機，但唔顯示。
-7. **LRC parser 只有一份**（`packages/catalog/lrc`）：管理端即時驗證、API 儲存驗證、轉 JSON 都用佢。時間戳格式 `[mm:ss]`、`[mm:ss.x]`、`[mm:ss.xx]`、`[mm:ss.xxx]`；一行多個時間戳要拆開；輸出按 `t` 排序。 ⚠️ CR-003：入口改為 `parseSongText()`（`packages/catalog/song-text`），佢將歌詞部分交畀 `parseLrc()`；見「CR-003 對技術設計嘅影響」。
+7. **LRC parser 只有一份**（`packages/catalog/lrc`）：管理端即時驗證、API 儲存驗證、轉 JSON 都用佢。時間戳格式 `[mm:ss]`、`[mm:ss.x]`、`[mm:ss.xx]`、`[mm:ss.xxx]`；一行多個時間戳要拆開；輸出按 `t` 排序。 ⚠️ CR-003：入口改為 `parseSongText()`（`packages/catalog/song-text`），佢將歌詞部分交畀 `parseLrc()`；見「CR-003 對技術設計嘅影響」。⚠️ CR-017（T-136）：`parseLrc()` 保留空行做 spacer（`gap: true`）、合併只有時間標記嘅行；見「CR-017 → T-136」。
 8. **歌詞當前行**：對 `lines[].t` 做 binary search；`activeLine(lines, ms)` 係純函數。
 9. **掃描配對規則**（`packages/catalog/scan`）：檔名（唔計資料夾）開頭嘅 1–3 位數字 = 歌號；副檔名分類：`m4a`、`mp3` → audio；`mp4`、`m4v` → mv；其他 → `UNKNOWN_EXTENSION`。同一個歌號同一類有多過一個檔 → `conflicts`，唔自動揀。比對唔分大細楷。⚠️ CR-004：加兩類：`cover.jpg`／`cover.png`（冇歌號）→ 封面來源；開頭有歌號嘅 `txt` → 歌曲文字。完整分類表見「CR-004 對技術設計嘅影響 → 掃描嘅設計」。
 10. **Design token**：開發第一步由 `anim.js` 檔頭常數生成 `apps/player/src/styles/tokens.css`（色、字級、陰影）同 `config/motion.ts`。時長分兩組：回饋類 `--motion-feedback-*`（≤ 300ms）同場景類 `--motion-scene-*`（旗幟淡出、落針、電視彈出、歌單進出；Functional Spec D1 已接受超過 300ms）。唔可以喺元件寫死毫秒數。
@@ -968,8 +970,8 @@ Backend、API、資料庫、部署**全部唔受影響**。受影響嘅只有 `a
 | 純文字：直身一欄 | 幾何表加一組：左邊 x = 230、右邊界 = 唱片夾窿左邊再留 20（= 碟心 x − 碟半徑 × 0.16 − 20 = 808，由幾何計，唔寫死）、頂 690、底 1650、字級 30、行距 = 字級 × 1.45、續行縮入 1 個字。全部列同一個字重同透明度；冇框線；歌詞 JSON 入面空白 `text` = 空一列 | `PLAIN_LAYOUT`、`PLAIN` |
 | 純文字：捲動 | 元件自己記捲動位置（0 至 列數 × 行距 − 可見高度），pointer 拖動同滾輪改 `translateY`，唔吸附；同歌單一樣係元件內部手勢（`touch-action: none`，實現注意事項 13）。只 render 可見範圍上下各多一列。播放／暫停唔改位置。換歌返去頂（建議）、鍵盤同螢幕閱讀器嘅做法由 T-082 定案 | `plainLyrics` |
 | 純文字：淡出 | SVG `mask` + 直向 `linearGradient`，淡出高 110：頂邊只喺捲咗（位置 > 0）先淡，底邊只喺下面仲有（位置 < 最大值）先淡 | `PLAIN.fade` |
-| 有時間標記：而家嗰行 | `fitLyricLine(text, measure)` 決定策略：字級 44 一列放得落 → 照舊；縮到最細 32 一列放得落 → 縮字；仍然放唔落 → `wrapLine(text, 32, 框內闊, 0)`（續列唔縮入，左邊對齊）。框內闊 = 唱片夾窿邊留 10 至框線左邊（碟心 x − 弧線半徑）再留 24（而家嘅數 = 410）。斷咗行：列距 44，框線高 = 列數 × 44 + 34（一列時照舊 92）。唔做跑馬燈 | `LONG`（`size`、`pitch`、`pad`、`inset`、`rim`） |
-| 有時間標記：其他行 | 各佔一列，唔斷行。闊過右邊界就用 `clipPath` + 橫向 `linearGradient` 淡出（闊 110），唔加「…」。右邊界：行嘅中心離碟心高度少過「唱片夾窿半徑 + 20」（132）→ 去到唱片夾之前（同純文字欄嘅右邊界，808）；其餘 → 畫面闊 − 40。長行版面入面其他行由框線邊起計（隔 14），字級 28、行距 50、上下各 3 行，x 跟弧線（碟心 x − √(弧線半徑² − 高度差²)） | `LONG`（`other`、`otherPitch`、`gap`、`around`、`fade`、`edge`）、`CLAMP_BAND` |
+| 有時間標記：而家嗰行 | `fitLyricLine(text, measure)` 決定策略：字級 44 一列放得落 → 照舊；縮到最細 32 一列放得落 → 縮字；仍然放唔落 → `wrapLine(text, 32, 框內闊, 0)`（續列唔縮入，左邊對齊）。框內闊 = 唱片夾窿邊留 10 至框線左邊（碟心 x − 弧線半徑）再留 24（而家嘅數 = 410）。斷咗行：列距 44，框線高 = 列數 × 44 + 34（一列時照舊 92）。唔做跑馬燈。⚠️ CR-017（D153、D154）：唔再縮字；`wrapLine(text, 44, rollTextWidth, 0)`（粗體量），每列一格沿弧線；見「CR-017 對技術設計的影響」 | `LONG`（`size`、`pitch`、`pad`、`inset`、`rim`） |
+| 有時間標記：其他行 | 各佔一列，唔斷行。闊過右邊界就用 `clipPath` + 橫向 `linearGradient` 淡出（闊 110），唔加「…」。右邊界：行嘅中心離碟心高度少過「唱片夾窿半徑 + 20」（132）→ 去到唱片夾之前（同純文字欄嘅右邊界，808）；其餘 → 畫面闊 − 40。長行版面入面其他行由框線邊起計（隔 14），字級 28、行距 50、上下各 3 行，x 跟弧線（碟心 x − √(弧線半徑² − 高度差²)）。⚠️ CR-017（D155）：長句框外同樣分列；冇右邊淡出 | `LONG`（`other`、`otherPitch`、`gap`、`around`、`fade`、`edge`）、`CLAMP_BAND` |
 | 有時間標記：換行 | `activeLine()` 變咗，成組沿弧線移動；`prefers-reduced-motion` 直接切換。時長 token 由 T-082 定案 | `longLyrics` |
 | 未定嘅細節（T-082 定案，照設計稿「歌書」同「試排版」兩格） | ① 短行用 `ARC`（其他行字級 32、每行隔 9.2°）、長行用 `LONG`（其他行字級 28、行距 50）：同一首歌入面長短行交替時點樣過渡。② 高身手機：純文字欄頂邊跟「貼頂」組、底邊跟「貼底」組（Functional Spec 建議），多出嚟嘅高度畀歌詞欄 | — |
 | 測試 | `wrapLine`、`fitLyricLine`：unit test（空格優先、逐字斷、行尾空格、續列縮入、空行）。直身一欄嘅右邊界同頂底入幾何表，加入淨空規則測試（唔入唱片夾窿、唔掂三粒細掣同旋鈕刻度）。截圖比對：設計稿「歌書（歌詞冇時間標記）」同「試排版」兩格 | — |
@@ -1088,7 +1090,7 @@ Backend、API、資料庫、部署**全部唔受影響**。受影響嘅只有 `a
 | 改類別／序號 | 只改欄位；`tracks.audio_key`／`mv_key` 係完整 key，唔會跟住變。管理端提示用戶去 bucket 搬檔再掃描 |
 | `folder` 規則（統一，backlog B-045 ①、B-049 ②） | 一層；唔可以空；唔可以有 `/` `\` `?` `#` `%`；**唔可以有 `..`**（之前只擋成個名係 `.` 或者 `..`）；唔可以 `_` 開頭 |
 | `type` | ~~未確認 D44 之前：照舊係可以改嘅自由文字；seed 填類別嘅中文名。確認之後：API 唔再收 `type`，寫入時由 `category` 帶出~~ ⚠️ CR-006（D44 定案）：`type` 欄由 D1、API、內容檔刪走；中文名只喺管理端語言檔（T-101） |
-| Migration | D1 未部署過（Implementation Plan U-3 未做）：照 T-096 嘅做法直接改 `0001_init.sql`，唔加 `0002`。⚠️ CR-012：D1 已部署；第一個資料 migration `0002_reread_song_texts.sql` |
+| Migration | D1 未部署過（Implementation Plan U-3 未做）：照 T-096 嘅做法直接改 `0001_init.sql`，唔加 `0002`。⚠️ CR-012：D1 已部署；第一個資料 migration `0002_reread_song_texts.sql`。⚠️ CR-017（T-136）：`0003_reread_song_texts_for_spacers.sql`（同 0002 一樣嘅 SQL）；Worker 0.1.2 |
 
 ### 字體（T-044）
 
@@ -2772,18 +2774,99 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 
 | 項目 | 做法 |
 | --- | --- |
-| 純函數（`lyrics/`） | `rollPosition(t, starts, endS, reduced)`：t 秒 → 小數句號（−1 = 第一句之前；間隔長過 `maxTravelS` 先停，到下一句前 `maxTravelS` 先行；最後一句之後到 `endS − maxTravelS` 先行走；`reduced` = 整數）；`rollLayout`（每句 `rollRows`：44 → 32 縮字，再框內斷行；多列句高度 = 列數 × 44 + 34 + 2 × 14，一列 = 89；累加 y）；`rollY`、`rollFrameH`（相鄰兩句插值）；`rollOpacity(d)`（≤ 1：1 → 0.7；之後每句 −0.2，最淡 0.18）。全部入版面表／`config`，數值以設計稿為準 |
-| 時鐘 | `requestAnimationFrame` 每格讀播放時鐘；`PlaybackClock` 要給連續的時間（引擎 `<audio>` 的 `currentTime`，或者用最後一次位置 + `performance.now()` 外推），不可以用約 4 Hz 的 store 位置，否則見到一級一級；暫停 = 不排 rAF |
+| 純函數（`lyrics/`） | ⚠️ CR-017：實際合併嘅函數名同簽名見「CR-017 → T-135 實際合併」；長句部分由 T-138 改。`rollPosition(t, starts, endS, reduced)`：t 秒 → 小數句號（−1 = 第一句之前；間隔長過 `maxTravelS` 先停，到下一句前 `maxTravelS` 先行；最後一句之後到 `endS − maxTravelS` 先行走；`reduced` = 整數）；`rollLayout`（每句 `rollRows`：44 → 32 縮字，再框內斷行；多列句高度 = 列數 × 44 + 34 + 2 × 14，一列 = 89；累加 y）；`rollY`、`rollFrameH`（相鄰兩句插值）；`rollOpacity(d)`（≤ 1：1 → 0.7；之後每句 −0.2，最淡 0.18）。全部入版面表／`config`，數值以設計稿為準 |
+| 時鐘 | `requestAnimationFrame` 每格讀播放時鐘；`PlaybackClock` 要給連續的時間（引擎 `<audio>` 的 `currentTime`，或者用最後一次位置 + `performance.now()` 外推），不可以用約 4 Hz 的 store 位置，否則見到一級一級；暫停 = 不排 rAF。⚠️ CR-017：實際（T-135）用 store 位置每秒一格 + `smoothTime` 外推（最多 0.5 秒）、只准向前；續播時讀記低嘅位置；暫停唔排 rAF ✅（見「CR-017 → T-135 實際合併」） |
 | 首歌全長 | `endS` = `PlaybackState.durationSec`；未知時最後一句停在框內 |
 | 畫法 | 一次過砌晒每句一個 `<g>`（`rollMarkup`）；每格只改每句的 `transform`（translate + scale）與光暗；框線 path 只在高度改變時改 |
 | 光暗 | 用 `fill-opacity`（繼承落 `<text>`），**不可以用 `opacity`**：設計稿 `rollApply` 用 `opacity`，但 iPhone 會剪中文字頂（T-118、T-133）；粗幼交替（粗、幼兩份字）同樣用 `fill-opacity`；`.lyric-text` 不可以有自己的 `fill-opacity`（B-112） |
 | 跳位 | 位置跳動大過一句：用 `seekGlideMs`（= `lyricAdvanceMs` 300）由舊位置滑到新位置；拖住進度時跟住 |
-| 長句 | 一列（框外，幼、右邊淡出）與幾列（框內，粗）在 `crossfade` [0.55, 0.85] 句距之間交替 |
-| 右邊淡出 | 固定 mask（壓碟高度範圍內在壓碟前收，`fadeBand`／`bandHalf`；其他到 `LONG.edge`，`fadeFar`）；不跟行郁 |
-| 減少動態效果 | `reduced` = 整數位置，即時切換；冇 rAF 動畫 |
-| 拿走 | `useActiveLine` 的 tick 輪詢與「換行先 render」；`timedLayout` 的一格一格排法（可以重用斷行與縮字） |
+| 長句 | 一列（框外，幼、右邊淡出）與幾列（框內，粗）在 `crossfade` [0.55, 0.85] 句距之間交替。⚠️ CR-017：T-135 照第 23 版補一做咗 `crossfade` 0.5–0.7、`open` 0.6–1；補三取消交替同推開（D155），T-138 拿走 |
+| 右邊淡出 | 固定 mask（壓碟高度範圍內在壓碟前收，`fadeBand`／`bandHalf`；其他到 `LONG.edge`，`fadeFar`）；不跟行郁。⚠️ CR-017（D155）：取消；`RollMask` 由 T-138 拿走 |
+| 減少動態效果 | `reduced` = 整數位置，即時切換；冇 rAF 動畫。⚠️ CR-017：實際 = 唔排 rAF；播緊時用 `setTimeout` 去下一個停站時間（W-086）✅。T-138 之後位置 = 停站嘅句中心（可以係半格） |
+| 拿走 | `useActiveLine` 的 tick 輪詢與「換行先 render」；`timedLayout` 的一格一格排法（可以重用斷行與縮字）。⚠️ CR-017：縮字唔再用（D153，T-138） |
 | 測試 | `rollPosition`：每句開始時間 = 整數；間隔、開頭、結尾、暫停、`reduced`；`rollLayout` 高度；`rollOpacity`；畫法：每格冇重新 render React 樹（只改屬性）；CSS 測試：冇 `opacity` 用在文字層 |
 | QA 鏈 | `player-booklet` |
+
+## CR-017 對技術設計的影響（長句按字數分列；已合併工作補錄）
+
+對應 Functional Spec v1.20 §CR-017（D153–D159）。設計稿：`template.html` 第 23 版補三（`4581fc7`；`ROLL` 常數前的註解 ①–⑥）、補一（`b5765b3`）、補二（`35e8f26`）。補錄部分記低 T-135、T-136、T-137 實際合併的做法；同「CR-016 對技術設計的影響」不同的地方以本節為準。
+
+### 長句分列、每列一格（D153–D155；T-138）
+
+| 項目 | 做法 |
+| --- | --- |
+| 斷行 | 每句一次：`wrapLine(text, arc.now, rollTextWidth(layout), 0, measure)`，用粗體（框內字重）量；先喺空格（全形／半形）後面切成詞，一個詞放唔落先逐字斷；盡量填滿（greedy），唔平均分列，孤列接受。唔再用 `fitLyricLine()` 嘅 44 → 32 縮字。字體載入後重新量（同而家一樣） |
+| 行闊 | `rollTextWidth` 不變：壓碟前面（`disc.x − dimHoleRadius − lyrics.rim`）− 40 − 弧線左邊（`disc.x − arc.r`）≈ 425.6，同設計稿一樣。設計稿叫 `ROLL.hubGap`，app 而家叫 `roll.fadeBand`（冇咗淡出之後名唔啱，T-138 改名） |
+| 格（slot） | 每列一格；空白格（Functional Spec D157）一格。每句記 `slot0`（第一列嘅格號）、`rows`、`centre = slot0 + (rows − 1) / 2`。第 k 格離框 `(k − p) × arc.stepDeg`（9.2°），冇 `extraDeg` 推開 |
+| 位置 `p` | 單位由「第幾句」改為「第幾格」。`rollPosition` 嘅停站 = 有時間嘅項（句、只有時間嘅空白格）嘅 `centre`；開頭錨 = 第一格 − 1（時間 0），結尾錨 = 最後一格 + 1（`endS`；未知 = 停喺最後一個停站）。兩個停站之間勻速、6 秒規則、`reduced` = 最後到咗嘅停站（可以係半格）。`smoothTime`、`rollGlide`、`nextStopTime`、`rollCurrent` 唔使改（只係停站嘅位置變） |
+| 離框幾多項 | `q = rollItemPos(items, p)`：喺相鄰兩項（句或者空白格）嘅 `centre` 之間線性插值，頭尾之外按格數延伸（設計稿 `rollItemPos`）。光暗 `rollAlpha(|i − q|)`、大細（`arc.other` ↔ `arc.now`，用 scale）、粗幼交替（near = 1 − d）按 `|i − q|` 計，一句嘅幾列一齊變 |
+| 框高 | `(rows − 1) × rowSpan + frame.height`，`rowSpan = 2 × arc.r × sin(arc.stepDeg / 2)`（≈ 89.2；由幾何計，唔寫死）；喺 `floor(q)` 同 `ceil(q)` 兩項之間插值；冇變唔改 path |
+| 畫法 | 每列一個 `<g>`（粗、幼兩份字，都用 44 畫，大細用 scale）；每格只改 `transform`、兩份字嘅 `fill-opacity`、`visibility`；離框超過 `roll.visibleSteps` 格嘅列隱藏。文字層照舊唔用 `opacity`（D152） |
+| 框外長句 | 同框內一樣嘅分列（32 幼係 scale 出嚟，斷位唔變）；冇右邊淡出、冇一列 ↔ 幾列交替 |
+| 最多幾列 | 設計稿冇上限。app 而家 `long.maxRows` 12（舊框高 562，喺曲詞編監同旋鈕之間）；新框高 12 列約 1073。T-138 用 `bookletClearance` 淨空測試定上限（或者唔設），超過時點做（例如最後一列唔斷、右邊淡出）寫返 spec（Functional Spec R-32） |
+| 拿走（最後清單由 T-138 確認） | `RollMask`（右邊淡出 mask）同 `roll.bandHalf`、`cutFade`、`edgeGap`；`roll.open`、`roll.crossfade`；`rollAngles` 嘅 `extraDeg` 推開；`long.size`、`long.pitch`、`long.pad`（冇其他人讀就拿走）；`arc.nowStep` 同 `fitLyricLine()`（冇其他人讀就拿走；`arc.nowMin` 仲畀 `LyricsNotice` 用，保留）；`long.maxRows` 睇上一行。`roll.fadeBand` 改名（見「行闊」） |
+| 減少動態效果 | 照舊即時：位置 = 停站（句中心），冇 rAF；播緊時 `setTimeout` 去下一個停站時間 |
+| 測試（TDD） | `wrapLine` 44 粗：空格優先、逐字斷、盡量填滿（孤列）、英文長句；`rollLayout`：`slot0`、`centre`、框高（1、2、3 列）；`rollPosition`：每句開始時間 = 佢嘅 `centre`、A → B 行「A 一半 + 空行 + B 一半」、頭尾錨、6 秒規則、`reduced`；`rollItemPos`；DOM：每列一個 `<g>`、冇 mask、冇 `opacity`、每格冇 React re-render；截圖帶對設計稿補三（一句短句、兩列、有空格長句、冇空格長句、英文長句、空行） |
+| 影響嘅檔 | `lyrics/{rollLayout,rollPosition,rollPose,fitLyricLine,wrapLine}.ts`、`components/booklet/{RollingLyrics,RollLineView,RollMask,rollDom,useRoll}`、`stage/layouts/{phone,bookletTypes}.ts`、`bookletClearance.test.ts` |
+| QA 鏈 | `player-booklet`；`player-foundation`（`phone.ts`）REVERIFY |
+
+### T-135 實際合併（補錄；合併 `9eed037`）
+
+設計稿第 23 版、補一（行距均等）、補二（空行）。review `reviews/2026-12-03_17-25_review_T-135.md` 90 → 100 → 100（W-085、W-086、S-342、S-343、S-345、CUI-0001 已修）；QA `qa/2026-12-03_18-13_qa_T-135.md`（S1 fail，CUI-0001）→ `qa/2026-12-03_18-38_qa_T-135-r2.md`（S1 pass）。
+
+| 項目 | 實際做法 |
+| --- | --- |
+| 檔案 | 新：`lyrics/{rollPosition,rollLayout,rollPose}.ts`、`components/booklet/{RollingLyrics,RollLineView,RollMask,rollDom,useRoll,LyricsNotice}`；拿走：`TimedLyrics`、`LyricLineView`、`timedLayout`、`useActiveLine`、`activeLine` |
+| 格（補二） | `rollRows(lines)`：有字嘅行一格（`start` = `t` 秒）；一段空白行併埋一格：入面有只有時間標記嘅行（冇 `gap`）就用第一個嘅時間（停站），全部係 `gap` spacer = 冇時間（只係經過）；頭尾冇時間嘅空格唔要（`trimUntimed`）。所以後端出兩行連住嘅空白時間行（T-136 review S-339 ②）播放端都會再併做一格 |
+| 位置 | `rollPosition(t, source, endS, maxTravelS, reduced)` → 小數格號；停站 = 有時間嘅格；第一站之前由上一格行上嚟；最後一站之後到 `endS − maxTravelS` 先行走一格（`endS` = `PlaybackState.durationSec`，未知 = 停）；`reduced` = 最後到咗嘅停站 |
+| 版面（補一） | `rollLines` 用 `fitLyricLine()`（44 → 32 縮字，再 `long.size` 32 斷行，最多 `long.maxRows` 12）；多列句框高 = 列數 × `long.pitch` 44 + `long.pad` 34；相鄰兩句相隔 `arc.stepDeg` + 兩句「打開咗」嘅 `extraDeg` 各一半，`roll.open` 0.6–1 句之間打開；一列 ↔ 幾列喺 `roll.crossfade` 0.5–0.7 交替（`rollPose`）；右邊淡出 `RollMask`（`roll.fadeBand` 40、`roll.bandHalf` 120、`cutFade` 110、`edgeGap` 40）。⚠️ 呢行由「長句分列、每列一格」取代（T-138） |
+| 時鐘 | `useHome` 嘅時鐘 = `controller.positionSec` = `engine.positionSec \|\| playback.positionSec`：引擎未出聲（續播泊位、唱臂開場，引擎讀 0）時讀 state 記低嘅位置（W-085）。只有歌詞時鐘用呢個 fallback；`previous()`（D110）、`sessionSync`、`mvController` 照讀引擎 |
+| 平滑（`smoothTime`） | 播緊而讀數未變：由讀數變嗰刻按真時間推前，最多 `CLOCK_EXTRAPOLATE_MAX_S` 0.5 秒；再播之後讀數未郁（`moved = false`，開場未出聲）= 唔推前（CUI-0001）；只准向前：新讀數落後上一格而少過 `SEEK_JUMP_S`（1 秒）= 停喺上一格等讀數追上；落後 1 秒或以上（循環、單曲重複、`previous()` 由頭）即刻跟；暫停同減少動態效果 = 直接用讀數 |
+| 跳位（`rollGlide`） | 一格之內位置同預計差超過 `SEEK_JUMP_S` = 跳位：由顯示緊嘅位置緩出（1 − (1 − k)³）滑去目標，`lyricSeekGlideMs` 300 |
+| 排格（`useRoll`，W-086） | 滑緊、或者播緊而冇減少動態效果 → 排 rAF；暫停 → 唔排；減少動態效果播緊 → `setTimeout` 去下一個停站時間（`nextStopTime`）。`playing`、`reduced`、`durationSec`、`positionSec` 變先行一格；每次行之前同收埋歌書 `stop()`（取消 rAF 同計時器）。**同 CR-016「暫停 = 不排 rAF」「減少動態效果：冇 rAF 動畫」一致** |
+| 讀屏 | `aria-current` 跟播放時間（`rollCurrent`），唔跟滑緊嘅位置；空白格冇；離框遠嘅句 `visibility: hidden` |
+| 字頂 | 文字層冇 `opacity`；有 mask 嘅組墊透明全範圍長方形（WebKit 層高） |
+| 已知、接受 | 暫停時喺同一秒入面拖進度，歌詞等再播先跟（store 位置一秒一格）；播緊時向後跳少過 1 秒，歌詞停住等追上（最長少過 1 秒） |
+| 測試缺口 | S-346：`smoothTime`「讀數冇變」嗰條路嘅只准向前冇測試（backlog） |
+
+### T-136 歌詞空行 spacer（補錄；合併 `8d4a110`）
+
+review `reviews/2026-12-03_17-06_review_T-136.md` 100；QA `qa/2026-12-03_17-35_qa_T-136.md` S1 + S2（本機）pass。對應 Functional Spec D157 ⑤。
+
+| 項目 | 做法 |
+| --- | --- |
+| `parseLrc()`（`packages/catalog`） | 兩句之間一段空行（幾多行都係）→ 一個 spacer `{ t: 下一句, text: '', gap: true }`，排喺下一句前面；空行 + 只有時間標記嘅行（任何次序）合併做一行空白時間行，用第一個只有時間嘅行；兩行只有時間嘅行連住 → 第二行唔要；開頭、最尾冇時間嘅空行唔要；開頭、最尾只有時間嘅行留；metadata（`[ar:]`、`[offset:]` 等）唔打斷一段；排序之後排第一或者跟住空白行嘅 spacer 拿走 |
+| 已知行為（擁有人知道） | 合併按檔案次序做：一行有幾個時間戳嘅句（例如副歌），佢每個時間前面都會有 spacer；一行只有時間標記嘅行有幾個時間戳會出幾行空白時間行（S-339）。播放端 `rollRows` 會將連住嘅空白格再併做一格 |
+| 播放端 `lyricsJson` | 收 `gap === true`（其他值唔留）；型別用 catalog `LyricLine` |
+| 向後兼容 | 舊播放端只睇 `t`、`text`，spacer 當一行空白（間奏）；`activeLine()` 永遠唔會停喺 spacer（spacer 同下一句同一個 `t`、排喺前面） |
+| Migration | `apps/api/migrations/0003_reread_song_texts_for_spacers.sql`：同 0002 一樣（`UPDATE tracks SET text_source_etag = NULL`），下次同步重讀全部歌曲文字；冪等；唔寫媒體 bucket |
+| Worker | `apps/api` 0.1.2（backlog B-104）；`/api/health` 見到 0.1.2 先好同步（擁有人安全步驟同 0002 一樣，見 review） |
+| 歌詞 JSON 檔名 | 有空行嘅同步歌詞內容 hash 變、檔名變；舊檔喺 catalog 生成之後經 `dropUnusedLyrics` 刪（查 D1 仲有冇人用）。冇空行嘅同純文字歌詞唔變 |
+| `line_count` | = JSON `lines` 數（連 spacer）；見「數據庫設計」`lyrics` 表（S-338） |
+| 之後 | parser 規則再改之前，建議做 `text_source_etag` 記規則版本（W-076 方案 A，backlog B-098 ①；S-337） |
+
+### T-137 Preload 不顯示百分比（補錄；合併 `2e66d62`）
+
+review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_qa_T-137.md` S1 pass。對應 Functional Spec D159。
+
+| 項目 | 做法 |
+| --- | --- |
+| 畫面 | `PreloadInfo` 拿走百分比數字（`.preload-percent`）；進度線保留 `role="progressbar"` 同 `aria-valuenow`（0–100） |
+| 等進度線 | `components/flag/useBarMotion`：每次進度變，用 `element.getAnimations()` 睇 `stroke-dashoffset` 嘅 CSS 過場行緊未；行緊 → `barMoving = true`，全部完成（`allSettled`，被取代都算）或者等咗 `BAR_WAIT_MAX_MS`（= 2 × `preloadStepMs` = 1060 ms）→ `false`。冇 `getAnimations`（舊瀏覽器、jsdom）= 當停咗，即係 T-114 嘅計時器行為 |
+| 淡出 | `usePreloadExit(ready, barMoving, onLeave)`：ready 之後 `barMoving` 係 `false` 先計時（`readyAt + preloadStepMs − 而家` + `preloadHoldMs`）→ `leaving`（`flagFadeMs`）→ `gone`。冇落後時同 T-114 嘅時間線一樣；減少動態效果冇過場，即時 |
+| 唔會卡住 | 每次等最多 1060 ms；拆走後唔再報；失敗畫面 → 重試時進度線重新 mount 再報 |
+| 已知 | 動畫慢過 4 倍時（例如好慢嘅機），等夠 1060 ms 上限就淡出，進度線仲差少少（QA：差 6–11 %；S-341，backlog） |
+| QA 鏈 | `player-startup`（加 `useBarMotion`）、`player-foundation` |
+
+### Functional Spec 對照（CR-017）
+
+| Functional Spec | 技術位置 |
+| --- | --- |
+| D153–D155 長句分列 | `lyrics/rollLayout`、`rollPosition`、`rollPose`、`components/booklet/Roll*`、版面表（T-138） |
+| D156 行距均等 | `rollAngles`、`roll.open`、`roll.crossfade`（T-135；T-138 取代長句部分） |
+| D157 空行 | `packages/catalog` `parseLrc()`（T-136）、`lyrics/rollPosition` `rollRows`（T-135） |
+| D158 續播時嘅歌詞位置 | `playbackController.positionSec` fallback、`smoothTime`（T-135） |
+| D159 Preload | `components/flag/{PreloadInfo,useBarMotion}`、`app/startup/usePreloadExit`（T-137） |
 
 ## 修訂記錄
 
@@ -2814,3 +2897,4 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | v1.17 | 2026-12-03 15:00 | T-131 實際做咗嘅嘢：加「T-131 第一步：碟疊共用靜止落影」（¼ 大細共用圖、Preload 之後預先砌、碟疊唔再逐隻碟模糊；合併 `2f551d6`；用戶 iPhone 15 確認唔再頓）；「T-131 碟面點陣快取」標明擱置、冇合併（branch `perf/t131-disc-raster-cache` `3f40ac0`，backlog）。今次冇改 code |
 | v1.18 | 2026-12-03 17:00 | 跟 Functional Spec v1.18（**CR-015**）同 2026-12-03 修正更新：加「2026-12-03 修正：T-132、T-133、T-134」（`dialPlateFadeMs` 收字母、歌詞行 `fill-opacity`、`BookletFrame` 幾時畫）。今次冇改 code |
 | v1.19 | 2026-12-03 18:00 | 跟 Functional Spec v1.19（**CR-016**）更新：加「CR-016 對技術設計的影響」：純函數（`rollPosition`、`rollLayout`、`rollY`、`rollFrameH`、`rollOpacity`）、連續播放時鐘（rAF；唔用約 4 Hz 嘅 store 位置）、畫法（每句一個 `<g>`、每格只改屬性）、光暗用 `fill-opacity`（設計稿用 `opacity`，app 唔跟）、跳位滑動、長句交替、右邊淡出 mask、減少動態效果、拎走嘅做法、測試、QA 鏈。今次冇改 code |
+| v1.20 | 2026-12-03 22:00 | 跟 Functional Spec v1.20（**CR-017**）更新：加「CR-017 對技術設計的影響」：長句分列、每列一格（`wrapLine` 44 粗、`slot0`／`centre`、停站用句中心、`rollItemPos`、框高用弦長、拿走右邊淡出 mask 同 `open`／`crossfade` 等，最後清單同最多幾列由 T-138 確認）；補錄 T-135 實際合併（`rollRows` 空白格、續播時歌詞時鐘 fallback、`smoothTime` 只准向前、`rollGlide`、`useRoll` 排格；確認同 CR-016「暫停唔排 rAF」一致）、T-136（spacer `gap`、`parseLrc()` 規則、migration 0003、Worker 0.1.2、歌詞 JSON 檔名、`line_count`（S-338））、T-137（`useBarMotion`、`usePreloadExit`、1060 ms 上限）；Functional Spec 對照。原位加 ⚠️ CR-017：歌詞 JSON、`lyrics.line_count`、實現注意事項 7、Migration、首次載入、第 17 版歌書歌詞版面兩行、「CR-016 對技術設計的影響」七行。今次冇改 code |
