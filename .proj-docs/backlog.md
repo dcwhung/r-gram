@@ -82,6 +82,16 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-102 | Review／QA T-130（S-323） | 字母盤標記：國旗（兩個區域指示符，例如 `🇭🇰`）而家只取第一個 code point，iOS 會顯示一個方框字母。可以改為：第一個係區域指示符而下一個都係，就取兩個 code point（validator 收 2 個字，照過）；`packages/catalog` 同測試各加幾行。RubberBand 碟名而家冇用國旗 | 有需要先做 |
 | B-103 | Review／QA T-130（S-325） | 管理端加一粒「重新產生 catalog」掣（API-061 `/api/catalog/rebuild` 已經有）：規則改咗而資料冇變時（例如 T-130）唔使用 console。等管理端設計稿第 5 版（U-8）一齊畫 | 管理端開工（T-051、T-055） |
 | B-104 | Review／QA T-130（S-327） | 改 Worker 行為嘅任務要升 `apps/api` 嘅 patch version，等 `/api/health` 分得出新舊 Worker（T-130 冇升，仲係 0.1.1，要用 `/api/albums` 嘅標記核對）。建議寫入 review checklist／部署守則 | 下次改 `apps/api` 時 |
+| B-105 | T-131（擱置） | **碟面點陣快取**：branch `perf/t131-disc-raster-cache` `3f40ac0`（已套 review W-083 方案 A；review `reviews/2026-12-03_13-32_review_T-131.md` 90 warn：好處細、碟停定之後 fps 退步，W-084）。設計見 Technical Spec「T-131 碟面點陣快取」。T-131 第一步（共用落影）之後用戶 iPhone 15 唔再頓，所以冇合併。另一部機再頓先拎返出嚟：先 rebase、重新量度（W-084）、再 review；字眼跟 S-330（窗口 =「見到嘅碟 + 入嚟方向 1 隻」、object URL `revokeObjectURL`） | 另一部機轉碟再頓先做 |
+| B-106 | Review T-131 第一步（S-332） | 落影圖係碟光柵 ¼ 大細冇測試鎖住（mutant H1 走甩）：將來改大會靜靜雞多 16 倍記憶體。`shadowLayer.test.ts` 加 `size === ceil(discSize × 0.25)` | 有空先做 |
+| B-107 | Review T-131 第一步（S-333） | 效能 bench（`bench.cjs`）嘅吸附要連續 ≥ 10 次合計，同時報總時間同最慢一格（QA 今次已經手動咁做）；寫入 bench 腳本同 QA 守則 | 下次效能任務 |
+| B-108 | Review T-131（S-329） | 如果轉碟再頓：用 iPhone Safari Web Inspector 嘅 Timeline（Layers／Paint）睇擰碟時邊啲層重畫（碟疊白紗 `stack-veil`、壓碟、字母盤字、`DialRing` 漸變）；白紗可以考慮併入碟面圖或者用一層共用漸變 | 再頓先做 |
+| B-109 | Review T-128／T-129（S-322） | `Turntable` 傳 `onSnap={hubLayer.onSnap}` 冇整合測試（mutant L6 走甩）：`useHubLayer`、`DiscStack` 各自有測，但冇測試鎖住兩邊接埋 | 有空先做 |
+| B-110 | Review T-124／T-127（S-320、S-321） | ① S-320：`machineSwap.css` 直接寫 `.stack-disc`／`.stack-veil` 嘅 transition（coupling）：改由 DiscStack 出一個屬性（例如 `data-snap`）或者 CSS 變數。② S-321：去細唱片機嘅替身係成部唱片機做 transform 動畫；iPhone 上去細唱片機嗰下頓就試替身用縮圖 | ① 有空先做；② 真機頓先做 |
+
+## T-131 結果（2026-12-03；下次整理可以刪走呢段）
+
+T-131 只做第一步（碟疊共用靜止落影，合併 `2f551d6`）；用戶 iPhone 15 確認唔再頓。碟面點陣快取擱置 → B-105。Review／QA 建議：S-332 → B-106、S-333 → B-107（QA 已照做一次）、S-329 → B-108、S-322 → B-109、S-320／S-321 → B-110。
 
 ## T-131（2026-12-03；下次整理可以刪走呢段）
 
