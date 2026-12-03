@@ -44,8 +44,11 @@ const roll = (clock: { t: number }, props: Props) => (
     </PlaybackClock.Provider>
 );
 
+/** 句嘅第一列（T-138：每列一格，位置喺列上面） */
 const lineTransform = (container: HTMLElement, index: number) =>
-    container.querySelector(`[data-roll-line="${index}"]`)?.getAttribute('transform');
+    container
+        .querySelector(`[data-roll-line="${index}"] [data-roll-row="0"]`)
+        ?.getAttribute('transform');
 
 /*
  * Technical Spec CR-016（review W-086）：暫停 = 唔排 rAF；減少動態效果 = 冇 rAF 動畫；

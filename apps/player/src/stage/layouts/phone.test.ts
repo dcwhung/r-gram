@@ -308,8 +308,6 @@ describe('PHONE_LAYOUT', () => {
     it('should carry the booklet lyrics of the mockup', () => {
         expect(PHONE_LAYOUT.booklet.lyrics).toMatchObject({
             hubGap: 20,
-            edgeGap: 40,
-            cutFade: 110,
             rim: 10,
             arc: {
                 now: 44,
@@ -317,7 +315,6 @@ describe('PHONE_LAYOUT', () => {
                 other: 32,
                 fade: { near: 0.7, step: 0.2, min: 0.18 },
             },
-            long: { size: 32, pitch: 44, pad: 34 },
             plain: {
                 x: 230,
                 top: 690,
@@ -330,13 +327,21 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
-    // S-342（T-135 review）：逐句排法（T-082）先用嘅值，連續捲動冇用，唔留
-    it('should not keep the values of the per-line lyrics', () => {
+    // T-138（CR-017）：設計稿第 23 版補三 ROLL = { maxTravelS: 6, hubGap: 40, visibleSteps: 6 }
+    it('should carry the rolling lyrics of the mockup', () => {
+        expect(PHONE_LAYOUT.booklet.lyrics.roll).toEqual({
+            maxTravelS: 6,
+            hubGap: 40,
+            visibleSteps: 6,
+        });
+    });
+
+    // S-342（T-135 review）、T-138 A7：逐句排法同右邊淡出、縮字、交替先用嘅值，唔留
+    it('should not keep the values of the per-line lyrics or the right-edge fade', () => {
         const { lyrics } = PHONE_LAYOUT.booklet;
-        expect(lyrics).not.toHaveProperty('inset');
-        expect(lyrics.arc).not.toHaveProperty('around');
-        ['gap', 'other', 'otherPitch', 'around', 'fade'].forEach((name) =>
-            expect(lyrics.long).not.toHaveProperty(name),
+        ['inset', 'long', 'cutFade', 'edgeGap'].forEach((name) =>
+            expect(lyrics).not.toHaveProperty(name),
         );
+        ['around', 'nowStep'].forEach((name) => expect(lyrics.arc).not.toHaveProperty(name));
     });
 });

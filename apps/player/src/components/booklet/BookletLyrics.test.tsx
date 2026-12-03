@@ -120,7 +120,7 @@ describe('BookletLyrics', () => {
         const { container } = renderLyrics(booklet(nextUrl()), () => 5.5);
         await settle();
         expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
-        const current = container.querySelector('[aria-current="true"]');
+        const current = container.querySelector('[aria-current="true"] [data-roll-row="0"]');
         expect(focusText()).toBe(`${PH(5)}二`);
         expect(current).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
     });
@@ -144,7 +144,11 @@ describe('BookletLyrics', () => {
         const rows = document.querySelectorAll('[data-roll-line]');
         expect(rows).toHaveLength(4);
         expect(rows[2]?.querySelectorAll('text')).toHaveLength(0);
-        expect(rows[2]).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
+        // T-138：空白格都係一格（一個冇字嘅列）
+        expect(rows[2]?.querySelector('[data-roll-row="0"]')).toHaveAttribute(
+            'transform',
+            'translate(-556 0) scale(1)',
+        );
     });
 
     it('should show plain lyrics as one scrolling column without a frame', async () => {

@@ -2,25 +2,29 @@ import type { LyricLine } from '@r-gram/catalog';
 import { act, render } from '@testing-library/react';
 import { PlaybackClock } from '../../lyrics/PlaybackClock';
 import { PHONE_LAYOUT } from '../../stage/layouts';
-import { estimateTextWidth } from '../../utils/textMeasure';
+import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { RollingLyrics } from './RollingLyrics';
 
 /** 佔位文字，唔係真歌詞 */
 const PH = (count: number) => '歌詞佔位文字'.repeat(40).slice(0, count);
 const at = (seconds: number, text: string): LyricLine => ({ t: seconds * 1000, text });
+/** 第 3 句 40 個字：44 粗、行闊 425.6 = 每列 9 個字 → 5 列（格 2–6，中心 4） */
 const LINES = [at(6, PH(6)), at(9, PH(7)), at(12, PH(40)), at(18, PH(5))];
 const FRAME_ROUND = /a(\d+(?:\.\d+)?) /;
+const { arc, booklet } = PHONE_LAYOUT;
+const SPAN = 2 * arc.r * Math.sin(((arc.stepDeg / 2) * Math.PI) / 180);
+const TRANSLATE = /translate\(([-\d.]+) ([-\d.]+)\)/;
 
-const renderRoll = (clock: { t: number }, playing = true, durationSec: number | null = 60) =>
+const renderRoll = (clock: { t: number }, measure: TextMeasure = estimateTextWidth) =>
     render(
         <PlaybackClock.Provider value={() => clock.t}>
             <svg>
                 <RollingLyrics
                     layout={PHONE_LAYOUT}
                     lines={LINES}
-                    measure={estimateTextWidth}
-                    playing={playing}
-                    durationSec={durationSec}
+                    measure={measure}
+                    playing
+                    durationSec={60}
                     positionSec={clock.t}
                     reduced={false}
                 />
@@ -30,10 +34,21 @@ const renderRoll = (clock: { t: number }, playing = true, durationSec: number | 
 
 const line = (container: HTMLElement, index: number) =>
     container.querySelector<SVGGElement>(`[data-roll-line="${index}"]`);
-const part = (container: HTMLElement, index: number, name: 'strong' | 'plain') =>
-    line(container, index)?.querySelector(`[data-roll-part="${name}"]`);
+const row = (container: HTMLElement, index: number, at = 0) =>
+    line(container, index)?.querySelector<SVGGElement>(`[data-roll-row="${at}"]`);
+const part = (container: HTMLElement, index: number, name: 'strong' | 'plain', at = 0) =>
+    row(container, index, at)?.querySelector(`[data-roll-part="${name}"]`);
+/** 一列喺弧線上嘅角度（度；0 = 框，正 = 框下面） */
+const angleOf = (element: Element | null | undefined) => {
+    const match = TRANSLATE.exec(element?.getAttribute('transform') ?? '');
+    return (Math.atan2(Number(match?.[2]), -Number(match?.[1])) * 180) / Math.PI;
+};
+const radiusOf = (element: Element | null | undefined) => {
+    const match = TRANSLATE.exec(element?.getAttribute('transform') ?? '');
+    return Math.hypot(Number(match?.[1]), Number(match?.[2]));
+};
 
-/* T-135（CR-016 D149–D152；設計稿第 23 版「歌詞連續捲動」） */
+/* T-135（CR-016 D149–D152）、T-138（CR-017 D153–D155；設計稿第 23 版補三） */
 describe('RollingLyrics', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
@@ -43,7 +58,7 @@ describe('RollingLyrics', () => {
         expect(line(container, 1)).toHaveAttribute('aria-current', 'true');
         expect(part(container, 1, 'strong')).toHaveAttribute('fill-opacity', '1');
         expect(part(container, 1, 'plain')).toHaveAttribute('fill-opacity', '0');
-        expect(line(container, 1)).toHaveAttribute('transform', `translate(${-556} 0) scale(1)`);
+        expect(row(container, 1)).toHaveAttribute('transform', `translate(${-arc.r} 0) scale(1)`);
         expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
     });
 
@@ -57,18 +72,17 @@ describe('RollingLyrics', () => {
         });
     });
 
-    // WebKit 將有 mask 嘅組剪到入面內容嘅框：墊一個透明嘅全範圍長方形，令個框唔會淨係得 Latin 字體嘅高度
-    it('should give the masked group a transparent extent rect', () => {
+    // T-138（D155）：所有列喺行闊之內，唔使右邊淡出
+    it('should have no right-edge fade mask', () => {
         const { container } = renderRoll({ t: 9 });
-        const extent = container.querySelector('[data-part="roll-extent"]');
-        expect(extent).toHaveAttribute('fill', 'transparent');
-        expect(extent?.parentElement?.getAttribute('mask')).toMatch(/^url\(#/);
+        expect(container.querySelector('mask')).toBeNull();
+        expect(container.querySelector('[mask]')).toBeNull();
     });
 
     it('should keep the frame empty before the first line', () => {
         const { container } = renderRoll({ t: 0 });
         expect(container.querySelector('[aria-current="true"]')).toBeNull();
-        expect(line(container, 0)?.getAttribute('transform')).toMatch(/^translate\(-[\d.]+ 88.9\)/);
+        expect(row(container, 0)?.getAttribute('transform')).toMatch(/^translate\(-[\d.]+ 88.9\)/);
     });
 
     it('should follow the clock frame by frame while playing', () => {
@@ -84,13 +98,46 @@ describe('RollingLyrics', () => {
         expect(strong).toBeLessThan(1);
     });
 
-    it('should grow the frame for a wrapped line in it', () => {
-        const { container } = renderRoll({ t: 12 });
-        const d = container.querySelector('[data-part="booklet-frame"]')?.getAttribute('d') ?? '';
-        expect(Number(FRAME_ROUND.exec(d)?.[1])).toBeGreaterThan(
-            PHONE_LAYOUT.booklet.frame.height / 2,
+    // A1：用框入面嘅字（44 粗）量
+    it('should measure every line bold at the in-frame size', () => {
+        const measure = vi.fn(estimateTextWidth);
+        renderRoll({ t: 9 }, measure);
+        expect(measure).toHaveBeenCalled();
+        measure.mock.calls.forEach(([, font]) =>
+            expect(font).toMatchObject({ family: 'mixed', size: arc.now, weight: 700 }),
         );
-        expect(part(container, 2, 'strong')?.querySelectorAll('text').length).toBeGreaterThan(1);
+    });
+
+    // A2、A4：長句每列一格，沿弧線相隔 stepDeg；框高 = (列數 − 1) × 弦長 + 92，包住全部列
+    it('should put each row of a wrapped line on the arc and grow the frame around them', () => {
+        const { container } = renderRoll({ t: 12 });
+        const rows = line(container, 2)?.querySelectorAll('[data-roll-row]') ?? [];
+        expect(rows).toHaveLength(5);
+        [...rows].forEach((element, at) => {
+            expect(radiusOf(element)).toBeCloseTo(arc.r, 0);
+            expect(angleOf(element)).toBeCloseTo((at - 2) * arc.stepDeg, 1);
+        });
+        const d = container.querySelector('[data-part="booklet-frame"]')?.getAttribute('d') ?? '';
+        expect(Number(FRAME_ROUND.exec(d)?.[1])).toBeCloseTo(
+            (4 * SPAN + booklet.frame.height) / 2,
+            1,
+        );
+    });
+
+    // D155：框外嘅長句都係分列（32 幼、淡），唔係一列
+    it('should keep a wrapped line in rows outside the frame', () => {
+        const { container } = renderRoll({ t: 9 });
+        expect(line(container, 2)?.querySelectorAll('[data-roll-row]')).toHaveLength(5);
+        expect(angleOf(row(container, 2, 0))).toBeCloseTo(arc.stepDeg, 1);
+        expect(Number(part(container, 2, 'strong')?.getAttribute('fill-opacity'))).toBe(0);
+    });
+
+    it('should read a wrapped line once, row by row', () => {
+        const { container } = renderRoll({ t: 12 });
+        const texts = [...(line(container, 2)?.querySelectorAll('text') ?? [])].filter(
+            (text) => !text.closest('[aria-hidden="true"]'),
+        );
+        expect(texts.map((text) => text.textContent).join('')).toBe(PH(40));
     });
 
     it('should name the lyrics for screen readers', () => {
