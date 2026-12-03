@@ -120,6 +120,30 @@ describe('RollingLyrics frames', () => {
         expect(frames.mock.calls.length).toBe(before);
     });
 
+    // CUI-0001：重開 app 㩒播放，開場期間（約 870 ms）時鐘停喺記低嘅位置：歌詞唔郁，唔推前
+    it('should hold still during the lead-in while the clock has not moved', () => {
+        const clock = { t: 10 };
+        const { container, rerender } = render(
+            roll(clock, { playing: false, reduced: false, positionSec: 10 }),
+        );
+        const parked = lineTransform(container, 1);
+        rerender(roll(clock, { playing: true, reduced: false, positionSec: 10 }));
+        waitFrames(GLIDE_FRAMES * 2);
+        expect(lineTransform(container, 1)).toBe(parked);
+    });
+
+    // S-345：每次叫醒同收埋都清走減少動態效果嘅計時器（唔會一條疊一條、收埋之後冇嘢留低）
+    it('should keep one reduced-motion timer and clear it when the booklet closes', () => {
+        const clock = { t: 6.5 };
+        const reduced = { playing: true, reduced: true };
+        const { rerender, unmount } = render(roll(clock, { ...reduced, positionSec: 6 }));
+        clock.t = 7.5;
+        rerender(roll(clock, { ...reduced, positionSec: 7.5 }));
+        expect(vi.getTimerCount()).toBe(1);
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
     // 補二：減少動態效果 = 每個有時間嘅行時間到即時跳過去，唔使每格睇
     it('should jump to each timed line on time under reduced motion without frames', () => {
         const clock = { t: 6.5 };
