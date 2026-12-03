@@ -60,10 +60,11 @@ export const ArcVeil = ({
 };
 
 /**
- * 鍵盤 focus 標示（Functional Spec D161 🅰️；WCAG 2.4.7）：中心位置嗰首歌名下面一條專輯色短線，固定喺中心位置
- *（同以前個框一樣唔跟捲動）。平時透明，歌單 `:focus-visible` 先出（arcList.css）；㩒、拖唔會出
+ * 鍵盤 focus 標示（Functional Spec D161；WCAG 2.4.7；U-31 owner 揀白色）：中心位置嗰首歌名下面一條白色短線
+ *（顏色同歌名一樣，喺 arcList.css），固定喺中心位置（同以前個框一樣唔跟捲動）。平時透明，
+ * 歌單 `:focus-visible` 先出（arcList.css）；㩒、拖唔會出
  */
-export const ArcFocusLine = ({ layout, accent }: { layout: StageLayout; accent: string }) => {
+export const ArcFocusLine = ({ layout }: { layout: StageLayout }) => {
     const { focusSize, number, focusLine } = layout.list;
     const x = arcEnds(layout).left + focusSize * number.scale * number.gapEm + number.pad;
     return (
@@ -71,7 +72,6 @@ export const ArcFocusLine = ({ layout, accent }: { layout: StageLayout; accent: 
             data-part="arc-focus-line"
             className="arc-focus-line"
             d={`M${px(x)} ${px(layout.disc.y + focusLine.dy)}h${focusLine.length}`}
-            stroke={accent}
             strokeWidth={focusLine.width}
             strokeLinecap="round"
             pointerEvents="none"

@@ -89,7 +89,7 @@ export const ArcListbox = (props: ArcListboxProps) => {
                     />
                 </ArcLine>
             )}
-            <ArcFocusLine layout={layout} accent={list.accent} />
+            <ArcFocusLine layout={layout} />
             <g
                 role="listbox"
                 className="arc-listbox"

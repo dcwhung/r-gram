@@ -213,7 +213,7 @@ export interface ArcListLayout {
     /** 行嘅感應範圍左邊喺行嘅 x（弧線左邊）之前幾多（設計單位） */
     hitLead: number;
     /**
-     * 鍵盤 focus 標示（D161）：中心位置嗰首歌名下面一條專輯色短線，由歌名 x 起，喺碟心下面 `dy`、
+     * 鍵盤 focus 標示（D161）：中心位置嗰首歌名下面一條白色短線（U-31；顏色喺 arcList.css），由歌名 x 起，喺碟心下面 `dy`、
      * 長 `length`、粗 `width`（設計單位）
      */
     focusLine: { dy: number; length: number; width: number };

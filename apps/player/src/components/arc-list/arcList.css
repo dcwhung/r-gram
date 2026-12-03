@@ -40,10 +40,11 @@
 
 /*
  * 鍵盤 focus（SVG 元素嘅 outline 喺 Safari 唔可靠）：歌單（listbox）攞到鍵盤 focus 時，中心位置嗰首字下面出一條
- * 專輯色短線（Functional Spec D161 🅰️；第 23 版補四冇框）；㩒、拖唔出。暗層（關閉歌單）攞到 focus 時
+ * 白色短線（同歌名一樣；Functional Spec D161，U-31 owner 揀白色；第 23 版補四冇框）；㩒、拖唔出。暗層（關閉歌單）攞到 focus 時
  * 喺唱片夾個窿同舞台邊畫虛線
  */
 .arc-focus-line {
+    stroke: var(--color-paper);
     opacity: 0;
 }
 
