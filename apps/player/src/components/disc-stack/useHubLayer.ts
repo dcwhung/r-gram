@@ -33,7 +33,12 @@ const useDiscLanding = (current: number) => {
         () => setState((latest) => (latest.moving ? { ...latest, moving: false } : latest)),
         [],
     );
-    return { moving: changed ? slideMs() > 0 : state.moving, land };
+    // W-081：擰緊之後鬆手，碟疊沿弧線吸附（一次過場）：當再滑緊，等停定或者後備計時
+    const snap = useCallback(
+        () => setState((latest) => ({ ...latest, moving: slideMs() > 0 })),
+        [],
+    );
+    return { moving: changed ? slideMs() > 0 : state.moving, land, snap };
 };
 
 interface Sinking {
@@ -67,6 +72,8 @@ export interface HubLayer {
     sliding: boolean;
     /** 而家隻碟停定（DiscStack 嘅 transitionend） */
     onLanded: () => void;
+    /** 擰緊之後鬆手：碟疊吸附緊（W-081；DiscStack 話） */
+    onSnap: () => void;
 }
 
 /**
@@ -74,7 +81,7 @@ export interface HubLayer {
  * 淡出完喺所有碟下面，收起即刻返上碟面再淡入；新嘅碟滑緊去轉盤時喺所有碟下面（T-118）
  */
 export const useHubLayer = (current: number, open: boolean): HubLayer => {
-    const { moving, land } = useDiscLanding(current);
+    const { moving, land, snap } = useDiscLanding(current);
     const sunk = useSunkWhileOpen(open);
-    return { faded: open, under: sunk || moving, sliding: moving, onLanded: land };
+    return { faded: open, under: sunk || moving, sliding: moving, onLanded: land, onSnap: snap };
 };

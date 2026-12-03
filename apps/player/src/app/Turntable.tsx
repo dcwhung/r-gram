@@ -117,13 +117,13 @@ export const Turntable = (props: TurntableProps) => {
                 )}
                 {/* 碟等唱針放低之後先轉（leadIn） */}
                 <DiscStack
-                    layout={layout}
+                    {...{ layout, liveTurn }}
                     entries={view.dial.entries}
                     current={view.dial.current}
                     open={view.dial.open}
                     spinning={view.spinning && leadIn === null}
                     onLanded={hubLayer.onLanded}
-                    liveTurn={liveTurn}
+                    onSnap={hubLayer.onSnap}
                 >
                     <Hub {...props} hubLayer={hubLayer} />
                 </DiscStack>

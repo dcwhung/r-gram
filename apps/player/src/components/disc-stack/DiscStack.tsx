@@ -7,6 +7,7 @@ import { ringPath } from '../disc/ringPath';
 import './discStack.css';
 import { type LiveTurn, useLiveTurn } from './liveTurn';
 import { stackSlots } from './stackOrder';
+import { useSnapNotice } from './useSnapNotice';
 import { useFadingOut } from './useFadingOut';
 
 interface DiscStackProps {
@@ -23,6 +24,8 @@ interface DiscStackProps {
     onLanded?: () => void;
     /** 擰緊旋鈕時碟疊嘅小數位置（第 22 版補三：連續跟手指）；冇 = 跟揀中嗰隻 */
     liveTurn?: LiveTurn;
+    /** 擰緊之後鬆手、碟疊開始沿弧線吸附（W-081；壓碟層等停定） */
+    onSnap?: () => void;
 }
 
 /**
@@ -30,7 +33,6 @@ interface DiscStackProps {
  * 而唔係搬碟。固定 key 嘅話，向後轉時 React 會將啱啱離開轉盤嗰隻碟喺 DOM 拎走再插返，佢嘅 CSS 過場就冇咗（跳位）
  */
 const SLOT_KEY = '#slot';
-
 const TRANSFORM = 'transform';
 
 interface StackDiscProps {
@@ -40,6 +42,8 @@ interface StackDiscProps {
     offset: number;
     /** 揀中嗰隻（指針最近嗰隻） */
     current: boolean;
+    /** 擰緊：直接跟手指，冇過場（W-081） */
+    live: boolean;
     open: boolean;
     spinning: boolean;
     onLanded?: () => void;
@@ -57,7 +61,7 @@ const landedHandler = (onLanded: (() => void) | undefined) =>
  * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
  */
 const StackDisc = (props: StackDiscProps) => {
-    const { layout, entry, offset, current, open, spinning, onLanded } = props;
+    const { layout, entry, offset, current, live, open, spinning, onLanded } = props;
     const { disc } = layout;
     const pose = orbitPose(layout, offset, open);
     const absent = entry.absent ?? false;
@@ -72,6 +76,7 @@ const StackDisc = (props: StackDiscProps) => {
             data-album={entry.albumId}
             data-current={current}
             data-absent={absent}
+            data-live={live}
             className="stack-disc"
             style={style}
             pointerEvents={reachable ? undefined : 'none'}
@@ -114,9 +119,12 @@ export const DiscStack = ({
     children,
     onLanded,
     liveTurn,
+    onSnap,
 }: DiscStackProps) => {
     const fading = useFadingOut(entries);
-    const position = useLiveTurn(liveTurn) ?? current;
+    const live = useLiveTurn(liveTurn);
+    useSnapNotice(live, onSnap);
+    const position = live ?? current;
     // 一列有 key 嘅兄弟：換碟時碟唔會重新 mount、唔會搬；slot（唱片夾）跟住而家隻碟重新 mount，佢喺轉盤中心，睇唔到
     return stackSlots(entries.length, position, layout.orbit).flatMap(({ index, offset }) => {
         const entry = entries[index];
@@ -129,6 +137,7 @@ export const DiscStack = ({
                 entry={entry}
                 offset={offset}
                 current={index === current}
+                live={live !== null}
                 open={open}
                 spinning={spinning}
                 onLanded={onLanded}
