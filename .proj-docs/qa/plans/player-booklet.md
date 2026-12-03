@@ -6,9 +6,9 @@
     - AC-2 歌繼續播：開歌書唔暫停；開住時唱片夾播／停照㩒得，暫停 = 歌書留住、歌詞停喺而家嗰行，繼續 = 跟返（決定 5）；開住時播完自動下一首 = 歌書跟新嗰首、歌詞由頭排
     - AC-3 畫面：暗層 0.8 黑、中間留唱片夾窿；三粒細掣喺暗層上面（i 著燈）；旋鈕、♥、碟疊、版本掣喺暗層下面（㩒唔到、唔入 Tab，D95）；左上資訊白字；曲詞編監四行、冇資料唔出、離轉盤 ≥ 40（太長 26 → 20 縮字再「…」）；暗層蓋埋安全區外嘅延伸（D111）
     - AC-4 過場：開 0.4 秒（暗層淡入、框線由唱片夾伸出、歌詞沿弧線展開、曲詞編監逐行滑入）；收 0.24 秒倒轉；減少動態效果即時
-    - AC-5 有時間標記：而家嗰行（`aria-current`）跟播放位置（0.1 秒 tick；拉進度、暫停時拉都跟）；44 → 32 縮字，放唔落框入面斷行（最多 12 列）、框線變高；其他行一列、右邊淡出；換行 0.3 秒沿弧線；間奏 = 框留空；第一行之前 = 冇 `aria-current`
+    - AC-5 有時間標記（T-135 起取代逐行跳；FS v1.19 §CR-016 D149–D152；設計稿第 23 版、補一、補二 `ROLL`）：連續捲動好似片尾字幕：捲動位置 = 播放時間喺相鄰兩個有時間嘅行之間插值，每句開始唱嗰刻到框正中；行距均等（弧線 r 556、每行 9.2°，空白格同一個行距）；多列句只喺離框 1 → 0.6 行之間打開（推開隔籬句）、一列 ↔ 多列喺 0.7 → 0.5 行交替；兩句相隔 > 6 秒先停、到下一句前 6 秒先行，第一句前框空、最後一句停到首歌最後 6 秒；暫停 = 停（唔排 rAF）；跳位 = 0.3 秒滑過去（暫停時一樣，滑完停）；`aria-current` 跟播放時間（唔跟滑緊嘅位置），空白格同第一句之前冇；減少動態效果 = 同一個排法每個有時間嘅行即時跳、冇 rAF、跳位即時；光暗只用 `fill-opacity`（文字層冇 `opacity`）；框邊冇淡出
     - AC-6 純文字：直身一欄（x 230–808、y 690 起到旋鈕上面）、冇框線；自動斷行（空格位、續行縮入一個字）；拖動、滾輪、方向鍵捲；頂底淡出；播放／暫停唔影響位置；㩒欄入面唔收
-    - AC-14 歌詞 JSON spacer（T-136）：`lyricsJson` 收 `gap: true`（`t`、`text` 照查），`gap` 唔係 `true` = 冇；`activeLine` 永遠唔停喺 spacer（spacer `t` = 下一句、排喺前面）；而家嘅版面空白行唔佔位，spacer 睇唔到（T-135 先用）
+    - AC-14 歌詞 JSON spacer（T-136）：`lyricsJson` 收 `gap: true`（`t`、`text` 照查），`gap` 唔係 `true` = 冇；`activeLine` 永遠唔停喺 spacer（spacer `t` = 下一句、排喺前面）；T-135 起 spacer（冇時間）同空行佔一格、只係喺兩句之間經過框；只有時間嘅空行 = 停站（框入面空）；連續空行合併做一格；頭尾冇時間嘅空格唔要
     - AC-7 載入：攞緊 = 留空；冇歌詞檔 =「尚未有歌詞」；攞唔到（404、超時 8 秒）=「未能載入歌詞」、下次開再試；攞到嘅喺 session 入面唔再攞
     - AC-8 無障礙：非 modal `role="dialog"`「歌書：{歌名}」；開 = focus 入歌書，收 = focus 返 i（開 MV 除外）；Tab 只喺細掣、♥（心形）、唱片夾、純文字欄、暗層之間兜圈（`focusTrap`，同弧線歌單共用）
     - AC-9 D99 ②：播完最後一首而歌書開住 = 等收埋先開始計 3 秒；Favourites 碟一樣開到同一首嘅歌書
@@ -24,5 +24,6 @@
 - 2026-12-02（T-121）：`BookletLayer` 將 `hasLyrics` 交畀細掣（歌書開住時 ⓘ 照㩒得收返）；`HomeSceneBooklet.test` 跟住改。Browser = `/tmp/…/scratchpad/qa-t121/tools/``t121.cjs` D128 例外
 - 2026-12-03（T-133、T-134；用戶 iPhone 15）：AC-12 有時間標記嘅行用 `fill-opacity`（`.lyric-line` 冇 `opacity`，每列 `<text>` 繼承；過場 `fill-opacity` 0.3 秒，`reduce` 即時；切走嘅行 mask 長方形 `fill-opacity: 1`），樣同之前一樣。AC-13 高亮框只喺有時間標記嘅歌詞到咗先出（攞緊、純文字、冇歌詞、全部空白、攞唔到都冇框；提示喺框嘅位置）；歌詞遲到 = 框同行一齊行開場；session cache 第二次即刻。Browser = `/tmp/…/scratchpad/qa-t133-t134/tools/``t133.cjs`（逐 rAF；main 做對照）、`pwa.cjs`
 - 2026-12-03（T-136）：本機 Worker 嘅新歌詞 JSON（有 spacer）× main 同 branch 兩個 production build：暫停拉到 11 個時間點 + 播放中每 0.25 秒掃 21 秒，`aria-current` 從來唔喺空白行；`/tmp/…/scratchpad/qa-t136/``booklet.cjs`
+- 2026-12-03（T-135，`3ba4c1e` → `36303fb`；review `reviews/2026-12-03_17-25_review_T-135.md`（90 → 覆核 100：W-085、W-086、S-342、S-343 已修））：AC-5 改寫做連續捲動（見上）；AC-12 嘅 `.lyric-line` 換做每句 `[data-roll-line]`，粗幼兩份（`data-roll-part`）各自 `fill-opacity`；AC-14 spacer 佔位。AC-15 重開 app（T-062）：打開歌書 = 記低嘅位置；㩒播放嘅開場期間唔會跳返開頭（`playbackController.positionSec` 未出聲讀 state）。AC-16 收埋歌書 = 取消排咗嘅 rAF／計時器。新檔 `booklet/{RollingLyrics,RollLineView,RollMask,LyricsNotice,rollDom,useRoll}`、`RollingLyrics{,Frames}.test.tsx`、`lyrics/{rollLayout,rollPose,rollPosition}` 同 test 加入 scope；拎走 `TimedLyrics`、`LyricLineView`、`lyrics/{timedLayout,activeLine,useActiveLine}`（同 test）。Browser = `/tmp/…/scratchpad/qa-t135/tools/``roll.cjs`（逐 rAF 由每句 transform 反推捲動位置 p，對設計稿 rollPosition；rAF 計數；鎖屏 seekto；base `3ba4c1e` 對照）、`analyse.cjs`
 - PWA gate: no（冇改 `sw`、manifest、build config）。Security / Data gate: no（歌詞經 React 文字節點；`cors`、冇 credentials；只讀）。Performance gate: no（冇 backend）
 - Out of scope（已知、已接受）：S-278（歌書冇分 chunk）；試排版（設計輔助）；真歌詞、真 Worker 歌詞端點（API-072 屬 `api-catalog`）；iPhone 真機手感
