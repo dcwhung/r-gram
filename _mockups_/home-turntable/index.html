@@ -8,8 +8,13 @@
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
     Preload 唔顯示百分比（用戶 2026-12-03，已定）：preloadCard 拎走進度線下面嘅百分比數字；進度線同「R Gram / 歌迷自製　非官方 · 版本」照舊。
-    比較用開關（用戶 2026-12-03），未定案：頁頂「highlight 框：顯示／隱藏」——隱藏 = 每一格同示範入面所有 highlight 框都唔畫
-      （歌書歌詞框連第 23 版捲動示範、弧線歌單框、唱片夾外面嘅白圈；data-frame="highlight"）；字（框中心嗰句照舊粗同光）同暗層個窿不變。預設 = 顯示。
+    第 23 版 補四（2026-12-03，用戶已定）：「弧線歌詞唔再要 highlight 框」——歌書歌詞（逐句排法、長行試排、第 23 版捲動示範）全部冇框：
+      拎走 focusFrame(…'book-frame')、book-frame 開收過場、捲動示範嘅 data-roll="frame" 同 rollFrameH／frameH／ROLL_ROW_SPAN。
+      而家唱緊嗰句照舊突出：44 粗、最光；其他 32 幼、跟距離變淡；暗層同佢個窿不變。「框」字喺下面嘅說明 = 弧線上嘅中心位置（以前框嘅位置）。
+      第 23 版補三嘅「框高度 = (列數 − 1) × 列距 + 92」規則作廢（冇框）；分列、行距、捲動全部不變。
+      揀歌嘅框照舊：弧線歌單嘅框（focusFrame(…'list-frame')）同歌單開住時唱片壓碟／唱片夾外面嘅白圈。
+    比較用開關（用戶 2026-12-03），未定案：頁頂「highlight 框：顯示／隱藏」——補四之後只影響揀歌嘅框：弧線歌單框同唱片壓碟／唱片夾外面嘅白圈
+      （data-frame="highlight"）；歌書歌詞已經冇框。字同暗層個窿不變。預設 = 顯示。
     第 23 版 補三（2026-12-03，用戶已確認：盡量填滿，唔平均分列）：太長嘅句按字數分列（用戶：「先以空格做分行，然後再按字數，分行之間行距要跟其他正常歌詞一樣」）——
       按 44 粗量（行闊 ≈ 425.6，約 9 個中文字），盡量塞、先喺空格斷、一個字都放唔落先逐字斷（wrapLine）；唔再縮字 44 → 32。
       每列喺弧線上當獨立一行，同句與句之間一樣 9.2°；框變高包住而家嗰句全部列。唔喺框入面嘅長句都一樣分列（32 幼、變淡），
@@ -169,7 +174,7 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
-/* 比較用開關（用戶 2026-12-03，未定案）：頁頂「highlight 框：隱藏」= 所有 highlight 框（歌書歌詞框、弧線歌單框、唱片夾外面嘅白圈）唔畫；字同暗層個窿照舊 */
+/* 比較用開關（用戶 2026-12-03，未定案）：頁頂「highlight 框：隱藏」= 揀歌嘅框（弧線歌單框、唱片壓碟／唱片夾外面嘅白圈）唔畫；歌書歌詞補四起已經冇框 */
 body.no-frame [data-frame="highlight"] { display: none; }
 /* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
@@ -239,15 +244,13 @@ tr:last-child td { border-bottom: 0; }
     svg.live .crt-on { animation: crtOn .22s ease-out .7s both; }
     svg.live .crt-on .crt-white { animation: veilOut .2s ease-out .72s both; }
     svg.live .crt-off { animation: crtOff .15s ease-in both; }
-    /* 歌書過場：打開 0.4s（暗層淡入、框線由唱片夾伸出、歌詞由而家嗰行沿弧線展開、曲詞編監逐行滑入）；收返 0.24s */
+    /* 歌書過場：打開 0.4s（暗層淡入、歌詞由而家嗰行沿弧線展開、曲詞編監逐行滑入）；收返 0.24s。第 23 版補四：冇框，所以冇框線伸出／縮返 */
     svg.live .book-in .book-dim, svg.live .book-info-in { animation: veilIn .3s ease both; }
-    svg.live .book-in .book-frame { animation: frameOut .3s cubic-bezier(.2, .8, .3, 1) both; }
     svg.live .book-in .book-plain { animation: veilIn .3s ease .08s both; }
     svg.live .book-out .book-plain { animation: veilOut .2s ease both; }
     svg.live .book-in .book-line { animation: lineFan .34s cubic-bezier(.2, .8, .3, 1) .06s both; }
     svg.live .book-in .book-credit { animation: creditIn .24s ease-out calc(var(--i) * 40ms + 40ms) both; }
     svg.live .book-out .book-dim, svg.live .book-info-out { animation: veilOut .24s ease both; }
-    svg.live .book-out .book-frame { animation: frameIn .22s ease-in both; }
     svg.live .book-out .book-line { animation: lineFold .22s ease-in both; }
     svg.live .book-out .book-credit { animation: veilOut .16s ease both; }
     svg.live .crt-off .crt-white { animation: veilIn .1s linear both; }
@@ -280,6 +283,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」——歌書歌詞全部冇框（而家嗰句照舊 44 粗、最光）。揀歌嘅框照舊：弧線歌單框同唱片壓碟外面嘅白圈；頁頂比較開關而家只影響呢兩樣。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
     <p class="lede"><b>第 23 版（2026-12-03，已確認（用戶 2026-12-03））：</b>有時間標記嘅歌詞改做連續向上捲（好似片尾字幕），每句開始唱嗰刻到達框正中；行入框逐漸變光，離開逐漸變暗。見下面「歌詞連續捲動」示範同預設。</p>
@@ -311,13 +315,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <label class="chk"><input type="radio" name="favState" value="yes" checked> 有收藏</label>
             <label class="chk"><input type="radio" name="favState" value="no"> 冇收藏</label>
         </span>
-        <span role="radiogroup" aria-label="highlight 框" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">highlight 框（比較用）：
+        <span role="radiogroup" aria-label="highlight 框" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">揀歌 highlight 框（比較用）：
             <label class="chk"><input type="radio" name="frameState" value="show" checked> 顯示</label>
             <label class="chk"><input type="radio" name="frameState" value="hide"> 隱藏</label>
         </span>
     </div>
 
     <h2 style="margin-top:0">歌詞連續捲動（第 23 版，已確認（用戶 2026-12-03））</h2>
+    <p class="lede"><b>第 23 版補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」——歌書歌詞冇框；而家唱緊嗰句照舊 44 粗、最光，其他 32 幼、變淡。下面講「框」嘅地方 = 弧線上嘅中心位置。</p>
     <p class="lede"><b>用戶 2026-12-03：</b>「依家有時間標籤嘅歌詞係一句彈去下一句，我想要自然咁 scroll 上去，好似 roll 字幕咁」——揀咗<b>連續捲動</b>：歌詞一路慢慢向上行（唔再每句 0.3 秒跳一下）；捲到邊度由播放時間決定，每句啱啱開始唱嗰刻到達框正中；行入框嗰陣逐漸變光、變大、變粗，離開逐漸變暗。弧線排法、框線、框入面斷行、框外長行右邊淡出全部照舊。下面係假時鐘示範（佔位歌詞，唔係真歌詞）：㩒 ▶ 播，拉時間條可以跳位。</p>
     <div class="demo-bar" style="flex-wrap: wrap">
         <button type="button" id="rollPlay" aria-pressed="false">▶ 播放</button>
@@ -341,7 +346,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <tr><td>效能</td><td>每句一個組，每格只改 transform 同 opacity；由播放時鐘推（rAF），唔係逐格加一段距離</td></tr>
             <tr><td>空行（補二，用戶已定）</td><td>喺弧線上面佔一行（同樣均等嘅行距），冇字；連續幾個空行合併做一行；頭尾嘅空行唔要。空行冇時間：捲動時喺上一句同下一句之間經過框，框唔會停喺佢度——A 句同 B 句之間有一個空行，同一段時間就行兩行（6 秒規則照舊）。示範：第 3、4 句之間；第 9 句之後兩個空行合併做一行</td></tr>
             <tr><td>只有時間嘅行 [mm:ss.xx]（補二，用戶已定）</td><td>都係一個冇字嘅行，但係有時間：去到嗰個時間框就停喺佢度（框入面空），之後照常行去下一句。同空行連埋一齊就合併做一行，用嗰個時間（有幾個就用第一個）。示範：第 5 句之後 [00:26.00]</td></tr>
-            <tr><td>框線邊</td><td>兩句之間行過框嘅上下邊：照舊，唔柔化（用戶 2026-12-03 確認）</td></tr>
+            <tr><td>框線邊</td><td>（作廢：第 23 版補四起歌書歌詞冇框）</td></tr>
         </tbody>
     </table></div></div></div>
 
@@ -430,7 +435,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 <tr><td>Favourites 歌單</td><td>歌號 = 收藏次序；左上角歌名下面顯示原本嗰隻碟；未有音檔嘅歌變灰（CR-003：冇上下架）</td><td>Functional Spec D19</td></tr>
                 <tr><td>MV 電視</td><td>▶ ❚❚ ■ 三粒掣由右邊窄板搬去機身下面嗰條，放大咗</td><td>v16 三粒掣中心只隔 17pt，感應範圍一定重疊；而家每粒 44pt 唔重疊</td></tr>
                 <tr><td>MV 電視</td><td>右邊兩粒大旋鈕（音量；快轉／倒轉）可以操作</td><td>你之前決定（C9）</td></tr>
-                <tr><td>歌書</td><td>開關有過場：打開 0.4 秒（暗層淡入、框線由唱片夾伸出、歌詞由而家嗰行沿弧線展開、曲詞編監逐行滑入）；收返 0.24 秒（倒轉）</td><td>你今次嘅要求</td></tr>
+                <tr><td>歌書</td><td>開關有過場：打開 0.4 秒（暗層淡入、歌詞由而家嗰行沿弧線展開、曲詞編監逐行滑入；第 23 版補四起冇框線）；收返 0.24 秒（倒轉）</td><td>你今次嘅要求</td></tr>
                 <tr><td>字母盤</td><td>有過場（0.5 秒）：底盤由旋鈕邊向外擴開，字母由 A 開始順時針逐個彈出，♥ 由刻度滑出去；收返就倒轉</td><td>你今次嘅要求</td></tr>
                 <tr><td>全部畫面</td><td>介面文字用中文書面語：`FAVOURITES` → 我的收藏、`N TRACKS` → N 首、`TRACK 07` → 第 07 首、`Fan-made, unofficial` → 歌迷自製　非官方</td><td>你今次嘅要求。正式 app 用 i18n，預設繁體中文；英文留畀之後加語言檔</td></tr>
             </tbody>
@@ -785,7 +790,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌名較長（縮字）', '第 18 版：一行放得落就只係縮細字（44 → 最細 32），唔斷行', { album: 'komorebi', song: true, songTitle: '歌名較長嘅示範要縮細啲字先放得落', wheel: 0 }],
         ['歌名好長（斷兩行）', '第 18 版：最細字都放唔落就斷做兩行；歌號同時間嗰行位置不變，心形跟住第二行尾；英文字同括號唔喺中間斬；兩行都放唔落先用「…」', { album: 'komorebi', song: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
         ['歌名好長 + 唱臂喺泊位', '第 18 版：第二行特登短啲，唱臂返回泊位（例如 MV 收返之後）都唔會遮住歌名同心形', { album: 'komorebi', song: true, paused: true, parked: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
-        ['歌書（㩒 i）', '唱片機壓暗；曲詞編監喺左邊一欄；歌詞沿碟弧線排，白色框線接住唱片夾', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
+        ['歌書（㩒 i）', '唱片機壓暗；曲詞編監喺左邊一欄；歌詞沿碟弧線排，而家嗰句 44 粗、最光（第 23 版補四：冇 highlight 框）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
         ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲（見下面「試排版」）', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排；唱片夾係 play 掣；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
         ['MV 電視', '互動格入面會由底部升起再開機；唱片機停低兼變模糊；▶ ❚❚ ■ 喺機身下面，右邊兩粒旋鈕係音量同快轉／倒轉', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
@@ -1833,7 +1838,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         // 框入面可以用到唱片夾窿邊；續列唔縮入（幾列左邊對齊）
         const rows = wrapLine(lines[now], LONG.size, DISC.x - DISC.r * HUB.clear - LONG.rim - left - LONG.inset, 0).map(([text]) => text);
         const height = rows.length * LONG.pitch + LONG.pad;
-        let out = focusFrame(st, ARC.r, height, 'book-frame');
+        let out = ''; // 第 23 版補四：冇框（height 只用嚟排上下其他行）
         rows.forEach((text, i) => {
             const y = DISC.y + (i - (rows.length - 1) / 2) * LONG.pitch;
             out += `<text x="${n(left + LONG.inset)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="700" font-size="${LONG.size}" fill="${PAPER}">${esc(text)}</text>`;
@@ -1859,7 +1864,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const timed = { album: 'komorebi', song: true, booklet: true, long: true, longAt: ui.plainScroll || 0.3, wheel: 0 };
         return (
             `<article class="card"><h3>歌詞冇時間標記</h3><p class="tag">${caption}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="歌書（歌詞冇時間標記）試排">${scene(st, 'plain-lab')}</svg></article>` +
-            `<article class="card"><h3>同一份歌詞，如果有時間標記</h3><p class="tag">而家唱緊嗰行喺框入面：一列放唔落就斷成幾列，框跟住變高；上下其他行一列，放唔落嘅部分喺右邊淡出。拉「捲動」桿可以睇唱到唔同行嘅樣</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="歌書（有時間標記、長行）試排">${scene(timed, 'long-lab')}</svg></article>`
+            `<article class="card"><h3>同一份歌詞，如果有時間標記</h3><p class="tag">而家唱緊嗰行喺中心位置（第 23 版補四起冇框）：一列放唔落就斷成幾列；上下其他行一列，放唔落嘅部分喺右邊淡出。拉「捲動」桿可以睇唱到唔同行嘅樣</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="歌書（有時間標記、長行）試排">${scene(timed, 'long-lab')}</svg></article>`
         );
     };
     const CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }; // 左邊一欄四行，唔伸入 CD / 轉盤嘅範圍
@@ -1873,7 +1878,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }));
 
     /**
-     * 唱片機壓暗但唔模糊；歌詞沿住同碟同心嘅弧線排，而家嗰行有白色框線接住唱片夾（v16 歌單嘅做法）。
+     * 唱片機壓暗但唔模糊；歌詞沿住同碟同心嘅弧線排；而家嗰行 44 粗、最光（第 23 版補四起冇白色框線）。
      * 過場（只喺互動格）：bookFresh = 啱啱打開、bookClosing = 收返緊；每個部分有自己嘅 class，動畫寫喺 CSS。
      */
     const booklet = (st) => {
@@ -1889,7 +1894,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (st.plain) return `<g class="${bookMotion(st, 'book')}">${out}${plainLyrics(st)}</g>`;
         if (st.long) return `<g class="${bookMotion(st, 'book')}">${out}${longLyrics(st)}</g>`;
         if (st.roll) return `<g>${out}<g data-roll="layer"></g></g>`; // 第 23 版：連續捲動示範，內容由 rollDemo 逐格更新
-        out += focusFrame(st, ARC.r, ARC.frame, 'book-frame');
+        // 第 23 版補四：歌書歌詞冇 highlight 框；而家嗰句照舊 44 粗、最光
         // 歌詞：以碟心做原點，過場時每行由而家嗰行嘅位置沿弧線轉去自己嘅位置
         let lines = '';
         LYRICS.forEach((text, i) => {
@@ -1943,7 +1948,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const ROLL_ROWS = rollParse(ROLL_FILE);
     /*
      * maxTravelS：兩句之間最多用幾多秒行（間奏長過呢個就先停，到下一句前先行）；endS：示範首歌幾長；
-     * 行距：第 22 版逐句嘅 ARC.step（9.2°，半徑 ARC.r 556）；一列時框高 ARC.frame（92）；
+     * 行距：第 22 版逐句嘅 ARC.step（9.2°，半徑 ARC.r 556）；
      * hubGap：字同唱片壓碟之間留嘅位（行闊 = 壓碟前面 − hubGap − 弧線左邊 ≈ 425.6，同播放端 rollTextWidth 一樣）；visibleSteps：框上下最多見到幾多行
      *
      * 第 23 版補三（用戶 2026-12-03：「太長嘅歌詞一行出唔晒，要按字數做分行顯示，如果中間有空格，就先以空格做分行，然後再按字數，
@@ -1956,11 +1961,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * ④ 捲動位置用「行號（slot）」計：每句嘅中心 = 第一列 + (列數 − 1) ÷ 2；佢開始唱嗰刻，佢幾列嘅中心正正喺框中心。
      *    由 A 句行去 B 句要行 A 列數一半 + 中間空行 + B 列數一半（即係中心到中心嘅 slot 數），同一段時間行晒（6 秒規則照舊）。
      *    第一句之前 = 第一列上面一行（框入面空）；最後之後 = 最尾一列下面一行。
-     * ⑤ 框高度 = (列數 − 1) × 兩列之間嘅垂直距離（ROLL_ROW_SPAN ≈ 89）+ 92，喺相鄰兩項（句或空行）之間連續變；框只會停喺有時間嘅句／空行中心。
+     * ⑤（作廢，第 23 版補四：冇框）以前：框高度 = (列數 − 1) × 列距 + 92。而家中心位置只會停喺有時間嘅句／空行中心。
      * ⑥ 光暗、大細照舊按「離框幾多句」計（一句嘅幾列一齊變；空行都算一項）；文字層只改 fill-opacity（唔用 opacity，同播放端 T-133）
      */
     const ROLL = { maxTravelS: 6, endS: 58, hubGap: 40, seekGlideMs: 300, visibleSteps: 6 };
-    const ROLL_ROW_SPAN = 2 * ARC.r * Math.sin(rad(ARC.step / 2)); // 相鄰兩行中心嘅距離（弦長）
     /** 一句嘅分列（44 粗量；空行 = 一個冇字嘅 slot） */
     const rollRows = (text, width) => (text ? wrapLine(text, ARC.now, width, 0).map(([row]) => row) : ['']);
     const rollLayout = (st) => {
@@ -1970,7 +1974,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         let slot = 0;
         const items = ROLL_ROWS.map((row) => {
             const rows = rollRows(row.text, width);
-            const item = { ...row, rows, slot0: slot, centre: slot + (rows.length - 1) / 2, frameH: (rows.length - 1) * ROLL_ROW_SPAN + ARC.frame };
+            const item = { ...row, rows, slot0: slot, centre: slot + (rows.length - 1) / 2 };
             slot += rows.length;
             return item;
         });
@@ -1999,16 +2003,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         return items.length - 1 + (p - items.at(-1).centre);
     };
-    const rollFrameH = (items, q) => {
-        const i = Math.max(0, Math.min(items.length - 1, Math.floor(q)));
-        const j = Math.max(0, Math.min(items.length - 1, Math.ceil(q)));
-        return lerp(items[i].frameH, items[j].frameH, q - Math.floor(q));
-    };
     /** 距離框幾多句 d → 光暗（同第 17 版一樣：框入面 1，隔籬 0.7，再遠每句 −0.2，最淡 0.18；連續） */
     const rollOpacity = (d) => (d <= 1 ? lerp(1, 0.7, d) : Math.max(0.18, 0.7 - (d - 1) * 0.2));
     /** 一次過砌晒所有列（之後每格只改 transform、fill-opacity、visibility） */
     const rollMarkup = (st, layout) => {
-        let out = `<path data-roll="frame" data-frame="highlight" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`;
+        let out = ''; // 第 23 版補四：冇 highlight 框
         // 每列：粗（框入面）同幼（框外）兩份，44 字畫，大細用 scale（32 ↔ 44）
         const text = (weight, value) => `<text x="0" y="0" dominant-baseline="central" font-family="${CJK}" font-weight="${weight}" font-size="${ARC.now}" fill="${PAPER}" fill-opacity="0">${esc(value)}</text>`;
         layout.items.forEach((item, i) => {
@@ -2019,7 +2018,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         });
         return { markup: out };
     };
-    /** 捲動位置 p 時每列嘅位置同光暗（只改 transform、fill-opacity、visibility；框線高度變先改 path） */
+    /** 捲動位置 p 時每列嘅位置同光暗（只改 transform、fill-opacity、visibility；第 23 版補四起冇框） */
     const rollApply = (root, layout, p, st) => {
         const { items } = layout;
         const q = rollItemPos(items, p);
@@ -2040,16 +2039,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 el.querySelector('[data-roll-part="regular"] text').setAttribute('fill-opacity', n(base * (1 - near) * 100) / 100);
             });
         });
-        // 框線：高度喺相鄰兩項之間連續變（一列 ↔ 幾列）；冇變就唔改 path
-        const frameH = n(rollFrameH(items, q));
-        const frame = root.querySelector('[data-roll="frame"]');
-        if (frame.dataset.h !== String(frameH)) {
-            const right = DISC.x - dimHoleRadius(discStyleFor(st, st.album));
-            const half = frameH / 2;
-            const leftX = DISC.x - ARC.r - 6;
-            frame.setAttribute('d', `M${n(right)} ${n(DISC.y - half)}H${n(leftX)}a${n(half)} ${n(half)} 0 0 0 0 ${n(frameH)}H${n(right)}`);
-            frame.dataset.h = String(frameH);
-        }
     };
 
     /** 歌書過場嘅 class：prefix-in（啱啱打開）／prefix-out（收返緊）／冇（靜止） */
@@ -3121,7 +3110,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         renderLoopCards();
         playPanelDemo();
     }));
-    /* 比較用開關（用戶 2026-12-03，未定案）：隱藏所有 highlight 框（只係加 body class，唔使重畫） */
+    /* 比較用開關（用戶 2026-12-03，未定案）：隱藏揀歌嘅 highlight 框（弧線歌單框、白圈；只係加 body class，唔使重畫） */
     document.querySelectorAll('input[name="frameState"]').forEach((input) => input.addEventListener('change', (event) => {
         document.body.classList.toggle('no-frame', event.target.value === 'hide');
     }));
