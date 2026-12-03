@@ -27,9 +27,8 @@ describe('booklet.css', () => {
         expect(motionBlock()).toContain('var(--motion-scene-booklet-veil-out)');
     });
 
-    // T-082：唱到下一行嘅過場同歌詞嘅開收都喺 media query 入面（減少動態效果 = 直接切換）
-    it('should move the lyric lines and fan them out only with motion', () => {
-        expect(motionBlock()).toContain('var(--motion-scene-lyric-advance)');
+    // T-082：歌詞嘅開收喺 media query 入面（減少動態效果 = 直接切換）；T-135 起捲動由 JS 每格做，冇 CSS transition
+    it('should fan the lyric lines out only with motion', () => {
         expect(motionBlock()).toContain('var(--motion-scene-booklet-line-fan)');
         expect(CSS.replace(motionBlock(), '')).not.toMatch(/transition:/);
     });
@@ -46,11 +45,11 @@ describe('booklet.css', () => {
         rules.forEach((body) => expect(body).not.toMatch(/(^|[\s;])opacity\s*:/));
     });
 
-    // T-133：唱到下一行時淡色嘅過場跟 fill-opacity（行已經唔用 opacity），時長照用 lyric-advance token
-    it('should move the tint of a lyric line with fill-opacity on the lyric-advance token', () => {
-        const rule = /\.lyric-line\s*\{([^}]*)\}/.exec(motionBlock())?.[1] ?? '';
-        expect(rule).toContain('fill-opacity var(--motion-scene-lyric-advance)');
-        expect(rule).not.toMatch(/[\s,]opacity\s+var/);
+    // B-112（T-133 跟進）：行嘅淡色（fill-opacity）喺組度設、傳落 <text>；.lyric-text 自己唔可以有 fill-opacity，否則蓋過
+    it('should leave fill-opacity of the lyric text to its line', () => {
+        const rules = [...CSS.matchAll(/([^{}]*\.lyric-text[^{}]*)\{([^}]*)\}/g)];
+        expect(rules.length).toBeGreaterThan(0);
+        rules.forEach(([, , body]) => expect(body).not.toContain('fill-opacity'));
     });
 
     // 暗層攞到鍵盤 focus（=「關閉歌書」）：畫虛線（SVG outline 喺 Safari 唔可靠）

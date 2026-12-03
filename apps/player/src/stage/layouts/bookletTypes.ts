@@ -28,7 +28,7 @@ export interface BookletFrameLayout {
     stroke: number;
 }
 
-/** 其他行越遠越淡：離框 1 行係 `near`，之後每行減 `step`，最淡 `min` */
+/** 離框越遠越淡：離框 1 行係 `near`，之後每行減 `step`，最淡 `min` */
 export interface LyricFade {
     near: number;
     step: number;
@@ -36,33 +36,26 @@ export interface LyricFade {
 }
 
 /**
- * 有時間標記、而家嗰行一列放得落（設計稿第 18 版 ARC）：而家嗰行字級 `now`，放唔落先縮（每次 `nowStep`，
- * 最細 `nowMin`）；其他行字級 `other`，沿弧線（arc.r、arc.stepDeg）上下各 `around` 行
+ * 有時間標記、一列放得落（設計稿第 18 版 ARC）：框入面字級 `now`，放唔落先縮（每次 `nowStep`，最細 `nowMin`）；
+ * 離框嘅句字級 `other`、越遠越淡（`fade`），沿弧線（arc.r、arc.stepDeg）
  */
 export interface ArcLyricsLayout {
     now: number;
     nowMin: number;
     nowStep: number;
     other: number;
-    around: number;
     fade: LyricFade;
 }
 
 /**
- * 有時間標記、而家嗰行縮到最細都放唔落（設計稿第 17 版 LONG）：喺框入面斷成幾列（字級 `size`、列距 `pitch`），
- * 框高 = 列數 × pitch + `pad`；最多 `maxRows` 列（設計稿冇畫：再長嘅最後一列唔斷，放唔落嘅部分喺右邊淡出）。
- * 其他行由框線邊隔 `gap` 起計，字級 `other`、行距 `otherPitch`，上下各 `around` 行
+ * 有時間標記、縮到最細都放唔落（設計稿第 17 版 LONG）：喺框入面斷成幾列（字級 `size`、列距 `pitch`），
+ * 框高 = 列數 × pitch + `pad`；最多 `maxRows` 列（設計稿冇畫：再長嘅最後一列唔斷，放唔落嘅部分喺右邊淡出）
  */
 export interface LongLyricsLayout {
     size: number;
     pitch: number;
     pad: number;
     maxRows: number;
-    gap: number;
-    other: number;
-    otherPitch: number;
-    around: number;
-    fade: LyricFade;
 }
 
 /**
@@ -79,20 +72,41 @@ export interface PlainLyricsLayout {
     fade: number;
 }
 
+/** 一個由 1 漸變到 0 嘅距離範圍（幾多句）：`from` 或以內 = 1，`to` 或以外 = 0 */
+export interface FadeRange {
+    from: number;
+    to: number;
+}
+
 /**
- * 歌書歌詞（T-082）。右邊界：同唱片夾同一個高度（離碟心高度少過唱片夾窿半徑 + `hubGap`）嘅行同純文字欄
- * 去到唱片夾窿左邊 `hubGap`；其餘行去到畫面右邊 `edgeGap`。其他行放唔落嘅部分喺右邊淡出（闊 `cutFade`）。
- * 框入面：字離框線左邊 `inset`、唱片夾窿邊留 `rim`（框內闊，設計稿 = 410）
+ * 有時間標記嘅歌詞連續捲動（T-135；CR-016；設計稿第 23 版補一 ROLL）：每句沿弧線（arc.r）相隔 arc.stepDeg，
+ * 同第 22 版逐句排法一樣；兩句之間最多行 `maxTravelS` 秒（間奏長過呢個就先停）。多列句令框變高，隔籬句各推開
+ * 框多咗嘅高度一半（換算做弧度角），離框 `open` 之間打開；幾列 ↔ 一列喺 `crossfade` 之間交替。
+ * 右邊淡出：唱片壓碟高度（碟心 ± `bandHalf`）入面喺壓碟前面收（`fadeBand`），其他位置用 `cutFade` 去到畫面右邊留
+ * `edgeGap`；離框超過 `visibleSteps` 格唔畫。斷行用 `long`（size、pitch、pad），一列框高用 `frame.height`
+ */
+export interface RollLyricsLayout {
+    maxTravelS: number;
+    open: FadeRange;
+    crossfade: FadeRange;
+    fadeBand: number;
+    bandHalf: number;
+    visibleSteps: number;
+}
+
+/**
+ * 歌書歌詞（T-082）。右邊界：純文字欄去到唱片夾窿左邊 `hubGap`；有時間標記嘅句去到畫面右邊 `edgeGap`，
+ * 放唔落嘅部分喺右邊淡出（闊 `cutFade`）；框入面唱片夾窿邊留 `rim`
  */
 export interface BookletLyricsLayout {
     hubGap: number;
     edgeGap: number;
     cutFade: number;
-    inset: number;
     rim: number;
     arc: ArcLyricsLayout;
     long: LongLyricsLayout;
     plain: PlainLyricsLayout;
+    roll: RollLyricsLayout;
 }
 
 export interface BookletLayout {

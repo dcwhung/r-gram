@@ -147,6 +147,8 @@ describe('homeView', () => {
         expect(view).toMatchObject({ hasSong: true, hasMv: true, playing: true, coverUrl: null });
         expect(view.timeText).toBe('0:41 / 3:25');
         expect(view.progress).toBeCloseTo(0.2);
+        // W-086：歌書歌詞暫停時位置一變（鎖屏跳位）先行一格
+        expect(view.positionSec).toBe(41);
     });
 
     // D129：音量條播緊先跳；暫停、未揀歌、字母盤開住、電視開住靜止（減少動態效果由 CSS 處理）

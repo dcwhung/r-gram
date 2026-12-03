@@ -1,6 +1,6 @@
 import { creditRows } from '../../components/booklet/creditRows';
 import { plainColumn } from '../../lyrics/plainColumn';
-import { frameTextWidth } from '../../lyrics/timedLayout';
+import { rollTextWidth } from '../../lyrics/rollLayout';
 import { buttonOuterRadius } from '../geometry';
 import { LAYOUTS } from './index';
 
@@ -43,9 +43,9 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
         });
 
-        // 框內闊 = 弧線半徑 − 唱片夾窿 − rim − inset（設計稿 410）；斷行之後最高嘅框仍然喺曲詞編監同旋鈕之間
+        // 框內闊（T-135 rollTextWidth）；斷行之後最高嘅框仍然喺曲詞編監同旋鈕之間
         it('should keep the tallest frame between the credits and the knob', () => {
-            expect(frameTextWidth(layout)).toBeGreaterThan(0);
+            expect(rollTextWidth(layout)).toBeGreaterThan(0);
             const { long } = layout.booklet.lyrics;
             const half = (long.maxRows * long.pitch + long.pad) / 2;
             const lastCredit = creditRows(FOUR_CREDITS, layout, perChar).at(-1)?.y ?? 0;

@@ -163,6 +163,18 @@ describe('playbackController restore (D12, D36 ①)', () => {
         expect(element.currentTime).toBe(42);
     });
 
+    // W-085（T-135）：歌詞跟 positionSec 捲；引擎未有 src（泊位）同開場期間都要係記低嘅位置，唔係 0
+    it('should report the saved position while parked and during the lead-in', () => {
+        const { element, controller } = setup();
+        controller.restore(SOURCE, SAVED);
+        expect(controller.positionSec).toBe(42);
+        controller.toggle();
+        expect(controller.positionSec).toBe(42);
+        vi.advanceTimersByTime(LEAD_IN_MS);
+        element.advance(1);
+        expect(controller.positionSec).toBe(43);
+    });
+
     it('should still start from the saved position after the MV was opened and closed', () => {
         const { element, controller, state } = setup();
         controller.restore(SOURCE, SAVED);

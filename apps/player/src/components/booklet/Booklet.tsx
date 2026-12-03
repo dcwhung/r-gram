@@ -25,6 +25,10 @@ interface BookletProps {
     onClose: () => void;
     /** 播緊：有時間標記嘅歌詞跟歌行；暫停 = 停喺而家嗰行 */
     playing: boolean;
+    /** 全長（秒）；未知 = null：歌詞連續捲動最後一句幾時行走（T-135） */
+    durationSec?: number | null;
+    /** 已播（秒；store 嘅，一秒一格）：暫停時變咗歌詞先行一格（W-086） */
+    positionSec?: number;
 }
 
 /**
@@ -64,6 +68,8 @@ export const Booklet = (props: BookletProps) => {
                 booklet={booklet}
                 measure={measure}
                 playing={props.playing}
+                durationSec={props.durationSec ?? null}
+                positionSec={props.positionSec ?? 0}
             />
         </g>
     );

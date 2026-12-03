@@ -1,7 +1,10 @@
 import type { LyricsJson } from '@r-gram/catalog';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { BookletView } from '../../app/bookletView';
-import { LYRIC_TICK_MS, LYRICS_FETCH_TIMEOUT_MS } from '../../config/limits';
+import { LYRICS_FETCH_TIMEOUT_MS } from '../../config/limits';
+
+/** 幾格畫面（連續捲動每格跟時鐘） */
+const FRAMES_MS = 100;
 import { PlaybackClock } from '../../lyrics/PlaybackClock';
 import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
@@ -62,20 +65,29 @@ const renderLyrics = (view: BookletView, clock = () => 0, playing = false) =>
 
 /** 等 fetch 同 JSON 讀完 */
 const settle = () => act(async () => {});
-const focusText = () => document.querySelector('[aria-current="true"]')?.textContent;
+/** 而家嗰句讀屏讀到嘅字（連續捲動每句有粗幼兩份，其中一份 aria-hidden） */
+const focusText = () => {
+    const current = document.querySelector('[aria-current="true"]');
+    if (!current) return undefined;
+    const texts = [...current.querySelectorAll('text')];
+    return texts
+        .filter((text) => !text.closest('[aria-hidden="true"]'))
+        .map((text) => text.textContent)
+        .join('');
+};
+const reduceMotion = () =>
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({ matches: true })),
+    );
 
 /* T-082：設計稿第 17、18 版歌書歌詞；Functional Spec D22、D32、D38 */
 describe('BookletLyrics', () => {
     it('should follow the song on the arc for timed lyrics', async () => {
         serve(TIMED);
-        let now = 4.5;
-        renderLyrics(booklet(nextUrl()), () => now);
+        renderLyrics(booklet(nextUrl()), () => 4.5);
         await settle();
         expect(screen.getByRole('group', { name: '歌詞' })).toBeInTheDocument();
-        expect(focusText()).toBe(`${PH(5)}二`);
-        now = 9.2;
-        // 暫停時唔會自己換（決定 5）；畫面再 render（例如時間變）先跟返
-        await settle();
         expect(focusText()).toBe(`${PH(5)}二`);
     });
 
@@ -87,18 +99,52 @@ describe('BookletLyrics', () => {
         await act(() => vi.advanceTimersByTimeAsync(0));
         expect(focusText()).toBe(`${PH(5)}一`);
         now = 4.1;
-        await act(() => vi.advanceTimersByTimeAsync(LYRIC_TICK_MS));
+        await act(() => vi.advanceTimersByTimeAsync(FRAMES_MS));
         expect(focusText()).toBe(`${PH(5)}二`);
         vi.useRealTimers();
     });
 
+    /* T-135（CR-016）：有時間標記嘅歌詞連續捲動；減少動態效果 = 照舊每句即時換（TimedLyrics） */
+    it('should roll timed lyrics continuously when motion is allowed', async () => {
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
+        await settle();
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="lyrics-timed"]')).toBeNull();
+    });
+
+    // 設計稿第 23 版補二：減少動態效果 = 同一個排法，但每個有時間嘅行即時跳到框正中（唔捲）
+    it('should jump from timed row to timed row with reduced motion', async () => {
+        reduceMotion();
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 5.5);
+        await settle();
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
+        const current = container.querySelector('[aria-current="true"]');
+        expect(focusText()).toBe(`${PH(5)}二`);
+        expect(current).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
+    });
+
     // 空白行 = 間奏：唔 highlight 任何一行，框照喺度
-    it('should highlight nothing during an interlude', async () => {
+    it('should highlight nothing on a timestamp-only row with reduced motion', async () => {
+        reduceMotion();
         serve(TIMED);
         renderLyrics(booklet(nextUrl()), () => 7.5);
         await settle();
         expect(focusText()).toBeUndefined();
         expect(document.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+    });
+
+    // T-135（用戶 2026-12-03 第二次決定）：空白行喺弧線上佔一格空位；佢嘅時間到就對正框（框入面冇句）
+    it('should give a blank line an empty row and centre it at its time while rolling', async () => {
+        serve(TIMED);
+        renderLyrics(booklet(nextUrl()), () => 7);
+        await settle();
+        expect(focusText()).toBeUndefined();
+        const rows = document.querySelectorAll('[data-roll-line]');
+        expect(rows).toHaveLength(4);
+        expect(rows[2]?.querySelectorAll('text')).toHaveLength(0);
+        expect(rows[2]).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
     });
 
     it('should show plain lyrics as one scrolling column without a frame', async () => {
@@ -266,9 +312,10 @@ describe('BookletLyrics', () => {
         const url = nextUrl();
         const { container, rerender } = renderLyrics(booklet(url, 'komorebi-01'), () => 4.5);
         await settle();
-        const before = container.querySelector('[data-part="lyrics-timed"]');
+        const before = container.querySelector('[data-part="lyrics-roll"]');
+        expect(before).not.toBeNull();
         rerender(tree(booklet(url, 'komorebi-02'), () => 4.5));
-        expect(container.querySelector('[data-part="lyrics-timed"]')).not.toBe(before);
+        expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBe(before);
         serve(PLAIN);
         const plainUrl = nextUrl();
         rerender(tree(booklet(plainUrl, 'komorebi-03')));
