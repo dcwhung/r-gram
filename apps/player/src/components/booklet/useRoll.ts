@@ -13,8 +13,8 @@ import { applyRoll, collectRollNodes } from './rollDom';
 
 export interface RollModel {
     lines: readonly RollLine[];
-    /** 每句幾時開始、幾時俾空白行結束 */
-    source: Pick<RollSource, 'starts' | 'ends'>;
+    /** 每格（句、空白格）嘅時間 */
+    source: RollSource;
 }
 
 interface Live {

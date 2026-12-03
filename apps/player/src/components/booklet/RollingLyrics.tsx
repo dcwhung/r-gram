@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { t } from '../../i18n/t';
 import { usePlaybackClock } from '../../lyrics/PlaybackClock';
 import { rollLines } from '../../lyrics/rollLayout';
-import { rollPosition, rollStarts } from '../../lyrics/rollPosition';
+import { rollPosition, rollRows } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
@@ -26,10 +26,11 @@ interface RollingLyricsProps {
 
 const useModel = (lines: readonly LyricLine[], layout: StageLayout, measure: TextMeasure) =>
     useMemo<RollModel>(() => {
-        const source = rollStarts(lines);
+        const source = rollRows(lines);
         const bold = (text: string, size: number) =>
             measure(text, { family: 'mixed', size, weight: BOLD, spacing: 0 });
-        return { lines: rollLines(source.texts, layout, bold), source };
+        const texts = source.rows.map((row) => row.text);
+        return { lines: rollLines(texts, layout, bold), source };
     }, [lines, layout, measure]);
 
 /**

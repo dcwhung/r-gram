@@ -1,100 +1,113 @@
 /*
  * 有時間標記嘅歌詞連續捲動：位置（純函數；T-135；CR-016 D149–D152；設計稿第 23 版 rollPosition()、rollTick()）。
- * 捲動位置 p = 小數句號：句 i 開始唱嗰刻 p = i（到達框正中），之後向 i + 1 勻速行；-1 = 第一句之前（框入面空），
- * n = 最後一句之後（行走咗）。兩句相隔超過 maxTravelS：先停，到下一句前 maxTravelS 先行；首歌完結前一樣。
- * 空白行唔佔位（當係停頓）。跳位用 lyricSeekGlideMs 緩出滑過去；播放位置一段段跳時按真時間推前（R-039）。
+ * 弧線上每一格（row）= 一句，或者一段空白行（連住幾個當一格；用戶 2026-12-03）。捲動位置 p = 小數格號。
+ * 停站 = 有時間嘅格（句、只有時間標記嘅空白行）：佢嘅時間到 p 正正係佢（到達框正中；空白格 = 框入面空）。
+ * 兩個停站之間勻速行（中間冇時間嘅 gap 空格（T-136）= 多行一格）；相隔超過 maxTravelS 先停，到下一站前 maxTravelS 先行。
+ * 第一站之前由上一格行上嚟；最後一站之後首歌完結前 maxTravelS 行走一格（長度未知 = 停喺度）。
+ * 跳位用 lyricSeekGlideMs 緩出滑過去；播放位置一段段跳時按真時間推前（R-039）。
+ * ⚠️ 空白格嘅插值等設計稿第 23 版補二定案（暫定：有時間嘅空格當停站，gap 空格當多一格路）
  */
 import type { LyricLine } from '@r-gram/catalog';
 import { CLOCK_EXTRAPOLATE_MAX_S, SEEK_JUMP_S } from '../config/limits';
 import { MOTION } from '../config/motion';
 
 const MS_PER_SECOND = 1000;
-const BEFORE_FIRST = -1;
-const HALF = 0.5;
+const NONE = -1;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
-/** 有字嘅句：開始時間（秒）、緊接佢嘅空白行時間（冇 = null）、字、原本第幾行 */
-export interface RollSource {
-    starts: number[];
-    ends: (number | null)[];
-    texts: string[];
-    indexes: number[];
+/** 一格：句嘅字（空白格 = ''）同開始時間（秒；冇時間嘅 gap 空格 = null） */
+export interface RollRow {
+    text: string;
+    start: number | null;
 }
 
-/** 空白行（冇字嘅時間標記）唔佔位；佢只係結束上一句（上一句由嗰刻開始離框） */
-export const rollStarts = (lines: readonly LyricLine[]): RollSource => {
-    const source: RollSource = { starts: [], ends: [], texts: [], indexes: [] };
-    lines.forEach((line, index) => {
-        const seconds = line.t / MS_PER_SECOND;
-        if (line.text.trim() === '') {
-            const last = source.ends.length - 1;
-            if (last >= 0 && source.ends[last] === null) source.ends[last] = seconds;
+export interface RollSource {
+    rows: RollRow[];
+}
+
+/** 後端（T-136）加嘅空格：冇自己嘅時間（t 只係下一句嘅時間） */
+type SourceLine = Pick<LyricLine, 't' | 'text'> & { gap?: boolean };
+
+const isBlank = (line: SourceLine) => line.text.trim() === '';
+
+/** 一段空白行併埋一格：入面有冇時間標記嘅空白行（唔係 gap），有就用第一個嘅時間 */
+const blankRow = (row: RollRow | undefined, line: SourceLine): RollRow | null => {
+    const start = line.gap === true ? null : line.t / MS_PER_SECOND;
+    if (row?.text !== '') return { text: '', start };
+    return row.start === null && start !== null ? { text: '', start } : null;
+};
+
+export const rollRows = (lines: readonly SourceLine[]): RollSource => {
+    const rows: RollRow[] = [];
+    lines.forEach((line) => {
+        if (!isBlank(line)) {
+            rows.push({ text: line.text, start: line.t / MS_PER_SECOND });
             return;
         }
-        source.starts.push(seconds);
-        source.ends.push(null);
-        source.texts.push(line.text);
-        source.indexes.push(index);
+        const previous = rows.at(-1);
+        const merged = blankRow(previous, line);
+        if (!merged) return;
+        if (previous?.text === '') rows[rows.length - 1] = merged;
+        else rows.push(merged);
     });
-    return source;
+    return { rows };
 };
 
-type Timing = Pick<RollSource, 'starts' | 'ends'>;
-
-/** 最後一句開始咗嘅句（第一句之前 = -1） */
-const sungIndex = (t: number, starts: readonly number[]) => {
-    let index = BEFORE_FIRST;
-    while (index + 1 < starts.length && (starts[index + 1] ?? Infinity) <= t) index += 1;
-    return index;
+/** 最後一個時間到咗嘅停站（格號）；冇 = NONE */
+const lastStop = (t: number, rows: readonly RollRow[]) => {
+    let found = NONE;
+    rows.forEach((row, index) => {
+        if (row.start !== null && row.start <= t) found = index;
+    });
+    return found;
 };
 
-/** 冇空白行：由 from 起，到下一句（或者完結）前最多 maxTravelS 先行（設計稿 rollPosition()） */
-const travelTo = (t: number, from: number, next: number, maxTravelS: number) => {
-    const travel = Math.min(maxTravelS, next - from);
-    return travel > 0 ? clamp01((t - (next - travel)) / travel) : 0;
-};
+/** 下一個停站（格號）；冇 = NONE */
+const nextStop = (rows: readonly RollRow[], after: number) =>
+    rows.findIndex((row, index) => index > after && row.start !== null);
 
 /**
- * 有空白行：由空白行嘅時間起離框，行到半格（框入面空）；停；下一句前再行半格到框正中。
- * 兩段各用 min(maxTravelS, 間隔) 嘅一半，所以間隔短 = 一路勻速；最後一句之後冇下一句 = 一段行晒
+ * 播放時間 t（秒）→ 捲動位置：由 from 格（時間 fromS）行去 to 格（時間 toS），最多用 maxTravelS，
+ * 行完啱啱到 toS（設計稿 rollPosition()）
  */
-const leaveFrom = (t: number, end: number, next: number, last: boolean, maxTravelS: number) => {
-    const travel = Math.min(maxTravelS, next - end);
-    if (travel <= 0) return t >= next ? 1 : 0;
-    if (last) return clamp01((t - end) / travel);
-    const half = travel / 2;
-    if (t < next - half) return HALF * clamp01((t - end) / half);
-    return HALF + HALF * clamp01((t - (next - half)) / half);
+const travel = (
+    t: number,
+    from: { row: number; s: number },
+    to: { row: number; s: number },
+    maxTravelS: number,
+) => {
+    const span = Math.min(maxTravelS, to.s - from.s);
+    const k = span > 0 ? clamp01((t - (to.s - span)) / span) : 0;
+    return from.row + (to.row - from.row) * k;
 };
 
-/**
- * 播放時間 t（秒）→ 捲動位置；首歌長度未知（null）= 最後一句一直停喺框入面（除非佢後面有空白行）
- */
 export const rollPosition = (
     t: number,
-    { starts, ends }: Timing,
+    { rows }: RollSource,
     endS: number | null,
     maxTravelS: number,
 ): number => {
-    const index = sungIndex(t, starts);
-    const next = starts[index + 1] ?? endS ?? Infinity;
-    const end = index < 0 ? null : (ends[index] ?? null);
-    if (end === null || t < end) {
-        return index + travelTo(t, index < 0 ? 0 : (starts[index] ?? 0), next, maxTravelS);
+    const at = lastStop(t, rows);
+    const next = nextStop(rows, at);
+    const fromS = at === NONE ? 0 : (rows[at]?.start ?? 0);
+    if (next !== NONE) {
+        const from = at === NONE ? next - 1 : at;
+        return travel(
+            t,
+            { row: from, s: fromS },
+            { row: next, s: rows[next]?.start ?? 0 },
+            maxTravelS,
+        );
     }
-    const last = index === starts.length - 1;
-    const blankNext = last ? Math.min(next, end + maxTravelS) : next;
-    return index + leaveFrom(t, end, blankNext, last, maxTravelS);
+    return travel(t, { row: at, s: fromS }, { row: at + 1, s: endS ?? Infinity }, maxTravelS);
 };
 
-/** 而家唱緊邊句（讀屏 aria-current）：第一句之前、空白行期間 = null */
-export const rollCurrent = (t: number, { starts, ends }: Timing): number | null => {
-    const index = sungIndex(t, starts);
-    if (index < 0) return null;
-    const end = ends[index];
-    return end !== null && end !== undefined && t >= end ? null : index;
+/** 而家唱緊邊句（讀屏 aria-current）：最後一個時間到咗嘅停站係句先算；第一站之前、空白格 = null */
+export const rollCurrent = (t: number, { rows }: RollSource): number | null => {
+    const at = lastStop(t, rows);
+    return at !== NONE && rows[at]?.text !== '' ? at : null;
 };
 
 export interface SmoothClock {
