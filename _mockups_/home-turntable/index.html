@@ -7,6 +7,8 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
+    比較用開關（用戶 2026-12-03），未定案：頁頂「highlight 框：顯示／隱藏」——隱藏 = 每一格同示範入面所有 highlight 框都唔畫
+      （歌書歌詞框連第 23 版捲動示範、弧線歌單框、唱片夾外面嘅白圈；data-frame="highlight"）；字（框中心嗰句照舊粗同光）同暗層個窿不變。預設 = 顯示。
     第 23 版 補二（2026-12-03，用戶已定）：空行同只有時間嘅行（rollParse、ROLL_ANCHORS、rollPosition）——
       ① 空行喺弧線上佔一行（同樣均等嘅行距），冇字；連續空行（連同只有時間嘅行）合併做一行；頭尾冇時間嘅空行唔要。
       ② 空行冇時間：只係喺上一句同下一句之間經過框；A → B 中間有空行 = 同一段時間行兩行（6 秒規則照舊）；框只會停喺有時間嘅行。
@@ -161,6 +163,8 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
+/* 比較用開關（用戶 2026-12-03，未定案）：頁頂「highlight 框：隱藏」= 所有 highlight 框（歌書歌詞框、弧線歌單框、唱片夾外面嘅白圈）唔畫；字同暗層個窿照舊 */
+body.no-frame [data-frame="highlight"] { display: none; }
 /* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
@@ -300,6 +304,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <span role="radiogroup" aria-label="收藏" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">收藏（第 22 版）：
             <label class="chk"><input type="radio" name="favState" value="yes" checked> 有收藏</label>
             <label class="chk"><input type="radio" name="favState" value="no"> 冇收藏</label>
+        </span>
+        <span role="radiogroup" aria-label="highlight 框" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">highlight 框（比較用）：
+            <label class="chk"><input type="radio" name="frameState" value="show" checked> 顯示</label>
+            <label class="chk"><input type="radio" name="frameState" value="hide"> 隱藏</label>
         </span>
     </div>
 
@@ -1021,7 +1029,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const weightFace = (st, r, accent, triangle) => {
         const icon = r * WEIGHT.inlay;
         let out = '';
-        if (st.list) return `<circle r="${n(r + 1.5)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(icon * 0.9)}`;
+        if (st.list) return `<circle data-frame="highlight" r="${n(r + 1.5)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(icon * 0.9)}`;
         if (st.song) {
             const ringR = r * WEIGHT.ring;
             const circ = 2 * Math.PI * ringR;
@@ -1048,7 +1056,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (isVinyl(style)) {
             out += weightFace(st, r, accent, triangle);
         } else if (st.list) {
-            out += `<circle r="${n(r)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(r * 0.62)}`;
+            out += `<circle data-frame="highlight" r="${n(r)}" fill="none" stroke="#fff" stroke-width="3"/>${triangle(r * 0.62)}`;
         } else if (st.song) {
             const ringR = r * 0.84;
             const circ = 2 * Math.PI * ringR;
@@ -2011,7 +2019,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const far = `<linearGradient id="${id}-gf" gradientUnits="userSpaceOnUse" x1="${n(LONG.edge - ROLL.fadeFar)}" x2="${LONG.edge}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`;
         const mask = `<mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}-gf)"/><rect y="${DISC.y - ROLL.bandHalf}" width="${W}" height="${ROLL.bandHalf * 2}" fill="#000"/><rect y="${DISC.y - ROLL.bandHalf}" width="${W}" height="${ROLL.bandHalf * 2}" fill="url(#${id}-gb)"/></mask>`;
         let out = `<defs>${band}${far}${mask}</defs>`;
-        out += `<path data-roll="frame" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`;
+        out += `<path data-roll="frame" data-frame="highlight" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`;
         let rows = '';
         lines.forEach((line, i) => {
             // 補一：字款同第 22 版逐句一樣（CJK）
@@ -2088,7 +2096,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const [left] = polar(DISC.x, DISC.y, radius, 180);
         const right = DISC.x - dimHoleRadius(discStyleFor(st, st.album)); // 補一：框線接住暗層個窿
         const half = height / 2;
-        const path = `<path d="M0 ${-half}H${n(left - 6 - right)}a${half} ${half} 0 0 0 0 ${height}H0" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+        const path = `<path data-frame="highlight" d="M0 ${-half}H${n(left - 6 - right)}a${half} ${half} 0 0 0 0 ${height}H0" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
         return `<g transform="translate(${n(right)} ${DISC.y})"><g${motionClass ? ` class="${motionClass}"` : ''}>${path}</g></g>`;
     };
 
@@ -3140,6 +3148,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         renderUpdateDemos();
         renderLoopCards();
         playPanelDemo();
+    }));
+    /* 比較用開關（用戶 2026-12-03，未定案）：隱藏所有 highlight 框（只係加 body class，唔使重畫） */
+    document.querySelectorAll('input[name="frameState"]').forEach((input) => input.addEventListener('change', (event) => {
+        document.body.classList.toggle('no-frame', event.target.value === 'hide');
     }));
     /* 第 21 版：MOTION token 寫入 CSS 變數（--motion-column-collapse 等），CSS 唔寫死秒數 */
     const cssVar = (name) => `--motion-${name.replace(/Ms$/, '').replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
