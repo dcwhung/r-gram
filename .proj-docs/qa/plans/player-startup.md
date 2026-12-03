@@ -1,8 +1,8 @@
 # Test Plan — player-startup
 
-- Chain: 播放端開 app 載入（`apps/player`）：Preload 旗幟畫面（布料旗、logo、進度線、百分比、App 名、非官方聲明、版本號、錯誤同重試掣）同開 app 嘅三項載入（catalog、當前專輯封面、字體）、逾時、重試、離開 Preload（淡出）。任務 T-034
+- Chain: 播放端開 app 載入（`apps/player`）：Preload 旗幟畫面（布料旗、logo、進度線、App 名、非官方聲明、版本號、錯誤同重試掣）同開 app 嘅三項載入（catalog、當前專輯封面、字體）、逾時、重試、離開 Preload（淡出）。任務 T-034
 - AC（L1 來源：FS = Functional Spec v1.8、TS = Technical Spec、設計稿 = `_mockups_/home-turntable/src/template.html` `preloadCard()`（第 18 版）同 `_mockups_/r-gram/`（v16 旗幟））:
-    - AC-1 畫面（US-001 頭一條；FR-001、FR-034；設計稿 `preloadCard()`）：全畫面黑底布料旗 + 白色 logo（中心 540 / 860、闊 560；高身手機跟畫面中間落 `extra / 2`）；進度線 340 → 740、y 1640、粗 4、底線 25%；百分比三位數 540 / 1696、30 號、字距 6；「R Gram」540 / 1802、34 號、字距 2；「歌迷自製　非官方  ·  v版本」540 / 1846、22 號、字距 3、灰色；底部嘅嘢貼底（FR-039）
+    - AC-1 畫面（US-001 頭一條；FR-001、FR-034；設計稿 `preloadCard()`）：全畫面黑底布料旗 + 白色 logo（中心 540 / 860、闊 560；高身手機跟畫面中間落 `extra / 2`）；進度線 340 → 740、y 1640、粗 4、底線 25%；冇百分比數字（T-137，設計稿 `31a43ae` `preloadCard()`；進度只靠進度線，`role="progressbar"` 照有 `aria-valuenow`）；「R Gram」540 / 1802、34 號、字距 2；「歌迷自製　非官方  ·  v版本」540 / 1846、22 號、字距 3、灰色；底部嘅嘢貼底（FR-039）
     - AC-2 真實進度（US-001「進度反映真實載入」；TS「性能考量：首次載入」）：三項並行，每完成一項 + 1/3（000 → 033 → 067 → 100）；catalog 到咗先預載第一隻碟今次揀中嘅大封面（CR-005 D56、FR-042）；主頁出嘅封面 = Preload 攞嗰張
     - AC-3 永遠唔卡（US-001；FR-041；TS「字體」Preload 一行）：catalog 8 秒、封面 5 秒、字體 3 秒逾時（`config/limits.ts`）；封面或者字體失敗 / 逾時都當完成；catalog 攞唔到有本機副本 = 用副本入主頁；冇副本或者空 catalog = 錯誤訊息 + 重試掣，重試可以連續用
     - AC-4 離開（US-001「成塊旗淡出，露出主頁」；設計稿 v16 時間線；`config/motion.ts`）：100 之後等進度線行完 + 停一停（530 + 200 ms）→ 淡出 750 ms（放大 5%）→ 拆走；淡出期間主頁已經喺下面
@@ -27,5 +27,6 @@
 - 2026-11-27（T-060）：`useBoot` 將 `mv` 傳去 `useHome`；Preload 流程不變（`mv.cjs` 每個 context 等 Preload 走；`backdrop` 量 Preload 黑底）
 - 2026-11-27（T-117、T-115）：AC-10 Preload `::before` 黑底伸到螢幕頂底，跟 `.preload` 一齊淡出放大；`flagGl` 只改註解。Browser = `/tmp/…/scratchpad/qa-t117/tools/bleed.cjs`（`01-preload`、`02-fade`）
 - 2026-12-02（T-122，`13887d2` → `8eceb67`；review `reviews/2026-12-02_09-26_review_T-122.md`）：AC-11 Preload 副題（FS v1.14 D133；Plan T-122 A1–A3；設計稿第 21 版補二 `preloadCard()`、`LOGO_WORDMARK`、`PRELOAD.tagline*`）：logo 下面「來自香港的樂隊」（`preload.tagline`）28 號、`#c4c1ba`、CJK 字體；第一個字左邊 = 「RubberBand」字樣左邊（logo 圖 4/640）、總闊 = 字樣闊（容許 2 %）、基線 = logo 底 + 58；逐字量度平均分字距；印喺旗布（`paintCloth`），WebGL 同 logo 一齊飄，2D 靜止一格（減少動態效果、冇 WebGL、context lost）都有；logo 未到唔畫；Preload 時間線同每格成本不變（飄動中 0 次重畫、0 次 texture 上載）。新檔 `flag/flagTagline.ts`、`flag/taglineStyle.ts`、`flag/flagTagline.test.ts`、`flag/flagTagline.node.test.ts` 加入 scope。Browser = `/tmp/…/scratchpad/qa-t122/tools/{tagline,paints,pwa}.cjs`（hook canvas `drawImage`／`fillText` 量布料座標、灰白像素、base `7aecee0` 對照、rAF fps 同時間線）
+- 2026-12-03（T-137，`4a0cec6` → `4339f1e`；review `reviews/2026-12-03_17-24_review_T-137.md`；用戶：「條 bar 未到 100，個數已經去到 100」）：AC-1 改咗（冇數字）。AC-12 淡出等進度線（Plan T-137；FS US-001「成塊旗淡出」）：`useBarMotion` 睇 `.preload-bar-fill` 嘅 `getAnimations()`，進度線 CSS 過場未完就唔開始停一停同淡出，最多等 `BAR_WAIT_MAX_MS` 1060 ms（2 × 530）；冇落後 = T-114 時間線不變（100 → 淡出 ≈ 730–1000 ms，淡出 750 ms）；減少動態效果冇過場、即時；catalog 失敗照出錯誤 + 重試。新檔 `app/startup/usePreloadExit.test.ts`、`flag/useBarMotion.ts`、`flag/useBarMotion.test.ts` 加入 scope。Browser = `/tmp/…/scratchpad/qa-t137/tools/``p137.cjs`（逐格記 `aria-valuenow`、填色 `stroke-dashoffset`、`data-exit`；CDP `Animation.setPlaybackRate` 0.5 / 0.25 扮慢機；base 對照）、`pwa.cjs`
 - PWA gate: yes（同 `player-catalog` 一齊做：第一次上網開、離線重新載入、Cache Storage）。Security / Data gate: no（外來輸入由 `player-catalog` 驗）。Performance gate: no（冇 backend 改動；旗幟 fps 要真機，見 backlog B-075 ②）
 - Out of scope：重開 app 回復上次嘅碟同歌（D12）；由背景返嚟唔再出 Preload（US-001，冇背景載入）；旗幟真機 fps；backlog B-075（S-141 – S-147）
