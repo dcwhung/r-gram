@@ -95,6 +95,11 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-115 | Review T-135 覆核二（S-346） | `rollPosition.ts` `smoothTime`：「讀數冇變」嗰條路嘅只准向前（`forwardOnly`）冇測試（mutant F3 走甩）；拎走就會喺停住之後倒退約 0.58 秒（CUI-0001 嘅症狀）。加測試：停住之後再讀同一個讀數，`t` 唔變細 | T-138（同一批檔） |
 | B-116 | QA T-135（Observation） | 重開 app 之後泊位（例如記低 31 秒）㩒「上一首」= 去上一首，唔係由頭：`previous()`（D110 3 秒規則）讀引擎位置，引擎未出聲係 0。base 一樣，唔係 T-135 改嘅（W-085 嘅 fallback 只用喺歌詞時鐘）。要改就喺 `previous()` 都用記低嘅位置，屬 `player-playback` | 用戶覺得唔啱先做 |
 | B-117 | Review T-136（S-336） | 兩個 mutant 走甩（行為啱，冇測試鎖住）：① N10：metadata 打斷一段空行，加 `'[00:01.00]一\n\n[ar:x]\n[00:05.00]二'` → 要有 spacer；② N2：開頭空行出 spacer，加檔案次序亂嘅例子 `'\n[00:05.00]一\n[00:01.00]二'` → 冇 spacer | 下次改 `parseLrc` 時 |
+| B-118 | Review T-138（S-347） | DOM 測試三個缺口（mutant 走甩，code 冇錯）：① D1：位置用項號唔用 `slot0`（測試入面長句前面都係一列句，測唔到長句後面嗰句）；② D4：離中心超過 `visibleSteps` 格嘅列冇測 `visibility: hidden`；③ D7：開場 `--spread` 用項號唔用格號。加 assert：`t = 12` 時第 4 句離中心 3 格、最遠嗰列 `visibility="hidden"` | ⚠️ 進行中：T-138 跟進（CR-017 補充；Plan T-138 A12）一齊補，合併之後刪走呢行 |
+
+## CR-017 補充（2026-12-03；下次整理可以刪走呢段）
+
+CR-017 補充（Functional Spec v1.21、Technical Spec v1.21、Implementation Plan v1.20）：第 23 版補四，全部地方不再用 highlight 框 → T-138 範圍加大、新 T-139。Review T-138：S-347 → B-118（T-138 跟進修緊）；「最多幾列」嘅 owner 決定唔再需要（冇框，R-040、Functional Spec R-32 關閉）；A7 拿走清單同 `roll.hubGap` 改名已寫入 Technical Spec。
 
 ## CR-017（2026-12-03；下次整理可以刪走呢段）
 
