@@ -71,9 +71,29 @@ describe('TimedLyrics', () => {
         expect((below as SVGElement | null)?.style.getPropertyValue('--spread')).toBe('18.4deg');
     });
 
-    it('should show a notice in the frame instead of lyrics', () => {
+    // T-134：提示照喺框嘅位置，但冇框（框只喺有時間標記嘅歌詞先出）
+    it('should show a notice where the frame would be, without the frame', () => {
         const { container, getByText } = renderTimed([], 0, '尚未有歌詞');
         expect(getByText('尚未有歌詞')).toHaveAttribute('x', String(940 - 556));
         expect(container.querySelector('.lyric-text')).toBeNull();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+    });
+
+    it('should draw nothing while there are no lines and no notice (loading)', () => {
+        const { container } = render(
+            <PlaybackClock.Provider value={() => 0}>
+                <svg>
+                    <TimedLyrics
+                        layout={PHONE_LAYOUT}
+                        lines={null}
+                        notice={null}
+                        measure={estimateTextWidth}
+                        playing={false}
+                    />
+                </svg>
+            </PlaybackClock.Provider>,
+        );
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+        expect(container.querySelector('text')).toBeNull();
     });
 });

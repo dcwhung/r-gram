@@ -115,27 +115,82 @@ describe('BookletLyrics', () => {
         expect(rows?.getAttribute('transform')).not.toBe('translate(0 0)');
     });
 
-    it('should leave the frame empty while the lyrics are on their way', () => {
+    /*
+     * T-134（用戶 iPhone 15，2026-12-03）：「要先隱藏，再檢查有無時間標籤，有時間標籤先顯示 highlight 框再顯示歌詞」。
+     * 攞緊：乜都唔畫（冇框）；攞到有時間標記 = 框同歌詞一齊出（同之前一樣嘅開場）；冇時間標記 = 永遠冇框
+     */
+    it('should draw nothing, not even the frame, while the lyrics are on their way', () => {
         vi.stubGlobal(
             'fetch',
             vi.fn(() => new Promise<Response>(() => {})),
         );
         const { container } = renderLyrics(booklet(nextUrl()));
-        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
         expect(container.querySelector('.booklet-lyrics-notice')).toBeNull();
         expect(container.querySelector('.lyric-text')).toBeNull();
+    });
+
+    /** fetch 等測試話幾時答 */
+    const answerLater = () => {
+        let answer: (body: unknown) => void = () => {};
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(
+                () =>
+                    new Promise<Response>((resolve) => {
+                        answer = (body) => resolve(new Response(JSON.stringify(body)));
+                    }),
+            ),
+        );
+        return (body: unknown) => answer(body);
+    };
+
+    it('should draw the frame with the lines only once timed lyrics have arrived', async () => {
+        const answer = answerLater();
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
+        await settle();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+        answer(TIMED);
+        await settle();
+        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(focusText()).toBe(`${PH(5)}二`);
+    });
+
+    it('should never draw the frame for plain lyrics, before or after they arrive', async () => {
+        const answer = answerLater();
+        const { container } = renderLyrics(booklet(nextUrl()));
+        await settle();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+        answer(PLAIN);
+        await settle();
+        expect(screen.getByRole('document', { name: '歌詞' })).toBeInTheDocument();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+    });
+
+    // 同一個 session 已經攞過（記喺記憶體）：即刻有框同歌詞，唔使等
+    it('should draw the frame at once for timed lyrics already loaded', async () => {
+        serve(TIMED);
+        const url = nextUrl();
+        const first = renderLyrics(booklet(url));
+        await settle();
+        first.unmount();
+        const { container } = renderLyrics(booklet(url), () => 4.5);
+        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(focusText()).toBe(`${PH(5)}二`);
     });
 
     it.each([
         ['the track has no lyrics', null, '尚未有歌詞'],
         ['every line is blank', { synced: false, lines: [{ text: ' ' }] }, '尚未有歌詞'],
         ['the file cannot be read', 'broken', '未能載入歌詞'],
-    ])('should say so in the frame when %s', async (_case, body, notice) => {
+    ])('should say so without a frame when %s', async (_case, body, notice) => {
         if (body === 'broken') serve({}, 500);
         else if (body) serve(body);
-        renderLyrics(booklet(body === null ? null : nextUrl()));
+        const { container } = renderLyrics(booklet(body === null ? null : nextUrl()));
         await settle();
         expect(screen.getByText(notice)).toHaveClass('booklet-lyrics-notice');
+        // T-134：冇歌詞、攞唔到 = 冇框（提示照喺原位）
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
     });
 
     // 慢網絡：等夠 LYRICS_FETCH_TIMEOUT_MS 就當攞唔到

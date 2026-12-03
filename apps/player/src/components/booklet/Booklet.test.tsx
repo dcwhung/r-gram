@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { BookletView } from '../../app/bookletView';
 import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
@@ -126,8 +126,16 @@ describe('Booklet', () => {
     });
 
     // 設計稿第 21 版補一 focusFrame()：框高 92，右端接住暗層個窿（碟心 x − 壓碟半徑 − dimGap），左邊圓頭喺弧線左邊 6 之外
-    it('should draw the frame from the record weight to the arc', () => {
-        const { part } = renderBooklet();
+    // T-134：框只喺有時間標記嘅歌詞攞到之後先出（佔位歌詞，唔係真歌詞）
+    it('should draw the frame from the record weight to the arc', async () => {
+        const timed = { synced: true, lines: [{ t: 0, text: '佔位歌詞' }] };
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() => Promise.resolve(new Response(JSON.stringify(timed)))),
+        );
+        const lyricsUrl = 'https://api.example/catalog/v1/lyrics/booklet-frame-test.json';
+        const { part } = renderBooklet({ view: booklet({ lyricsUrl }) });
+        await act(async () => {});
         const right = 940 - (700 * 0.112 + 2);
         const frame = part('booklet-frame');
         expect(frame?.closest('g[transform]')).toHaveAttribute(
