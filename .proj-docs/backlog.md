@@ -80,6 +80,15 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-098 | Review／QA 歌曲文字標籤段修正（W-076 方案 A、S-286、S-288、S-289、S-290；下次 CR 文件） | ① W-076 方案 A：`text_source_etag` 記埋 parser 規則版本，以後改規則唔使靠 migration 0002 呢類清 ETag。② S-286：migration 同佢嘅測試分開 commit（可接受）。③ S-288：`rereadSongTexts.test` 已由 QA 歸入 `api-sync`。④ S-289：補 S-285 三個邊界測試（隱藏字元夾空格、隱藏字元後有空格先到標籤、「值照原文」）。⑤ S-290：第一行「零寬字元 + 曲：A」時 `readTitle` 唔報 `TITLE_REQUIRED`（舊行為）。⑥ 下次 CR：Functional Spec D31（標籤段跳過空行、歌詞第一行以曲／詞／編／監開頭會當 credit 嘅副作用、同一標籤隔空行兩次 → `DUPLICATE_LABEL`）、Technical Spec `parseSongText()` 規則、`formatSongText` 例外、刪 `LABEL_AFTER_BLANK_LINE`、加 migration 0002、Worker 0.1.1；B-038 關閉。⑦ 守則：QA 跑 `wrangler dev` 要 set `CLOUDFLARE_CF_FETCH_ENABLED=false`（今次兩次試連 Cloudflare 攞 `cf.json`，被取消） | ①④⑤ 有空先做；~~⑥ 下次 CR~~ ⚠️ CR-012：⑥ 已寫入 Functional Spec D136、Technical Spec「CR-012 → 歌曲文字標籤段」；⑦ 已記低 |
 | B-099 | Review／QA 主畫面 app 舞台高度修正（S-291、S-292；臨時診斷面板） | ① S-291：量全螢幕高度嘅 probe CSS（`position: fixed`、`100vh`／`100lvh`）冇測試鎖住。② S-292：JS 認 `display-mode: standalone` 或者 `navigator.standalone`，CSS 只認 `display-mode`；建議 JS 喺 `<html>` 設 `data-standalone`，CSS 跟佢。③ 臨時診斷面板 `apps/player/src/diag/**`（右上版本號 3 秒內㩒 5 下）：用戶真機確認完就刪（`src/diag`、`main.tsx` 兩行、語言檔 `diag` 一段）。④ 下次 CR：記低 iOS 主畫面 app 用 `100lvh` 做舞台高度嘅決定 | ①② 有空先做；③ → **T-123**（等 U-24 ⑩）；~~④ 下次 CR~~ ⚠️ CR-012：④ 已寫入 Functional Spec D137 |
 
+## CR-013 補充（2026-12-03；下次整理可以刪走呢段）
+
+CR-013 補充（Functional Spec v1.16、Technical Spec v1.14、Implementation Plan v1.13）：播放端設計稿第 22 版補二、補三（成個字母盤圓擰碟、碟疊全大 56°、沿弧線、連續跟手指）。冇新 backlog 項目（新工作開咗 T-128、T-129）。
+
+| # | 結果 |
+| --- | --- |
+| Review W-080 嘅 spec 字眼（細唱片機 icon 顏色） | Functional Spec D139 改做 `FAVOURITES_ACCENT`（Technical Spec 同 Plan T-124 A2 之前已改） |
+| 用戶「碟會縮埋一齊」「太快個時會出現奇怪縮細」 | Functional Spec D144、D145 → T-129 |
+
 ## CR-013 關閉或者轉咗去任務嘅項目（2026-12-02；下次整理可以刪走呢段）
 
 CR-013（Functional Spec v1.15、Technical Spec v1.13、Implementation Plan v1.12）：播放端設計稿第 22 版同補一；CR-012 任務完成；用戶實機確認。
