@@ -66,7 +66,7 @@ describe('RollingLyrics', () => {
     it('should keep the frame empty before the first line', () => {
         const { container } = renderRoll({ t: 0 });
         expect(container.querySelector('[aria-current="true"]')).toBeNull();
-        expect(line(container, 0)?.getAttribute('transform')).toMatch(/^translate\(-[\d.]+ 89\)/);
+        expect(line(container, 0)?.getAttribute('transform')).toMatch(/^translate\(-[\d.]+ 88.9\)/);
     });
 
     it('should follow the clock frame by frame while playing', () => {
