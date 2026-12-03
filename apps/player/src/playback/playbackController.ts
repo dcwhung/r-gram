@@ -115,7 +115,8 @@ export interface PlaybackController {
     seek(positionSec: number): void;
     /**
      * 而家播到邊（秒，引擎嘅真位置）：歌書跟歌行用（T-082）。snapshot 嘅 positionSec 每秒先換一次（唔使每 0.25 秒
-     * render 成個主頁），呢個唔通知，要用嘅元件自己定時讀。未出聲（開場、載入中）= 0
+     * render 成個主頁），呢個唔通知，要用嘅元件自己定時讀。未出聲（泊位、開場、載入中）= state 嘅位置
+     * （重開 app 記低嘅位置、開始位置；由頭 = 0）
      */
     readonly positionSec: number;
     /** 載入嘅碟（播完 3 秒內 `playFirst` 用） */
@@ -332,8 +333,12 @@ class Controller implements PlaybackController {
         this.skipTo(previousId);
     }
 
+    /**
+     * W-085：引擎未出聲（重開 app 嘅泊位：引擎未有 src；由記低位置行開場）讀到 0，呢段時間用 state 嘅位置
+     * （記低嘅位置、開始位置）；出咗聲就係引擎嘅真位置
+     */
     get positionSec(): number {
-        return this.engine.positionSec;
+        return this.engine.positionSec || this.playback.positionSec;
     }
 
     /** 鎖屏拖進度：即刻報返新位置（時間顯示跟 element 嘅 timeupdate） */
