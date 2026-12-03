@@ -257,6 +257,57 @@ describe('DiscStack', () => {
             expect(opacity('h')).toBe('1');
             expect(opacity('i')).toBe('0.5');
         });
+
+        /*
+         * W-081（設計稿 template.html:161）：擰緊時碟疊直接跟手指（data-live → CSS 冇過場）；
+         * 鬆手先用過場沿弧線吸附，同時話畀壓碟層知碟再滑緊（onSnap，T-119 等停定）
+         */
+        describe('while the knob turns', () => {
+            const renderLive = () => {
+                const live = createLiveTurn();
+                const onSnap = vi.fn();
+                const view = render(
+                    <svg>
+                        <DiscStack
+                            layout={LAYOUT}
+                            entries={ENTRIES}
+                            current={5}
+                            open
+                            spinning={false}
+                            liveTurn={live}
+                            onSnap={onSnap}
+                        />
+                    </svg>,
+                );
+                const flags = () =>
+                    [...view.container.querySelectorAll('[data-part="stack-disc"]')].map((disc) =>
+                        disc.getAttribute('data-live'),
+                    );
+                return { live, onSnap, flags };
+            };
+
+            it('should follow the finger directly, with no transition', () => {
+                const { live, flags } = renderLive();
+                expect(new Set(flags())).toEqual(new Set(['false']));
+                act(() => live.write(5.3));
+                expect(new Set(flags())).toEqual(new Set(['true']));
+            });
+
+            it('should snap with the transition once let go, and say so once', () => {
+                const { live, onSnap, flags } = renderLive();
+                act(() => live.write(5.3));
+                act(() => live.write(5.6));
+                expect(onSnap).not.toHaveBeenCalled();
+                act(() => live.write(null));
+                expect(new Set(flags())).toEqual(new Set(['false']));
+                expect(onSnap).toHaveBeenCalledTimes(1);
+            });
+
+            it('should not snap when it was never turned', () => {
+                const { onSnap } = renderLive();
+                expect(onSnap).not.toHaveBeenCalled();
+            });
+        });
     });
 
     it('should keep the other discs out of reach of the pointer and screen readers', () => {

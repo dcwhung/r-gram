@@ -71,7 +71,10 @@ describe('HomeScene stack while the knob turns', () => {
         expect(disc()?.style.transform).toBe(
             orbitTransform(LAYOUT, orbit.startDeg - orbit.stepDeg * 0.25, 1),
         );
+        // W-081：擰緊冇過場（data-live），鬆手先用過場吸附
+        expect(disc()).toHaveAttribute('data-live', 'true');
         fireEvent.pointerUp(knob, at(step * 0.25));
         expect(disc()?.style.transform).toBe(orbitTransform(LAYOUT, orbit.startDeg, 1));
+        expect(disc()).toHaveAttribute('data-live', 'false');
     });
 });
