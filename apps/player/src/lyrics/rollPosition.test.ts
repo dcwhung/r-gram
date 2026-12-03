@@ -232,7 +232,7 @@ describe('rollPosition with blank rows', () => {
  * 播緊而位置未變 = 由上次變嗰刻起按真時間推前（最多 CLOCK_EXTRAPOLATE_MAX_S，等卡住時唔會越行越遠）；暫停 = 唔郁
  */
 describe('smoothTime', () => {
-    const start = { raw: 10, rawAt: 1000, playing: true, moved: true };
+    const start = { raw: 10, rawAt: 1000, playing: true, moved: true, t: 10 };
 
     it('should run on between updates while playing', () => {
         expect(smoothTime(start, { raw: 10, now: 1200, playing: true })).toEqual({
@@ -265,7 +265,7 @@ describe('smoothTime', () => {
 
     // W-086：暫停期間唔排 rAF；再播嗰格位置未變，唔好當成暫停咗成段時間都喺度播（唔好即刻推前 0.5 秒再跳返轉頭）
     it('should run on from the moment playback resumes, not from before the pause', () => {
-        const paused = { raw: 10, rawAt: 1000, playing: false, moved: false };
+        const paused = { raw: 10, rawAt: 1000, playing: false, moved: false, t: 10 };
         expect(smoothTime(paused, { raw: 10, now: 5000, playing: true })).toEqual({
             raw: 10,
             rawAt: 5000,
@@ -277,15 +277,30 @@ describe('smoothTime', () => {
 
     // CUI-0001：開場（唱臂落針、未出聲）store 已經播緊，但位置未郁：唔推前，出聲之後由真位置接上，唔會倒退
     it('should hold a reading that has not moved since playback started', () => {
-        const leadIn = { raw: 31, rawAt: 1000, playing: true, moved: false };
+        const leadIn = { raw: 31, rawAt: 1000, playing: true, moved: false, t: 31 };
         expect(smoothTime(leadIn, { raw: 31, now: 1870, playing: true }).t).toBe(31);
     });
 
     it('should run on once the reading has moved since playback started', () => {
-        const leadIn = { raw: 31, rawAt: 1000, playing: true, moved: false };
+        const leadIn = { raw: 31, rawAt: 1000, playing: true, moved: false, t: 31 };
         const sounding = smoothTime(leadIn, { raw: 31.02, now: 1890, playing: true });
         expect(sounding).toMatchObject({ t: 31.02, moved: true });
         expect(smoothTime(sounding, { raw: 31.02, now: 1990, playing: true }).t).toBeCloseTo(31.12);
+    });
+
+    // CUI-0001（QA 重跑）：出聲之後頭幾個讀數可能落後推前咗嘅時間：播緊唔倒退，停喺度等佢追上
+    it('should not step back when a new reading is behind the run-on', () => {
+        const ahead = { raw: 31.02, rawAt: 1000, playing: true, moved: true, t: 31.3 };
+        expect(smoothTime(ahead, { raw: 31.2, now: 1300, playing: true })).toMatchObject({
+            raw: 31.2,
+            rawAt: 1300,
+            t: 31.3,
+        });
+    });
+
+    it('should still follow a seek back of more than SEEK_JUMP_S', () => {
+        const ahead = { raw: 40, rawAt: 1000, playing: true, moved: true, t: 40.2 };
+        expect(smoothTime(ahead, { raw: 31, now: 1300, playing: true }).t).toBe(31);
     });
 });
 
