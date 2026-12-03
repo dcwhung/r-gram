@@ -16,7 +16,7 @@ const declarationsOf = (css: string, selector: string): string => {
 describe('dialRing.css', () => {
     it('should move the letters over the re-spread time, all together, only when motion is welcome', () => {
         const motionAt = CSS.indexOf(MOTION_QUERY);
-        const selector = ".dial-ring[data-respread='true'] .dial-key";
+        const selector = ".dial-ring[data-open='true'][data-respread='true'] .dial-key";
         expect(declarationsOf(CSS.slice(0, motionAt), selector)).toBe('');
         const rule = declarationsOf(CSS.slice(motionAt), selector);
         expect(rule).toContain('--motion-scene-scale-respread');
@@ -35,5 +35,17 @@ describe('dialRing.css', () => {
         expect(rule).toContain('opacity var(--motion-scene-dial-plate-fade) ease');
         expect(rule).toContain('transform 0s linear var(--motion-scene-dial-plate-fade)');
         expect(rule).not.toContain('--motion-scene-dial-key');
+    });
+
+    /*
+     * S-328：收返嗰陣如果啱啱重新分佈緊（♥ 變咗 0.4 秒內），收返嘅規則都要贏：重新分佈只限開住，
+     * 否則字母又會向內縮（同補四相反）
+     */
+    it('should re-spread only while open, so that closing always fades the letters in place', () => {
+        const respreadRules = CSS.split('}')
+            .map((rule) => rule.slice(0, rule.indexOf('{')).trim())
+            .filter((selector) => selector.includes("[data-respread='true']"));
+        expect(respreadRules.length).toBeGreaterThan(0);
+        respreadRules.forEach((selector) => expect(selector).toContain("[data-open='true']"));
     });
 });
