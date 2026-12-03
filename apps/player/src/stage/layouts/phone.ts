@@ -156,14 +156,12 @@ const BOOKLET_LYRICS = {
     hubGap: 20,
     edgeGap: 40,
     cutFade: 110,
-    inset: 24,
     rim: 10,
     arc: {
         now: 44,
         nowMin: 32,
         nowStep: 2,
         other: 32,
-        around: 3,
         fade: { near: 0.7, step: 0.2, min: 0.18 },
     },
     long: {
@@ -171,11 +169,6 @@ const BOOKLET_LYRICS = {
         pitch: 44,
         pad: 34,
         maxRows: 12,
-        gap: 14,
-        other: 28,
-        otherPitch: 50,
-        around: 3,
-        fade: { near: 0.74, step: 0.22, min: 0.18 },
     },
     plain: { x: 230, top: 690, bottom: 1650, size: 30, pitch: 1.45, indentEm: 1, fade: 110 },
     /*
