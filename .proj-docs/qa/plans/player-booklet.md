@@ -8,6 +8,7 @@
     - AC-4 過場：開 0.4 秒（暗層淡入、框線由唱片夾伸出、歌詞沿弧線展開、曲詞編監逐行滑入）；收 0.24 秒倒轉；減少動態效果即時
     - AC-5 有時間標記：而家嗰行（`aria-current`）跟播放位置（0.1 秒 tick；拉進度、暫停時拉都跟）；44 → 32 縮字，放唔落框入面斷行（最多 12 列）、框線變高；其他行一列、右邊淡出；換行 0.3 秒沿弧線；間奏 = 框留空；第一行之前 = 冇 `aria-current`
     - AC-6 純文字：直身一欄（x 230–808、y 690 起到旋鈕上面）、冇框線；自動斷行（空格位、續行縮入一個字）；拖動、滾輪、方向鍵捲；頂底淡出；播放／暫停唔影響位置；㩒欄入面唔收
+    - AC-14 歌詞 JSON spacer（T-136）：`lyricsJson` 收 `gap: true`（`t`、`text` 照查），`gap` 唔係 `true` = 冇；`activeLine` 永遠唔停喺 spacer（spacer `t` = 下一句、排喺前面）；而家嘅版面空白行唔佔位，spacer 睇唔到（T-135 先用）
     - AC-7 載入：攞緊 = 留空；冇歌詞檔 =「尚未有歌詞」；攞唔到（404、超時 8 秒）=「未能載入歌詞」、下次開再試；攞到嘅喺 session 入面唔再攞
     - AC-8 無障礙：非 modal `role="dialog"`「歌書：{歌名}」；開 = focus 入歌書，收 = focus 返 i（開 MV 除外）；Tab 只喺細掣、♥（心形）、唱片夾、純文字欄、暗層之間兜圈（`focusTrap`，同弧線歌單共用）
     - AC-9 D99 ②：播完最後一首而歌書開住 = 等收埋先開始計 3 秒；Favourites 碟一樣開到同一首嘅歌書
@@ -22,5 +23,6 @@
 - 2026-12-02（T-119，`597038b` → `2298b95`；review `reviews/2026-12-02_10-10_review_T-119.md`；QA 喺合併 tree 驗）：AC-11 歌書暗層窿同歌單一樣 = 80.4（`Booklet.test.tsx` 改斷言；歌書 code 冇改）。Browser = `/tmp/…/scratchpad/qa-t119/tools/{t119,s299,fpschange,mock,picture,pwa}.cjs`
 - 2026-12-02（T-121）：`BookletLayer` 將 `hasLyrics` 交畀細掣（歌書開住時 ⓘ 照㩒得收返）；`HomeSceneBooklet.test` 跟住改。Browser = `/tmp/…/scratchpad/qa-t121/tools/``t121.cjs` D128 例外
 - 2026-12-03（T-133、T-134；用戶 iPhone 15）：AC-12 有時間標記嘅行用 `fill-opacity`（`.lyric-line` 冇 `opacity`，每列 `<text>` 繼承；過場 `fill-opacity` 0.3 秒，`reduce` 即時；切走嘅行 mask 長方形 `fill-opacity: 1`），樣同之前一樣。AC-13 高亮框只喺有時間標記嘅歌詞到咗先出（攞緊、純文字、冇歌詞、全部空白、攞唔到都冇框；提示喺框嘅位置）；歌詞遲到 = 框同行一齊行開場；session cache 第二次即刻。Browser = `/tmp/…/scratchpad/qa-t133-t134/tools/``t133.cjs`（逐 rAF；main 做對照）、`pwa.cjs`
+- 2026-12-03（T-136）：本機 Worker 嘅新歌詞 JSON（有 spacer）× main 同 branch 兩個 production build：暫停拉到 11 個時間點 + 播放中每 0.25 秒掃 21 秒，`aria-current` 從來唔喺空白行；`/tmp/…/scratchpad/qa-t136/``booklet.cjs`
 - PWA gate: no（冇改 `sw`、manifest、build config）。Security / Data gate: no（歌詞經 React 文字節點；`cors`、冇 credentials；只讀）。Performance gate: no（冇 backend）
 - Out of scope（已知、已接受）：S-278（歌書冇分 chunk）；試排版（設計輔助）；真歌詞、真 Worker 歌詞端點（API-072 屬 `api-catalog`）；iPhone 真機手感
