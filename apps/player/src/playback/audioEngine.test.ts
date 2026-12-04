@@ -414,3 +414,25 @@ describe('audioEngine errors and stalls', () => {
         expect(events.at(-1)).toEqual({ type: 'error', trackId: 'one', reason: 'decode' });
     });
 });
+
+/* T-140（用戶 2026-12-04 U-32 ①）：暫停緊撥去另一首：換 src，冇聲、唔 play()，下一下 play() 由 0:00 出聲 */
+describe('audioEngine prepare', () => {
+    it('should load the track silently and play it from 0:00 on the next play()', () => {
+        const { element, engine, types } = setup();
+        engine.playNow(ONE);
+        element.loadMetadata(DURATION_SEC);
+        element.advance(42);
+        engine.pause();
+        const plays = element.plays.length;
+        const before = types().length;
+        engine.prepare(TWO);
+        expect(element.src).toBe(TWO.url);
+        expect(element.plays).toHaveLength(plays);
+        expect(engine.currentTrackId).toBe('two');
+        expect(engine.positionSec).toBe(0);
+        expect(types()).toHaveLength(before);
+        engine.play();
+        expect(element.plays.at(-1)).toEqual({ src: TWO.url, muted: false });
+        expect(types().at(-1)).toBe('playing');
+    });
+});

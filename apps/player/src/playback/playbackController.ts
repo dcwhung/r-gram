@@ -40,6 +40,7 @@ import {
     type ResumeWriter,
 } from './resume';
 import { SessionSync } from './sessionSync';
+import { type SkipPlan, type SkipStep, skipTarget, type SkipTarget } from './skipTarget';
 
 /** 一首歌原本嗰隻碟（Media Session 嘅碟名同封面） */
 export interface SourceAlbum {
@@ -112,6 +113,16 @@ export interface PlaybackController {
     next(): void;
     /** 鎖屏上一首：播咗超過 3 秒 = 由頭（D110）；否則即刻換上一首 */
     previous(): void;
+    /**
+     * 碟面撥／鍵盤（T-140，D162–D166）：而家撥會去邊（只讀，唔改任何嘢）；冇歌載入、播完、冇下一首 = null。
+     * 播咗幾耐用 `positionSec`（重開 app 泊位 = 記低嘅位置）
+     */
+    peekSkip(step: SkipStep): SkipTarget | null;
+    /**
+     * 照 `peekSkip` 嘅目標換（隨機唔會再抽）。播緊：換歌照播；暫停緊：換歌、0:00、照暫停（用戶 2026-12-04）；
+     * 重頭播起：返 0:00，播緊照播、暫停照暫停
+     */
+    skip(target: SkipTarget): void;
     seek(positionSec: number): void;
     /**
      * 而家播到邊（秒，引擎嘅真位置）：歌書跟歌行用（T-082）。snapshot 嘅 positionSec 每秒先換一次（唔使每 0.25 秒
@@ -160,6 +171,8 @@ class Controller implements PlaybackController {
     private readonly storage: PlayerStorage | null;
     private readonly session: SessionSync;
     private readonly resumeWriter: ResumeWriter;
+    /** 上一次 peekSkip 嘅目標同隊列（skip 照用；隊列之後變咗就唔用） */
+    private peeked: { plan: SkipPlan; base: Queue } | null = null;
     /** D109：而家嗰首係自動下一首（或者跳過去嗰首），未出過聲 */
     private autoUnplayed = false;
     /** D109：今輪已經跳過一次（出咗聲先清） */
@@ -326,11 +339,54 @@ class Controller implements PlaybackController {
         if (!trackId || status === 'idle') return;
         const previousId = previousTrack(this.queue, trackId);
         const loaded = status === 'playing' || status === 'paused';
-        if (loaded && (this.engine.positionSec > PREVIOUS_RESTART_S || !previousId)) {
-            this.seek(0);
+        // D166 ④（B-116）：重開 app 泊位時引擎讀 0，用記低嘅位置
+        if (loaded && (this.positionSec > PREVIOUS_RESTART_S || !previousId)) {
+            this.rewind();
             return;
         }
         this.skipTo(previousId);
+    }
+
+    peekSkip(step: SkipStep): SkipTarget | null {
+        const { trackId, status } = this.playback;
+        if (!trackId || (status !== 'playing' && status !== 'paused')) return null;
+        const plan = skipTarget(this.queue, trackId, step, this.positionSec, this.random);
+        this.peeked = plan ? { plan, base: this.queue } : null;
+        return plan?.target ?? null;
+    }
+
+    skip(target: SkipTarget): void {
+        const { status } = this.playback;
+        if (status !== 'playing' && status !== 'paused') return;
+        if (target.kind === 'restart') {
+            this.rewind();
+            return;
+        }
+        const peeked = this.peeked;
+        if (peeked?.plan.target === target && peeked.base === this.queue)
+            this.queue = peeked.plan.queue;
+        this.peeked = null;
+        if (status === 'playing') this.skipTo(target.trackId);
+        else this.switchPaused(target.trackId);
+    }
+
+    /** 由頭（同一首）：重開 app 泊位（引擎未有 src）= 記低嘅位置改做 0；其他 = 引擎 seek */
+    private rewind(): void {
+        const { pauseReason, durationSec } = this.playback;
+        if (pauseReason === 'restore') this.dispatch({ type: 'time', positionSec: 0, durationSec });
+        else this.seek(0);
+    }
+
+    /**
+     * 暫停緊換歌（用戶 2026-12-04）：0:00、冇聲。重開 app 泊位（restore）引擎唔郁，再播照由泊位行開場；
+     * 用戶暫停 = 引擎換 src 停喺 0:00，再播即刻出聲
+     */
+    private switchPaused(trackId: string): void {
+        const track = this.trackOf(trackId);
+        if (!track) return;
+        if (this.playback.pauseReason !== 'restore') this.engine.prepare(track);
+        this.dispatch({ type: 'switched', trackId: track.id });
+        this.session.track(this.source, track.id);
     }
 
     /**

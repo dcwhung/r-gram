@@ -204,4 +204,15 @@ describe('motion tokens', () => {
     it('should blink the update button with the period of mockup version 20', () => {
         expect(MOTION.loop.updateBlinkMs).toBe(1400);
     });
+
+    // T-140：設計稿第 24 版 SWIPE.settleMs = ROLL.seekGlideMs（300）、SWIPE.fadeMs = dialPlateFadeMs（220）；
+    // 換歌時唱針升起再放低 = ARM_IN.dropMs × 2
+    it('should settle, fade and lift the needle for a disc swipe like mockup version 24', () => {
+        const { scene } = MOTION;
+        expect(scene.skipSettleMs).toBe(300);
+        expect(scene.skipSettleMs).toBe(scene.lyricSeekGlideMs);
+        expect(scene.skipFadeMs).toBe(220);
+        expect(scene.skipFadeMs).toBe(scene.dialPlateFadeMs);
+        expect(scene.skipNeedleLiftMs).toBe(scene.needleDropMs * 2);
+    });
 });

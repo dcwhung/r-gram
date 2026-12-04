@@ -184,3 +184,32 @@ describe('playbackReducer restored', () => {
         expect(state).toMatchObject({ positionSec: 42, durationSec: 200 });
     });
 });
+
+/* T-140（用戶 2026-12-04 U-32 ①）：暫停緊撥去另一首：換歌、0:00、照暫停（點樣暫停都照留） */
+describe('playbackReducer switched', () => {
+    const switched = { type: 'switched', trackId: 'room-03' } as const;
+
+    it.each(['user', 'restore'] as const)(
+        'should change the track and stay paused (%s)',
+        (reason) => {
+            const paused: PlaybackState = {
+                ...playing,
+                status: 'paused',
+                pauseReason: reason,
+                positionSec: 42,
+                durationSec: 200,
+            };
+            expect(playbackReducer(paused, switched)).toEqual({
+                ...paused,
+                trackId: 'room-03',
+                positionSec: 0,
+                durationSec: null,
+            });
+        },
+    );
+
+    it('should do nothing unless paused', () => {
+        expect(playbackReducer(playing, switched)).toBe(playing);
+        expect(playbackReducer(IDLE_PLAYBACK, switched)).toBe(IDLE_PLAYBACK);
+    });
+});

@@ -54,6 +54,8 @@ export type PlaybackAction =
     | { type: 'resumed' }
     /** 自動下一首、鎖屏上／下一首：換歌，唱臂唔郁 */
     | { type: 'advanced'; trackId: string }
+    /** 暫停緊撥去另一首（T-140，用戶 2026-12-04）：換歌、0:00、照暫停 */
+    | { type: 'switched'; trackId: string }
     | { type: 'ended' }
     /** 放低隻碟（D99 嘅 3 秒、提早結束、拎住時返去） */
     | { type: 'release' }
@@ -136,6 +138,10 @@ const advanced = (state: PlaybackState, trackId: string): PlaybackState =>
               durationSec: null,
           };
 
+/** 暫停先得；點樣暫停（用戶、重開 app）照留：之後再播照舊（繼續 = 即刻；restore = 由泊位行開場） */
+const switched = (state: PlaybackState, trackId: string): PlaybackState =>
+    state.status === 'paused' ? { ...state, trackId, positionSec: 0, durationSec: null } : state;
+
 export const playbackReducer = (state: PlaybackState, action: PlaybackAction): PlaybackState => {
     switch (action.type) {
         case 'start':
@@ -150,6 +156,8 @@ export const playbackReducer = (state: PlaybackState, action: PlaybackAction): P
             return resumed(state);
         case 'advanced':
             return advanced(state, action.trackId);
+        case 'switched':
+            return switched(state, action.trackId);
         case 'ended':
             return state.status === 'idle'
                 ? state

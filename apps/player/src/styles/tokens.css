@@ -37,6 +37,8 @@
     --color-booklet-credit: #d9d6ce;
     /* 歌書暗層（設計稿 dimLayer()：黑色，透明度喺幾何表 booklet.veil） */
     --color-booklet-veil: #000000;
+    /* 碟面撥嘅預覽（T-140；設計稿第 24 版 SWIPE_ARC.wash）：碟面淡淡哋壓暗，黑色，透明度喺幾何表 skipPreview.wash */
+    --color-skip-wash: #000000;
     /*
      * MV 電視（T-060；設計稿「MV 電視」）：背後淡白層（白 20%）、螢幕黑底、螢幕上嘅字、開機白光；
      * 玻璃反光（gGlare：白 24% → 4%）、暗角（gVignette：黑 62%）、掃描線（pattern scan：黑 16%）
