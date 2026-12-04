@@ -71,19 +71,14 @@ const Cap = () => (
     </>
 );
 
+const { body, notch } = handle;
 const HandleShape = () => (
-    <rect
-        x={-handle.w / 2}
-        y={-handle.h / 2}
-        width={handle.w}
-        height={handle.h}
-        rx={handle.w / 2}
-    />
+    <rect x={body.x} y={body.y} width={body.width} height={body.height} rx={body.rx} />
 );
 
-/** 把手（跟旋鈕轉；0° = 指示坑向上） */
+/** 把手（設計稿打橫嘅數；外面轉 turn，呢度再轉 zeroDeg，令 turn 0 = 指示坑向上） */
 const Handle = () => (
-    <>
+    <g data-part="tv-dial-handle" transform={`rotate(${handle.zeroDeg})`}>
         <g
             fill={tvRef(TV_DEF.handle)}
             stroke={handle.stroke.color}
@@ -92,19 +87,28 @@ const Handle = () => (
             <HandleShape />
         </g>
         <path
+            data-part="tv-dial-shine"
             d={handle.shine.d}
             stroke="#fff"
             strokeWidth={handle.shine.width}
             strokeLinecap="round"
         />
-        <rect {...handle.notch} rx={handle.notch.w / 2} fill={handle.notch.color} />
+        <rect
+            data-part="tv-dial-notch"
+            x={notch.x}
+            y={notch.y}
+            width={notch.width}
+            height={notch.height}
+            rx={notch.rx}
+            fill={notch.color}
+        />
         <path
             d={handle.notchShine.d}
             stroke="#fff"
             strokeOpacity={handle.notchShine.opacity}
             strokeWidth={handle.notchShine.width}
         />
-    </>
+    </g>
 );
 
 interface TvDialFaceProps {
@@ -125,7 +129,7 @@ export const TvDialFace = ({ tv, y, turn }: TvDialFaceProps) => {
                 <Plate count={count} />
                 <Cap />
                 <ShadowOf shadow={handle.shadow}>
-                    <g transform={`rotate(${ratio(turn)})`}>
+                    <g transform={`rotate(${ratio(turn + handle.zeroDeg)})`}>
                         <HandleShape />
                     </g>
                 </ShadowOf>
