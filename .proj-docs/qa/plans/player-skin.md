@@ -7,6 +7,7 @@
     - AC-3（C4）未畫好 / 冇 canvas = 同一個 id 嘅平色圓（`TEXTURE_FALLBACK`）；jsdom 用注入嘅假 painter
     - AC-4（C5 一部分）幼紋 = 預先畫好嘅 tile `<pattern id="rs-grain">`，舞台一塊 `rect`（opacity `GRAIN.opacity`、multiply、`aria-hidden`、`pointer-events: none`）；DOM 冇 `feTurbulence`
     - AC-5（C2、C3）現有測試照過；數值喺 `textures/stops.ts`；冇重覆 id、冇指去唔存在 id 嘅 `url(#…)`
+    - AC-6（T-148、C11 long task）`TextureWarmup` 用 `onIdleEach`：每款一個 idle callback；仍然 Preload 走咗先開始（`App.tsx` `preload.exit === 'gone'`）、每款 × dpr 一次、unmount（連 StrictMode）就停；Safari 等 1.5 秒一次之後每款只讓一讓。Browser：6 個 `rt-*` 變 `blob:`；`longtask` 最長 ≈ 一款（黑膠，冇減速約 340 ms，只作參考）
 - Scope files:
     - `apps/player/src/components/textures/**`（實作 + `*.test.ts(x)`、`*.node.test.ts`）
     - 1-hop（屬其他鏈）：`metal/{SvgDefs,defIds}`、`stage/StageSvg`、`app/App.tsx`（`player-core`）；`stage/fitStage`（`player-foundation`）
