@@ -62,6 +62,42 @@ describe('tv.css realistic skin', () => {
     });
 });
 
+/** 全部 `:focus-visible` 規則：[selector, 內容（冇空白）] */
+const focusRules = () =>
+    [...TV_CSS.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .map(([, selector = '', body = '']) => [selector.trim(), body.replace(/\s+/g, '')] as const)
+        .filter(([selector]) => selector.includes(':focus-visible'));
+
+/*
+ * 電視掣同旋鈕嘅 focus 框（用戶回報：滑鼠／手指㩒完出現瀏覽器預設嘅藍色長方框）：同金屬掣一樣，
+ * 冇 outline；鍵盤 focus（:focus-visible）喺感應範圍畫 SVG 虛線圈（SVG outline 喺 Safari 唔可靠）
+ */
+describe('tv.css focus ring', () => {
+    it.each(['.tv', '.tv-button', '.tv-knob'])(
+        'should never draw the browser outline on %s',
+        (selector) => {
+            expect(ruleOf(selector)).toContain('outline:none;');
+        },
+    );
+
+    it('should not draw any outline for keyboard focus either', () => {
+        expect(focusRules().filter(([, body]) => /outline(-offset)?:(?!none)/.test(body))).toEqual(
+            [],
+        );
+    });
+
+    it.each([
+        ['.tv-button', 'var(--color-ink)'],
+        ['.tv-knob', 'var(--color-paper)'],
+    ])('should ring the hit area of %s with an SVG stroke for keyboard focus', (part, colour) => {
+        const ring = focusRules().find(
+            ([selector]) => selector === `${part}:focus-visible [data-focus-ring]`,
+        );
+        expect(ring?.[1]).toContain(`stroke:${colour};`);
+        expect(ring?.[1]).toContain('stroke-dasharray:');
+    });
+});
+
 /** prefers-reduced-motion: no-preference 嗰段（有動畫先有） */
 const motionBlock = () => {
     const at = TV_CSS.indexOf('@media (prefers-reduced-motion: no-preference)');
