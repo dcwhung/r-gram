@@ -297,8 +297,9 @@ class Controller implements PlaybackController {
     resume(): void {
         const { status, pauseReason, trackId, positionSec, durationSec } = this.playback;
         if (status === 'paused' && pauseReason === 'user') {
-            this.dispatch({ type: 'resumed' });
+            // T-142：鎖屏 handler 入面第一件事係 element.play()，先至通知畫面、寫記錄
             this.engine.play();
+            this.dispatch({ type: 'resumed' });
         } else if (status === 'paused' && pauseReason === 'mv') {
             // 熄咗電視之後再播：由泊位行開場，唱針放低先繼續（C8、FR-040）
             this.dispatch({ type: 'resumed' });
@@ -306,6 +307,10 @@ class Controller implements PlaybackController {
         } else if (status === 'paused') this.restart(trackId, { positionSec, durationSec });
         else if (status === 'error') this.restart(trackId);
         else if (status === 'ended') this.restart(firstTrack(this.queue));
+        else if (status === 'playing' && !this.snapshot.audible && !this.landing) {
+            // T-142：播緊但冇聲（卡住；鎖屏顯示暫停）再㩒播放：喺手勢入面叫引擎（卡住 = 即刻重載）
+            this.engine.play();
+        }
     }
 
     toggle(): void {
