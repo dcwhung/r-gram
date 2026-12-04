@@ -12,6 +12,6 @@ export const PAPER = {
     ],
     at: { x: 0.64, y: 0.16 },
     size: { x: 1.3, y: 0.85 },
-    veil: 0.8,
-    veilBlur: 30,
+    veil: 0.6,
+    veilBlur: 14,
 } as const;

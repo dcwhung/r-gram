@@ -55,15 +55,15 @@
     --color-tv-scan: rgb(0 0 0 / 20%);
     --color-tv-emboss: #ffffff;
     /*
-     * MV 背後（T-144；設計稿第 25 版 fBackdropR、gStage veil）：唱片機模糊 30 單位，上面一層象牙色薄紗（底色漸變 × 80%）。
+     * MV 背後（T-144；設計稿第 25 版 fBackdropR、gStage veil）：唱片機模糊 14 單位，上面一層象牙色薄紗（底色漸變 × 60%；D182，原本 30 + 80%）。
      * 漸變同 StageGradient 一樣：橢圓 130% × 85%、光心 (64%, 16%)、三個色標
      */
-    --tv-veil-blur: 30;
+    --tv-veil-blur: 14;
     --tv-veil-paper: radial-gradient(
         130% 85% at 64% 16%,
-        rgb(254 252 247 / 80%) 0%,
-        rgb(247 243 234 / 80%) 42%,
-        rgb(236 230 217 / 80%) 100%
+        rgb(254 252 247 / 60%) 0%,
+        rgb(247 243 234 / 60%) 42%,
+        rgb(236 230 217 / 60%) 100%
     );
     /* 專輯色同著燈色：由而家隻碟決定，元件喺舞台上面覆寫 */
     --color-accent: #6e6e6e;
