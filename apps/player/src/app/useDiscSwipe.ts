@@ -8,8 +8,11 @@ export interface SwipeCallbacks {
     onAim: (step: SkipStep) => SkipTarget | null;
     /** 撥嘅程度（0–1）：每次手指郁 */
     onMove: (p: number) => void;
-    /** 放手：commit = 換（過咗門檻或者快撥）；false = 彈返 */
-    onRelease: (commit: boolean) => void;
+    /**
+     * 放手：commit = 換（過咗門檻或者快撥）；false = 彈返。target = 手勢記住嘅目標（review W-087：
+     * 快撥放手時 React 未必 render 咗，唔好靠 render 時嘅 state）
+     */
+    onRelease: (commit: boolean, target: SkipTarget) => void;
 }
 
 interface Gesture {
@@ -72,7 +75,7 @@ const release =
         state.swallow = true;
         if (!state.target) return;
         const passed = swipePassed(event.clientY - state.y, performance.now() - state.at, skip);
-        callbacks.onRelease(!cancelled && passed);
+        callbacks.onRelease(!cancelled && passed, state.target);
     };
 
 /** 一個碟面一份手勢狀態；每次 render 用最新嘅設定砌 handler */

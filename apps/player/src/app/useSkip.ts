@@ -88,8 +88,9 @@ export const useSkip = ({ layout, canSkip, playing, onPeek, onSkip }: SkipOption
         onSkip?.(target);
         if (playing) needle.lift();
     };
-    const finish = (commit: boolean) => () => {
-        if (commit && drag) go(drag.target);
+    // 換去手勢記住嘅目標（W-087：唔用 render 時嘅 drag，快撥放手時佢可能未更新）
+    const finish = (commit: boolean, target: SkipTarget) => () => {
+        if (commit) go(target);
         setDrag(null);
         setSettling(false);
         motion.set(0);
@@ -102,9 +103,9 @@ export const useSkip = ({ layout, canSkip, playing, onPeek, onSkip }: SkipOption
             return target;
         },
         onMove: (p) => motion.set(p),
-        onRelease: (commit) => {
+        onRelease: (commit, target) => {
             setSettling(true);
-            settle(commit, finish(commit));
+            settle(commit, finish(commit, target));
         },
     });
     const onKeyDown = keyHandler(canSkip, onPeek, go);
