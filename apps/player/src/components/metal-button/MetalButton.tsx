@@ -1,11 +1,10 @@
 import type { StageLayout } from '../../stage/layouts';
-import { Icon, type IconName } from '../icons/Icon';
+import { type IconName } from '../icons/Icon';
 import { DEF, ref } from '../metal/defIds';
-import { Metal } from '../metal/Metal';
 import { pressable } from '../pressable';
+import { ButtonDisabledVeil, RealButtonFace } from './RealButtonFace';
 import './metalButton.css';
 
-const ICON_COLOR = '#262626';
 const GLOW_HALO_WIDTH = 9;
 
 interface MetalButtonProps {
@@ -66,7 +65,10 @@ const GlowRing = ({
     </>
 );
 
-/** 圓形拉絲鋁掣（設計稿 button()） */
+/**
+ * 圓形拉絲鋁掣（設計稿第 25 版 buttonReal()；CR-019 D167）：倒角銀圈、拉絲鋁面、凹刻 icon；
+ * 著燈光圈同 icon 用專輯色（D171）
+ */
 export const MetalButton = (props: MetalButtonProps) => {
     const { x, y, icon, label, lit = false, disabled = false, covered = false } = props;
     const { glow, metrics, hitRadius } = props;
@@ -82,15 +84,8 @@ export const MetalButton = (props: MetalButtonProps) => {
         >
             <circle data-part="hit" cx={x} cy={y} r={hitRadius} fill="transparent" />
             {lit && <GlowRing x={x} y={y} r={ringRadius} width={metrics.ringWidth} glow={glow} />}
-            <Metal cx={x} cy={y} r={metrics.r} />
-            <Icon
-                name={icon}
-                cx={x}
-                cy={y}
-                size={metrics.iconSize}
-                color={lit ? glow : ICON_COLOR}
-            />
-            {disabled && <circle cx={x} cy={y} r={metrics.r + 1} fill="#f1f1ee" opacity=".62" />}
+            <RealButtonFace x={x} y={y} icon={icon} lit={lit} glow={glow} metrics={metrics} />
+            {disabled && <ButtonDisabledVeil x={x} y={y} r={metrics.r} />}
         </g>
     );
 };

@@ -1,9 +1,9 @@
 import type { WeightLayout } from '../../stage/layouts';
-import { sectorPath } from '../disc/sectorPath';
-import { DEF, ref } from '../metal/defIds';
-import { Metal } from '../metal/Metal';
-import { px } from '../svgNumber';
-import { WEIGHT_SHAPE } from './weightShape';
+import { WEIGHT_REAL } from '../../stage/layouts/skin/metalParts';
+import { RealDrop, RealRing } from '../metal/RealFace';
+import { REAL_DEF, realRef } from '../metal/realDefIds';
+import { px, ratio } from '../svgNumber';
+import { RealTex } from '../textures/RealTex';
 
 interface RecordWeightProps {
     /** 壓碟半徑（設計單位） */
@@ -11,69 +11,66 @@ interface RecordWeightProps {
     weight: WeightLayout;
 }
 
-/** 車床面上一圈圈車紋（一明一暗）同左上反光 */
-const TurnedTop = ({ r, weight }: RecordWeightProps) => {
-    const { turned, glare } = WEIGHT_SHAPE;
+const ORIGIN = { cx: 0, cy: 0 } as const;
+
+/** 倒角同黑色嵌片（嵌片放 ▶ ❚❚；凹入圓邊） */
+const BevelAndInlay = ({ r, weight, k }: RecordWeightProps & { k: number }) => {
+    const { bevel, inlay } = WEIGHT_REAL;
+    const inlayR = r * weight.inlay;
     return (
         <>
-            {weight.turned.map((k, i) => {
-                const dark = i % 2 === 1;
-                return (
-                    <circle
-                        key={k}
-                        r={px(r * k)}
-                        fill="none"
-                        stroke={dark ? '#000' : '#fff'}
-                        strokeOpacity={dark ? turned.dark : turned.light}
-                        strokeWidth={turned.width}
-                    />
-                );
-            })}
-            <path
-                d={sectorPath(r * weight.inlay, r * weight.top, glare.fromDeg, glare.toDeg)}
-                fill="#fff"
-                opacity={glare.opacity}
-                filter={ref(DEF.glow)}
+            <RealDrop {...ORIGIN} r={bevel.r * k} drop={bevel.drop} k={k} />
+            <circle
+                r={px(bevel.r * k)}
+                fill={realRef(REAL_DEF.bevelWeight)}
+                stroke={bevel.stroke}
+                strokeWidth={ratio(bevel.width * k)}
+            />
+            <circle
+                data-part="weight-inlay"
+                r={px(inlayR)}
+                fill={realRef(REAL_DEF.inlay)}
+                stroke="#000"
+                strokeWidth={ratio(inlay.width * k)}
+            />
+            <RealRing
+                {...ORIGIN}
+                r={inlayR - inlay.sunkInset * k}
+                stroke={realRef(REAL_DEF.sunk)}
+                width={inlay.sunkWidth * k}
+                opacity={inlay.sunkOpacity}
             />
         </>
     );
 };
 
 /**
- * 唱片壓碟本體（設計稿第 21 版補一 recordWeight()；D124），以原點為中心，冇 icon：
- * 滾花邊（側面）→ 車床面（車紋 + 左上反光）→ 中間黑色嵌片（放 ▶ ❚❚，陽極氧化）
+ * 唱片壓碟本體（設計稿第 25 版 recordWeightReal()；CR-019 D167，D124 外觀），以原點為中心，冇 icon：
+ * 落影 → 拉絲鋁 → 滾花 → 倒角 → 黑色嵌片。▶ ❚❚ 同進度圈（專輯色）喺 WeightFace，不變
  */
 export const RecordWeight = ({ r, weight }: RecordWeightProps) => {
-    const { side, knurl, top, bevel } = WEIGHT_SHAPE;
-    const inlay = r * weight.inlay;
+    const { previewR, drop, rim, edge, knurl } = WEIGHT_REAL;
+    const k = r / previewR;
     return (
         <>
-            <circle
-                data-part="weight-side"
-                r={px(r)}
-                fill={ref(DEF.cylinder)}
-                stroke={side.stroke}
-                strokeWidth={side.width}
+            <g data-part="hub-shadow">
+                <RealDrop {...ORIGIN} r={r} drop={drop} k={k} />
+            </g>
+            <g data-part="weight-side">
+                <RealTex name="shadeAlu" {...ORIGIN} r={r} />
+            </g>
+            <RealRing
+                {...ORIGIN}
+                r={r - rim.inset * k}
+                stroke={realRef(REAL_DEF.rim)}
+                width={rim.width * k}
             />
-            <circle
-                data-part="weight-knurl"
-                r={px(r * knurl.r)}
-                fill="none"
-                stroke={knurl.stroke}
-                strokeOpacity={knurl.opacity}
-                strokeWidth={px(r * knurl.width)}
-                strokeDasharray={knurl.dash}
-            />
-            <Metal cx={0} cy={0} r={r * weight.top} {...top} shadow={false} />
-            <TurnedTop r={r} weight={weight} />
-            <circle
-                r={px(inlay + bevel.gap)}
-                fill="none"
-                stroke="#fff"
-                strokeOpacity={bevel.opacity}
-                strokeWidth={bevel.width}
-            />
-            <circle data-part="weight-inlay" r={px(inlay)} fill={ref(DEF.clamp)} />
+            <RealRing {...ORIGIN} r={r} stroke={edge.color} width={edge.width * k} />
+            <g data-part="weight-knurl">
+                <RealTex name="knurl" {...ORIGIN} r={knurl.r * k} />
+            </g>
+            <RealRing {...ORIGIN} r={knurl.r * k} stroke={knurl.color} width={knurl.width * k} />
+            <BevelAndInlay r={r} weight={weight} k={k} />
         </>
     );
 };

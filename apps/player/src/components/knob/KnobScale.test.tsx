@@ -7,8 +7,8 @@ const TO_DEG = 376.25;
 /** 角度比較：px() 留一位小數（四捨五入），比較到半度 */
 const DEG_DIGITS = 0;
 
-const ticks = (positions: number, current: number, heartShown?: boolean) => [
-    ...render(
+const renderScale = (positions: number, current: number, heartShown?: boolean) =>
+    render(
         <svg>
             <KnobScale
                 layout={LAYOUT}
@@ -18,7 +18,18 @@ const ticks = (positions: number, current: number, heartShown?: boolean) => [
                 heartShown={heartShown}
             />
         </svg>,
-    ).container.querySelectorAll<SVGElement>('[data-part="scale-tick"]'),
+    ).container;
+
+const ticks = (positions: number, current: number, heartShown?: boolean) => [
+    ...renderScale(positions, current, heartShown).querySelectorAll<SVGElement>(
+        '[data-part="scale-tick"]',
+    ),
+];
+
+const embosses = (positions: number, current: number) => [
+    ...renderScale(positions, current).querySelectorAll<SVGElement>(
+        '[data-part="scale-tick-emboss"]',
+    ),
 ];
 
 /** 刻度線嘅角度（inline transform：先移去旋鈕中心再轉） */
@@ -75,6 +86,39 @@ describe('KnobScale', () => {
         it('should show every tick when the heart is there', () => {
             const all = ticks(22, 10, true);
             expect(all.every((tick) => tick.getAttribute('data-shown') === 'true')).toBe(true);
+        });
+    });
+
+    /* CR-019 T-143（D167、D171；設計稿第 25 版 tickReal()）：深色刻度 + 畫面方向右下嘅白色錯位 */
+    describe('realistic skin', () => {
+        it('should draw the other ticks in the darker ink', () => {
+            expect(ticks(22, 10)[9]).toHaveAttribute('stroke', '#4a4740');
+        });
+
+        it('should keep the current tick in the album colour', () => {
+            expect(ticks(22, 10)[10]).toHaveAttribute('stroke', '#c8442b');
+        });
+
+        it('should put a white copy under each tick, offset down and right on screen', () => {
+            const all = embosses(22, 10);
+            expect(all).toHaveLength(22);
+            expect(all[0]).toHaveAttribute('stroke', '#fff');
+            expect(all[0]?.style.transform).toBe(
+                `translate(${LAYOUT.knob.x + 1}px, ${LAYOUT.knob.y + 1.4}px) rotate(${FROM_DEG}deg)`,
+            );
+            expect(all[1]).toHaveAttribute('d', ticks(22, 10)[1]?.getAttribute('d') ?? '');
+            // 白色錯位喺刻度下面
+            expect(all[0]?.nextElementSibling).toHaveAttribute('data-part', 'scale-tick');
+        });
+
+        it('should hide and move the white copy together with its tick', () => {
+            const hidden = embosses(21, 10).at(-1);
+            expect(hidden).toHaveAttribute('data-shown', 'true');
+            const scale = renderScale(21, 10, false).querySelectorAll(
+                '[data-part="scale-tick-emboss"]',
+            );
+            expect([...scale].at(-1)).toHaveAttribute('data-shown', 'false');
+            expect([...scale].every((tick) => tick.classList.contains('scale-tick'))).toBe(true);
         });
     });
 });

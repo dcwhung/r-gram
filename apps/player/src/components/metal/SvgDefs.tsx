@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { TextureDefs } from '../textures/TextureDefs';
 import { DEF } from './defIds';
 import { latheWedges } from './lathe';
+import { RealGradients } from './RealGradients';
 import { SHADOW_LARGE_BLUR, SHADOW_LARGE_MARGIN } from './shadowLarge';
 
 /* 漸層：數值同設計稿 template.html <defs> 一樣 */
@@ -80,6 +81,7 @@ export const SvgDefs = memo(() => (
         </g>
         {/* 擬真材質（CR-019）：紋理圖 rt-…、幼紋、模糊／內陰影濾鏡；自己訂閱，畫好唔使成份 defs re-render */}
         <TextureDefs />
+        <RealGradients />
     </defs>
 ));
 SvgDefs.displayName = 'SvgDefs';
