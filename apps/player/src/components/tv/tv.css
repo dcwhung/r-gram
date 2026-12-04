@@ -1,6 +1,7 @@
 /*
  * MV 電視（T-060；設計稿「MV 電視」嘅 CSS 同 tvSet()）。尺寸一律 calc(var(--u) * N)；時長用 tokens.css 嘅 token。
- * 開（tv--waiting 喺起點等兩格 → tv--open）：背後模糊層淡入、機身升起（回彈）、天線彈出、螢幕由一條白線打開。
+ * 開（tv--veil 第一格淨係模糊層 → tv--waiting 喺起點等兩格 → tv--open）：背後模糊層淡入、機身升起（回彈）、
+ * 天線彈出、螢幕由一條白線打開。
  * 收（tv--closing）：螢幕熄機（閃白 → 一條線 → 一點）、天線縮返、機身向下收埋、模糊層淡走。
  * 減少動態效果：冇動畫（mvController 即時轉狀態）。
  */
@@ -26,6 +27,14 @@
 .tv-motion {
     position: absolute;
     inset: 0;
+}
+
+/*
+ * 㩒觀看 MV 嗰格淨係畫模糊層（U-34 重驗：半秒冇反應）：機身（42 個濾鏡）唔計樣式、唔畫，下一格先畫（useTvRise）。
+ * 減少動態效果都一樣（只係遲一格出現）
+ */
+.tv--veil .tv-motion {
+    display: none;
 }
 
 .tv-svg {
@@ -173,9 +182,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
     /*
-     * 開（U-34 S8、效能報告 T-150 §2.2）：mount 時係 tv--waiting：同一套動畫、暫停喺第 0 格（機身喺下面），
-     * 等兩格（畫好、raster 好）先轉 tv--open 一齊行，模糊層、天線、開機同機身同一下開始（useTvRise）
+     * 開（U-34 S8、效能報告 T-150 §2.2）：模糊層由第一格（tv--veil）開始淡入，等機身期間都唔停（U-34 重驗）。
+     * 機身畫好之後係 tv--waiting：同一套動畫、暫停喺第 0 格（機身喺下面），等兩格（畫好、raster 好）
+     * 先轉 tv--open 一齊行，天線、開機同機身同一下開始（useTvRise）
      */
+    .tv--veil .tv-veil,
     .tv--waiting .tv-veil,
     .tv--open .tv-veil {
         animation: tv-fade-in var(--motion-scene-tv-veil-in) ease both;
@@ -205,7 +216,6 @@
             var(--motion-scene-crt-flash-out-delay) both;
     }
 
-    .tv--waiting .tv-veil,
     .tv--waiting .tv-motion,
     .tv--waiting .tv-antenna,
     .tv--waiting .tv-crt,
