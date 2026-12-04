@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StageGradient } from '../components/metal/StageGradient';
 import { SvgDefs } from '../components/metal/SvgDefs';
 import { DEF, ref } from '../components/metal/defIds';
+import { StageGrain } from '../components/textures/StageGrain';
 import { bleedSpan, DESIGN_WIDTH } from './fitStage';
 import { useStageFitContext } from './StageContext';
 
@@ -32,6 +33,7 @@ export const StageSvg = ({ top, bottom }: StageSvgProps) => {
                 <StageGradient id={DEF.stage} height={fit.heightUnits} />
             </defs>
             <rect y={span.y} width={DESIGN_WIDTH} height={span.height} fill={ref(DEF.stage)} />
+            <StageGrain y={span.y} height={span.height} />
             <g data-anchor="bottom" transform={`translate(0 ${fit.extraUnits})`}>
                 {bottom}
             </g>
