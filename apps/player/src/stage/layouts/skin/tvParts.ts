@@ -150,17 +150,18 @@ export const TV_PARTS = {
         },
         face: 14,
         /**
-         * 把手：設計稿打橫畫（指示坑喺右）；app 以「向上」做 0°（旋鈕角度不變），所以呢度轉咗做直身，
-         * 指示坑喺上面。落影喺畫面方向（唔跟把手轉）
+         * 把手：照抄設計稿打橫嘅數（指示坑喺右，漸層由上到下橫跨把手）；畫嘅時候轉 turn + zeroDeg
+         * （app 以「向上」做 0°，旋鈕角度不變）。落影喺畫面方向（唔跟把手轉）
          */
         handle: {
-            w: 6.6,
-            h: 25,
+            body: { x: -12.5, y: -3.3, width: 25, height: 6.6, rx: 3.3 },
             stroke: { color: 'rgba(0,0,0,.5)', width: 0.5 },
             shadow: { dx: 0.6, dy: 1.4, std: 0.9, color: '#000', opacity: 0.6 } satisfies TvShadow,
-            shine: { d: 'M2.7-11V11', width: 0.6 },
-            notch: { x: -0.8, y: -10.3, w: 1.6, h: 6.4, color: '#1b1c1e' },
-            notchShine: { d: 'M1.05-9.9V-4.3', opacity: 0.8, width: 0.5 },
+            shine: { d: 'M-11-2.7H11', width: 0.6 },
+            notch: { x: 3.9, y: -0.8, width: 6.4, height: 1.6, rx: 0.8, color: '#1b1c1e' },
+            notchShine: { d: 'M4.3 1.05H9.9', opacity: 0.8, width: 0.5 },
+            /** 設計稿把手打橫（指示坑喺 +x = 0°）；app 嘅 turn 0 = 向上，所以再轉 −90° */
+            zeroDeg: -90,
         },
     },
     /** ▶ ❚❚ ■（tvButtonReal）：倒角銀圈 + 凹面拉絲鋁；著燈 = view.glow 光圈 + 圈 + icon */
