@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { t } from '../../i18n/t';
-import { pausedCurrent, pausedOffset, pausedRows } from '../../lyrics/pausedColumn';
+import { pausedCentre, pausedCurrent, pausedOffset, pausedRows } from '../../lyrics/pausedColumn';
 import { plainColumn } from '../../lyrics/plainColumn';
 import type { RollSource } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
@@ -38,6 +38,7 @@ const useColumn = ({ layout, source, t: at, measure }: PausedColumnProps) => {
     );
     const room = column.bottom - column.top;
     const current = pausedCurrent(at, source);
+    const centre = pausedCentre(layout, extraUnits) - column.top;
     const scroll = useColumnScroll({
         count: rows.length,
         pitch: column.pitch,
@@ -45,15 +46,15 @@ const useColumn = ({ layout, source, t: at, measure }: PausedColumnProps) => {
         minThumb: 0,
         unit,
         thresholdPx: layout.list.dragThresholdPx,
-        initial: pausedOffset(rows, current, column.pitch, room),
+        initial: pausedOffset(rows, current, { pitch: column.pitch, room, centre }),
     });
     return { column, rows, room, current, ...scroll };
 };
 
 /**
  * 暫停時歌書歌詞直排（T-141；Functional Spec D168；設計稿第 24 版補一 B pausedColumn()）：版面同冇時間標記一樣，
- * 打開時唱緊嗰句喺欄正中；嗰句 700、最光，其他 500、`paused.other`。可以上下捲（同冇時間標記一樣）；
- * 外面以播放位置做 key：暫停時跳位 = 重新對正。淡入淡出只改 fill-opacity（T-133）；淡走緊唔接 pointer、讀屏唔讀
+ * 打開時唱緊嗰句對正碟心高度（夾頭尾）；嗰句 700、最光，其他 500、`paused.other`。可以上下捲（同冇時間標記一樣）；
+ * 外面以播放位置做 key：暫停時跳位 = 重新對正。淡入淡出只改 fill-opacity（T-133）；淡入前、淡走緊唔接 pointer、讀屏唔讀、Tab 唔入（S-351）
  */
 export const PausedColumn = (props: PausedColumnProps) => {
     const { column, rows, room, current, metrics, listRef, handlers } = useColumn(props);
@@ -70,7 +71,7 @@ export const PausedColumn = (props: PausedColumnProps) => {
             aria-label={t('booklet.lyrics')}
             aria-hidden={props.shown ? undefined : true}
             pointerEvents={props.shown ? undefined : 'none'}
-            tabIndex={0}
+            tabIndex={props.shown ? 0 : -1}
             {...handlers}
         >
             <ColumnEdges id={id} top={column.top} room={room} fade={plain.fade} metrics={metrics} />
