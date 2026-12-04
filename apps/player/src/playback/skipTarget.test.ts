@@ -1,6 +1,6 @@
 import { PREVIOUS_RESTART_S } from '../config/limits';
 import type { PlayMode } from './playModes';
-import { createQueue, nextTrack } from './queue';
+import { createQueue, nextTrack, withPlayed } from './queue';
 import { skipTarget } from './skipTarget';
 
 /** 播得嘅歌（冇音檔嘅歌唔喺隊列：叫嘅一方已經拎走，D11） */
@@ -96,4 +96,31 @@ describe('skipTarget previous (step −1)', () => {
             );
         },
     );
+});
+
+/* T-141（設計稿第 24 版補一 A ①–③）：隨機播放嘅上一首跟歷史；下一首照舊隨機（換歌時而家嗰首入歷史） */
+describe('skipTarget with shuffle history', () => {
+    const shuffled = (current = 't1') => createQueue(IDS, 'shuffle', current, () => 0);
+
+    it('should go back to the last played track within 3 seconds', () => {
+        const queue = withPlayed(withPlayed(shuffled(), 't3'), 't4');
+        const plan = skipTarget(queue, 't1', -1, EARLY, () => 0);
+        expect(plan?.target).toEqual(track('t4'));
+        expect(plan?.queue.history).toEqual(['t3']);
+    });
+
+    // ③：冇歷史（隨機之後第一首）而 ≤ 3 秒 = 無反應；> 3 秒照 D110 重頭播起
+    it('should have no target without a history within 3 seconds, and restart after', () => {
+        expect(skipTarget(shuffled(), 't1', -1, EARLY, () => 0)).toBeNull();
+        expect(
+            skipTarget(shuffled(), 't1', -1, PREVIOUS_RESTART_S + 0.01, () => 0)?.target,
+        ).toEqual(RESTART);
+    });
+
+    it('should put the current track into the history on the way to the next one', () => {
+        const queue = shuffled();
+        const plan = skipTarget(queue, 't1', 1, EARLY, () => 0);
+        expect(plan?.target).toEqual(track(queue.order[1] ?? ''));
+        expect(plan?.queue.history).toEqual(['t1']);
+    });
 });

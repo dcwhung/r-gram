@@ -2,6 +2,7 @@ import type { LyricsJson } from '@r-gram/catalog';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { BookletView } from '../../app/bookletView';
 import { LYRICS_FETCH_TIMEOUT_MS } from '../../config/limits';
+import { MOTION } from '../../config/motion';
 
 /** 幾格畫面（連續捲動每格跟時鐘） */
 const FRAMES_MS = 100;
@@ -46,7 +47,7 @@ const serve = (body: unknown, status = 200) =>
         vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status }))),
     );
 
-const tree = (view: BookletView, clock = () => 0, playing = false) => (
+const tree = (view: BookletView, clock = () => 0, playing = false, paused = false) => (
     <StageContext.Provider value={fitStage(0, 0)}>
         <PlaybackClock.Provider value={clock}>
             <svg>
@@ -55,13 +56,14 @@ const tree = (view: BookletView, clock = () => 0, playing = false) => (
                     booklet={view}
                     measure={estimateTextWidth}
                     playing={playing}
+                    paused={paused}
                 />
             </svg>
         </PlaybackClock.Provider>
     </StageContext.Provider>
 );
-const renderLyrics = (view: BookletView, clock = () => 0, playing = false) =>
-    render(tree(view, clock, playing));
+const renderLyrics = (view: BookletView, clock = () => 0, playing = false, paused = false) =>
+    render(tree(view, clock, playing, paused));
 
 /** 等 fetch 同 JSON 讀完 */
 const settle = () => act(async () => {});
@@ -117,7 +119,8 @@ describe('BookletLyrics', () => {
     it('should jump from timed row to timed row with reduced motion', async () => {
         reduceMotion();
         serve(TIMED);
-        const { container } = renderLyrics(booklet(nextUrl()), () => 5.5);
+        // T-141：暫停 = 直排；呢度講播緊嘅弧線
+        const { container } = renderLyrics(booklet(nextUrl()), () => 5.5, true);
         await settle();
         expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
         const current = container.querySelector('[aria-current="true"] [data-roll-row="0"]');
@@ -129,7 +132,7 @@ describe('BookletLyrics', () => {
     it('should highlight nothing on a timestamp-only row with reduced motion', async () => {
         reduceMotion();
         serve(TIMED);
-        renderLyrics(booklet(nextUrl()), () => 7.5);
+        renderLyrics(booklet(nextUrl()), () => 7.5, true);
         await settle();
         expect(focusText()).toBeUndefined();
         expect(document.querySelector('[data-part="booklet-frame"]')).toBeNull();
@@ -138,7 +141,7 @@ describe('BookletLyrics', () => {
     // T-135（用戶 2026-12-03 第二次決定）：空白行喺弧線上佔一格空位；佢嘅時間到就對正框（框入面冇句）
     it('should give a blank line an empty row and centre it at its time while rolling', async () => {
         serve(TIMED);
-        renderLyrics(booklet(nextUrl()), () => 7);
+        renderLyrics(booklet(nextUrl()), () => 7, true);
         await settle();
         expect(focusText()).toBeUndefined();
         const rows = document.querySelectorAll('[data-roll-line]');
@@ -328,5 +331,100 @@ describe('BookletLyrics', () => {
         rerender(tree(booklet(plainUrl, 'komorebi-04')));
         const rows = screen.getByRole('document').querySelector('[transform^="translate(0 "]');
         expect(rows).toHaveAttribute('transform', 'translate(0 0)');
+    });
+});
+
+/*
+ * T-141（設計稿第 24 版補一 B；用戶 2026-12-04：「暫停時歌書歌詞：直排」）：歌書開住而暫停 = 有時間標記嘅歌詞改做直身一欄；
+ * 再播返去弧線。兩層交叉淡入淡出（chromeFadeMs），減少動態效果即時換
+ */
+describe('BookletLyrics while paused', () => {
+    const column = (container: HTMLElement) =>
+        container.querySelector('[data-part="lyrics-paused"]');
+    const roll = (container: HTMLElement) => container.querySelector('[data-part="lyrics-roll"]');
+    const fills = (container: HTMLElement) =>
+        [...(column(container)?.querySelectorAll('text') ?? [])].map(
+            (text) => (text as SVGElement).style.fillOpacity,
+        );
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('should show timed lyrics as a straight column while paused and hide the roll', async () => {
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5, false, true);
+        await settle();
+        expect(column(container)).not.toBeNull();
+        expect(roll(container)).toHaveClass('lyrics-roll--hidden');
+        expect(roll(container)).toHaveAttribute('aria-hidden', 'true');
+        expect(focusText()).toBe(`${PH(5)}二`);
+    });
+
+    it('should show the roll without a column while playing', async () => {
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5, true);
+        await settle();
+        expect(column(container)).toBeNull();
+        expect(roll(container)).not.toHaveClass('lyrics-roll--hidden');
+        expect(roll(container)).not.toHaveAttribute('aria-hidden');
+    });
+
+    // ⑤：再播：直排淡走（chromeFadeMs）先拎走，弧線淡返出嚟
+    it('should cross-fade back to the roll on resume', async () => {
+        vi.useFakeTimers();
+        serve(TIMED);
+        const url = nextUrl();
+        const { container, rerender } = renderLyrics(booklet(url), () => 4.5, false, true);
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        rerender(tree(booklet(url), () => 4.5, true));
+        expect(roll(container)).toHaveClass('lyrics-roll--showing');
+        expect(fills(container).every((value) => value === '0')).toBe(true);
+        await act(() => vi.advanceTimersByTimeAsync(MOTION.scene.chromeFadeMs));
+        expect(column(container)).toBeNull();
+        expect(roll(container)).not.toHaveClass('lyrics-roll--showing');
+    });
+
+    it('should fade the column in after a pause', async () => {
+        vi.useFakeTimers();
+        serve(TIMED);
+        const url = nextUrl();
+        const { container, rerender } = renderLyrics(booklet(url), () => 4.5, true);
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        rerender(tree(booklet(url), () => 4.5, false, true));
+        expect(fills(container).every((value) => value === '0')).toBe(true);
+        await act(() => vi.advanceTimersByTimeAsync(FRAMES_MS));
+        expect(fills(container)).toContain('1');
+        expect(roll(container)).toHaveClass('lyrics-roll--hidden');
+    });
+
+    it('should swap at once with reduced motion', async () => {
+        reduceMotion();
+        serve(TIMED);
+        const url = nextUrl();
+        const { container, rerender } = renderLyrics(booklet(url), () => 4.5, true);
+        await settle();
+        rerender(tree(booklet(url), () => 4.5, false, true));
+        expect(fills(container)).toContain('1');
+        rerender(tree(booklet(url), () => 4.5, true));
+        expect(column(container)).toBeNull();
+        expect(roll(container)).not.toHaveClass('lyrics-roll--showing');
+    });
+
+    // PM（D168）：唱臂開場、播完嗰 3 秒（D99）唔係暫停：照舊弧線
+    it('should keep the roll when it is neither playing nor paused', async () => {
+        serve(TIMED);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 4.5, false, false);
+        await settle();
+        expect(column(container)).toBeNull();
+        expect(roll(container)).not.toHaveClass('lyrics-roll--hidden');
+    });
+
+    it('should leave untimed lyrics alone while paused', async () => {
+        serve(PLAIN);
+        const { container } = renderLyrics(booklet(nextUrl()), () => 0, false, true);
+        await settle();
+        expect(column(container)).toBeNull();
+        expect(container.querySelector('[data-part="lyrics-plain"]')).not.toBeNull();
     });
 });

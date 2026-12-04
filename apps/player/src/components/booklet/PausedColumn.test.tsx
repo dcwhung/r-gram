@@ -1,0 +1,99 @@
+import { render } from '@testing-library/react';
+import { rollRows } from '../../lyrics/rollPosition';
+import { fitStage } from '../../stage/fitStage';
+import { PHONE_LAYOUT } from '../../stage/layouts';
+import { StageContext } from '../../stage/StageContext';
+import { estimateTextWidth } from '../../utils/textMeasure';
+import { PausedColumn } from './PausedColumn';
+
+/** 佔位歌詞（唔係真歌詞）：40 句，每 4 句一個空行，放唔晒一欄 */
+const LINES = Array.from({ length: 40 }, (_, at) => ({
+    t: (5 + at * 3) * 1000,
+    text: at % 4 === 3 ? '' : `歌詞佔位第 ${at + 1} 句`,
+}));
+const SOURCE = rollRows(LINES);
+const { plain } = PHONE_LAYOUT.booklet.lyrics;
+const PITCH = plain.size * plain.pitch;
+const ROOM = plain.bottom - plain.top;
+const TRANSLATE = /translate\(0 (-?[\d.]+)\)/;
+
+const renderColumn = (t: number, shown = true, measure = estimateTextWidth) =>
+    render(
+        <StageContext.Provider value={fitStage(0, 0)}>
+            <svg>
+                <PausedColumn
+                    layout={PHONE_LAYOUT}
+                    source={SOURCE}
+                    t={t}
+                    shown={shown}
+                    measure={measure}
+                />
+            </svg>
+        </StageContext.Provider>,
+    );
+const scrolled = (container: HTMLElement) =>
+    -Number(
+        TRANSLATE.exec(
+            container.querySelector('[data-part="paused-rows"]')?.getAttribute('transform') ?? '',
+        )?.[1] ?? 0,
+    );
+const style = (element: Element | null | undefined) => (element as SVGElement | null)?.style;
+
+/* T-141（設計稿第 24 版補一 B ①②④；用戶 2026-12-04：「暫停時歌書歌詞：直排」） */
+describe('PausedColumn', () => {
+    it('should mark the line sung at the pause, bold and bright, and dim the others', () => {
+        // 第 14 句（item 13）啱啱開始
+        const { container } = renderColumn(5 + 13 * 3 + 0.5);
+        const current = container.querySelector('[aria-current="true"]');
+        expect(current?.textContent).toBe('歌詞佔位第 14 句');
+        const now = current?.querySelector('text');
+        expect(now).toHaveClass('booklet-paused-text--now');
+        expect(style(now)?.fillOpacity).toBe('1');
+        const other = container.querySelector('[data-column-item="0"] text');
+        expect(style(other)?.fillOpacity).toBe('0.7');
+        container.querySelectorAll('[data-part="lyrics-paused"] *').forEach((element) => {
+            expect(element).not.toHaveAttribute('opacity');
+        });
+    });
+
+    it('should open with the current line in the middle of the column', () => {
+        const { container } = renderColumn(5 + 21 * 3 + 0.5);
+        const rows = [...container.querySelectorAll('[data-column-item]')];
+        const first = rows.findIndex((row) => row.getAttribute('aria-current') === 'true');
+        expect(scrolled(container)).toBeCloseTo(PITCH * (first + 0.5) - ROOM / 2, 4);
+    });
+
+    it('should open at the top before the first line and stop at the bottom', () => {
+        expect(scrolled(renderColumn(1).container)).toBe(0);
+        const { container } = renderColumn(500);
+        const count = container.querySelectorAll('[data-column-item]').length;
+        expect(scrolled(container)).toBeCloseTo(count * PITCH - ROOM, 4);
+    });
+
+    // ④：空行（同只有時間嘅行）= 一個空行
+    it('should give each blank line one empty row', () => {
+        const { container } = renderColumn(1);
+        const blank = container.querySelector('[data-column-item="3"]');
+        expect(blank?.querySelectorAll('text')).toHaveLength(0);
+    });
+
+    it('should be transparent while it is not shown (cross-fade)', () => {
+        const { container } = renderColumn(20, false);
+        container.querySelectorAll('[data-part="lyrics-paused"] text').forEach((text) => {
+            expect(style(text)?.fillOpacity).toBe('0');
+        });
+    });
+
+    it('should be a scrollable document for screen readers', () => {
+        const { getByRole } = renderColumn(20);
+        expect(getByRole('document', { name: '歌詞' })).toHaveAttribute('tabindex', '0');
+    });
+
+    // Technical Spec CR-018 補一：每列用 700 量（粗嗰句唔會出界，斷行唔會因為加粗而郁）
+    it('should measure every row at the bold weight', () => {
+        const measure = vi.fn(estimateTextWidth);
+        renderColumn(20, true, measure);
+        expect(measure).toHaveBeenCalled();
+        measure.mock.calls.forEach(([, font]) => expect(font).toMatchObject({ weight: 700 }));
+    });
+});
