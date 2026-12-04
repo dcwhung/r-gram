@@ -112,10 +112,26 @@ const motionRules = (part: string) =>
 
 /*
  * U-34 S8（效能報告 T-150 §2.2）：電視喺起點（第 0 格）等兩格先升；等嘅時候用同一套動畫、暫停住，
- * 所以模糊層、天線、開機同機身同一下開始；機身升起同收埋期間有自己嘅合成層
+ * 所以天線、開機同機身同一下開始；機身升起同收埋期間有自己嘅合成層。
+ * U-34 重驗（㩒觀看 MV 之後半秒冇反應）：第一格（tv--veil）唔畫機身，模糊層即刻開始淡入，等機身期間都唔停
  */
 describe('tv.css rise start', () => {
-    it.each(['.tv-veil', '.tv-motion', '.tv-antenna', '.tv-crt', '.tv-crt-flash'])(
+    it('should not draw the set while only the veil is up', () => {
+        expect(ruleOf('.tv--veil .tv-motion')).toContain('display:none;');
+    });
+
+    it.each(['.tv--veil', '.tv--waiting', '.tv--open'])(
+        'should fade the veil in without holding it while %s',
+        (stage) => {
+            const bodies = motionRules(`${stage} .tv-veil`).map(([, body]) => body);
+            expect(bodies.some((body) => body.includes('animation:tv-fade-in'))).toBe(true);
+            expect(bodies.some((body) => body.includes('animation-play-state:paused;'))).toBe(
+                false,
+            );
+        },
+    );
+
+    it.each(['.tv-motion', '.tv-antenna', '.tv-crt', '.tv-crt-flash'])(
         'should hold %s at its first frame while waiting',
         (part) => {
             const bodies = motionRules(`.tv--waiting ${part}`).map(([, body]) => body);
