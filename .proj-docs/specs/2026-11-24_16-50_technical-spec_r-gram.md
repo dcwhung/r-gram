@@ -3031,7 +3031,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 
 | 零件 | 改動 | 檔案 |
 | --- | --- | --- |
-| 底色、灰字（D167、D170） | `--color-stage` 改象牙色；`StageGradient` 改三個色標（`#fefcf7` → `#f7f3ea` → `#ece6d9`，光心右上）；`--color-info-soft` `#55524c`、`--color-info-faint` `#6f6b63`、`--color-version` 跟設計稿；MV 背景模糊 30 + 象牙色薄紗 0.8；`--color-stage-dimmed` 重新計 | `styles/tokens.css`、`components/metal/StageGradient`、`stage/stage.css`、`app/homeScene.css` |
+| 底色、灰字（D167、D170） | `--color-stage` 改象牙色；`StageGradient` 改三個色標（`#fefcf7` → `#f7f3ea` → `#ece6d9`，光心右上）；`--color-info-soft` `#55524c`、`--color-info-faint` `#67635b`（D170 A；設計稿 `#6f6b63`）、`--color-version` 跟設計稿；MV 背景模糊 30 + 象牙色薄紗 0.8；`--color-stage-dimmed` 重新計 | `styles/tokens.css`、`components/metal/StageGradient`、`stage/stage.css`、`app/homeScene.css` |
 | 光源（D167） | 全部落影改向左下：`shadowLayer` 嘅位移 x 反轉；高光改右上 | `components/disc/shadowLayer`、`components/metal/*` |
 | 金屬零件 | 細掣、旋鈕、唱片壓碟、螺絲：拉絲鋁 + 髮絲紋 + 滾花邊 + 倒角；icon 凹刻（inset 濾鏡，懶建）；旋鈕刻度凸刻；專輯色指示照舊（D171） | `metal-button`、`knob/{Knob,KnobScale}`、`metal/{Metal,Screws}`、`spindle` |
 | 唱盤同黑膠 | 唱盤邊錐形拉絲 + 邊唇；黑膠幼坑紋、粗坑紋、5 條分軌（`TRACK_GAPS`）、扇形反光固定唔轉、內圈光面；碟芯跟碟轉。坑紋入 T-131 碟面點陣（靜止層），反光喺點陣上面另一層 | `platter`、`disc/{VinylParts,vinylLayer}` |
