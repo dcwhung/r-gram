@@ -108,9 +108,11 @@ describe('onIdleEach', () => {
         expect(run).not.toHaveBeenCalled();
         vi.advanceTimersByTime(1);
         expect(run.mock.calls).toEqual([['a']]);
-        vi.advanceTimersByTime(IDLE_STEP_FALLBACK_MS);
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersToNextTimer();
         expect(run.mock.calls).toEqual([['a'], ['b']]);
-        vi.advanceTimersByTime(IDLE_STEP_FALLBACK_MS);
+        vi.advanceTimersToNextTimer();
         expect(run.mock.calls).toEqual([['a'], ['b'], ['c']]);
+        expect(IDLE_STEP_FALLBACK_MS).toBeLessThan(IDLE_FALLBACK_MS);
     });
 });
