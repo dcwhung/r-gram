@@ -4,6 +4,7 @@ import { PHONE_LAYOUT } from '../../stage/layouts';
 import { StageContext } from '../../stage/StageContext';
 import { DISC_STYLE } from './discStyle';
 import { rasterPxFor, vinylLayerRequest } from './vinylLayer';
+import { platterShadowRequest } from '../platter/platterShadow';
 import { shadowLayerRequest } from './shadowLayer';
 import type { VinylLayerCache } from './vinylLayerCache';
 import { VinylLayerWarmup } from './VinylLayerWarmup';
@@ -49,16 +50,17 @@ describe('VinylLayerWarmup', () => {
 
     /*
      * T-144（第 25 版）：黑膠 + 圓標改用 T-141 嘅 `vinyl` 紋理（TextureWarmup 預先畫），唔再砌靜止層；
-     * 圖案黑膠嘅靜止層同兩款落影圖照舊
+     * 圖案黑膠嘅靜止層同兩款落影圖照舊；加唱盤落影圖
      */
-    it('should prepare the picture-disc layer and both shadows when the browser is idle, at the size the discs will use', () => {
+    it('should prepare the picture-disc layer, both disc shadows and the platter shadow when the browser is idle, at the size the discs will use', () => {
         const cache = fakeCache();
         renderWarmup(cache);
         expect(cache.prepare).not.toHaveBeenCalled();
         idle?.();
         // T-131：連埋碟疊用嘅兩款落影圖
         const discPx = rasterPxFor(PHONE_LAYOUT.disc.r * 2, PHONE.unit, 3);
-        expect(cache.prepare).toHaveBeenCalledTimes(3);
+        expect(cache.prepare).toHaveBeenCalledTimes(4);
+        expect(cache.prepare).toHaveBeenCalledWith(platterShadowRequest(PHONE_LAYOUT, discPx));
         expect(cache.prepare).toHaveBeenCalledWith(vinylLayerRequest(PHONE_LAYOUT, PHONE.unit, 3));
         [DISC_STYLE.VINYL_LABEL, DISC_STYLE.PICTURE_DISC].forEach((style) => {
             expect(cache.prepare).toHaveBeenCalledWith(
