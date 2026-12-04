@@ -61,3 +61,81 @@ describe('tv.css realistic skin', () => {
         expect(ruleOf('.tv-emboss text')).toContain('fill:var(--color-tv-emboss);');
     });
 });
+
+/** 全部 `:focus-visible` 規則：[selector, 內容（冇空白）] */
+const focusRules = () =>
+    [...TV_CSS.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .map(([, selector = '', body = '']) => [selector.trim(), body.replace(/\s+/g, '')] as const)
+        .filter(([selector]) => selector.includes(':focus-visible'));
+
+/*
+ * 電視掣同旋鈕嘅 focus 框（用戶回報：滑鼠／手指㩒完出現瀏覽器預設嘅藍色長方框）：同金屬掣一樣，
+ * 冇 outline；鍵盤 focus（:focus-visible）喺感應範圍畫 SVG 虛線圈（SVG outline 喺 Safari 唔可靠）
+ */
+describe('tv.css focus ring', () => {
+    it.each(['.tv', '.tv-button', '.tv-knob'])(
+        'should never draw the browser outline on %s',
+        (selector) => {
+            expect(ruleOf(selector)).toContain('outline:none;');
+        },
+    );
+
+    it('should not draw any outline for keyboard focus either', () => {
+        expect(focusRules().filter(([, body]) => /outline(-offset)?:(?!none)/.test(body))).toEqual(
+            [],
+        );
+    });
+
+    it.each([
+        ['.tv-button', 'var(--color-ink)'],
+        ['.tv-knob', 'var(--color-paper)'],
+    ])('should ring the hit area of %s with an SVG stroke for keyboard focus', (part, colour) => {
+        const ring = focusRules().find(
+            ([selector]) => selector === `${part}:focus-visible [data-focus-ring]`,
+        );
+        expect(ring?.[1]).toContain(`stroke:${colour};`);
+        expect(ring?.[1]).toContain('stroke-dasharray:');
+    });
+});
+
+/** prefers-reduced-motion: no-preference 嗰段（有動畫先有） */
+const motionBlock = () => {
+    const at = TV_CSS.indexOf('@media (prefers-reduced-motion: no-preference)');
+    return at < 0 ? '' : TV_CSS.slice(at, TV_CSS.indexOf('\n}\n', at));
+};
+
+/** motionBlock 入面 selector 包含 `part` 嘅規則：[selector, 內容（冇空白）] */
+const motionRules = (part: string) =>
+    [...motionBlock().matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .map(([, selector = '', body = '']) => [selector.trim(), body.replace(/\s+/g, '')] as const)
+        .filter(([selector]) => selector.includes(part));
+
+/*
+ * U-34 S8（效能報告 T-150 §2.2）：電視喺起點（第 0 格）等兩格先升；等嘅時候用同一套動畫、暫停住，
+ * 所以模糊層、天線、開機同機身同一下開始；機身升起同收埋期間有自己嘅合成層
+ */
+describe('tv.css rise start', () => {
+    it.each(['.tv-veil', '.tv-motion', '.tv-antenna', '.tv-crt', '.tv-crt-flash'])(
+        'should hold %s at its first frame while waiting',
+        (part) => {
+            const bodies = motionRules(`.tv--waiting ${part}`).map(([, body]) => body);
+            expect(bodies.some((body) => body.includes('animation:'))).toBe(true);
+            expect(bodies.some((body) => body.includes('animation-play-state:paused;'))).toBe(true);
+        },
+    );
+
+    it('should keep the rising set on its own layer until it has risen, and while dropping', () => {
+        const layered = motionRules('.tv-motion')
+            .filter(([, body]) => body.includes('will-change:transform;'))
+            .map(([selector]) => selector)
+            .join(' ');
+        expect(layered).toContain('.tv--waiting .tv-motion');
+        expect(layered).toContain('.tv--open:not(.tv--risen) .tv-motion');
+        expect(layered).toContain('.tv--closing .tv-motion');
+    });
+
+    it('should not move or hold anything when motion is reduced', () => {
+        const outside = TV_CSS.replace(motionBlock(), '').replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(outside).not.toMatch(/will-change|animation-play-state|tv--waiting/);
+    });
+});
