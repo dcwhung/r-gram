@@ -32,6 +32,11 @@
     fill: var(--color-arc-off);
 }
 
+/* 碟面上下撥嘅預覽（T-140）：碟面淡淡哋壓暗（透明度由元件每格改 fill-opacity） */
+.skip-wash {
+    fill: var(--color-skip-wash);
+}
+
 .arc-empty {
     fill: var(--color-paper);
     font-family: var(--font-cjk);

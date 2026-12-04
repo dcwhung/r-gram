@@ -143,6 +143,27 @@ const ARC_LIST = {
 } as const;
 
 /*
+ * 碟面上下撥（T-140）照設計稿第 24 版 SWIPE（startPx、distancePx、velocityPxPerMs、minVelocityPx；CSS px）同
+ * SWIPE_ARC（rows、wash、peak、iconCap、iconGap、iconFrom）；swipeArcPreview() 寫死嘅數變成有名常數：
+ * show = p × 1.6、淡出到 rows + 0.6、rows + 0.5 之外唔畫、icon 中心喺 iconGap + 盒 × 0.36 之前。
+ * 字款、半徑、行距、字級、歌號同弧線歌單一樣（arc、list）
+ */
+const SKIP = { startPx: 10, distancePx: 56, velocityPxPerMs: 0.5, minVelocityPx: 24 } as const;
+
+const SKIP_PREVIEW = {
+    rows: 2,
+    wash: 0.45,
+    peak: 0.95,
+    iconCap: 0.7,
+    iconGap: 14,
+    iconFrom: 0.4,
+    showRate: 1.6,
+    reach: 0.6,
+    edge: 0.5,
+    iconLead: 0.36,
+} as const;
+
+/*
  * 歌書（T-072）照設計稿第 18 版 CREDITS、dimLayer()：曲詞編監 x 74、第一行基線 446、
  * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8。第 23 版補四：冇 highlight 框（ARC.frame 拎走）。
  * 名太長設計稿冇畫：縮字最細 20（每次 2），再放唔落先「…」；轉盤上面嘅高度右邊停喺同碟名一樣嘅位
@@ -369,6 +390,8 @@ export const PHONE_LAYOUT: StageLayout = {
     preload: PRELOAD,
     arc: { r: 556, stepDeg: 9.2 },
     list: ARC_LIST,
+    skip: SKIP,
+    skipPreview: SKIP_PREVIEW,
     booklet: BOOKLET,
     tv: PHONE_TV,
     clearance: { cd: 16, platter: 40, controlGap: 40, screwZone: 120, hitPt: 44, viewportPt: 390 },

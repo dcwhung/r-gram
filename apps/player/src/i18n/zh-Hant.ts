@@ -35,9 +35,13 @@ export const zhHant = {
         failed: '未能播放',
         /** 同一件事，畀讀屏（live region）：講埋歌名 */
         failedNotice: '未能播放「{title}」',
+        /** 碟面向下撥：播咗超過 3 秒（或者冇上一首）嘅目標（T-140；設計稿第 24 版 T.restartTrack） */
+        restart: '重頭播起',
     },
     list: {
         open: '開啟歌單',
+        /** 碟面嘅鍵盤後備（T-140，aria-description；撥得先有） */
+        skipKeys: '上一首：向上鍵；下一首：向下鍵',
         close: '關閉歌單',
         /** 冇歌嘅碟（設計稿 T.emptyAlbum；Functional Spec D39） */
         empty: '尚未有歌曲',

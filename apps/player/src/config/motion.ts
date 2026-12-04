@@ -8,6 +8,13 @@
  */
 export const FEEDBACK_MAX_MS = 300;
 
+/** 幾個過場共用嘅時長（同一個數唔寫兩次）：滑過去（歌詞跳位、撥歌）、字母盤底盤淡出、唱針放低 */
+const GLIDE_MS = 300;
+const PLATE_FADE_MS = 220;
+const NEEDLE_DROP_MS = 160;
+/** 撥歌換咗之後唱針升起再放低：升 + 落（設計稿第 24 版 ARM_IN.dropMs × 2） */
+const NEEDLE_LIFT_DROPS = 2;
+
 export const MOTION = {
     feedback: {
         /** 掣嘅光圈、icon 轉色 */
@@ -27,7 +34,7 @@ export const MOTION = {
         /** 字母（同細點）淡入淡出（設計稿第 18 版 dialkey 嘅 opacity） */
         dialKeyFadeMs: 180,
         /** 字母盤底盤淡入淡出（設計稿 dialplate 嘅 opacity） */
-        dialPlateFadeMs: 220,
+        dialPlateFadeMs: PLATE_FADE_MS,
         /**
          * 揀碟時唱臂、三粒細掣、左上歌名嗰部分淡出淡入；其他碟同旋鈕光圈嘅淡入淡出
          *（設計稿第 18 版 SWAP_FADE_MS；Functional Spec D52）
@@ -64,7 +71,7 @@ export const MOTION = {
         /** 唱臂轉入碟上面 / 返泊位（由泊位開始播嘅第一段：升高住轉入） */
         tonearmMs: 650,
         /** 唱針放低 / 升起（開場第二段、暫停、繼續）；設計稿第 17 版 ARM_IN.dropMs */
-        needleDropMs: 160,
+        needleDropMs: NEEDLE_DROP_MS,
         /** 歌書成個打開／收返（最長嗰部分完咗；收返完先轉場景狀態，期間鎖住 i 掣） */
         bookletOpenMs: 400,
         bookletCloseMs: 240,
@@ -90,9 +97,16 @@ export const MOTION = {
         bookletPlainInMs: 300,
         bookletPlainInDelayMs: 80,
         bookletPlainOutMs: 200,
-        lyricAdvanceMs: 300,
+        lyricAdvanceMs: GLIDE_MS,
         /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs）：跳位時快速滑去新位置 */
-        lyricSeekGlideMs: 300,
+        lyricSeekGlideMs: GLIDE_MS,
+        /*
+         * 碟面上下撥（T-140；設計稿第 24 版 SWIPE.settleMs = ROLL.seekGlideMs、SWIPE.fadeMs）：放手之後行埋／彈返，
+         * 換歌前弧線預覽淡走；換咗之後唱針輕輕升起再放低
+         */
+        skipSettleMs: GLIDE_MS,
+        skipFadeMs: PLATE_FADE_MS,
+        skipNeedleLiftMs: NEEDLE_DROP_MS * NEEDLE_LIFT_DROPS,
         /*
          * MV 電視（設計稿「MV 電視」嘅 CSS：tvRise、antennaOut／In、crtOn、crt-white、crtOff、tvDrop、tv-veil；T-060）。
          * 開：升起 800（回彈）；天線 500 之後彈出 350；螢幕 700 開始由一條白線打開 220，白光 720 之後淡走 200；

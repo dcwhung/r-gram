@@ -19,6 +19,10 @@ const RETRO_TV_BODY =
 const LOOP = 'M9 23.5v-4a6.5 6.5 0 0 1 6.5-6.5H37M32 8l5 5-5 5';
 
 export const ICON_PATHS = {
+    /** 下一首（設計稿第 24 版 skipNext）：兩個實心三角向右 */
+    skipNext: <path d="M7 12l16 12-16 12zM25 12l16 12-16 12z" />,
+    /** 上一首、重頭播起（skipBack）：兩個實心三角向左 */
+    skipBack: <path d="M41 12L25 24l16 12zM23 12L7 24l16 12z" />,
     info: (
         <>
             <circle cx="24" cy="12.5" r="3.9" />

@@ -23,6 +23,8 @@ export type {
     MiniTurntableLayout,
     Point,
     PreloadLayout,
+    SkipLayout,
+    SkipPreviewLayout,
     StageLayout,
     TextLine,
     UpdateButtonLayout,
