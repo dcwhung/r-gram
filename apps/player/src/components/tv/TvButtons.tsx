@@ -128,7 +128,14 @@ export const TvButtons = ({ layout, view, handlers, locked }: TvButtonsProps) =>
                 aria-disabled={locked}
                 {...pressable(press[name], locked)}
             >
-                <rect x={x - hit / 2} y={y - hit / 2} width={hit} height={hit} fill="transparent" />
+                <rect
+                    data-focus-ring=""
+                    x={x - hit / 2}
+                    y={y - hit / 2}
+                    width={hit}
+                    height={hit}
+                    fill="transparent"
+                />
                 <g transform={`translate(${x} ${y}) scale(${k})`}>
                     <ButtonFace name={name} lit={lit} glow={view.glow} />
                 </g>

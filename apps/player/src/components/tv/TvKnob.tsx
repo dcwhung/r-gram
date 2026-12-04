@@ -57,6 +57,7 @@ export const TvKnob = (props: TvKnobProps) => {
             <circle
                 data-part={`${part}-hit`}
                 data-knob-hit=""
+                data-focus-ring=""
                 cx={knobs.x}
                 cy={y}
                 r={hitR}

@@ -43,8 +43,13 @@
     transform-origin: 0 0;
 }
 
+/*
+ * 掣同旋鈕冇瀏覽器 outline（滑鼠／手指 focus 唔出藍框；同金屬掣一樣）：鍵盤 focus（:focus-visible）
+ * 喺感應範圍（[data-focus-ring]）畫虛線圈，SVG 元素嘅 outline 喺 Safari 唔可靠
+ */
 .tv-button {
     cursor: pointer;
+    outline: none;
 }
 
 .tv-button[aria-disabled='true'] {
@@ -53,6 +58,7 @@
 
 .tv-knob {
     cursor: grab;
+    outline: none;
     touch-action: none;
 }
 
@@ -60,15 +66,17 @@
     cursor: default;
 }
 
-/* 旋鈕喺深灰控制板上面：focus 框用白色先睇得到 */
-.tv-knob:focus-visible {
-    outline: calc(var(--u) * 4) solid var(--color-paper);
-    outline-offset: calc(var(--u) * -2);
+/* 旋鈕喺深灰控制板上面：focus 圈用白色先睇得到 */
+.tv-knob:focus-visible [data-focus-ring] {
+    stroke: var(--color-paper);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
 }
 
-.tv-button:focus-visible {
-    outline: calc(var(--u) * 4) solid var(--color-ink);
-    outline-offset: calc(var(--u) * 4);
+.tv-button:focus-visible [data-focus-ring] {
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
 }
 
 .tv-mv {
