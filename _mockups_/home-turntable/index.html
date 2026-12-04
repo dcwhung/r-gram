@@ -323,6 +323,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 24 版，試）：
             <label class="chk"><input type="radio" name="halo" value="none" checked> 冇</label>
             <label class="chk"><input type="radio" name="halo" value="thin"> 幼</label>
+            <label class="chk"><input type="radio" name="halo" value="fade50"> 幼（左淡右 50%）</label>
+            <label class="chk"><input type="radio" name="halo" value="fade75"> 幼（左淡右 75%）</label>
             <label class="chk"><input type="radio" name="halo" value="fade"> 幼（左淡右實）</label>
             <label class="chk"><input type="radio" name="halo" value="thick"> 粗</label>
         </span>
@@ -547,6 +549,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <filter id="fShadowL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
         <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
         <linearGradient id="gTitleHalo"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <linearGradient id="gTitleHalo75"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient>
+        <linearGradient id="gTitleHalo50"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
         <filter id="fSheen" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
         <filter id="fBackdrop" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="20"/></filter>
         <!-- MV 電視（光暗照 v16 drawTV；光源統一喺左上） -->
@@ -1434,8 +1438,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
     const trackPitch = () => TRACKLIST.pitch;
     /** 第 24 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
-    // fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
-    const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, thick: { width: 10, paint: '#fff' } };
+    // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
+    const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
     const titleHalo = () => {
         const halo = TITLE_HALO[ui.halo];
         return halo ? ` stroke="${halo.paint}" stroke-width="${halo.width}" stroke-linejoin="round" paint-order="stroke"` : '';
