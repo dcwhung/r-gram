@@ -11,13 +11,16 @@ const fakeCache = () => ({
 
 /* 同 VinylLayerWarmup（S-313、T-122）：Preload 之後、瀏覽器有空先畫齊全部紋理 */
 describe('TextureWarmup', () => {
-    let idle: (() => void) | null;
+    let idles: (() => void)[];
     const cancelIdle = vi.fn();
+    const runIdles = () => {
+        for (let i = 0; i < idles.length; i++) idles[i]?.();
+    };
     beforeEach(() => {
-        idle = null;
+        idles = [];
         vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
-            idle = callback;
-            return 1;
+            idles.push(callback);
+            return idles.length;
         });
         vi.stubGlobal('cancelIdleCallback', cancelIdle);
         vi.stubGlobal('devicePixelRatio', 3);
@@ -31,9 +34,19 @@ describe('TextureWarmup', () => {
         const cache = fakeCache();
         render(<TextureWarmup cache={cache} />);
         expect(cache.prepare).not.toHaveBeenCalled();
-        idle?.();
+        runIdles();
         expect(cache.prepare).toHaveBeenCalledTimes(TEXTURE_KEYS.length);
         TEXTURE_KEYS.forEach((key) => expect(cache.prepare).toHaveBeenCalledWith(key, 3));
+    });
+
+    // T-148：每款一個空檔（一次過畫齊 7 款喺 4 倍減速係 > 2 秒嘅 long task）
+    it('should paint one texture per idle callback', () => {
+        const cache = fakeCache();
+        render(<TextureWarmup cache={cache} />);
+        idles[0]?.();
+        expect(cache.prepare).toHaveBeenCalledTimes(1);
+        idles[1]?.();
+        expect(cache.prepare).toHaveBeenCalledTimes(2);
     });
 
     it('should draw nothing', () => {

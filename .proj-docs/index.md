@@ -19,6 +19,7 @@
 
 | 日期 | 文件 | 狀態 | 摘要 |
 | --- | --- | --- | --- |
+| 2026-12-04 | [reports/2026-12-04_perf-report_T-148.md](reports/2026-12-04_perf-report_T-148.md) | 完成量度（T-148，branch `feature/t148-skin-perf`）；C11 未過（MV 升起） | Frontend：CR-019 擬真材質 before `07ecb64` 對 after `9eb10cc`（Chromium 393 × 852 @3、CPU 4 倍）：碟轉、轉碟冇差；MV 升起跌格 7.5 → 16（電視濾鏡 16 → 42 個，raster 112 → 251 ms）；開 app long task 2.2 → 1.5 秒（紋理逐款畫）；dpr 3 紋理 20.1 MB；U-33 Safari 清單 |
 | 2026-11-26 | [reports/2026-11-26_17-10_spike-report_T-011.md](reports/2026-11-26_17-10_spike-report_T-011.md) | 完成（T-011，commit `12b259e`）；已經 CR-010 寫入 spec 同 plan | Architect：iPhone（iOS 18.7，Safari 分頁 + 主畫面 App）真機 spike 結果（解鎖、鎖機自動下一首、Media Session 冇 `play`、MV gain／`muted` 冇效、模糊 60 fps、旗幟約 5 fps、打橫量度）；`audioEngine` 同 MV 音訊介面定案；旗幟慢嘅原因同方案；風險 R-027–R-032；計劃影響（報告嘅「T-113」「T-114」喺 plan v1.9 改做 T-114、T-115）；Q1–Q6 |
 
 ## Reviews

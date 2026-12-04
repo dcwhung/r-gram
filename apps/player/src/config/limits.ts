@@ -18,6 +18,12 @@ export const IDLE_TIMEOUT_MS = 5000;
 export const IDLE_FALLBACK_MS = 1500;
 
 /**
+ * 一串背景工作（onIdleEach）冇 requestIdleCallback 時，第一件之後每件之間只讓一讓（交返畫面畫一格）。
+ * 唔係每件再等 IDLE_FALLBACK_MS：7 款紋理就要等 10 秒先畫齊（T-148）
+ */
+export const IDLE_STEP_FALLBACK_MS = 0;
+
+/**
  * Service Worker 留低幾多張 catalog 圖片（backlog B-071 ①）。而家 21 隻碟 × 兩張封面 × 大封面同縮圖 ≈ 84 張；
  * 留多啲位畀之後加碟同換封面（換咗嘅舊檔名唔會再用，超出上限由最舊嗰張清起）。
  */
