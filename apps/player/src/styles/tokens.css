@@ -1,22 +1,27 @@
 /*
  * Design token。顏色、字體以已確認嘅設計稿做準（_mockups_/home-turntable/src/template.html；
- * 設計規則見 _design_/HANDOFF.md §3：黑白 + 專輯色、車床鋁質感）。
+ * 設計規則見 _design_/HANDOFF.md §3：黑白 + 專輯色）。第 25 版擬真材質（CR-019）：象牙色底同灰字跟 realistic.js
+ * 嘅 REAL_PAPER、REAL_INK（components/metal/paper.ts 同一組數，測試對數）。
  * 時長同 config/motion.ts 同值（JS 用 motion.ts，CSS 用呢度）。
  */
 :root {
     /* 顏色 */
     --color-ink: #111111;
     --color-paper: #f5f3ee;
-    --color-stage: #f4f4f2;
+    /* 舞台（安全區外面）：象牙色，即係 StageGradient 嘅中間色標（T-142；設計稿第 25 版 REAL_PAPER） */
+    --color-stage: #f7f3ea;
     --color-flag-bg: #0a0a0a;
     /* Preload logo 下面嘅副題（設計稿第 21 版 PRELOAD.taglineFill；T-122）：細字灰白，畫喺旗布 canvas（flagTagline.ts 同值） */
     --color-flag-tagline: #c4c1ba;
     --color-icon: #262626;
     --color-muted: #8f8c85;
-    /* 左上資訊：年份、歌號同時間、心形；右上版本號（設計稿 info()） */
-    --color-info-soft: #555555;
-    --color-info-faint: #777777;
-    --color-version: #8a8a8a;
+    /*
+     * 左上資訊：年份、歌號同時間、心形；右上版本號（設計稿 info()）。
+     * T-142（D170；設計稿第 25 版 REAL_INK soft／faint）：灰字加深，喺象牙底有 4.5:1；版本號用 faint
+     */
+    --color-info-soft: #55524c;
+    --color-info-faint: #6f6b63;
+    --color-version: #6f6b63;
     /* 有新版本時嘅版本掣（設計稿第 20 版 UPDATE_PILL.color；T-109）：框線同字，純色 */
     --color-update: #f09a00;
     /* 歌單開住（暗層上面）左上資訊：年份（設計稿 infoParts() 嘅 soft） */
@@ -27,7 +32,7 @@
     --color-arc-off: #9a978f;
     --color-held-bar-track: rgb(0 0 0 / 7%);
     /* 歌單壓暗咗嘅舞台（--color-stage 上面疊 80% 黑）：安全區外面用 */
-    --color-stage-dimmed: #313130;
+    --color-stage-dimmed: #31312f;
     /* 字母盤（設計稿第 18 版 dialRing()、DIAL_DOT） */
     --color-dial-plate: #fbfbf9;
     --color-dial-rim: #a8a8a4;
@@ -40,10 +45,9 @@
     /* 碟面撥嘅預覽（T-140；設計稿第 24 版 SWIPE_ARC.wash）：碟面淡淡哋壓暗，黑色，透明度喺幾何表 skipPreview.wash */
     --color-skip-wash: #000000;
     /*
-     * MV 電視（T-060；設計稿「MV 電視」）：背後淡白層（白 20%）、螢幕黑底、螢幕上嘅字、開機白光；
+     * MV 電視（T-060；設計稿「MV 電視」）：螢幕黑底、螢幕上嘅字、開機白光；
      * 玻璃反光（gGlare：白 24% → 4%）、暗角（gVignette：黑 62%）、掃描線（pattern scan：黑 16%）
      */
-    --color-tv-veil: rgb(255 255 255 / 20%);
     --color-tv-screen: #000000;
     --color-tv-screen-text: #ffffff;
     --color-tv-flash: #ffffff;
@@ -51,6 +55,17 @@
     --color-tv-glare-end: rgb(255 255 255 / 4%);
     --color-tv-vignette: rgb(0 0 0 / 62%);
     --color-tv-scan: rgb(0 0 0 / 16%);
+    /*
+     * MV 背後（T-142；設計稿第 25 版 fBackdropR、gStage veil）：唱片機模糊 30 單位，上面一層象牙色薄紗（底色漸變 × 80%）。
+     * 漸變同 StageGradient 一樣：橢圓 130% × 85%、光心 (64%, 16%)、三個色標
+     */
+    --tv-veil-blur: 30;
+    --tv-veil-paper: radial-gradient(
+        130% 85% at 64% 16%,
+        rgb(254 252 247 / 80%) 0%,
+        rgb(247 243 234 / 80%) 42%,
+        rgb(236 230 217 / 80%) 100%
+    );
     /* 專輯色同著燈色：由而家隻碟決定，元件喺舞台上面覆寫 */
     --color-accent: #6e6e6e;
     --color-glow: #eceef2;

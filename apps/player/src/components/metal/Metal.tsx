@@ -1,5 +1,6 @@
 import { px } from '../svgNumber';
 import { DEF, ref } from './defIds';
+import { shadowX } from './light';
 
 interface ShadowProps {
     cx: number;
@@ -11,7 +12,7 @@ interface ShadowProps {
     large?: boolean;
 }
 
-/** 落影：一個模糊咗嘅黑圓，偏右下（光源喺左上） */
+/** 落影：一個模糊咗嘅黑圓。dx、dy 照設計稿（向右下寫），x 跟光源反轉：光喺右上，影落左下（T-142） */
 export const Shadow = ({
     cx,
     cy,
@@ -22,7 +23,7 @@ export const Shadow = ({
     large = false,
 }: ShadowProps) => (
     <circle
-        cx={px(cx + dx)}
+        cx={px(cx + shadowX(dx))}
         cy={px(cy + dy)}
         r={px(r)}
         fill="#000"

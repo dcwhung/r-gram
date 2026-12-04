@@ -1,15 +1,15 @@
 /*
- * 碟嘅落影（T-131）：模糊嘅環、向下少少（同 Disc 嘅向量落影一樣）。每款碟一樣，砌一次做圖，碟疊入面嘅碟
+ * 碟嘅落影（T-131）：模糊嘅環、向左下少少（光源喺右上；同 Disc 嘅向量落影一樣）。每款碟一樣，砌一次做圖，碟疊入面嘅碟
  * 唔再每隻畫模糊濾鏡。模糊向外散，所以圖嘅範圍比碟大 margin；落影本身好柔，解像度用碟面嘅 rasterScale 倍
  */
 import type { StageLayout } from '../../stage/layouts';
 import { SHADOW_LARGE_BLUR, SHADOW_LARGE_MARGIN } from '../metal/shadowLarge';
-import { DISC_ART, DISC_ART_RADIUS as ART } from './discArt';
+import { DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
 import { DISC_STYLE } from './discStyle';
 import { ringPath } from './ringPath';
 import type { VinylLayerRequest, VinylStyle } from './vinylLayer';
 
-/** margin ≥ 3 × 模糊 + 向下移（設計單位）；rasterScale = 碟面光柵嘅幾多倍 */
+/** margin ≥ 3 × 模糊 + 落影位移（設計單位）；rasterScale = 碟面光柵嘅幾多倍 */
 export const SHADOW_LAYER = {
     margin: 100,
     blur: SHADOW_LARGE_BLUR,
@@ -37,6 +37,6 @@ export const shadowLayerRequest = (
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-extent} ${-extent} ${extent * 2} ${extent * 2}" width="${size}" height="${size}">` +
         `<defs><filter id="${blurId}" ${box}><feGaussianBlur stdDeviation="${blur}"/></filter></defs>` +
         `<path fill-rule="evenodd" d="${ringPath(ART, ART * holeOf(layout, style))}" fill="#000" opacity="${opacity}" ` +
-        `filter="url(#${blurId})" transform="translate(0 ${DISC_ART.shadowDrop})"/></svg>`;
+        `filter="url(#${blurId})" transform="${DISC_SHADOW_TRANSFORM}"/></svg>`;
     return { markup, size };
 };
