@@ -1,4 +1,10 @@
-import { COVER_PRELOAD_TIMEOUT_MS, FONT_LOAD_TIMEOUT_MS } from '../../config/limits';
+import { TEXTURE_KEYS } from '../../components/textures/recipes';
+import type { TextureCache } from '../../components/textures/textureCache';
+import {
+    COVER_PRELOAD_TIMEOUT_MS,
+    FONT_LOAD_TIMEOUT_MS,
+    TEXTURE_PRELOAD_TIMEOUT_MS,
+} from '../../config/limits';
 import { createBrowserStartup } from './startupDeps';
 
 const IMAGE_URL = 'https://api.example/catalog/v1/img/komorebi-cover.webp';
@@ -41,5 +47,20 @@ describe('createBrowserStartup', () => {
         expect(load).toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(FONT_LOAD_TIMEOUT_MS);
         expect(done).toHaveBeenCalled();
+    });
+
+    // U-34：主頁用嘅紋理全部喺 Preload 期間畫；畫唔完（例如背景分頁冇畫格）最多等 TEXTURE_PRELOAD_TIMEOUT_MS
+    it('should paint every home texture for this screen and give up after the texture timeout', async () => {
+        vi.stubGlobal('devicePixelRatio', 3);
+        const prepare = vi.fn<TextureCache['prepare']>(() => new Promise<void>(() => {}));
+        const textures: TextureCache = { prepare, href: () => null, subscribe: () => () => {} };
+        const done = vi.fn();
+        void createBrowserStartup(textures).warmTextures?.().then(done);
+        await vi.advanceTimersByTimeAsync(TEXTURE_PRELOAD_TIMEOUT_MS - 1);
+        TEXTURE_KEYS.forEach((key) => expect(prepare).toHaveBeenCalledWith(key, 3));
+        expect(done).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(done).toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 });

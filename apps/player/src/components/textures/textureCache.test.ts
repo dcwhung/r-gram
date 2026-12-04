@@ -1,5 +1,6 @@
 import { TEXTURE_SPECS } from './recipes';
-import { createTextureCache, texturePx } from './textureCache';
+import { TEXTURE_KEYS } from './recipes';
+import { createTextureCache, type TextureCache, texturePx, warmTextures } from './textureCache';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -76,5 +77,71 @@ describe('createTextureCache', () => {
         cache.prepare('alu', 3);
         await flush();
         expect(cache.href('alu', 3)).toBeNull();
+    });
+
+    it('should settle the preparation once the texture is painted, and share it between asks', async () => {
+        let finish: (url: string) => void = () => {};
+        const paint = vi.fn(() => new Promise<string>((resolve) => (finish = resolve)));
+        const cache = createTextureCache(paint);
+        const done = vi.fn();
+        const first = cache.prepare('alu', 3);
+        void first.then(done);
+        expect(cache.prepare('alu', 3)).toBe(first);
+        await flush();
+        expect(done).not.toHaveBeenCalled();
+        finish('blob:alu');
+        await flush();
+        expect(done).toHaveBeenCalled();
+    });
+
+    it('should settle the preparation when painting fails', async () => {
+        const cache = createTextureCache(() => Promise.reject(new Error('no canvas')));
+        await expect(cache.prepare('alu', 3)).resolves.toBeUndefined();
+    });
+});
+
+/* U-34：Preload 期間逐格畫一款（唔係等空檔：Safari 冇 requestIdleCallback 要等 1.5 秒），畫齊先完成 */
+describe('warmTextures', () => {
+    const fakeCache = () => {
+        const finishes: (() => void)[] = [];
+        const prepare = vi.fn<TextureCache['prepare']>(
+            () => new Promise<void>((resolve) => finishes.push(resolve)),
+        );
+        const cache: TextureCache = { prepare, href: () => null, subscribe: () => () => {} };
+        return { cache, prepare, finishAll: () => finishes.forEach((finish) => finish()) };
+    };
+    const controlledFrames = () => {
+        const frames: (() => void)[] = [];
+        const nextFrame = () => new Promise<void>((resolve) => frames.push(resolve));
+        const runFrame = async () => {
+            frames.shift()?.();
+            await flush();
+        };
+        return { nextFrame, runFrame };
+    };
+
+    it('should start one texture per frame, in order, for the given dpr', async () => {
+        const { cache, prepare } = fakeCache();
+        const { nextFrame, runFrame } = controlledFrames();
+        void warmTextures(cache, TEXTURE_KEYS, 2, nextFrame);
+        expect(prepare).toHaveBeenCalledTimes(1);
+        expect(prepare).toHaveBeenLastCalledWith(TEXTURE_KEYS[0], 2);
+        await runFrame();
+        expect(prepare).toHaveBeenCalledTimes(2);
+        expect(prepare).toHaveBeenLastCalledWith(TEXTURE_KEYS[1], 2);
+        for (let i = 2; i < TEXTURE_KEYS.length; i += 1) await runFrame();
+        expect(prepare.mock.calls.map(([key]) => key)).toEqual(TEXTURE_KEYS);
+    });
+
+    it('should finish only once every texture is painted', async () => {
+        const { cache, finishAll } = fakeCache();
+        const { nextFrame, runFrame } = controlledFrames();
+        const done = vi.fn();
+        void warmTextures(cache, TEXTURE_KEYS, 3, nextFrame).then(done);
+        for (let i = 1; i < TEXTURE_KEYS.length; i += 1) await runFrame();
+        expect(done).not.toHaveBeenCalled();
+        finishAll();
+        await flush();
+        expect(done).toHaveBeenCalled();
     });
 });
