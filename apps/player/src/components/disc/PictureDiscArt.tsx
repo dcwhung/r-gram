@@ -5,7 +5,6 @@ import { DISC_ART_RADIUS as ART } from './discArt';
 import type { DiscArtProps } from './discArtTypes';
 import { DiscCover } from './DiscCover';
 import { ringPath } from './ringPath';
-import { DISC_STYLE } from './discStyle';
 import { VinylLayer } from './VinylLayer';
 import { HoleEdge } from './VinylParts';
 import { VINYL_SHAPE } from './vinylShape';
@@ -64,7 +63,7 @@ export const PictureDiscArt = ({ layout, cover, favourites }: DiscArtProps) => {
             <g clipPath={`url(#${clipId})`}>
                 <DiscCover {...cover} favourites={face} />
                 {/* 淡啲嘅坑紋同反光：一張共用嘅圖，唔跟封面轉（S-305） */}
-                <VinylLayer layout={layout} style={DISC_STYLE.PICTURE_DISC} />
+                <VinylLayer layout={layout} />
                 <circle r={px(ART * style.cover)} fill={ref(DEF.sheen)} />
             </g>
             <PictureRim layout={layout} />

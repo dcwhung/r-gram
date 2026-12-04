@@ -2,47 +2,18 @@
 
 exports[`part markup for the phone layout > should draw the platter exactly as ported from the mockup 1`] = `
 <svg>
-  <circle
-    cx="940"
-    cy="1210"
-    fill="#000"
-    filter="url(#rg-shadow-large)"
-    opacity="0.22"
-    r="716"
+  <image
+    aria-hidden="true"
+    data-part="platter-shadow"
+    height="1812"
+    href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-906%20-906%201812%201812%22%20width%3D%22498%22%20height%3D%22498%22%3E%3Cfilter%20id%3D%22platter-drop-0%22%20x%3D%22-15%25%22%20y%3D%22-15%25%22%20width%3D%22130%25%22%20height%3D%22130%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2246.7%22%2F%3E%3C%2Ffilter%3E%3Ccircle%20cx%3D%22-33%22%20cy%3D%2249.4%22%20r%3D%22716%22%20fill%3D%22%233c301c%22%20opacity%3D%220.3%22%20filter%3D%22url(%23platter-drop-0)%22%2F%3E%3Cfilter%20id%3D%22platter-drop-1%22%20x%3D%22-15%25%22%20y%3D%22-15%25%22%20width%3D%22130%25%22%20height%3D%22130%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2212.4%22%2F%3E%3C%2Ffilter%3E%3Ccircle%20cx%3D%22-8.2%22%20cy%3D%2216.5%22%20r%3D%22716%22%20fill%3D%22%23000%22%20opacity%3D%220.24%22%20filter%3D%22url(%23platter-drop-1)%22%2F%3E%3C%2Fsvg%3E"
+    width="1812"
+    x="34"
+    y="290"
   />
   <use
-    href="#rg-lathe"
-    transform="translate(940 1196) rotate(12) scale(716)"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="url(#rg-dome)"
-    r="716"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="none"
-    r="713.5"
-    stroke="url(#rg-bevel)"
-    stroke-width="5"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="none"
-    r="716"
-    stroke="#5f5f5f"
-    stroke-opacity=".5"
-    stroke-width="1.5"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="#f6f6f4"
-    opacity=".5"
-    r="710"
+    href="#rt-platter"
+    transform="translate(940 1196) scale(716)"
   />
   <g
     data-part="spindle-pin"

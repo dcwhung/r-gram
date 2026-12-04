@@ -1,17 +1,12 @@
+import { useMemo } from 'react';
 import type { StageLayout } from '../../stage/layouts';
+import { useRasterPx } from '../disc/useVinylLayerRequest';
+import { useVinylLayerHref } from '../disc/vinylLayerCache';
 import { DEF, ref } from '../metal/defIds';
-import { Metal, Shadow } from '../metal/Metal';
+import { Shadow } from '../metal/Metal';
 import { px } from '../svgNumber';
-
-/** 轉盤嘅形狀（設計稿 platter()）。轉盤半徑喺幾何表 `platter.r` */
-const PLATTER_SHAPE = {
-    /** 落影：偏移、深淺 */
-    shadow: { dx: 0, dy: 14, opacity: 0.22 },
-    /** 車床鋁面：車床紋角度、斜邊（以轉盤半徑做 1） */
-    surface: { rot: 12, bevel: 0.007 },
-    /** 淺色面：由轉盤邊縮入幾多 */
-    faceInset: 6,
-} as const;
+import { RealTex } from '../textures/RealTex';
+import { platterShadowExtent, platterShadowRequest } from './platterShadow';
 
 /**
  * 鋼中軸嘅形狀（設計稿第 21 版補一 spindlePin()）。「× pin」= 以幾何表 `spindlePin` 做 1：
@@ -54,16 +49,34 @@ const SpindlePin = ({ disc, spindlePin }: Pick<PlatterLayout, 'disc' | 'spindleP
     );
 };
 
-/** 轉盤：淺色車床鋁面，碟放上去只見到外面一圈；正中有鋼中軸 */
+/** 兩層落影（設計稿 realDrop() × 2，向左下）：一張預先砌好嘅圖，唔係即場模糊濾鏡 */
+const PlatterShadow = ({ layout }: { layout: PlatterLayout }) => {
+    const discPx = useRasterPx(layout);
+    const request = useMemo(() => platterShadowRequest(layout, discPx), [layout, discPx]);
+    const extent = platterShadowExtent(layout);
+    return (
+        <image
+            data-part="platter-shadow"
+            href={useVinylLayerHref(request)}
+            x={layout.disc.x - extent}
+            y={layout.disc.y - extent}
+            width={extent * 2}
+            height={extent * 2}
+            aria-hidden="true"
+        />
+    );
+};
+
+/**
+ * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上；一張圖）+ T-141 `platter` 紋理（拉絲錐形漸變、
+ * 幼紋、邊唇；一張靜止點陣）；碟放上去只見到外面一圈；正中有鋼中軸
+ */
 export const Platter = ({ layout }: { layout: PlatterLayout }) => {
     const { disc, platter } = layout;
-    const { shadow, surface, faceInset } = PLATTER_SHAPE;
-    const centre = { cx: disc.x, cy: disc.y };
     return (
         <>
-            <Shadow {...centre} r={platter.r} {...shadow} large />
-            <Metal {...centre} r={platter.r} {...surface} shadow={false} />
-            <circle {...centre} r={platter.r - faceInset} fill="#f6f6f4" opacity=".5" />
+            <PlatterShadow layout={layout} />
+            <RealTex name="platter" cx={disc.x} cy={disc.y} r={platter.r} />
             <SpindlePin disc={disc} spindlePin={layout.spindlePin} />
         </>
     );

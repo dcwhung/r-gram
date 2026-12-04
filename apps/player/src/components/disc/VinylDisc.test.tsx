@@ -54,62 +54,76 @@ describe('Disc pressed as a vinyl record with a centre label', () => {
     });
 
     /*
-     * S-305：坑紋同反光係一張共用嘅圖（一個 <image>），喺圓標上面、唔跟圓標轉；
-     * 碟面冇逐條坑紋嘅圈、冇模糊濾鏡
+     * T-144（CR-019 D167；設計稿第 25 版 vinylLabelArtReal()；C7）：坑紋、分軌、扇形反光、內圈光面係 T-141 嘅
+     * `vinyl` 紋理（共用 defs 嘅一張點陣，用 <use> 引用），喺圓標下面、唔跟圓標轉；圓標跟碟轉。
+     * 碟面冇逐條坑紋嘅圈、冇模糊濾鏡、冇 data URL（碟轉唔使逐格重畫坑紋）
      */
-    it('should lay one still groove-and-sheen image over the turning label', () => {
+    it('should lay the still vinyl texture under the turning label', () => {
         const container = disc({ spinning: true });
         const cover = container.querySelector('[data-part="cover"]');
-        const layers = container.querySelectorAll('[data-part="vinyl-layer"]');
-        const label = container.querySelector('[data-part="label"]');
-        expect(container.querySelector('[data-part="vinyl-base"]')).toHaveAttribute(
-            'fill',
-            'url(#rg-vinyl)',
-        );
-        expect(layers).toHaveLength(1);
-        expect(layers[0]).toHaveAttribute('x', String(-ART));
-        expect(layers[0]).toHaveAttribute('width', String(ART * 2));
-        expect(layers[0]?.getAttribute('href')).toMatch(/^data:image[/]svg[+]xml/);
-        expect(inside(cover, layers[0])).toBe(false);
-        expect(label?.compareDocumentPosition(layers[0] as Node)).toBe(
+        const texture = container.querySelector('[data-part="vinyl-texture"] use');
+        expect(texture).toHaveAttribute('href', '#rt-vinyl');
+        expect(texture).toHaveAttribute('transform', `translate(0 0) scale(${ART})`);
+        expect(inside(cover, texture)).toBe(false);
+        expect(texture?.compareDocumentPosition(cover as Node)).toBe(
             Node.DOCUMENT_POSITION_FOLLOWING,
         );
         expect(cover).toHaveAttribute('data-spinning', 'true');
     });
 
-    it('should draw no live groove circles and no blur on the disc', () => {
+    it('should draw no live groove circles, no old layer and no blur on the disc', () => {
         const container = disc();
         expect(container.querySelector('[data-part="grooves"]')).toBeNull();
         expect(container.querySelector('[data-part="sheen"]')).toBeNull();
-        expect(container.querySelector('[filter*="sheen"]')).toBeNull();
+        expect(container.querySelector('[data-part="vinyl-layer"]')).toBeNull();
+        expect(container.querySelector('[data-part="vinyl-base"]')).toBeNull();
+        const filtered = [...container.querySelectorAll('[filter]')];
+        expect(filtered.map((node) => node.getAttribute('data-part'))).toEqual(['shadow']);
+        expect(container.innerHTML).not.toContain('data:');
     });
 
-    it('should share the same groove image between discs of the same style', () => {
-        const hrefOf = () =>
-            disc().querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
-        expect(hrefOf()).toBe(hrefOf());
+    /*
+     * 設計稿：圓標邊外 1.2 預覽 px 一條粗 2、0.6 嘅黑圈，模糊 1.5（× ART／254.7）。app 用放射漸變畫同一個橫切面
+     *（碟疊入面嘅碟唔可以有模糊濾鏡，T-131）
+     */
+    it('should cast the label shadow with a radial gradient instead of a blur', () => {
+        const container = disc();
+        const k = ART / 254.7;
+        const shadow = container.querySelector('[data-part="label-shadow"]');
+        const id = shadow?.getAttribute('fill')?.match(/^url\(#(.+)\)$/)?.[1] ?? '';
+        const gradient = container.querySelector(`radialGradient[id="${id}"]`);
+        const stops = [...(gradient?.querySelectorAll('stop') ?? [])].map((stop) => [
+            Number(stop.getAttribute('offset')),
+            Number(stop.getAttribute('stop-opacity')),
+        ]);
+        const reach = ART * vinylLabel.label + (1.2 + 1 + 4.5) * k;
+        expect(gradient).toHaveAttribute('gradientUnits', 'userSpaceOnUse');
+        expect(Number(shadow?.getAttribute('r'))).toBeCloseTo(reach, 0);
+        expect(stops.at(0)?.[1]).toBeLessThan(0.01);
+        expect(stops.at(-1)?.[1]).toBeLessThan(0.01);
+        const peak = stops.reduce((best, stop) => ((stop[1] ?? 0) > (best[1] ?? 0) ? stop : best));
+        expect(peak[1]).toBeCloseTo(0.297, 2);
+        expect((peak[0] ?? 0) * reach).toBeCloseTo(ART * vinylLabel.label + 1.2 * k, 0);
     });
 
-    // S-307：圖嘅大細跟呢部機（393 pt 闊、2x → 1024 px），同開 app 預先砌嗰張（VinylLayerWarmup）一樣
-    it('should ask for the groove image at the raster size of this screen', () => {
-        vi.stubGlobal('devicePixelRatio', 2);
-        const container = render(
-            <StageContext.Provider value={fitStage(393, 852)}>
-                <svg>
-                    <Disc
-                        r={700}
-                        layout={PHONE_LAYOUT}
-                        discStyle={DISC_STYLE.VINYL_LABEL}
-                        coverUrl={null}
-                        accent="#2f8f57"
-                        spinning={false}
-                    />
-                </svg>
-            </StageContext.Provider>,
-        ).container;
-        vi.unstubAllGlobals();
-        const href = container.querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
-        expect(decodeURIComponent(href ?? '')).toContain('width="1024" height="1024"');
+    it('should edge the label with a sunken ring and a dark line', () => {
+        const rings = disc().querySelectorAll('[data-part="label-rim"] circle');
+        const labelR = ART * vinylLabel.label;
+        expect(rings[0]).toHaveAttribute('stroke', 'url(#rs-sunk)');
+        expect(rings[0]).toHaveAttribute('stroke-opacity', '0.5');
+        expect(Number(rings[0]?.getAttribute('r'))).toBeCloseTo(labelR - 0.3 * (ART / 254.7), 1);
+        expect(rings[1]).toHaveAttribute('stroke', '#000');
+        expect(rings[1]).toHaveAttribute('stroke-opacity', '0.85');
+        expect(Number(rings[1]?.getAttribute('r'))).toBeCloseTo(labelR, 1);
+    });
+
+    it('should catch the light on the rim and close it with a black line', () => {
+        const rings = disc().querySelectorAll('[data-part="vinyl-rim"] circle');
+        expect(rings[0]).toHaveAttribute('stroke', '#fff');
+        expect(rings[0]).toHaveAttribute('stroke-opacity', '0.16');
+        expect(Number(rings[0]?.getAttribute('r'))).toBeCloseTo(ART - 0.8 * (ART / 254.7), 1);
+        expect(rings[1]).toHaveAttribute('stroke', '#000');
+        expect(rings[1]).toHaveAttribute('r', String(ART));
     });
 
     it('should drop its shadow as a ring with the small hole', () => {
@@ -137,6 +151,34 @@ describe('Disc pressed as a picture disc', () => {
     const disc = (props: Partial<DiscProps> = {}) => renderDisc(DISC_STYLE.PICTURE_DISC, props);
     const cover = ART * pictureDisc.cover;
 
+    // S-307：圖嘅大細跟呢部機（393 pt 闊、2x → 1024 px），同開 app 預先砌嗰張（VinylLayerWarmup）一樣
+    it('should ask for the groove image at the raster size of this screen', () => {
+        vi.stubGlobal('devicePixelRatio', 2);
+        const container = render(
+            <StageContext.Provider value={fitStage(393, 852)}>
+                <svg>
+                    <Disc
+                        r={700}
+                        layout={PHONE_LAYOUT}
+                        discStyle={DISC_STYLE.PICTURE_DISC}
+                        coverUrl={null}
+                        accent="#2f8f57"
+                        spinning={false}
+                    />
+                </svg>
+            </StageContext.Provider>,
+        ).container;
+        vi.unstubAllGlobals();
+        const href = container.querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
+        expect(decodeURIComponent(href ?? '')).toContain('width="1024" height="1024"');
+    });
+
+    it('should share the same groove image between picture discs', () => {
+        const hrefOf = () =>
+            disc().querySelector('[data-part="vinyl-layer"]')?.getAttribute('href');
+        expect(hrefOf()).toBe(hrefOf());
+    });
+
     it('should lay the cover over the whole disc up to the dark rim, with a small hole', () => {
         const clip = disc().querySelector('[data-part="disc-clip"] path');
         expect(clip?.getAttribute('d')).toContain(`M-${cover} 0`);
@@ -160,10 +202,6 @@ describe('Disc pressed as a picture disc', () => {
         expect(layer).not.toBeNull();
         expect(inside(turning, layer)).toBe(false);
         expect(container.querySelector('[data-part="grooves"]')).toBeNull();
-        expect(layer?.getAttribute('href')).not.toBe(
-            renderDisc(DISC_STYLE.VINYL_LABEL)
-                .querySelector('[data-part="vinyl-layer"]')
-                ?.getAttribute('href'),
-        );
+        expect(layer?.getAttribute('href')).toMatch(/^data:image[/]svg[+]xml/);
     });
 });

@@ -1,7 +1,7 @@
 /*
- * 黑膠碟面靜止嘅一層（坑紋 + 碟邊 + 反光；設計稿第 21 版補一 grooves()、vinylSheen()、vinylLabelArt()、
- * pictureDiscArt()）。呢層唔跟碟轉、每款碟一樣，所以每款只砌一份 SVG，光柵化一次做圖，所有碟共用
- *（S-305：唔再每隻碟畫 61 個圈同一個模糊濾鏡）。以半徑 ART 畫，原點喺碟心。
+ * 圖案黑膠靜止嘅一層（坑紋 + 反光；設計稿第 21 版補一 grooves()、vinylSheen()、pictureDiscArt()）。呢層唔跟碟轉、
+ * 每隻碟一樣，所以只砌一份 SVG，光柵化一次做圖，所有碟共用（S-305：唔再每隻碟畫 61 個圈同一個模糊濾鏡）。
+ * 以半徑 ART 畫，原點喺碟心。黑膠 + 圓標款（第 25 版，T-144）改用 T-141 嘅 `vinyl` 紋理，唔再用呢層
  */
 import type { DiscStylesLayout, StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
@@ -24,7 +24,7 @@ export const VINYL_LAYER = {
 
 export type VinylStyle = typeof DISC_STYLE.VINYL_LABEL | typeof DISC_STYLE.PICTURE_DISC;
 
-/** 兩款黑膠（開 app 預先砌，S-313） */
+/** 兩款黑膠（落影圖開 app 預先砌，S-313、T-131） */
 export const VINYL_STYLES: readonly VinylStyle[] = [
     DISC_STYLE.VINYL_LABEL,
     DISC_STYLE.PICTURE_DISC,
@@ -79,11 +79,6 @@ const sheenMarkup = (from: number, strength: number): string => {
     return `<g data-part="sheen" filter="url(#${VINYL_LAYER.blurId})">${paths.join('')}</g>`;
 };
 
-/** 圓標款碟邊冇坑紋嗰圈 */
-const edgeMarkup = (edge: number): string =>
-    `<circle data-part="vinyl-edge" r="${px((ART * (edge + 1)) / 2)}" fill="none" ` +
-    `stroke="${VINYL_SHAPE.label.edgeColour}" stroke-width="${px(ART * (1 - edge))}"/>`;
-
 const defsMarkup = (outer: number, hole: number): string => {
     const { blur, filterMargin } = VINYL_SHAPE.sheen;
     const box = `x="-${filterMargin}%" y="-${filterMargin}%" width="${100 + filterMargin * 2}%" height="${100 + filterMargin * 2}%"`;
@@ -93,26 +88,20 @@ const defsMarkup = (outer: number, hole: number): string => {
     );
 };
 
-/** 每款嘅內容：裁剪範圍（外圈、碟孔）同順序（坑紋 → 碟邊 → 反光） */
-const contentOf = (styles: DiscStylesLayout, style: VinylStyle) => {
-    if (style === DISC_STYLE.VINYL_LABEL) {
-        const { grooves, edge, hole } = styles.vinylLabel;
-        const body = groovesMarkup(grooves, 1) + edgeMarkup(edge) + sheenMarkup(grooves[0], 1);
-        return { outer: ART, hole: ART * hole, body };
-    }
-    const { grooves, cover, hole } = styles.pictureDisc;
+/** 圖案黑膠嘅內容：裁剪範圍（封面邊、碟孔）同順序（淡啲嘅坑紋 → 反光） */
+const contentOf = ({ pictureDisc }: DiscStylesLayout) => {
+    const { grooves, cover, hole } = pictureDisc;
     const { picture } = VINYL_SHAPE;
     const body = groovesMarkup(grooves, picture.grooves) + sheenMarkup(grooves[0], picture.sheen);
     return { outer: ART * cover, hole: ART * hole, body };
 };
 
-/** 一款碟嘅靜止層（完整 SVG 文件，viewBox 以碟心為原點、半徑 ART） */
+/** 圖案黑膠嘅靜止層（完整 SVG 文件，viewBox 以碟心為原點、半徑 ART） */
 export const vinylLayerMarkup = (
     styles: DiscStylesLayout,
-    style: VinylStyle,
     size: number = VINYL_LAYER.maxRasterPx,
 ): string => {
-    const { outer, hole, body } = contentOf(styles, style);
+    const { outer, hole, body } = contentOf(styles);
     return (
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-ART} ${-ART} ${ART * 2} ${ART * 2}" width="${size}" height="${size}">` +
         `${defsMarkup(outer, hole)}<g clip-path="url(#${VINYL_LAYER.clipId})">${body}</g></svg>`
@@ -122,10 +111,9 @@ export const vinylLayerMarkup = (
 /** 呢部機上主頁碟要嘅圖（碟面同開 app 預先砌都用呢個，先會攞到同一張） */
 export const vinylLayerRequest = (
     layout: Pick<StageLayout, 'disc' | 'discStyles'>,
-    style: VinylStyle,
     unit: number,
     dpr: number,
 ): VinylLayerRequest => {
     const size = rasterPxFor(layout.disc.r * 2, unit, dpr);
-    return { markup: vinylLayerMarkup(layout.discStyles, style, size), size };
+    return { markup: vinylLayerMarkup(layout.discStyles, size), size };
 };

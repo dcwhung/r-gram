@@ -1,12 +1,13 @@
+import { type RingSpec, VINYL_REAL } from '../../stage/layouts/skin/vinyl';
 import { DEF, ref } from '../metal/defIds';
 import { useSvgId } from '../svgId';
 import { px, ratio } from '../svgNumber';
-import { DISC_ART_RADIUS as ART } from './discArt';
+import { RealTex } from '../textures/RealTex';
+import { blurredRingReach, blurredRingStops } from './blurredRing';
+import { DISC_ART_RADIUS as ART, PREVIEW_PX as K } from './discArt';
 import type { DiscArtProps } from './discArtTypes';
 import { DiscCover } from './DiscCover';
 import { ringPath } from './ringPath';
-import { DISC_STYLE } from './discStyle';
-import { VinylLayer } from './VinylLayer';
 import { HoleEdge } from './VinylParts';
 import { VINYL_SHAPE } from './vinylShape';
 
@@ -32,40 +33,67 @@ const Label = ({ layout, cover, favourites }: DiscArtProps) => {
     );
 };
 
+/** 一條圈（半徑由 r 縮入 inset 預覽 px） */
+const Ring = ({ r, spec, stroke }: { r: number; spec: RingSpec; stroke: string }) => (
+    <circle
+        r={px(r - spec.inset * K)}
+        fill="none"
+        stroke={stroke}
+        strokeOpacity={spec.opacity}
+        strokeWidth={px(spec.width * K)}
+    />
+);
+
 /**
- * 黑膠 + 圓標（設計稿第 21 版補一 vinylLabelArt()；錄音室專輯、Favourites 碟）：黑色碟面有坑紋同反光，
- * 封面縮做碟芯圓標（跟碟轉，反光唔轉），細碟孔剛好套住中軸
+ * 圓標落喺黑膠上嘅影（設計稿模糊咗嘅黑圈）：放射漸變畫同一個橫切面，唔用模糊濾鏡（碟疊入面嘅碟唔可以有，T-131）。
+ * 所有碟都以 ART 畫，漸變用碟面座標
+ */
+const LabelShadow = ({ labelR }: { labelR: number }) => {
+    const id = useSvgId('label-shadow');
+    const { gap, width, blur, opacity } = VINYL_REAL.labelShadow;
+    const ring = { r: labelR + gap * K, width: width * K, blur: blur * K, opacity };
+    const reach = px(blurredRingReach(ring));
+    return (
+        <>
+            <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={reach}>
+                {blurredRingStops(ring).map(([offset, alpha]) => (
+                    <stop key={offset} offset={offset} stopColor="#000" stopOpacity={alpha} />
+                ))}
+            </radialGradient>
+            <circle data-part="label-shadow" r={reach} fill={`url(#${id})`} />
+        </>
+    );
+};
+
+/**
+ * 黑膠 + 圓標（設計稿第 25 版 vinylLabelArtReal()；錄音室專輯、Favourites 碟）：坑紋、分軌、扇形反光、
+ * 內圈光面係 T-141 嘅 `vinyl` 紋理（一張靜止點陣，碟轉唔使重畫）；圓標跟碟轉，反光唔轉；細碟孔剛好套住中軸
  */
 export const VinylLabelArt = (props: DiscArtProps) => {
     const style = props.layout.discStyles.vinylLabel;
     const clipId = useSvgId('disc-clip');
-    const { outline: labelLine } = VINYL_SHAPE.label;
     const labelR = ART * style.label;
+    const { labelSunk, labelEdge, rimGlint, outline } = VINYL_REAL;
     return (
         <>
             <clipPath id={clipId} data-part="disc-clip">
                 <path clipRule="evenodd" d={ringPath(ART, ART * style.hole)} />
             </clipPath>
             <g clipPath={`url(#${clipId})`}>
-                <circle data-part="vinyl-base" r={ART} fill={ref(DEF.vinyl)} />
+                <g data-part="vinyl-texture">
+                    <RealTex name="vinyl" cx={0} cy={0} r={ART} />
+                </g>
+                <LabelShadow labelR={labelR} />
                 <Label {...props} />
-                <circle
-                    r={px(labelR - labelLine.inset)}
-                    fill="none"
-                    stroke="#000"
-                    strokeOpacity={labelLine.opacity}
-                    strokeWidth={labelLine.width}
-                />
-                {/* 坑紋、碟邊、反光：一張共用嘅圖，喺圓標上面、唔跟圓標轉（S-305） */}
-                <VinylLayer layout={props.layout} style={DISC_STYLE.VINYL_LABEL} />
+                <g data-part="label-rim">
+                    <Ring r={labelR} spec={labelSunk} stroke={ref(DEF.sunk)} />
+                    <Ring r={labelR} spec={labelEdge} stroke="#000" />
+                </g>
             </g>
-            <circle
-                r={ART}
-                fill="none"
-                stroke="#000"
-                strokeOpacity={VINYL_SHAPE.outline.opacity}
-                strokeWidth={VINYL_SHAPE.outline.width}
-            />
+            <g data-part="vinyl-rim">
+                <Ring r={ART} spec={rimGlint} stroke="#fff" />
+                <Ring r={ART} spec={outline} stroke="#000" />
+            </g>
             <HoleEdge hole={ART * style.hole} />
         </>
     );

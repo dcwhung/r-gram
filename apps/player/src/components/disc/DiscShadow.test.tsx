@@ -39,11 +39,13 @@ describe('Disc shadow', () => {
         },
     );
 
-    it('should keep the blurred vector shadow elsewhere', () => {
+    // T-144（設計稿第 25 版 discShadeReal）：碟貼住唱盤，影細而實（模糊約 2.9、0.65）
+    it('should keep the blurred vector shadow elsewhere, tight and dark', () => {
         const shadow = renderDisc(DISC_STYLE.VINYL_LABEL).querySelector('[data-part="shadow"]');
         expect(shadow?.tagName.toLowerCase()).toBe('path');
         expect(shadow).toHaveAttribute('transform', 'translate(-2.4 4.3)');
-        expect(shadow).toHaveAttribute('filter');
+        expect(shadow).toHaveAttribute('filter', 'url(#rsb-2_9)');
+        expect(shadow).toHaveAttribute('opacity', '0.65');
     });
 
     it('should keep the CD switch drawn as today', () => {

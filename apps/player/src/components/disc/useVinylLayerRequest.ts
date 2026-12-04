@@ -1,12 +1,7 @@
 import { useMemo } from 'react';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
-import {
-    rasterPxFor,
-    type VinylLayerRequest,
-    type VinylStyle,
-    vinylLayerRequest,
-} from './vinylLayer';
+import { rasterPxFor, type VinylLayerRequest, vinylLayerRequest } from './vinylLayer';
 
 export type VinylLayerLayout = Pick<StageLayout, 'disc' | 'discStyles'>;
 
@@ -18,27 +13,12 @@ const devicePixelRatio = (): number =>
 const useScreenScale = () => ({ unit: useStageFitContext().unit, dpr: devicePixelRatio() });
 
 /**
- * 呢部機上一款碟嘅靜止層要邊張圖（S-307）。碟面同開 app 預先砌（S-313，useVinylLayerRequests）
+ * 呢部機上圖案黑膠嘅靜止層要邊張圖（S-307）。碟面同開 app 預先砌（S-313，VinylLayerWarmup）
  * 用同一個計法，先會攞到同一張
  */
-export const useVinylLayerRequest = (
-    layout: VinylLayerLayout,
-    style: VinylStyle,
-): VinylLayerRequest => {
+export const useVinylLayerRequest = (layout: VinylLayerLayout): VinylLayerRequest => {
     const { unit, dpr } = useScreenScale();
-    return useMemo(() => vinylLayerRequest(layout, style, unit, dpr), [layout, style, unit, dpr]);
-};
-
-/** 幾款一齊（`styles` 要係固定嘅 array） */
-export const useVinylLayerRequests = (
-    layout: VinylLayerLayout,
-    styles: readonly VinylStyle[],
-): readonly VinylLayerRequest[] => {
-    const { unit, dpr } = useScreenScale();
-    return useMemo(
-        () => styles.map((style) => vinylLayerRequest(layout, style, unit, dpr)),
-        [layout, styles, unit, dpr],
-    );
+    return useMemo(() => vinylLayerRequest(layout, unit, dpr), [layout, unit, dpr]);
 };
 
 /** 呢部機上主頁碟嘅光柵大細（S-307）：靜止層同共用落影圖（T-131）用同一個 */

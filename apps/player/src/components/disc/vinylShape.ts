@@ -28,9 +28,7 @@ export const VINYL_SHAPE = {
     },
     /** 圖案黑膠：封面上嘅坑紋同反光淡啲，封面先睇得清 */
     picture: { grooves: 0.55, sheen: 0.8 },
-    /** 圓標款：碟邊冇坑紋嗰圈嘅顏色；圓標邊線（縮入、透明度、粗） */
-    label: { edgeColour: '#2a2a2a', outline: { inset: 1, opacity: 0.35, width: 2 } },
-    /** 成隻碟嘅外框線：透明度、粗 */
+    /** 圖案款：成隻碟嘅外框線：透明度、粗 */
     outline: { opacity: 0.7, width: 1.5 },
     /** 圖案款：封面邊嗰條線嘅透明度、粗 */
     coverEdge: { opacity: 0.35, width: 1.2 },

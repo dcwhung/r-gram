@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
-import { DEF, ref } from '../metal/defIds';
 import { ratio } from '../svgNumber';
+import { useBlurFilter } from '../textures/realFilters';
 import { CdArt } from './CdArt';
 import './disc.css';
-import { DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
+import { DISC_ART, DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
 import type { DiscArtProps, DiscLayout } from './discArtTypes';
 import type { DiscCoverProps } from './DiscCover';
 import { DiscShadow } from './DiscShadow';
@@ -37,15 +37,15 @@ export const discHole = (layout: DiscLayout, style: DiscStyle): number => {
     return layout.hub.clamp;
 };
 
-/** 向量落影：模糊嘅環，向左下少少（光源喺右上） */
+/** 向量落影：模糊嘅環，向左下少少（光源喺右上）；碟貼住唱盤，影細而實（第 25 版 discShadeReal） */
 const VectorShadow = ({ layout, discStyle }: Pick<DiscProps, 'layout' | 'discStyle'>) => (
     <path
         data-part="shadow"
         fillRule="evenodd"
         d={ringPath(ART, ART * discHole(layout, discStyle))}
         fill="#000"
-        opacity=".3"
-        filter={ref(DEF.shadowLarge)}
+        opacity={DISC_ART.shadowOpacity}
+        filter={useBlurFilter(DISC_ART.shadowBlur)}
         transform={DISC_SHADOW_TRANSFORM}
     />
 );
