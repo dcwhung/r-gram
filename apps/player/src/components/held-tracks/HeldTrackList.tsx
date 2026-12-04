@@ -5,7 +5,7 @@ import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
-import { clipRef, ColumnEdges, fadeRef } from './ColumnEdges';
+import { clipRef, ColumnEdges, ColumnSpan, fadeRef } from './ColumnEdges';
 import { ColumnBack } from './ColumnGhosts';
 import { ColumnCollapse, ColumnFrame, EmptyText } from './ColumnParts';
 import { rowCentre } from './columnLayout';
@@ -97,6 +97,7 @@ const Column = ({ layout, held, albumTitle, measure }: HeldTrackListProps) => {
                 {...handlers}
             >
                 <g mask={fadeRef(id)}>
+                    <ColumnSpan top={top} room={room} />
                     <g data-part="held-scroll" transform={`translate(0 ${px(-metrics.scroll)})`}>
                         <Rows
                             layout={layout}

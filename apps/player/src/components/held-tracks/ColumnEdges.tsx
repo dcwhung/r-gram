@@ -2,6 +2,9 @@ import { DESIGN_WIDTH } from '../../stage/fitStage';
 import type { ColumnMetrics } from './columnLayout';
 import { px, ratio } from '../svgNumber';
 
+/** 撐闊範圍嘅填色：完全透明（淨係撐大有 mask 嗰層嘅範圍） */
+const CLEAR = 'transparent';
+
 /** mask 嘅值：白 = 見到、黑 = 睇唔到（唔係畫面顏色） */
 const MASK_SHOW = '#fff';
 const MASK_HIDE = '#000';
@@ -62,3 +65,21 @@ export const ColumnEdges = ({ id, top, room, fade, metrics }: ColumnEdgesProps) 
         </>
     );
 };
+
+/**
+ * 有 mask 嗰層入面一個透明、唔接受 pointer 嘅長方形，橫跨成個舞台、同欄一樣高（U-34）：WebKit 將有 mask 嘅一層
+ * 按內容範圍畫，範圍右邊本來係行嘅感應範圍右邊（喺碟上面），iPhone 上會露出一條淺色直線；撐到舞台邊就睇唔到。
+ * 唔接受 pointer：㩒欄右邊照舊㩒到下面嘅碟
+ */
+export const ColumnSpan = ({ top, room }: { top: number; room: number }) => (
+    <rect
+        data-part="held-span"
+        aria-hidden="true"
+        pointerEvents="none"
+        x={0}
+        y={top}
+        width={DESIGN_WIDTH}
+        height={px(room)}
+        fill={CLEAR}
+    />
+);
