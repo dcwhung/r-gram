@@ -1,6 +1,7 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import type { HeldTrackRow, TrackColumnView } from '../../app/heldTracksView';
 import { MOTION } from '../../config/motion';
+import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { HeldTrackList } from './HeldTrackList';
@@ -85,6 +86,24 @@ describe('HeldTrackList', () => {
         expect(hit).toHaveAttribute('x', '0');
         const { right, rowReach } = PHONE_LAYOUT.heldTracks;
         expect(hit).toHaveAttribute('width', String(right + rowReach));
+    });
+
+    /*
+     * U-34：iPhone 開字母盤時，大碟上面有一條淺色直線，位置啱啱係行嘅感應範圍右邊（right + rowReach）、
+     * 高度係欄高：WebKit 將有 mask 嘅一層按內容範圍畫，邊喺碟上面就露出一條線。
+     * 鎖住：有 mask 嗰層橫跨成個舞台闊度（邊喺舞台邊，唔喺碟上面）；撐闊嘅範圍唔接受 pointer，㩒欄右邊照㩒到碟
+     */
+    it('should make the faded layer span the whole stage so its edge never lies on the disc', () => {
+        const { container, room } = renderList(held(LONG, { dialOpen: true }));
+        const masked = container.querySelector('[mask]');
+        const span = masked?.querySelector(':scope > [data-part="held-span"]');
+        expect(span).toHaveAttribute('x', '0');
+        expect(span).toHaveAttribute('width', String(DESIGN_WIDTH));
+        expect(span).toHaveAttribute('y', String(top));
+        expect(span).toHaveAttribute('height', String(room()));
+        expect(span).toHaveAttribute('fill', 'transparent');
+        expect(span).toHaveAttribute('pointer-events', 'none');
+        expect(span).toHaveAttribute('aria-hidden', 'true');
     });
 
     /*
