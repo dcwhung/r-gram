@@ -14,7 +14,7 @@ interface VinylLayerWarmupProps {
 
 /**
  * 開 app 就預先砌圖案黑膠嘅靜止層（S-313：圖案碟第一次出現先砌，第一次轉去 EP 會頓一格）同兩款黑膠嘅落影圖
- *（T-131）同唱盤落影圖（T-146）。黑膠 + 圓標用 T-143 嘅 `vinyl` 紋理（TextureWarmup 預先畫），唔使靜止層。
+ *（T-131）同唱盤落影圖（T-146）。黑膠 + 圓標用 T-143 嘅 `vinyl` 紋理（Preload 期間 `warmTextures` 預先畫），唔使靜止層。
  * 瀏覽器有空先做（唔同 Preload 搶，唔阻佢完成）；大細同碟面一樣（S-307）。乜都唔畫；要喺 <Stage> 入面（攞縮放）
  */
 export const VinylLayerWarmup = ({
