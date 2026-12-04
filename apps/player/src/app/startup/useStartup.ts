@@ -1,5 +1,5 @@
 import type { CatalogDocument } from '@r-gram/catalog';
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { CoverVariants } from '../../catalog/coverVariants';
 import type { StartupDeps } from './startupDeps';
 import {
@@ -78,4 +78,11 @@ export const useCoverPreload = (
         if (url === undefined) return undefined;
         return settleWith(() => (url ? deps.loadImage(url) : Promise.resolve(false)), onSettled);
     }, [url, deps, onSettled]);
+};
+
+/** 主頁紋理畫好未（U-34）：冇 `warmTextures` 當畫好 */
+export const useTexturesReady = (warm: StartupDeps['warmTextures']): boolean => {
+    const [ready, setReady] = useState(!warm);
+    useEffect(() => (warm ? settleWith(warm, () => setReady(true)) : undefined), [warm]);
+    return ready;
 };

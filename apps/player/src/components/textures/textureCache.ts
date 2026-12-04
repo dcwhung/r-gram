@@ -24,8 +24,8 @@ export const screenDpr = (): number =>
     typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
 
 export interface TextureCache {
-    /** 開始畫（畫緊或者畫好就唔使） */
-    prepare: (key: TextureKey, dpr: number) => void;
+    /** 開始畫（畫緊或者畫好就唔使）；畫好或者畫唔到就完成（同一款 × dpr 同一個 promise） */
+    prepare: (key: TextureKey, dpr: number) => Promise<void>;
     /** 畫好 = 圖嘅網址；未好或者畫唔到 = null */
     href: (key: TextureKey, dpr: number) => string | null;
     subscribe: (listener: () => void) => () => void;
@@ -37,20 +37,22 @@ export const createTextureCache = (
     paint: PaintTexture,
     specs: Record<TextureKey, TextureSpec> = TEXTURE_SPECS,
 ): TextureCache => {
-    const started = new Set<string>();
+    const started = new Map<string, Promise<void>>();
     const ready = new Map<string, string>();
     const listeners = new Set<() => void>();
-    const prepare = (key: TextureKey, dpr: number) => {
+    const prepare = (key: TextureKey, dpr: number): Promise<void> => {
         const id = cacheKey(key, dpr);
-        if (started.has(id)) return;
-        started.add(id);
+        const painting = started.get(id);
+        if (painting) return painting;
         const spec = specs[key];
-        paint(spec, texturePx(spec.px, dpr))
+        const done = paint(spec, texturePx(spec.px, dpr))
             .then((url) => {
                 ready.set(id, url);
                 listeners.forEach((listener) => listener());
             })
             .catch(() => undefined); // 照用平色
+        started.set(id, done);
+        return done;
     };
     return {
         prepare,
@@ -65,7 +67,34 @@ export const createTextureCache = (
 /** 成個 app 共用一個 */
 export const SHARED_TEXTURES = createTextureCache(paintTexture);
 
-/** 呢款紋理而家嘅圖（未好 = null）；唔會開始畫（TextureWarmup 負責） */
+/** 交返畫面畫一格先行（rAF 之後再讓一個 task：唔係喺嗰格畫之前做）；冇 rAF 就只讓一個 task */
+const afterNextFrame = (): Promise<void> =>
+    new Promise((resolve) => {
+        const yieldTask = () => setTimeout(resolve, 0);
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(yieldTask);
+        else yieldTask();
+    });
+
+/**
+ * 照次序畫 `keys`，每格畫面開始一款（U-34：Preload 期間畫，唔等空檔；Safari 冇 requestIdleCallback
+ * 第一款要等 1.5 秒）。一款一個 long task（最長係黑膠，T-150 量到冇減速約 340 ms），中間畫面照郁。
+ * 全部畫好（或者畫唔到）先完成
+ */
+export const warmTextures = async (
+    cache: TextureCache,
+    keys: readonly TextureKey[],
+    dpr: number,
+    nextFrame: () => Promise<void> = afterNextFrame,
+): Promise<void> => {
+    const painting: Promise<void>[] = [];
+    for (const [index, key] of keys.entries()) {
+        if (index > 0) await nextFrame();
+        painting.push(cache.prepare(key, dpr));
+    }
+    await Promise.all(painting);
+};
+
+/** 呢款紋理而家嘅圖（未好 = null）；唔會開始畫（Preload 嘅 warmTextures 負責） */
 export const useTextureHref = (
     key: TextureKey,
     cache: TextureCache = SHARED_TEXTURES,
