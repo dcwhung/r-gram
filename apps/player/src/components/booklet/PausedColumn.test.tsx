@@ -60,15 +60,15 @@ describe('PausedColumn', () => {
 
     it('should open with the current line in the middle of the column', () => {
         const { container } = renderColumn(5 + 21 * 3 + 0.5);
-        const rows = [...container.querySelectorAll('[data-column-item]')];
-        const first = rows.findIndex((row) => row.getAttribute('aria-current') === 'true');
+        const rows = [...container.querySelectorAll('[data-column-row]')];
+        const first = rows.findIndex((row) => row.closest('[aria-current="true"]'));
         expect(scrolled(container)).toBeCloseTo(PITCH * (first + 0.5) - ROOM / 2, 0);
     });
 
     it('should open at the top before the first line and stop at the bottom', () => {
         expect(scrolled(renderColumn(1).container)).toBeCloseTo(0, 5);
         const { container } = renderColumn(500);
-        const count = container.querySelectorAll('[data-column-item]').length;
+        const count = container.querySelectorAll('[data-column-row]').length;
         expect(scrolled(container)).toBeCloseTo(count * PITCH - ROOM, 0);
     });
 
@@ -86,9 +86,18 @@ describe('PausedColumn', () => {
         });
     });
 
-    it('should be a scrollable document for screen readers', () => {
-        const { getByRole } = renderColumn(20);
-        expect(getByRole('document', { name: '歌詞' })).toHaveAttribute('tabindex', '0');
+    // Plan T-141 A10：直排層 role="list"，每句一項（長句幾列都係一項），而家嗰句 aria-current；空行唔讀
+    it('should be a scrollable list with one item per sung line for screen readers', () => {
+        const { getByRole, getAllByRole } = renderColumn(5 + 13 * 3 + 0.5);
+        expect(getByRole('list', { name: '歌詞' })).toHaveAttribute('tabindex', '0');
+        const items = getAllByRole('listitem');
+        expect(items).toHaveLength(LINES.filter((line) => line.text !== '').length);
+        expect(items.filter((item) => item.getAttribute('aria-current') === 'true')).toEqual([
+            getAllByRole('listitem', { current: true })[0],
+        ]);
+        expect(getAllByRole('listitem', { current: true })[0]?.textContent).toBe(
+            '歌詞佔位第 14 句',
+        );
     });
 
     // Technical Spec CR-018 補一：每列用 700 量（粗嗰句唔會出界，斷行唔會因為加粗而郁）
