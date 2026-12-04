@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { TextureDefs } from '../textures/TextureDefs';
+import { ArmDefs } from '../tonearm/ArmDefs';
 import { DEF } from './defIds';
 import { latheWedges } from './lathe';
 import { RealGradients } from './RealGradients';
@@ -45,13 +46,7 @@ const Gradients = () => (
             <stop offset=".55" stopColor="#101010" />
             <stop offset="1" stopColor="#1c1c1c" />
         </radialGradient>
-        {/* 凹位邊（設計稿第 25 版 rsSunk）：圓標邊等；做 stroke 用 */}
-        <linearGradient id={DEF.sunk} x1=".6" y1="0" x2=".4" y2="1">
-            <stop offset="0" stopColor="#000" stopOpacity=".38" />
-            <stop offset=".4" stopColor="#000" stopOpacity="0" />
-            <stop offset=".7" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor="#fff" stopOpacity=".9" />
-        </linearGradient>
+        {/* 凹位邊 rs-sunk（DEF.sunk = REAL_DEF.sunk）：喺 RealGradients 定義一次，唔好喺度再畫（重複 id） */}
         {/* 舞台底色（DEF.stage）要知舞台高度：StageGradient（StageSvg 入面） */}
     </>
 );
@@ -89,6 +84,8 @@ export const SvgDefs = memo(() => (
         {/* 擬真材質（CR-019）：紋理圖 rt-…、幼紋、模糊／內陰影濾鏡；自己訂閱，畫好唔使成份 defs re-render */}
         <TextureDefs />
         <RealGradients />
+        {/* 擬真唱臂嘅漸層同 pattern（T-145） */}
+        <ArmDefs />
     </defs>
 ));
 SvgDefs.displayName = 'SvgDefs';

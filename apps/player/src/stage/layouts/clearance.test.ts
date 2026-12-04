@@ -1,5 +1,6 @@
 import { DESIGN_WIDTH } from '../fitStage';
-import { ARM_SHAPE } from '../../components/tonearm/armShape';
+import { PREVIEW_TO_DESIGN } from '../../components/textures/stops';
+import { ARM_SKIN } from './skin/tonearm';
 import {
     armCentreYAt,
     buttonCdGap,
@@ -90,7 +91,9 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
     // CR-005 D51：歌名斷兩行時，第二行（到 secondRight）喺泊位嘅唱臂上面，唔會畀臂管遮住
     it('should keep the second line of a long song title above the parked tonearm', () => {
         const { arm, info } = layout;
-        const tubeHalf = Math.max(arm.base * ARM_SHAPE.tube.width, ARM_SHAPE.tube.minWidth) / 2;
+        // CR-019：J 位主管最粗嗰層（預覽 px）換算做設計單位
+        const tubeWidth = Math.max(...ARM_SKIN.tube.map(({ width }) => width));
+        const tubeHalf = (tubeWidth * PREVIEW_TO_DESIGN) / 2;
         const secondBaseline = info.song.y - info.song.lift + info.song.pitch;
         const tubeTop = armCentreYAt(layout, arm.parkDeg, info.song.secondRight) - tubeHalf;
         expect(tubeTop).toBeGreaterThan(secondBaseline);

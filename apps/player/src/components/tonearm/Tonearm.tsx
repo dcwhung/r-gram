@@ -1,14 +1,14 @@
-import { FULL_TURN_DEG, polar } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
-import { DEF, ref } from '../metal/defIds';
-import { Metal } from '../metal/Metal';
-import { px } from '../svgNumber';
+import { ARM_SKIN } from '../../stage/layouts/skin/tonearm';
+import { ArmBase } from './ArmBase';
+import { ArmLed } from './ArmLed';
+import { armFrame, COUNTERWEIGHT_AT, HEAD_AT, PIVOT_AT, turn } from './armFrame';
+import { COUNTERWEIGHT, HEADSHELL, HUB } from './armParts';
 import { type ArmLeadIn, type ArmPose, armLook } from './armPose';
-import { ARM_SHAPE } from './armShape';
+import { ArmShadow } from './ArmShadow';
 import { ArmTube } from './ArmTube';
+import { Shapes } from './Shapes';
 import './tonearm.css';
-
-const LED_OFF = '#5a5a5a';
 
 interface TonearmProps {
     arm: StageLayout['arm'];
@@ -21,99 +21,49 @@ interface TonearmProps {
     glow: string;
 }
 
-interface Box {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    corner: number;
-}
-const box = ({ x, y, width, height, corner }: Box) => ({ x, y, width, height, rx: corner });
-
-type HeadshellProps = { lit: boolean } & Pick<TonearmProps, 'glow'> &
-    Pick<StageLayout['arm'], 'bend'>;
-
-/** 針頭殼連小燈：喺臂管尾，落咗針播緊時燈著 */
-const Headshell = ({ lit, glow, bend }: HeadshellProps) => {
-    const { wire, shell, cartridge, led, outline } = ARM_SHAPE;
-    const wirePath = `M${wire.x1} ${px(-bend * wire.y1)}L${wire.x2} ${px(-bend * wire.y2)}`;
-    return (
-        <>
-            <path d={wirePath} stroke="#9a9a9a" strokeWidth={wire.width} strokeLinecap="round" />
-            <rect {...box(shell)} fill={ref(DEF.cylinder)} stroke="#5c5c5c" strokeWidth={outline} />
-            <rect {...box(cartridge)} fill="#2a2a2a" />
-            {lit && (
-                <circle
-                    data-part="led-glow"
-                    className="tonearm-led-glow"
-                    cx={led.x}
-                    cy={led.y}
-                    r={led.glowR}
-                    fill={glow}
-                    opacity=".5"
-                    filter={ref(DEF.glow)}
-                />
-            )}
-            <circle data-part="led" cx={led.x} cy={led.y} r={led.r} fill={lit ? glow : LED_OFF} />
-        </>
-    );
-};
-
-/** 底座上面嗰圈螺絲 */
-const BaseScrews = ({ arm }: Pick<TonearmProps, 'arm'>) => {
-    const { count, startDeg, orbit, r } = ARM_SHAPE.baseScrews;
-    return Array.from({ length: count }, (_, index) => {
-        const screw = polar(arm, arm.base * orbit, startDeg + (index * FULL_TURN_DEG) / count);
-        return (
-            <circle
-                key={index}
-                cx={px(screw.x)}
-                cy={px(screw.y)}
-                r={px(arm.base * r)}
-                fill="#6a6a6a"
-            />
-        );
-    });
-};
+/** 唱臂本身（跟住轉）：臂管、配重、軸心帽、銀色唱頭、小燈；預覽座標 */
+const ArmBody = ({ playDeg, lit, glow }: { playDeg: number; lit: boolean; glow: string }) => (
+    <g data-part="arm-body" transform={armFrame(playDeg)}>
+        <ArmTube />
+        <g transform={COUNTERWEIGHT_AT}>
+            <Shapes list={COUNTERWEIGHT} />
+        </g>
+        <g transform={PIVOT_AT}>
+            <Shapes list={HUB} />
+        </g>
+        <g transform={HEAD_AT}>
+            <Shapes list={HEADSHELL} />
+        </g>
+        <ArmLed lit={lit} glow={glow} />
+    </g>
+);
 
 /**
- * 唱臂（設計稿 tonearm()）：底座固定；臂以軸心轉動（泊位 ↔ 碟上面）；升針 = 成支臂以軸心放大少少、落影移遠。
+ * 擬真唱臂（CR-019 D168；設計稿第 25 版 tonearmReal）：底座固定；J 位臂以軸心轉動（泊位 ↔ 碟上面），
+ * 泊位同播放係同一隻臂轉唔同角度；升針 = 成支臂以軸心放大少少、落影移遠。
  * 角度同升降寫喺 inline style 嘅 transform，過場由 tonearm.css 做（減少動態效果時冇過場）。
  */
 export const Tonearm = ({ arm, pose, leadIn = null, instant = false, glow }: TonearmProps) => {
-    const { x, y, base } = arm;
-    const { pivot, lift } = ARM_SHAPE;
     const look = armLook(pose, leadIn);
     const deg = look.onDisc ? arm.playDeg : arm.parkDeg;
     return (
         <>
-            <Metal cx={x} cy={y} r={base} {...ARM_SHAPE.base} />
-            <BaseScrews arm={arm} />
+            <ArmBase arm={arm} />
             <g
                 data-part="arm"
                 data-instant={instant || undefined}
                 className="tonearm-arm"
-                style={{ transform: `translate(${x}px, ${y}px) rotate(${deg}deg)` }}
+                style={{ transform: `translate(${arm.x}px, ${arm.y}px) ${turn(deg)}` }}
             >
                 <g
                     data-part="arm-lift"
                     className="tonearm-lift"
-                    style={{ transform: `scale(${look.lifted ? lift.scale : 1})` }}
+                    style={{ transform: `scale(${look.lifted ? ARM_SKIN.liftScale : 1})` }}
                 >
-                    <ArmTube length={arm.length} base={base} bend={arm.bend} lifted={look.lifted}>
-                        <Headshell lit={look.lit} glow={glow} bend={arm.bend} />
-                    </ArmTube>
+                    <ArmShadow deg={deg} playDeg={arm.playDeg} lifted={look.lifted} />
+                    <ArmBody playDeg={arm.playDeg} lit={look.lit} glow={glow} />
                 </g>
             </g>
-            <Metal
-                cx={x}
-                cy={y}
-                r={base * pivot.r}
-                rot={pivot.rot}
-                bevel={pivot.bevel}
-                shadow={false}
-            />
-            <circle cx={x} cy={y} r={px(base * pivot.pin)} fill="#3d3d3d" />
         </>
     );
 };

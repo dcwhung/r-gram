@@ -100,7 +100,7 @@ describe('MiniTurntable', () => {
         const { part } = renderMini(mini({ paused: true, spinning: false, armPose: 'lifted' }));
         expect(part('mini-label')).toHaveTextContent('已暫停');
         expect(part('cover')).toHaveAttribute('data-spinning', 'false');
-        expect(part('led')).toHaveAttribute('fill', '#5a5a5a');
+        expect(part('led')).toHaveAttribute('fill', '#2a2b2e');
     });
 
     it('should turn its disc and light the tonearm while playing', () => {
