@@ -1,8 +1,7 @@
-import type { CSSProperties } from 'react';
 import { useMemo } from 'react';
 import { t } from '../../i18n/t';
-import { type ColumnRow, pausedCurrent, pausedOffset, pausedRows } from '../../lyrics/pausedColumn';
-import { type PlainColumn, plainColumn } from '../../lyrics/plainColumn';
+import { pausedCurrent, pausedOffset, pausedRows } from '../../lyrics/pausedColumn';
+import { plainColumn } from '../../lyrics/plainColumn';
 import type { RollSource } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
@@ -11,10 +10,10 @@ import { ColumnEdges, clipRef, fadeRef } from '../held-tracks/ColumnEdges';
 import { useColumnScroll } from '../held-tracks/useColumnScroll';
 import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
+import { ColumnRows } from './PausedRows';
 
 /** 量字用粗體（唱緊嗰句 700）：加粗都唔會出界，斷行唔會因為加粗而郁 */
 const MEASURE_WEIGHT = 700;
-const HALF_ROW = 0.5;
 
 interface PausedColumnProps {
     layout: StageLayout;
@@ -51,41 +50,6 @@ const useColumn = ({ layout, source, t: at, measure }: PausedColumnProps) => {
     return { column, rows, room, current, ...scroll };
 };
 
-interface RowsProps {
-    column: PlainColumn;
-    rows: readonly ColumnRow[];
-    current: number;
-    /** 每列嘅 fill-opacity：唱緊嗰句、其他 */
-    alpha: { now: number; other: number };
-}
-
-/** 每列一組（data-column-item = 屬於第幾項）；唱緊嗰句 aria-current、粗、最光 */
-const ColumnRows = ({ column, rows, current, alpha }: RowsProps) =>
-    rows.map((row, index) => {
-        const now = row.item === current;
-        const style: CSSProperties = { fillOpacity: now ? alpha.now : alpha.other };
-        return (
-            <g key={index} data-column-item={row.item} aria-current={now || undefined}>
-                {row.text ? (
-                    <text
-                        className={
-                            now
-                                ? 'booklet-paused-text booklet-paused-text--now'
-                                : 'booklet-paused-text'
-                        }
-                        x={column.x + row.indent}
-                        y={px(column.top + column.pitch * (index + HALF_ROW))}
-                        dominantBaseline="central"
-                        fontSize={column.size}
-                        style={style}
-                    >
-                        {row.text}
-                    </text>
-                ) : null}
-            </g>
-        );
-    });
-
 /**
  * 暫停時歌書歌詞直排（T-141；Functional Spec D168；設計稿第 24 版補一 B pausedColumn()）：版面同冇時間標記一樣，
  * 打開時唱緊嗰句喺欄正中；嗰句 700、最光，其他 500、`paused.other`。可以上下捲（同冇時間標記一樣）；
@@ -102,7 +66,7 @@ export const PausedColumn = (props: PausedColumnProps) => {
             ref={listRef}
             data-part="lyrics-paused"
             className="booklet-plain"
-            role="document"
+            role="list"
             aria-label={t('booklet.lyrics')}
             aria-hidden={props.shown ? undefined : true}
             pointerEvents={props.shown ? undefined : 'none'}
