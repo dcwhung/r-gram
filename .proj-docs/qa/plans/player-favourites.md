@@ -20,5 +20,6 @@
     - Browser（未有 e2e；T-040 之後改跑 e2e）：`/tmp/…/scratchpad/qa-t114-t070/fav.cjs` + `server.mjs`（HEAD production build，`VITE_CATALOG_URL` = 本機假 Worker `https://127.0.0.1:8687`；4 張測試碟：3 秒／20 秒 tone、404、冇音檔、5 首；`/__catalog?drop=` 拎走歌）；393 × 852、1280 × 800 × normal／`reduce`；斷言喺真 `<audio>`、DOM、`localStorage`、Media Session（handler 由測試直接叫）；第二個分頁改 `localStorage` 做「其他分頁」；`visibilitychange` 模擬隱藏；非本機請求一律 abort
     - 隨機 + 其他分頁拎走播緊嘅歌：`probe-shuffle.cjs`
 - 2026-12-02（CR-013 T-126）：`favouritesAlbum.ts` `hasFavouritesDisc`（有收藏、身處 ♥ 碟、♥ 碟喺唱片機入面、拎住旋鈕時都留）；其他分頁（`storage` 事件）規則一樣；續播記錄指 Favourites 而冇收藏 = 第一隻碟。Browser = `/tmp/…/scratchpad/qa-cr013/tools/``cr013.cjs`
+- 2026-12-04（D175，`ddf10c0`）：AC-9 `favouritesAlbum.ts` `discGlow`：`glowColor()` 出 `NEUTRAL_GLOW`（冇色相）→ `DEFAULT_GLOW` `hsl(146 95% 52%)`；Favourites 照用紅 `FAVOURITES_GLOW`；有色相嘅專輯不變。Scope 加 `favourites/discGlow.test.ts`。Browser = scratchpad `qa-cr019r2/r2.cjs`（灰色測試 catalog：模式掣光圈、icon、小燈 = `hsl(146 95% 52%)`）
 - PWA gate: no（冇改 build 設定、manifest、Service Worker）。Security / Data gate: yes（本機輸入：壞 JSON、壞項、封鎖 storage）。Performance gate: no（冇 backend）
 - Out of scope：跨裝置同步（v1 冇）；歌被同步刪除之後嘅管理端講法（`admin-sync`、`api-sync`）；iOS 真機（U-24）
