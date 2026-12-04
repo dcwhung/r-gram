@@ -93,11 +93,15 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-113 | Review／QA T-137（S-341） | 好慢嘅機（動畫慢過約 4 倍）：進度線過場由最後一次進度變計超過 1060 ms 先滿，Preload 會喺上限到咗就淡出，進度線仲差少少（QA 0.25×：差 6–11 %）。可以改為由 ready 嗰刻起計上限，或者上限用 3 步 | 真機見到先做 |
 | B-114 | Review T-135（S-344） | TDD：feat commit 改咗測試（`f97b462` 改 `BookletLyrics.test.tsx`、`b5d72cd` 改 `AppLyrics.test.tsx` 同 `RollingLyrics.test.tsx`），同 S-264／S-303／S-312／S-318 一樣。之後嘅任務（T-138 起）測試改動放 `test:` commit | 每個任務（review 照睇） |
 | B-115 | Review T-135 覆核二（S-346） | `rollPosition.ts` `smoothTime`：「讀數冇變」嗰條路嘅只准向前（`forwardOnly`）冇測試（mutant F3 走甩）；拎走就會喺停住之後倒退約 0.58 秒（CUI-0001 嘅症狀）。加測試：停住之後再讀同一個讀數，`t` 唔變細 | T-138（同一批檔） |
-| B-116 | QA T-135（Observation） | 重開 app 之後泊位（例如記低 31 秒）㩒「上一首」= 去上一首，唔係由頭：`previous()`（D110 3 秒規則）讀引擎位置，引擎未出聲係 0。base 一樣，唔係 T-135 改嘅（W-085 嘅 fallback 只用喺歌詞時鐘）。要改就喺 `previous()` 都用記低嘅位置，屬 `player-playback` | ~~用戶覺得唔啱先做~~ ⚠️ CR-018：**由 T-140 處理**（用戶 2026-12-04 確認 Functional Spec D166 ④：重開 app 泊位「上一首」= 重頭播起，碟面撥同鎖屏都係；`previous()` 用記低嘅位置；T-140 A2；合併之後刪走呢行） |
 | B-117 | Review T-136（S-336） | 兩個 mutant 走甩（行為啱，冇測試鎖住）：① N10：metadata 打斷一段空行，加 `'[00:01.00]一\n\n[ar:x]\n[00:05.00]二'` → 要有 spacer；② N2：開頭空行出 spacer，加檔案次序亂嘅例子 `'\n[00:05.00]一\n[00:01.00]二'` → 冇 spacer | 下次改 `parseLrc` 時 |
 | B-118 | Review T-138（S-347） | DOM 測試三個缺口（mutant 走甩，code 冇錯）：① D1：位置用項號唔用 `slot0`（測試入面長句前面都係一列句，測唔到長句後面嗰句）；② D4：離中心超過 `visibleSteps` 格嘅列冇測 `visibility: hidden`；③ D7：開場 `--spread` 用項號唔用格號。加 assert：`t = 12` 時第 4 句離中心 3 格、最遠嗰列 `visibility="hidden"` | ⚠️ 進行中：T-138 跟進（CR-017 補充；Plan T-138 A12）一齊補，合併之後刪走呢行 |
 | B-119 | CR-018（Functional Spec D166 ③） | 重覆一首喺最後一首：碟面向上撥 = 無反應（用戶 2026-12-04），但鎖屏「下一首」（`controller.next()` 嘅 `skip`）照兜去第一首。用戶話鎖屏同耳機唔喺 CR-018 範圍；要唔要對齊等用戶 | 用戶提出先做 |
 | B-120 | CR-018（Functional Spec R-36） | 碟面上下撥冇任何提示（冇掣、冇說明），新用戶未必知道。可以考慮第一次載入歌時碟面輕輕上下郁一下，或者喺弧線歌單加一句提示；要設計稿 | 用戶覺得要先做 |
+| B-121 | CR-018 補一（Functional Spec D169、Implementation Plan U-33） | 重開 app（續播，D135）唔記隨機播放嘅歷史同之後會播：重開之後第一次向下撥（3 秒內）= 無反應。要記就加入 `rgram.resume.v1`（歷史幾首 id），同 Favourites 收藏有變時一齊清走冇咗嘅歌 | 用戶覺得唔啱先做 |
+
+## CR-018 補一（2026-12-04；下次整理可以刪走呢段）
+
+CR-018 補一（Functional Spec v1.24、Technical Spec v1.24、Implementation Plan v1.23）：隨機播放嘅上一首跟歷史、預覽畫真正次序、暫停時歌書歌詞直排 → T-141。B-116 關閉：T-140 已修（合併 `76b0b0e`；QA `qa/2026-12-04_08-56_qa_T-140.md`：重開 app 泊位撥同鎖屏上一首都係重頭播起）。T-140 review S-350 已喺 T-140 修咗，唔入 backlog。新 B-121（續播唔記隨機歷史）。
 
 ## CR-018（2026-12-04；下次整理可以刪走呢段）
 
