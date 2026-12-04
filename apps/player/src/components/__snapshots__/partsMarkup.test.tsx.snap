@@ -3,46 +3,26 @@
 exports[`part markup for the phone layout > should draw the platter exactly as ported from the mockup 1`] = `
 <svg>
   <circle
-    cx="940"
-    cy="1210"
+    cx="907"
+    cy="1245.4"
+    data-part="platter-drop"
+    fill="#3c301c"
+    filter="url(#rsb-46_7)"
+    opacity="0.3"
+    r="716"
+  />
+  <circle
+    cx="931.8"
+    cy="1212.5"
+    data-part="platter-drop"
     fill="#000"
-    filter="url(#rg-shadow-large)"
-    opacity="0.22"
+    filter="url(#rsb-12_4)"
+    opacity="0.24"
     r="716"
   />
   <use
-    href="#rg-lathe"
-    transform="translate(940 1196) rotate(12) scale(716)"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="url(#rg-dome)"
-    r="716"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="none"
-    r="713.5"
-    stroke="url(#rg-bevel)"
-    stroke-width="5"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="none"
-    r="716"
-    stroke="#5f5f5f"
-    stroke-opacity=".5"
-    stroke-width="1.5"
-  />
-  <circle
-    cx="940"
-    cy="1196"
-    fill="#f6f6f4"
-    opacity=".5"
-    r="710"
+    href="#rt-platter"
+    transform="translate(940 1196) scale(716)"
   />
   <g
     data-part="spindle-pin"
