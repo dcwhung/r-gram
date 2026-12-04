@@ -168,11 +168,14 @@ describe('tokens.css ivory stage and grey text', () => {
 
     it.each([
         ['--color-info-soft', '#55524c'],
-        ['--color-info-faint', '#6f6b63'],
-        ['--color-version', '#6f6b63'],
-    ])('should darken %s to %s from mockup version 25', (name, colour) => {
-        expect(token(name)).toBe(colour);
-    });
+        ['--color-info-faint', '#67635b'],
+        ['--color-version', '#67635b'],
+    ])(
+        'should darken %s to %s (mockup version 25; faint grey darker still, D170 option A)',
+        (name, colour) => {
+            expect(token(name)).toBe(colour);
+        },
+    );
 
     it('should dim the ivory stage under 80 % black for the list and booklet', () => {
         const dimmed = hexOf(rgbOf(token('--color-stage') ?? '').map((v) => Math.round(v * 0.2)));
@@ -185,6 +188,12 @@ describe('tokens.css ivory stage and grey text', () => {
         for (const paper of [token('--color-stage') ?? '', paperAt(0, 0), paperAt(1, 0)]) {
             expect(contrast(ink, paper)).toBeGreaterThanOrEqual(WCAG_AA);
         }
+    });
+
+    // D170（用戶 2026-12-04 揀 A）：歌單底部都落到漸變最暗嘅色標，灰字喺嗰度都要過 WCAG AA（S-649）
+    it.each(GREY_INKS)('should keep %s at 4.5:1 or more on the darkest paper stop', (name) => {
+        const darkest = PAPER.stops[PAPER.stops.length - 1]?.[0] ?? '';
+        expect(contrast(token(name) ?? '', darkest)).toBeGreaterThanOrEqual(WCAG_AA);
     });
 
     // MV 背景：模糊 30 + 象牙色薄紗 0.8（設計稿 fBackdropR、gStage veil）
