@@ -12,7 +12,7 @@
       ① 版面、文字、大細同位置全部照第 23 版（R1），只換材質、光暗同機械細節；頁頂「材質」可以切返第 23 版對照（ui.skin）。
       ② 底色：暖象牙色放射漸變（光心右上）+ feTurbulence 幼紋（R2）；灰字加深 #55524c / #6f6b63（象牙底 4.5:1）。光源統一右上，陰影落左下（R8）。
       ③ 拉絲鋁、髮絲紋、滾花、黑膠坑紋同反光：開頁時用 canvas 預先畫成點陣（REAL_TEX，喺共用 defs 放一次，<use> 引用），唔逐格重算。
-      ④ 唱臂 J 位（R3）：主管直落 → 彎 → 直管入銀色唱頭（R4）；播放角度 ARM_REAL.play 99.2°（主管方向），泊位照 ARM.park。唱頭小燈冇咗（Q2）。
+      ④ 唱臂 J 位（R3）：主管直落 → 彎 → 直管入銀色唱頭（R4）；播放角度 ARM_REAL.play 99.2°（主管方向），泊位照 ARM.park。唱頭小燈保留（用戶 2026-12-04）：兩條長槽中間，播緊著專輯色。
       ⑤ MV 電視（R5–R7）：顯像管同米色邊框上下向外拱（barrel()）、圓錐機腳（粗一半、短三分一、外撇 11°）、背景模糊 30 + 象牙色薄紗 0.8。
       ⑥ 專輯色（Q1，預設）：照第 23 版用法——音量條、進度圈、旋鈕指針、著燈光圈、歌號、電視 LED 同進度線；預覽用嘅灰色／橙色只係示意。
       其他畫面（字母盤、弧線歌單、歌書、細唱片機、Preload）自動用新零件同底色，但未逐個設計（Q3）。
@@ -286,7 +286,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 24 版（2026-12-03，等用戶確認）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返第 23 版對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈冇咗。</p>
+    <p class="lede"><b>第 24 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返第 23 版對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。頁頂「歌單欄歌名白邊」係試緊嘅選項，未定。</p>
     <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞、弧線歌單、唱片壓碟外面嘅白圈全部拎走。而家嗰句／揀中嗰首照舊粗、最光，其他照舊變細變淡。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
@@ -318,6 +318,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <span role="radiogroup" aria-label="材質" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">材質（第 24 版）：
             <label class="chk"><input type="radio" name="skin" value="real" checked> 擬真（建議）</label>
             <label class="chk"><input type="radio" name="skin" value="classic"> 原本（第 23 版）</label>
+        </span>
+        <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 24 版，試）：
+            <label class="chk"><input type="radio" name="halo" value="none" checked> 冇</label>
+            <label class="chk"><input type="radio" name="halo" value="thin"> 幼</label>
+            <label class="chk"><input type="radio" name="halo" value="thick"> 粗</label>
         </span>
         <span role="radiogroup" aria-label="收藏" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">收藏（第 22 版）：
             <label class="chk"><input type="radio" name="favState" value="yes" checked> 有收藏</label>
@@ -814,7 +819,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real' }; // skin：第 24 版擬真材質（'classic' = 第 23 版）
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'none' }; // skin：第 24 版擬真材質（'classic' = 第 23 版）
     const live = { album: 'komorebi', song: false, paused: false, parked: false, booklet: false, list: false, mv: false, mvPaused: false, mvFresh: false, mvClosing: false, bookFresh: false, bookClosing: false, armFresh: false, armSeq: 0, wheel: 0 };
 
     /* ---------- 工具 ---------- */
@@ -1425,6 +1430,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
     const trackPitch = () => TRACKLIST.pitch;
+    /** 第 24 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
+    const TITLE_HALO = { none: 0, thin: 6, thick: 10 };
+    const TITLE_HALO_COLOR = '#fff';
+    const titleHalo = () => {
+        const width = TITLE_HALO[ui.halo] ?? 0;
+        return width ? ` stroke="${TITLE_HALO_COLOR}" stroke-width="${width}" stroke-linejoin="round" paint-order="stroke"` : '';
+    };
     /**
      * 歌單欄幾時出（第 19 版，一條規則）：揀緊碟（字母盤開住），或者顯示緊嘅碟未揀歌（冇歌載入、或者手上拎住另一隻碟）。
      * 揀咗歌（呢隻碟播緊 / 暫停緊）而冇開字母盤 = 左上係歌名，冇歌單欄。弧線歌單或者 MV 開住時收起（唔會同時有兩個歌單）
@@ -1483,7 +1495,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const row =
                 `<rect x="0" y="${n(y - pitch / 2)}" width="${TRACKLIST.right + TRACKLIST.rowPad}" height="${n(pitch)}" fill="#fff" fill-opacity="0"/>` +
                 `<text x="${TRACKLIST.x}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}">${String(i + 1).padStart(2, '0')}</text>` +
-                `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}">${esc(shown)}</text>`;
+                `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${titleHalo()}>${esc(shown)}</text>`;
             list += `<g${float}>${row}</g>`; // 純睇：冇 data-act，㩒落去冇反應
         });
         let ghosts = '';
@@ -1494,7 +1506,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 if (y <= top + room - TRACKLIST.fade || y > TRACKLIST.bottomOpen) return;
                 ghosts +=
                     `<text x="${TRACKLIST.x}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${flag === 'off' ? '#b0b0ac' : accent}">${String(i + 1).padStart(2, '0')}</text>` +
-                    `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${flag === 'off' ? 0.32 : 0.9}">${esc(title)}</text>`;
+                    `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${flag === 'off' ? 0.32 : 0.9}"${titleHalo()}>${esc(title)}</text>`;
             });
         }
         const fade = TRACKLIST.fade / room;
@@ -3115,6 +3127,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         renderLoopCards();
         playPanelDemo();
         rollRender();
+    }));
+    /* 第 24 版（試）：歌單欄歌名白邊 冇／幼／粗 */
+    document.querySelectorAll('input[name="halo"]').forEach((input) => input.addEventListener('change', (event) => {
+        ui.halo = event.target.value;
+        liveSignature = '';
+        render();
+        renderLoopCards();
+        playPanelDemo();
     }));
     document.querySelectorAll('input[name="discStyle"]').forEach((input) => input.addEventListener('change', (event) => {
         ui.discStyle = event.target.value;
