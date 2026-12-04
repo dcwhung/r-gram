@@ -107,3 +107,40 @@ items: C 0 / W-091 / S-675, S-676
 next_action: invoke_developer
 context: Fix W-091 before QA S1 on player-mv. With reduced motion, a veil tap closes and unmounts the TV synchronously on pointerup, so the touch click that follows lands on the home layer, which is no longer inert. Mechanism reproduced in Chromium touch emulation. Recommended fix: do the stop on click (plan A draft in the report), test commit first. Re-review only W-091. S-675 can go in the same test commit. S-676 (flash if closed before the rise starts) goes to backlog, no fix now. For the U-34 recheck on iPhone: veil appears at once, outside tap closes, no accidental close on a swipe or a double tap of 觀看 MV.
 ```
+
+---
+
+## W-091 re-review（2026-12-04）
+
+- 範圍：`git diff 206da46 fix/player/w091-veil-click -- apps`（cabe8ee `test:`、2015153 `fix:`；merge b1a2c48 入 `claude/happy-maxwell-98i586`）。只驗 W-091 同 S-675，冇搵新 🟢。
+- Hard gates：all pass（eslint + prettier 改動 5 個檔、`tsc --noEmit` player、相關 test `components/tv` + `AppMv` + `useHomeMv` 122/122）。
+- B-114：fix commit 2015153 只改 `Tv.tsx`、`useVeilTap.ts`、`config/motion.ts`，冇掂測試。TDD：將三個檔還原做 206da46 版本再跑新測試 → 5 個 fail（click 先熄、掃一下、開機 400 ms、AppMv 唔穿落唱片機、連㩒兩下）；套返 fix 全綠。
+- 正確性：
+  - W-091 已修：pointerup 只記 `tapped`，熄機喺 root 嘅 `onClick` 做；click 由電視 root 食咗先 unmount，減少動態效果時唔會落去 `home-layer`（`AppMv` 測試模擬放手後重新 hit test）。
+  - Click target：down / up 喺薄紗或者機身外嘅 `tv-svg` 畫布 → 共同祖先都喺 `tv-set` 外面，`outsideSet` 啱；down 喺機身、up 喺外面 → click 落 root / 共同祖先，但 `tapped` 已係 false。`tv-svg--over` 同 `.tv-screen` 係 `pointer-events: none`，㩒螢幕落去 `tv-glass`（S-675 (1) 有測）。
+  - Timer：`useArmed` 喺 mount 開 timer，unmount `clearTimeout`；`HomeScene` 每次開電視先 mount `Tv`，所以每次開都重新計。
+  - Keyboard：薄紗唔可 focus；Enter 喺電視掣產生嘅 click 冇 pointerdown，`tapped` 係 false 兼 target 喺 `tv-set` 入面 → 唔熄。n/a。
+  - 殘留 `tapped`（放手後瀏覽器冇出 click）：下一下 pointerdown 會清，唔會誤熄。
+- 400 ms arm：比一般連㩒兩下間隔（約 300 ms）長少少，又短過用戶看完電視升起再㩒薄紗嘅時間，合理；放喺 `MOTION.input`，冇 magic number。
+- 門檻用 `layout.tv.knobs.dragThresholdPx`（6 CSS px，同旋鈕「過門檻先當拖」同一個意思、同一單位）：合理，唔使另開常數。
+- S-675：兩個情況已加測試，關閉。
+- Observation：呢次 fix 冇 bump version；屬同一 session 未入 `main` 嘅 review 修正，交 main agent 喺 merge 去 `main` 時一齊 bump。
+
+| 項目 | 結果 |
+| ---- | ---- |
+| W-091 | ✅ 已修（+5） |
+| S-675 | ✅ 已補測試 |
+| 總分 | **100 / 100**（95 → 100） |
+| Status | ✅ pass |
+
+```
+HANDOFF_RECEIPT
+type: re-review
+scope: W-091 (fix/player/w091-veil-click: cabe8ee, 2015153; merge b1a2c48 on claude/happy-maxwell-98i586; base 206da46)
+status: pass
+score: 100/100
+hard_gates: lint=pass, type_check=pass, tests=pass (related 122/122; new tests red on pre-fix code: 5 fail), coverage=n/a (new branches covered by unit tests), no_critical=pass, security_scan=n/a (no new deps)
+items: W-091 resolved, S-675 resolved; S-676 stays in backlog
+next_action: proceed_to_qa
+context: Veil tap now stops on click, so the click is consumed by the TV and cannot land on the turntable with reduced motion. Swipe (>= 6 CSS px, knob drag threshold) and a tap within 400 ms of the TV mounting are ignored. B-114 ok (fix commit touches no tests). QA S1 player-mv can run; U-34 iPhone recheck still applies.
+```
