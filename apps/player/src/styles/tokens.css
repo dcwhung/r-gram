@@ -69,7 +69,7 @@
     );
     /* 專輯色同著燈色：由而家隻碟決定，元件喺舞台上面覆寫 */
     --color-accent: #6e6e6e;
-    --color-glow: #eceef2;
+    --color-glow: hsl(146 95% 52%); /* D175：預設綠色（同 DEFAULT_GLOW） */
 
     /*
      * 字體：英文數字用 slab，中文用 Noto Sans HK。slab 兩個 family 喺 fonts.css：
