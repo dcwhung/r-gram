@@ -78,7 +78,7 @@ const useDrag = () => {
 /**
  * 碟面上下撥（T-140；Functional Spec D162–D165；設計稿第 24 版 B2）：手勢（useDiscSwipe）→ 預覽（方向同目標喺 state，
  * 撥嘅程度喺 motion，唔逐格 render）→ 放手行埋／彈返 → `onSkip`；鍵盤 ↑ ↓；換咗之後唱針升起再放低。
- * 放手之後到換完先可以再撥
+ * 放手之後到換完先可以再撥。換去手勢記住嘅目標（W-087：唔用 render 時嘅 drag，快撥放手時佢可能未更新）
  */
 export const useSkip = ({ layout, canSkip, playing, onPeek, onSkip }: SkipOptions) => {
     const { motion, drag, setDrag, settling, setSettling } = useDrag();
@@ -88,7 +88,6 @@ export const useSkip = ({ layout, canSkip, playing, onPeek, onSkip }: SkipOption
         onSkip?.(target);
         if (playing) needle.lift();
     };
-    // 換去手勢記住嘅目標（W-087：唔用 render 時嘅 drag，快撥放手時佢可能未更新）
     const finish = (commit: boolean, target: SkipTarget) => () => {
         if (commit) go(target);
         setDrag(null);
