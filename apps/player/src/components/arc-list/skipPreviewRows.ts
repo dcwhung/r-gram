@@ -5,6 +5,7 @@
  * 字款、半徑、行距、字級同弧線歌單一樣（arc、list）。
  */
 import type { TrackRow } from '../../app/heldTracksView';
+import type { PlaySequence } from '../../playback/playbackController';
 import type { SkipStep } from '../../playback/skipTarget';
 import { polar } from '../../stage/geometry';
 import type { SkipPreviewLayout, StageLayout } from '../../stage/layouts';
@@ -38,7 +39,21 @@ export interface SkipLabels {
     drag: SkipDrag;
     /** 「重頭播起」（i18n） */
     restartText: string;
+    /** 隨機（T-141）：真正嘅播放次序；冇 = 專輯次序 */
+    sequence?: PlaySequence;
 }
+
+const NONE = -1;
+
+/**
+ * 第 j 行係 rows 第幾行（設計稿第 24 版補一 swipeSeqIndex()）：順序／重覆 = 專輯次序（index + j）；
+ * 隨機 = 上面歷史（j = −1 係啱啱播過嗰首）、下面隨機隊列（j = 1 係下一首）；冇 = NONE
+ */
+const neighbourAt = ({ rows, index, sequence }: SkipLabels, j: number): number => {
+    if (j === 0 || !sequence) return index + j;
+    const id = j < 0 ? sequence.history[sequence.history.length + j] : sequence.upcoming[j - 1];
+    return id === undefined ? NONE : rows.findIndex((row) => row.id === id);
+};
 
 const labelAt = ({ rows, titles }: SkipLabels, at: number): SkipRowLabel | null => {
     const row = rows[at];
@@ -50,17 +65,18 @@ const labelAt = ({ rows, titles }: SkipLabels, at: number): SkipRowLabel | null 
  * 目標唔係隔籬嗰首時，嗰邊再遠嘅行唔畫（唔會誤導）；冇嗰首 = null
  */
 export const skipRowLabel = (labels: SkipLabels, j: number): SkipRowLabel | null => {
-    const { rows, index, drag, restartText } = labels;
+    const { rows, drag, restartText } = labels;
     const side = skipSide(drag.step);
     const { target } = drag;
     const targetAt =
-        target.kind === 'track' ? rows.findIndex((row) => row.id === target.trackId) : -1;
+        target.kind === 'track' ? rows.findIndex((row) => row.id === target.trackId) : NONE;
     if (j === side)
         return target.kind === 'restart'
             ? { number: null, title: restartText }
             : labelAt(labels, targetAt);
-    if (Math.sign(j) === side && targetAt !== index + side) return null;
-    return labelAt(labels, index + j);
+    if (Math.sign(j) === side && (targetAt === NONE || targetAt !== neighbourAt(labels, side)))
+        return null;
+    return labelAt(labels, neighbourAt(labels, j));
 };
 
 /** 預覽幾光：撥咗 1 ÷ showRate 行之內淡入；換歌前 fade 淡走 */
