@@ -1,4 +1,4 @@
-import { IDLE_FALLBACK_MS, IDLE_STEP_FALLBACK_MS, IDLE_TIMEOUT_MS } from '../config/limits';
+import { IDLE_FALLBACK_MS, IDLE_TIMEOUT_MS } from '../config/limits';
 import { onIdle, onIdleEach } from './idle';
 
 describe('onIdle', () => {
@@ -113,6 +113,18 @@ describe('onIdleEach', () => {
         expect(run.mock.calls).toEqual([['a'], ['b']]);
         vi.advanceTimersToNextTimer();
         expect(run.mock.calls).toEqual([['a'], ['b'], ['c']]);
-        expect(IDLE_STEP_FALLBACK_MS).toBeLessThan(IDLE_FALLBACK_MS);
+    });
+
+    // W-090：餘下嗰啲唔可以每件再等 IDLE_FALLBACK_MS；喺一次 fallback 等待之內就要做晒
+    it('should run the remaining items well within one more fallback wait', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestIdleCallback', undefined);
+        const run = vi.fn();
+        onIdleEach(['a', 'b', 'c'], run);
+        vi.advanceTimersByTime(IDLE_FALLBACK_MS);
+        expect(run.mock.calls).toEqual([['a']]);
+        vi.advanceTimersByTime(IDLE_FALLBACK_MS - 1);
+        expect(run.mock.calls).toEqual([['a'], ['b'], ['c']]);
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
