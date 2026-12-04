@@ -1,14 +1,12 @@
+import { useMemo } from 'react';
 import type { StageLayout } from '../../stage/layouts';
-import { PLATTER_REAL, type PlatterDrop } from '../../stage/layouts/skin/platter';
+import { useRasterPx } from '../disc/useVinylLayerRequest';
+import { useVinylLayerHref } from '../disc/vinylLayerCache';
 import { DEF, ref } from '../metal/defIds';
 import { Shadow } from '../metal/Metal';
 import { px } from '../svgNumber';
-import { useBlurFilter } from '../textures/realFilters';
 import { RealTex } from '../textures/RealTex';
-import { PLATTER_R } from '../textures/stops';
-
-/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍 */
-const BLUR_PER_DEVIATION = 2;
+import { platterShadowExtent, platterShadowRequest } from './platterShadow';
 
 /**
  * 鋼中軸嘅形狀（設計稿第 21 版補一 spindlePin()）。「× pin」= 以幾何表 `spindlePin` 做 1：
@@ -51,41 +49,33 @@ const SpindlePin = ({ disc, spindlePin }: Pick<PlatterLayout, 'disc' | 'spindleP
     );
 };
 
-/** 一層落影（設計稿 realDrop()）：k = 設計單位／預覽 px */
-const Drop = ({
-    disc,
-    r,
-    k,
-    drop,
-}: {
-    disc: StageLayout['disc'];
-    r: number;
-    k: number;
-    drop: PlatterDrop;
-}) => (
-    <circle
-        data-part="platter-drop"
-        cx={px(disc.x + drop.dx * k)}
-        cy={px(disc.y + drop.dy * k)}
-        r={r}
-        fill={drop.colour}
-        opacity={drop.opacity}
-        filter={useBlurFilter(px((drop.blur * k) / BLUR_PER_DEVIATION))}
-    />
-);
+/** 兩層落影（設計稿 realDrop() × 2，向左下）：一張預先砌好嘅圖，唔係即場模糊濾鏡 */
+const PlatterShadow = ({ layout }: { layout: PlatterLayout }) => {
+    const discPx = useRasterPx(layout);
+    const request = useMemo(() => platterShadowRequest(layout, discPx), [layout, discPx]);
+    const extent = platterShadowExtent(layout);
+    return (
+        <image
+            data-part="platter-shadow"
+            href={useVinylLayerHref(request)}
+            x={layout.disc.x - extent}
+            y={layout.disc.y - extent}
+            width={extent * 2}
+            height={extent * 2}
+            aria-hidden="true"
+        />
+    );
+};
 
 /**
- * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上）+ T-141 `platter` 紋理（拉絲錐形漸變、
+ * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上；一張圖）+ T-141 `platter` 紋理（拉絲錐形漸變、
  * 幼紋、邊唇；一張靜止點陣）；碟放上去只見到外面一圈；正中有鋼中軸
  */
 export const Platter = ({ layout }: { layout: PlatterLayout }) => {
     const { disc, platter } = layout;
-    const k = platter.r / PLATTER_R;
     return (
         <>
-            {PLATTER_REAL.drops.map((drop) => (
-                <Drop key={drop.blur} disc={disc} r={platter.r} k={k} drop={drop} />
-            ))}
+            <PlatterShadow layout={layout} />
             <RealTex name="platter" cx={disc.x} cy={disc.y} r={platter.r} />
             <SpindlePin disc={disc} spindlePin={layout.spindlePin} />
         </>
