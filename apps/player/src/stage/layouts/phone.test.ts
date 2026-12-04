@@ -346,4 +346,22 @@ describe('PHONE_LAYOUT', () => {
         );
         ['around', 'nowStep'].forEach((name) => expect(lyrics.arc).not.toHaveProperty(name));
     });
+
+    // T-140（CR-018）：設計稿第 24 版 SWIPE（px 係螢幕上手指郁嘅 CSS px）同 SWIPE_ARC（B2 弧線預覽）
+    it('should carry the disc swipe of mockup version 24', () => {
+        expect(PHONE_LAYOUT.skip).toEqual({
+            startPx: 10,
+            distancePx: 56,
+            velocityPxPerMs: 0.5,
+            minVelocityPx: 24,
+        });
+        expect(PHONE_LAYOUT.skipPreview).toMatchObject({
+            rows: 2,
+            wash: 0.45,
+            peak: 0.95,
+            iconCap: 0.7,
+            iconGap: 14,
+            iconFrom: 0.4,
+        });
+    });
 });

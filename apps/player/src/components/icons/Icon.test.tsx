@@ -11,6 +11,8 @@ describe('Icon', () => {
             'one',
             'order',
             'shuffle',
+            'skipBack',
+            'skipNext',
         ]);
     });
 
@@ -30,4 +32,19 @@ describe('Icon', () => {
             expect(group?.querySelectorAll('path, circle').length).toBeGreaterThan(0);
         },
     );
+
+    // T-140（設計稿第 24 版 ICONS.skipNext／skipBack，用戶 2026-12-04：「icon 要用實心」）：實心雙三角
+    it.each([
+        ['skipNext', 'M7 12l16 12-16 12zM25 12l16 12-16 12z'],
+        ['skipBack', 'M41 12L25 24l16 12zM23 12L7 24l16 12z'],
+    ] as const)('should draw %s as two solid triangles', (name, d) => {
+        const { container } = render(
+            <svg>
+                <Icon name={name} cx={0} cy={0} size={48} color="#123456" />
+            </svg>,
+        );
+        const path = container.querySelector('[data-part="icon"] path');
+        expect(path).toHaveAttribute('d', d);
+        expect(path).not.toHaveAttribute('stroke');
+    });
 });
