@@ -3,24 +3,28 @@ import { PHONE_LAYOUT } from '../../stage/layouts';
 import type { ArmLeadIn, ArmPose } from './armPose';
 import { Tonearm } from './Tonearm';
 
-type Arm = Parameters<typeof Tonearm>[0]['arm'];
-
-const renderArm = (pose: ArmPose, arm: Arm = PHONE_LAYOUT.arm, leadIn: ArmLeadIn = null) => {
+const renderArm = (pose: ArmPose, leadIn: ArmLeadIn = null) => {
     const { container } = render(
         <svg>
-            <Tonearm arm={arm} pose={pose} leadIn={leadIn} glow="#24f96f" />
+            <Tonearm arm={PHONE_LAYOUT.arm} pose={pose} leadIn={leadIn} glow="#24f96f" />
         </svg>,
     );
-    return (name: string) => container.querySelector<SVGElement>(`[data-part="${name}"]`);
+    const part = (name: string) => container.querySelector<SVGElement>(`[data-part="${name}"]`);
+    return Object.assign(part, { container });
 };
 
+/** CR-019 D168：播放角度 99.2（J 位主管方向）；泊位角度不變 */
 const PARK = 'translate(900px, 330px) rotate(176deg)';
-const PLAY = 'translate(900px, 330px) rotate(99deg)';
-/** 設計稿 ARM_LIFT：升針 = 成支臂放大 1.018、落影由 (5, 9) 移去 (14, 25) */
-const DOWN = { lift: 'scale(1)', shadow: 'translate(5px, 9px)' };
-const UP = { lift: 'scale(1.018)', shadow: 'translate(14px, 25px)' };
+const PLAY = 'translate(900px, 330px) rotate(99.2deg)';
+/**
+ * 設計稿第 25 版 ARM_REAL.shadow (−11, 8)、lifted (−18, 14)（預覽 px，畫面方向）× 1080 / 393；
+ * 升針 = 成支臂放大 1.018（ARM_LIFT）
+ */
+const DOWN = { lift: 'scale(1)', shadow: 'translate(-30.2px, 22px)' };
+const UP = { lift: 'scale(1.018)', shadow: 'translate(-49.5px, 38.5px)' };
+const LED_OFF = '#2a2b2e';
 
-/** 而家嘅樣：角度、升定落、小燈 */
+/** 而家嘅樣：角度、升定落、落影、小燈 */
 const look = (part: ReturnType<typeof renderArm>) => ({
     arm: part('arm')?.style.transform,
     lift: part('arm-lift')?.style.transform,
@@ -29,28 +33,17 @@ const look = (part: ReturnType<typeof renderArm>) => ({
     glow: part('led-glow') !== null,
 });
 
-/** 針頭殼一截：臂管路徑、針頭殼嘅位置同角度、連去針頭嗰條線 */
-const headGeometry = (bend: Arm['bend']) => {
-    const arm = renderArm('parked', { ...PHONE_LAYOUT.arm, bend })('arm-lift');
-    const head = arm?.querySelector(':scope > g:not([data-part])');
-    return {
-        tube: arm?.querySelector(':scope > path')?.getAttribute('d'),
-        head: head?.getAttribute('transform'),
-        wire: head?.querySelector('path')?.getAttribute('d'),
-    };
-};
-
 describe('Tonearm', () => {
-    it('should rest at the park angle with the needle down and the lamp off when parked', () => {
+    it('should rest at the park angle with the needle down and the lamp dark grey when parked', () => {
         expect(look(renderArm('parked'))).toEqual({
             arm: PARK,
             ...DOWN,
-            led: '#5a5a5a',
+            led: LED_OFF,
             glow: false,
         });
     });
 
-    it('should lower the needle over the disc and light the cartridge lamp when playing', () => {
+    it('should lower the needle over the disc at 99.2° and light the cartridge lamp when playing', () => {
         expect(look(renderArm('playing'))).toEqual({
             arm: PLAY,
             ...DOWN,
@@ -59,49 +52,88 @@ describe('Tonearm', () => {
         });
     });
 
-    // CR-003 決定 11：暫停 = 唱臂留喺碟上面原位、唱針略為升起、小燈熄
-    it('should stay at the play angle with the needle slightly lifted and the lamp off when paused', () => {
+    // CR-003 決定 11：暫停 = 唱臂留喺碟上面原位、唱針略為升起（放大 + 影移遠）、小燈熄
+    it('should stay at the play angle, scale up and push the shadow further when paused', () => {
         expect(look(renderArm('lifted'))).toEqual({
             arm: PLAY,
             ...UP,
-            led: '#5a5a5a',
+            led: LED_OFF,
             glow: false,
         });
     });
 
     // 由泊位開始播：第一段升高住轉入，第二段放低；小燈等放低之後先著
     it('should swing in lifted, then lower the needle, keeping the lamp off during the lead-in', () => {
-        const off = { led: '#5a5a5a', glow: false };
-        expect(look(renderArm('playing', PHONE_LAYOUT.arm, 'swing'))).toEqual({
-            arm: PLAY,
-            ...UP,
-            ...off,
-        });
-        expect(look(renderArm('playing', PHONE_LAYOUT.arm, 'drop'))).toEqual({
-            arm: PLAY,
-            ...DOWN,
-            ...off,
-        });
+        const off = { led: LED_OFF, glow: false };
+        expect(look(renderArm('playing', 'swing'))).toEqual({ arm: PLAY, ...UP, ...off });
+        expect(look(renderArm('playing', 'drop'))).toEqual({ arm: PLAY, ...DOWN, ...off });
+    });
+});
+
+/* CR-019 D168、技術設計：成組喺預覽座標畫，scale(RS) rotate(−99.2) translate(−軸心) */
+describe('Tonearm J shape in preview coordinates', () => {
+    it('should draw the arm in the preview coordinates of the play angle', () => {
+        const part = renderArm('parked');
+        const body = part('arm-body');
+        expect(body).toHaveAttribute(
+            'transform',
+            'scale(2.7481) rotate(-99.2) translate(-327.5 -239.3)',
+        );
+        expect(body?.querySelector(':scope > g > path')).toHaveAttribute(
+            'd',
+            'M327.5 239.3 298.2 419.77Q296.12 432.6 298.31 441.33L301.48 453.94',
+        );
+        expect(body?.querySelectorAll(':scope > g:first-child > path')).toHaveLength(6);
     });
 
-    /*
-     * W-009：針頭殼向邊一邊彎由幾何表 arm.bend 決定（設計稿 ARM.bend），元件唔寫死。
-     * T-119（D126）：針頭殼角度 = 彎管尾嘅切線（控制點 (562, 0) → 終點 (582, −30)：atan2(−30, 20) ≈ −56.3°）
-     */
-    it('should bend the headshell towards the disc centre for the phone layout', () => {
-        expect(headGeometry(PHONE_LAYOUT.arm.bend)).toEqual({
-            tube: 'M0 0H486.4Q562 0 582 -30',
-            head: 'translate(582 -30) rotate(-56.3)',
-            wire: 'M22 15L44 42',
-        });
+    it('should draw a silver headshell at the end of the tube', () => {
+        const head = renderArm('parked')('arm-body')?.querySelector(
+            '[transform="translate(301.48 453.94) rotate(75.9)"] [fill="url(#rg-arm-head-silver)"]',
+        );
+        expect(head).not.toBeNull();
     });
 
-    it('should mirror the headshell when the layout bends the arm the other way', () => {
-        expect(headGeometry(1)).toEqual({
-            tube: 'M0 0H486.4Q562 0 582 30',
-            head: 'translate(582 30) rotate(56.3)',
-            wire: 'M22 -15L44 -42',
-        });
+    // 底座唔跟唱臂轉：預覽座標換算入設計單位，軸心放喺 arm (900, 330)；紋理用 <use>，唔內嵌圖
+    it('should keep the base still and draw it with the shared armBase texture', () => {
+        const part = renderArm('playing');
+        const base = part('arm-base');
+        expect(base).toHaveAttribute(
+            'transform',
+            'translate(900 330) scale(2.7481) translate(-327.5 -239.3)',
+        );
+        expect(base?.querySelector('use')).toHaveAttribute('href', '#rt-armBase');
+        expect(part.container.querySelector('image')).toBeNull();
+    });
+});
+
+/* S-651：光喺右上，落影喺畫面左下；喺轉動組入面先轉返 −角度、移位、再轉返角度 */
+describe('Tonearm shadow in screen space', () => {
+    it.each<[ArmPose, string]>([
+        ['parked', '176deg'],
+        ['playing', '99.2deg'],
+    ])('should cancel the arm turn around the shadow offset when %s', (pose, deg) => {
+        const part = renderArm(pose);
+        expect(part('arm-shadow-unturn')?.style.transform).toBe(`rotate(-${deg})`);
+        expect(part('arm-shadow-turn')?.style.transform).toBe(`rotate(${deg})`);
+        expect(part('arm-shadow-unturn')?.contains(part('arm-shadow'))).toBe(true);
+        expect(part('arm-shadow')?.contains(part('arm-shadow-turn'))).toBe(true);
+    });
+});
+
+/* D168：唱頭小燈保留，喺唱頭座標 (14, 0) */
+describe('Tonearm cartridge lamp', () => {
+    it('should sit between the two slots of the headshell', () => {
+        const part = renderArm('playing');
+        const lamp = part.container.querySelector('[data-swap="led"]');
+        expect(lamp?.parentElement).toHaveAttribute(
+            'transform',
+            'translate(301.48 453.94) rotate(75.9)',
+        );
+        expect(lamp?.contains(part('led'))).toBe(true);
+        expect(part('led')).toHaveAttribute('cx', '14');
+        expect(part('led')).toHaveAttribute('cy', '0');
+        expect(part('led')).toHaveAttribute('r', '1.6');
+        expect(part('led-glow')).toHaveAttribute('r', '3.6');
     });
 });
 
@@ -120,7 +152,6 @@ describe('Tonearm moving out of sight', () => {
     });
 
     it('should move with a transition otherwise', () => {
-        const part = renderArm('playing');
-        expect(part('arm')).not.toHaveAttribute('data-instant');
+        expect(renderArm('playing')('arm')).not.toHaveAttribute('data-instant');
     });
 });

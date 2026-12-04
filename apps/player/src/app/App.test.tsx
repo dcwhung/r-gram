@@ -78,8 +78,11 @@ const renderHome = async (catalog: CatalogDocument = sampleDocument(), mv?: MvCo
 };
 
 const PARKED = { arm: expect.stringContaining('rotate(176deg)'), lift: 'transform: scale(1);' };
-const PLAYING = { arm: expect.stringContaining('rotate(99deg)'), lift: 'transform: scale(1);' };
-const LIFTED = { arm: expect.stringContaining('rotate(99deg)'), lift: 'transform: scale(1.018);' };
+const PLAYING = { arm: expect.stringContaining('rotate(99.2deg)'), lift: 'transform: scale(1);' };
+const LIFTED = {
+    arm: expect.stringContaining('rotate(99.2deg)'),
+    lift: 'transform: scale(1.018);',
+};
 
 /** 由測試決定 catalog 幾時到 */
 const lateCatalog = () => {
