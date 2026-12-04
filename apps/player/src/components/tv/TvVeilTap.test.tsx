@@ -1,5 +1,6 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import type { TvView } from '../../app/tvView';
+import { MOTION } from '../../config/motion';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { Tv } from './Tv';
 
@@ -20,7 +21,14 @@ const view = (phase: TvView['phase'] = 'open'): TvView => ({
     durationSec: 200,
 });
 
-const renderTv = (phase: TvView['phase'] = 'open') => {
+const { tvVeilArmMs } = MOTION.input;
+const { dragThresholdPx } = PHONE_LAYOUT.tv.knobs;
+
+/** 等過開電視之後唔理薄紗嘅時間（連㩒兩下觀看 MV，第二下唔熄） */
+const waitArmed = () => act(() => vi.advanceTimersByTime(tvVeilArmMs));
+
+/** `armed = false`：啱啱開咗電視（仲喺唔理薄紗嘅時間入面） */
+const renderTv = (phase: TvView['phase'] = 'open', armed = true) => {
     const on = {
         onPlay: vi.fn(),
         onPause: vi.fn(),
@@ -31,6 +39,7 @@ const renderTv = (phase: TvView['phase'] = 'open') => {
         onSeekTo: vi.fn(),
     };
     const { container } = render(<Tv layout={PHONE_LAYOUT} tv={view(phase)} handlers={on} />);
+    if (armed) waitArmed();
     const find = (selector: string) => {
         const element = container.querySelector(selector);
         if (!element) throw new Error(`missing ${selector}`);
@@ -41,11 +50,25 @@ const renderTv = (phase: TvView['phase'] = 'open') => {
 
 const MAIN = { button: 0, pointerId: 1 };
 const RIGHT = { button: 2, pointerId: 1 };
+const OTHER_FINGER = { button: 0, pointerId: 2 };
 
-/** 㩒落同放手（可以喺唔同位置） */
-const press = (down: Element, up: Element = down, init: PointerEventInit = MAIN) => {
+/** 瀏覽器嘅 click 落喺 down 同 up 兩個 target 最近嘅共同祖先 */
+const clickTarget = (down: Element, up: Element): Element => {
+    let node: Element | null = down;
+    while (node && !node.contains(up)) node = node.parentElement;
+    return node ?? up;
+};
+
+/** 㩒落同放手（可以喺唔同位置），跟住嗰下 click（好似瀏覽器咁） */
+const press = (
+    down: Element,
+    up: Element = down,
+    init: PointerEventInit = MAIN,
+    upInit: PointerEventInit = init,
+) => {
     fireEvent.pointerDown(down, init);
-    fireEvent.pointerUp(up, init);
+    fireEvent.pointerUp(up, upInit);
+    fireEvent.click(clickTarget(down, up), { button: 0 });
 };
 
 /*
@@ -53,6 +76,13 @@ const press = (down: Element, up: Element = down, init: PointerEventInit = MAIN)
  * 㩒電視本身（機身、螢幕、掣、扭旋鈕）唔收；㩒落同放手都要喺電視以外先算
  */
 describe('Tv veil tap', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('should switch the TV off when the veil around it is tapped', () => {
         const { on, find } = renderTv();
         press(find('[data-part="tv-veil"]'));
@@ -102,5 +132,81 @@ describe('Tv veil tap', () => {
         fireEvent.pointerCancel(veil, MAIN);
         fireEvent.pointerUp(veil, MAIN);
         expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    // S-675 (1)：螢幕（`.tv-screen` 係 pointer-events: none）會穿落機身入面嘅玻璃
+    it('should not close when the screen area is pressed', () => {
+        const { on, find } = renderTv();
+        press(find('[data-part="tv-glass"]'));
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    // S-675 (2)
+    it('should not close when one finger presses outside and another lifts outside', () => {
+        const { on, find } = renderTv();
+        const veil = find('[data-part="tv-veil"]');
+        press(veil, veil, MAIN, OTHER_FINGER);
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    // W-091：熄機喺 click 先做，咁嗰下 click 由電視自己食咗，唔會落去背後
+    it('should wait for the click before switching off', () => {
+        const { on, find } = renderTv();
+        const veil = find('[data-part="tv-veil"]');
+        fireEvent.pointerDown(veil, MAIN);
+        fireEvent.pointerUp(veil, MAIN);
+        expect(on.onStop).not.toHaveBeenCalled();
+        fireEvent.click(veil, { button: 0 });
+        expect(on.onStop).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not close on a click without a press outside', () => {
+        const { on, find } = renderTv();
+        fireEvent.click(find('[data-part="tv-veil"]'), { button: 0 });
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    it('should not close on a press that began before the TV was there', () => {
+        const { on, find } = renderTv();
+        const veil = find('[data-part="tv-veil"]');
+        fireEvent.pointerUp(veil, MAIN);
+        fireEvent.click(veil, { button: 0 });
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    // 喺薄紗上面掃一下（冇 pointercancel）唔算㩒
+    it('should not close when the finger swipes across the veil', () => {
+        const { on, find } = renderTv();
+        const veil = find('[data-part="tv-veil"]');
+        press(
+            veil,
+            veil,
+            { ...MAIN, clientX: 100, clientY: 100 },
+            { ...MAIN, clientX: 100 + dragThresholdPx, clientY: 100 },
+        );
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    it('should still close when the finger only wobbles on the veil', () => {
+        const { on, find } = renderTv();
+        const veil = find('[data-part="tv-veil"]');
+        press(
+            veil,
+            veil,
+            { ...MAIN, clientX: 100, clientY: 100 },
+            { ...MAIN, clientX: 100 + dragThresholdPx - 1, clientY: 100 },
+        );
+        expect(on.onStop).toHaveBeenCalledTimes(1);
+    });
+
+    // 連㩒兩下觀看 MV：第一下開電視，第二下落喺薄紗，唔好即刻熄
+    it('should ignore the veil just after the TV comes up', () => {
+        const { on, find } = renderTv('open', false);
+        const veil = find('[data-part="tv-veil"]');
+        press(veil);
+        expect(on.onStop).not.toHaveBeenCalled();
+        waitArmed();
+        press(veil);
+        expect(on.onStop).toHaveBeenCalledTimes(1);
     });
 });

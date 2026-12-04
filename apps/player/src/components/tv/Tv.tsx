@@ -57,14 +57,18 @@ const TvSvg = ({ className, children }: { className: string; children: ReactNode
  * MV 電視（設計稿「MV 電視」tvSet()；Functional Spec US-007、§CR-002「MV 電視」、FR-038 過場）：
  * 背後一層模糊 + 薄紗（唱片機）→ 機身（升起／收埋）→ 螢幕（HTML `<video>`，開機／熄機）→ 片上面嘅玻璃（另一個 SVG）。
  * 貼底組：高身手機跟畫面底（FR-039）。熄機期間鎖住電視掣（Technical Spec「MV 電視過場」）。
- * 㩒電視以外（薄紗）= ■（useVeilTap）。
+ * 㩒電視以外（薄紗）= ■（useVeilTap；掃一下嘅門檻同旋鈕拖動一樣）。
  */
 export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProps) => {
     const { extraUnits } = useStageFitContext();
     const locked = tv.phase === 'closing';
     const { root, onKeyDown } = useTvKeys(locked, handlers.onStop);
     const { rise, onAnimationEnd } = useTvRise();
-    const veilTap = useVeilTap(locked, handlers.onStop);
+    const veilTap = useVeilTap({
+        locked,
+        slopPx: layout.tv.knobs.dragThresholdPx,
+        onStop: handlers.onStop,
+    });
     const set = layout.tv;
     const place = `translate(${set.x} ${set.y + extraUnits})`;
     return (
