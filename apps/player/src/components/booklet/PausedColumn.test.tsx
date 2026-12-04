@@ -31,8 +31,10 @@ const renderColumn = (t: number, shown = true, measure = estimateTextWidth) =>
             </svg>
         </StageContext.Provider>,
     );
+/** 捲咗幾多（transform 寫到一個小數位） */
 const scrolled = (container: HTMLElement) =>
-    -Number(
+    0 -
+    Number(
         TRANSLATE.exec(
             container.querySelector('[data-part="paused-rows"]')?.getAttribute('transform') ?? '',
         )?.[1] ?? 0,
@@ -60,14 +62,14 @@ describe('PausedColumn', () => {
         const { container } = renderColumn(5 + 21 * 3 + 0.5);
         const rows = [...container.querySelectorAll('[data-column-item]')];
         const first = rows.findIndex((row) => row.getAttribute('aria-current') === 'true');
-        expect(scrolled(container)).toBeCloseTo(PITCH * (first + 0.5) - ROOM / 2, 4);
+        expect(scrolled(container)).toBeCloseTo(PITCH * (first + 0.5) - ROOM / 2, 0);
     });
 
     it('should open at the top before the first line and stop at the bottom', () => {
-        expect(scrolled(renderColumn(1).container)).toBe(0);
+        expect(scrolled(renderColumn(1).container)).toBeCloseTo(0, 5);
         const { container } = renderColumn(500);
         const count = container.querySelectorAll('[data-column-item]').length;
-        expect(scrolled(container)).toBeCloseTo(count * PITCH - ROOM, 4);
+        expect(scrolled(container)).toBeCloseTo(count * PITCH - ROOM, 0);
     });
 
     // ④：空行（同只有時間嘅行）= 一個空行
