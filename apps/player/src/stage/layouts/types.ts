@@ -328,13 +328,14 @@ export interface StageLayout {
     favouritesLogo: FavouritesLogoLayout;
     /** Favourites 碟紅色圓標上嘅 logo（以圓標半徑做 1；設計稿第 21 版補一 FAV_LABEL；T-119） */
     favouritesLabel: FavouritesLogoLayout;
-    /** 唱臂：軸心、長度、底座半徑、泊位同落針角度；`bend` = 針頭殼向邊一邊彎（−1：臂向右伸時向上，即係向碟心） */
+    /**
+     * 唱臂：軸心、底座半徑、泊位同落針角度（CR-019 D168：J 位唱臂嘅形狀係預覽座標，喺 `skin/tonearm.ts`；
+     * 泊位 = 同一隻唱臂轉去泊位角度）
+     */
     arm: Point & {
-        length: number;
         base: number;
         parkDeg: number;
         playDeg: number;
-        bend: 1 | -1;
     };
     /**
      * 轉碟時其他碟沿弧線排（設計稿 discPose()、orbitTransform()）：弧線半徑、而家隻碟（轉盤中心）喺弧上嘅角度、
