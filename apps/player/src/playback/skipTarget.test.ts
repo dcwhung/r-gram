@@ -78,7 +78,8 @@ describe('skipTarget previous (step −1)', () => {
         );
     });
 
-    it.each<PlayMode>(['order', 'shuffle'])(
+    // T-141：隨機冇歷史 = 無反應（見下面 shuffle history）；順序照 D110 重頭播起
+    it.each<PlayMode>(['order'])(
         'should restart the first track in %s mode (no previous track)',
         (mode) => {
             const queue = queueOf(mode, 't1');

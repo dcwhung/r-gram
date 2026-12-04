@@ -201,7 +201,7 @@ describe('queue: shuffle history', () => {
     // ②：上一首 = 歷史最尾嗰首；返去時而家嗰首排返佢後面（再撥向上會返嚟）
     it('should go back to the last played track and put the current one right after it', () => {
         const queue = withPlayed(withPlayed(shuffled(), 'a'), 'd');
-        const current = queue.order[2] ?? '';
+        const current = queue.order.find((id) => id !== 'a' && id !== 'd') ?? '';
         const back = backInHistory(queue, current);
         expect(back?.trackId).toBe('d');
         expect(back?.queue.history).toEqual(['a']);
