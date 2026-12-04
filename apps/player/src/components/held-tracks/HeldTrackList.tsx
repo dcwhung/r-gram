@@ -6,7 +6,7 @@ import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
 import { clipRef, ColumnEdges, fadeRef } from './ColumnEdges';
-import { ColumnGhosts } from './ColumnGhosts';
+import { ColumnBack } from './ColumnGhosts';
 import { ColumnCollapse, ColumnFrame, EmptyText } from './ColumnParts';
 import { rowCentre } from './columnLayout';
 import { HeldTrackRow } from './HeldTrackRow';
@@ -28,6 +28,7 @@ interface HeldTrackListProps {
 
 type RowsProps = Pick<HeldTrackListProps, 'layout' | 'held'> & {
     shown: readonly string[];
+    haloId: string;
     enterDelays: readonly (number | null)[] | null;
 };
 
@@ -35,7 +36,7 @@ type RowsProps = Pick<HeldTrackListProps, 'layout' | 'held'> & {
  * 全部行（欄外嘅都 render，讀屏讀得到成張歌單），以未捲嘅位置畫；捲動係外面一層 transform。
  * memo：捲動唔使 render 任何一行，亦唔使重新截短歌名（review W-043）
  */
-const Rows = memo(function Rows({ layout, held, shown, enterDelays }: RowsProps) {
+const Rows = memo(function Rows({ layout, held, shown, haloId, enterDelays }: RowsProps) {
     const { top, pitch } = layout.heldTracks;
     return held.rows.map((row, index) => (
         <HeldTrackRow
@@ -45,6 +46,7 @@ const Rows = memo(function Rows({ layout, held, shown, enterDelays }: RowsProps)
             y={top + rowCentre(index, pitch, 0)}
             accent={held.accent}
             shown={shown[index] ?? row.title}
+            haloId={haloId}
             enterDelayMs={enterDelays?.[index] ?? null}
         />
     ));
@@ -81,9 +83,7 @@ const Column = ({ layout, held, albumTitle, measure }: HeldTrackListProps) => {
     if (held.rows.length === 0) return <EmptyText layout={layout} text={held.emptyText} />;
     return (
         <g data-part="held-tracks" className="held-tracks" style={entranceStyle(layout)}>
-            {motion.ghosts && (
-                <ColumnGhosts layout={layout} held={held} {...motion.ghosts} shown={shown} />
-            )}
+            <ColumnBack id={id} layout={layout} held={held} shown={shown} ghosts={motion.ghosts} />
             <ColumnEdges id={id} top={top} room={room} fade={fade} metrics={metrics} />
             <g
                 ref={listRef}
@@ -102,6 +102,7 @@ const Column = ({ layout, held, albumTitle, measure }: HeldTrackListProps) => {
                             layout={layout}
                             held={held}
                             shown={shown}
+                            haloId={id}
                             enterDelays={motion.enterDelays}
                         />
                     </g>

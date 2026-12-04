@@ -180,7 +180,9 @@ export interface MiniIconLayout {
  * 歌名喺 x + `number.width`。頂底淡出高 `fade`；位置條（左邊）闊 `bar.width`、x `bar.x`、最短 `bar.minLength`。
  * 一行嘅透明範圍由 0 伸到 right + `rowReach`（唔係掣，擋住下面嘅碟面）。出現時每行由 (`entrance.dx`, `entrance.dy`)
  * 飄落自己嘅位置。半透明層（舞台底色）：由左邊 `scrim.opacity`（到 `scrim.solid`）
- * 直線淡到 `scrim.end` 嘅 0。拖動要過 `dragThresholdPx`（CSS px，唔係設計單位）先當拖，拖過唔當㩒
+ * 直線淡到 `scrim.end` 嘅 0。拖動要過 `dragThresholdPx`（CSS px，唔係設計單位）先當拖，拖過唔當㩒。
+ * 歌名白邊（D174，第 25 版 TITLE_HALO.fade50）：總闊 `halo.width`（字外面見到一半），顏色 `halo.colour`，
+ * 每行跟自己歌名嘅闊度由左 alpha 0 漸變到右 `halo.opacity`；歌號冇
  */
 export interface HeldTracksLayout {
     x: number;
@@ -197,6 +199,7 @@ export interface HeldTracksLayout {
     scrim: { solid: number; end: number; opacity: number };
     dragThresholdPx: number;
     entrance: { dx: number; dy: number };
+    halo: { width: number; colour: string; opacity: number };
 }
 
 /**

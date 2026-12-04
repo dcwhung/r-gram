@@ -117,6 +117,8 @@ const HELD_TRACKS = {
     scrim: { solid: 0, end: DESIGN_WIDTH, opacity: 0.62 },
     dragThresholdPx: 6,
     entrance: { dx: 170, dy: -62 },
+    // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D174）
+    halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
 } as const;
 
 /*

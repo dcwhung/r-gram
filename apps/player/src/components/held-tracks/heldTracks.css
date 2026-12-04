@@ -3,7 +3,8 @@
  * 位置、字級喺幾何表 heldTracks；歌號嘅專輯色由元件畀（fill）。
  * 歌名嘅淡色用 fill-opacity，唔用 opacity（T-118）：WebKit 畫半透明嘅 <text> 會先剪到字框，個框按第一個字體
  *（'RB Slab Light'，只有 Latin 字）嘅高度計，後備字體嘅中文字高過佢，iPhone 上字頂就被剪走。
- * 字只有 fill、冇 stroke，所以兩者睇落一樣。
+ * 歌名有白邊（D174，第 25 版；stroke 嘅漸層喺元件 TitleHalo）：設計稿嘅 opacity 連白邊一齊淡，
+ * 所以白邊用同一個值嘅 stroke-opacity；字畫喺白邊上面（paint-order），睇落同設計稿一樣。
  */
 
 /* 欄自己處理拖動：瀏覽器唔好當係捲頁或者縮放 */
@@ -21,6 +22,7 @@
     font-family: var(--font-mixed);
     font-weight: 500;
     fill-opacity: 0.9;
+    stroke-opacity: 0.9;
 }
 
 /* 未有音檔（D11、D70）：歌號同歌名變灰 */
@@ -30,6 +32,7 @@
 
 .held-row--off .held-title {
     fill-opacity: 0.32;
+    stroke-opacity: 0.32;
 }
 
 .held-empty {

@@ -1,6 +1,8 @@
 import type { TrackColumnView } from '../../app/heldTracksView';
 import type { StageLayout } from '../../stage/layouts';
 import { RowBody } from './HeldTrackRow';
+import { TitleHalo } from './TitleHalo';
+import type { ColumnMotion } from './useColumnMotion';
 
 interface ColumnGhostsProps {
     layout: StageLayout;
@@ -10,6 +12,8 @@ interface ColumnGhostsProps {
     /** 鬆手嗰陣嘅捲動 */
     scroll: number;
     shown: readonly string[];
+    /** 歌名白邊漸層（同欄共用） */
+    haloId: string;
 }
 
 /**
@@ -17,7 +21,7 @@ interface ColumnGhostsProps {
  *（同三粒細掣淡入一樣用 chromeFade token），淡出完就拆走（useColumnMotion）。淨係畫面：唔接受 pointer、讀屏唔讀。
  * 喺欄嘅 clipPath 同 mask 外面，所以唔會即刻被新欄底剪走。減少動態效果時根本唔會 render（useColumnMotion）
  */
-export const ColumnGhosts = ({ layout, held, rows, scroll, shown }: ColumnGhostsProps) => {
+export const ColumnGhosts = ({ layout, held, rows, scroll, shown, haloId }: ColumnGhostsProps) => {
     const { top, pitch } = layout.heldTracks;
     return (
         <g data-part="held-ghosts" className="held-ghosts" aria-hidden="true" pointerEvents="none">
@@ -35,6 +39,7 @@ export const ColumnGhosts = ({ layout, held, rows, scroll, shown }: ColumnGhosts
                             y={top + pitch * (index + 0.5) - scroll}
                             accent={held.accent}
                             shown={shown[index] ?? row.title}
+                            haloId={haloId}
                         />
                     </g>
                 );
@@ -42,3 +47,22 @@ export const ColumnGhosts = ({ layout, held, rows, scroll, shown }: ColumnGhosts
         </g>
     );
 };
+
+interface ColumnBackProps {
+    /** 欄嘅 SVG id（歌名白邊漸層跟佢） */
+    id: string;
+    layout: StageLayout;
+    held: TrackColumnView;
+    shown: readonly string[];
+    ghosts: ColumnMotion['ghosts'];
+}
+
+/** 欄後面：成欄共用嘅歌名白邊漸層（D174），同鬆手時淡出嘅行（佢哋嘅歌名一樣有白邊） */
+export const ColumnBack = ({ id, layout, held, shown, ghosts }: ColumnBackProps) => (
+    <>
+        <TitleHalo id={id} halo={layout.heldTracks.halo} />
+        {ghosts && (
+            <ColumnGhosts layout={layout} held={held} {...ghosts} shown={shown} haloId={id} />
+        )}
+    </>
+);
