@@ -196,6 +196,11 @@ describe('tokens.css ivory stage and grey text', () => {
         expect(contrast(token(name) ?? '', darkest)).toBeGreaterThanOrEqual(WCAG_AA);
     });
 
+    // D175：未有碟之前嘅著燈色都係預設綠色（同 DEFAULT_GLOW），唔再係近白
+    it('should default the glow to the green of D175', () => {
+        expect(token('--color-glow')).toBe('hsl(146 95% 52%)');
+    });
+
     // MV 背景：模糊 30 + 象牙色薄紗 0.8（設計稿 fBackdropR、gStage veil）
     it('should blur the MV backdrop by the paper veil blur', () => {
         expect(token('--tv-veil-blur')).toBe(String(PAPER.veilBlur));
