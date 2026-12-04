@@ -180,6 +180,69 @@ describe('HomeScene disc swipe', () => {
     });
 });
 
+/*
+ * review W-087：快撥第一下 move 已經過門檻，跟住即刻放手：pointermove 同 pointerup 之間 React 未必 render。
+ * 用真 DOM 事件（唔包 act），兩個事件之間冇 render，都要換；輕㩒照舊開歌單
+ */
+describe('HomeScene disc swipe without a render before release', () => {
+    const pointer = (type: string, clientY: number) =>
+        Object.assign(new MouseEvent(type, { bubbles: true, clientY, button: 0 }), {
+            pointerId: 7,
+        });
+    const reduced = () =>
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('should still skip when the pointer is released before React renders the aim', () => {
+        reduced();
+        const { face, handlers } = renderScene();
+        const target = face()!;
+        target.dispatchEvent(pointer('pointerdown', 1000));
+        target.dispatchEvent(pointer('pointermove', 930));
+        target.dispatchEvent(pointer('pointerup', 930));
+        act(() => {});
+        expect(handlers.onPeekSkip).toHaveBeenCalledTimes(1);
+        expect(handlers.onSkip).toHaveBeenCalledWith(NEXT);
+        expect(handlers.onOpenList).not.toHaveBeenCalled();
+    });
+
+    it('should still open the list on a tap made of raw DOM events', () => {
+        reduced();
+        const { face, handlers } = renderScene();
+        const target = face()!;
+        target.dispatchEvent(pointer('pointerdown', 1000));
+        target.dispatchEvent(pointer('pointerup', 1004));
+        target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        act(() => {});
+        expect(handlers.onOpenList).toHaveBeenCalledTimes(1);
+        expect(handlers.onSkip).not.toHaveBeenCalled();
+    });
+});
+
+// S-350 U5（D165）：減少動態效果：換咗歌之後唱針唔升起
+describe('HomeScene disc swipe with reduced motion', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('should not lift the needle after a skip', () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        const { face, container, handlers } = renderScene();
+        swipe(face()!, -70);
+        expect(handlers.onSkip).toHaveBeenCalledWith(NEXT);
+        const lift = container.querySelector<SVGGElement>('[data-part="arm-lift"]');
+        expect(lift?.style.transform).toBe('scale(1)');
+    });
+});
+
 /* A10（D165）：鍵盤後備：focus 喺碟面時 ↑ = 上一首／重頭播起、↓ = 下一首；Enter／Space 照開歌單 */
 describe('HomeScene disc face keyboard', () => {
     it('should skip with the arrow keys and still open the list with Enter', () => {

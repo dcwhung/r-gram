@@ -119,6 +119,52 @@ describe('playbackController skip while playing', () => {
     });
 });
 
+/* review S-350（C3、C9） */
+describe('playbackController skip edge cases', () => {
+    const SIX: PlaybackSource = {
+        ...SOURCE,
+        tracks: [1, 2, 3, 4, 5, 6].map((no) => ({
+            id: `six-0${no}`,
+            title: `Six ${no}`,
+            url: url(no),
+        })),
+    };
+
+    // C3：隨機今輪最後一首撥去下一首：之後嘅新一輪跟預覽嘅隊列，唔會重覆
+    it('should carry on with the previewed shuffle round after the swipe without repeats', () => {
+        let seed = 0.37;
+        const random = () => {
+            seed = (seed * 9301 + 0.49297) % 1;
+            return seed;
+        };
+        const { controller, element, state } = setup(random);
+        controller.start(SIX, 'six-01');
+        vi.advanceTimersByTime(LEAD_IN_MS);
+        element.loadMetadata(200);
+        controller.cycleMode();
+        controller.cycleMode();
+        controller.cycleMode();
+        for (let step = 0; step < SIX.tracks.length - 1; step += 1) controller.next();
+        const target = controller.peekSkip(1);
+        if (target) controller.skip(target);
+        const round = [state().trackId];
+        for (let step = 0; step < SIX.tracks.length - 1; step += 1) {
+            controller.next();
+            round.push(state().trackId);
+        }
+        expect(new Set(round).size).toBe(SIX.tracks.length);
+    });
+
+    // C9：播完（D99 等緊 3 秒）冇得撥
+    it('should have no target once the last track has ended', () => {
+        const { controller, element, state } = playing('room-03');
+        element.finish();
+        expect(state().status).toBe('ended');
+        expect(controller.peekSkip(1)).toBeNull();
+        expect(controller.peekSkip(-1)).toBeNull();
+    });
+});
+
 /* 用戶 2026-12-04（U-32 ①）：暫停緊撥 = 換歌但照暫停（0:00、冇聲、唔 playNow）；鎖屏上／下一首照舊開始播 */
 describe('playbackController skip while paused', () => {
     it('should change the track but stay paused at 0:00 without sound', () => {
