@@ -43,6 +43,8 @@ export interface AudioEngine {
     land(): void;
     /** 即刻出聲播 track（冇開場）：鎖屏上一首／下一首、畫面隱藏時 */
     playNow(track: EngineTrack): void;
+    /** 換歌但唔出聲（暫停緊撥去另一首，T-140）：設 src、停喺 0:00；之後 play() 由 0:00 出聲 */
+    prepare(track: EngineTrack): void;
     /** 繼續；仲喺預備 = land() */
     play(): void;
     /** 我哋要求嘅暫停；預備期間 = 取消未做嘅 land() */
@@ -153,6 +155,12 @@ class Engine implements AudioEngine {
         this.element.muted = false;
         this.expectSound();
         this.playElement();
+    }
+
+    prepare(track: EngineTrack): void {
+        this.load(track, 'live');
+        this.element.muted = false;
+        this.wantsSound = false;
     }
 
     play(): void {
