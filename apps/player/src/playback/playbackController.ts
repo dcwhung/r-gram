@@ -297,8 +297,9 @@ class Controller implements PlaybackController {
     resume(): void {
         const { status, pauseReason, trackId, positionSec, durationSec } = this.playback;
         if (status === 'paused' && pauseReason === 'user') {
-            this.dispatch({ type: 'resumed' });
+            // T-142：鎖屏 handler 入面第一件事係 element.play()，先至通知畫面、寫記錄
             this.engine.play();
+            this.dispatch({ type: 'resumed' });
         } else if (status === 'paused' && pauseReason === 'mv') {
             // 熄咗電視之後再播：由泊位行開場，唱針放低先繼續（C8、FR-040）
             this.dispatch({ type: 'resumed' });
