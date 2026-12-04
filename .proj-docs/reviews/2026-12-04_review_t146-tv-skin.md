@@ -105,3 +105,30 @@ next_action: invoke_developer_for_W-089_then_qa
 report: .proj-docs/reviews/2026-12-04_review_t146-tv-skin.md
 context: Fix W-089 in one commit ("fix: W-089 | ..."): the knob handle notch rect has w/h instead of width/height, so it is not drawn; the handle gradient runs lengthwise; the shine is mirrored. Option B is recommended: copy the mockup's horizontal handle and rotate it by turn - 90. Add a DOM test. Re-review covers W-089 only. Then QA S1 on player-mv (with skin/tv*). Accept all 7 departures. S-661 (seekRestDeg vs mockup 18°) needs a user decision only if they want the exact mockup look. S-658 stays open for skin/platter and skin/tonearm. T-148: about 37 filters in .tv-motion and the blur on TvGlassOver above the video.
 ```
+
+---
+
+## Re-review W-089（2026-12-04）
+
+- 範圍：`6bc428e..2667942`（`ad867ee` test、`91eba92` fix、合併 `2667942`）。淨係驗 W-089。
+- 做法：用咗方案 B。`tvParts.dial.handle` 照抄設計稿 `tvKnobReal()` 打橫嘅數，逐個對過：`body` −12.5 / −3.3 / 25 × 6.6 / rx 3.3，`notch` 3.9 / −0.8 / 6.4 × 1.6 / rx 0.8，`shine` `M-11-2.7H11`，`notchShine` `M4.3 1.05H9.9`；另外加咗 `zeroDeg: -90`。`Handle` 包一層 `rotate(zeroDeg)`，外面 grip 仍然係 `rotate(turn)`，所以旋鈕角度冇變（C9）。把手落影改用 `rotate(turn + zeroDeg)`，位移照舊喺畫面方向（設計稿 `translate(cx−0.6, cy+1.4) rotate(angle)`）。`TV_DEF.handle` 漸層由上到下，而家喺打橫嘅把手上面係橫跨把手，同 `rsTvHandle` 一樣。
+- (a) 指示坑：而家有 `width`、`height`，冇咗 `w`、`h`。已修。
+- (b) 漸層方向：而家橫跨把手，上邊白、下邊深。已修。
+- (c) 光線：喺設計稿上邊。音量 1 轉 135°（總轉角 45°）時向右上。已修。
+- 測試：`TvDialHandle.test.tsx` 有 4 個 DOM 測試，包括指示坑嘅闊高、總轉角 `turn − 90`、光線、外圈角度不變。Reviewer 跑咗 `TvDialHandle`、`TvKnobs`、`TvSkin` 三個測試檔，32 個測試全部通過。
+- 截圖 `r3-t146-w089-knobs.png` 對設計稿 `rv-mock-knobs.png`：音量鈕嘅把手變亮咗，上邊有光，右下有深色指示坑，同設計稿 45° 一樣。快轉鈕嘅指示坑而家指去左上（`seekRestDeg` −63），設計稿係右下。呢個係 S-661 預計到嘅結果，C9 規定角度不變，所以要用戶決定先改。
+- 結論：**W-089 關閉**。冇新嘅 🔴、🟡。分數 95 → 100。
+
+```
+HANDOFF_RECEIPT
+agent: code-reviewer
+task: T-146 realistic MV TV (CR-019 D169), re-review W-089
+status: pass
+score: 100
+hard_gates: { lint: pass, typecheck: n/a (main agent ran lint + player vitest 2774), tests: pass, coverage: n/a, no_critical: pass, security: n/a }
+findings: C 0 / W 0 / (open from round 3: S-661, S-662, S-663, S-664, S-665, S-666)
+closed: W-089, S-651
+next_action: proceed_to_qa
+report: .proj-docs/reviews/2026-12-04_review_t146-tv-skin.md
+context: W-089 fixed by option B (ad867ee, 91eba92, merge 2667942). The volume knob now matches the mockup's 45° handle. The seek notch points up-left at seekRestDeg -63 (S-661, user decision only). Run QA S1 on player-mv (with skin/tv*). T-148 perf notes unchanged.
+```
