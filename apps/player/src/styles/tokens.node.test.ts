@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PAPER } from '../components/metal/paper';
 import { MOTION } from '../config/motion';
 
 const CSS = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8');
@@ -119,5 +120,92 @@ describe('tokens.css', () => {
     // T-109：版本掣嘅橙黃（設計稿第 20 版 UPDATE_PILL.color）
     it('should define the amber of the update button from mockup version 20', () => {
         expect(token('--color-update')).toBe('#f09a00');
+    });
+});
+
+/** `#rrggbb` → [r, g, b]（0–255） */
+const rgbOf = (hex: string): number[] =>
+    [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+
+/** WCAG 2.1 相對亮度 */
+const luminance = (hex: string): number => {
+    const [r = 0, g = 0, b = 0] = rgbOf(hex)
+        .map((v) => v / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** WCAG 2.1 對比度 */
+const contrast = (a: string, b: string): number => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+};
+
+const hexOf = (rgb: number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+
+/** 象牙底（StageGradient）喺舞台 (x, y)（0–1）嘅顏色：橢圓放射漸變，色標之間線性插值 */
+const paperAt = (x: number, y: number): string => {
+    const t = Math.min(
+        1,
+        Math.hypot((x - PAPER.at.x) / PAPER.size.x, (y - PAPER.at.y) / PAPER.size.y),
+    );
+    const next = PAPER.stops.findIndex(([, at]) => at >= t);
+    const [toColour, toAt] = PAPER.stops[next] ?? PAPER.stops[0];
+    const [fromColour, fromAt] = PAPER.stops[Math.max(0, next - 1)] ?? PAPER.stops[0];
+    const k = toAt === fromAt ? 0 : (t - fromAt) / (toAt - fromAt);
+    const [from, to] = [rgbOf(fromColour), rgbOf(toColour)];
+    return hexOf(from.map((v, i) => Math.round(v + ((to[i] ?? v) - v) * k)));
+};
+
+const WCAG_AA = 4.5;
+const GREY_INKS = ['--color-info-soft', '--color-info-faint', '--color-version'] as const;
+
+/* T-142（CR-019 D167、D170；設計稿第 25 版 REAL_PAPER、REAL_INK）：象牙色底、灰字加深 */
+describe('tokens.css ivory stage and grey text', () => {
+    it('should make the stage ivory (the middle stop of the paper)', () => {
+        expect(token('--color-stage')).toBe(PAPER.stops[1][0]);
+    });
+
+    it.each([
+        ['--color-info-soft', '#55524c'],
+        ['--color-info-faint', '#6f6b63'],
+        ['--color-version', '#6f6b63'],
+    ])('should darken %s to %s from mockup version 25', (name, colour) => {
+        expect(token(name)).toBe(colour);
+    });
+
+    it('should dim the ivory stage under 80 % black for the list and booklet', () => {
+        const dimmed = hexOf(rgbOf(token('--color-stage') ?? '').map((v) => Math.round(v * 0.2)));
+        expect(token('--color-stage-dimmed')).toBe(dimmed);
+    });
+
+    // 左上資訊同右上版本號：喺舞台色同頂兩個角嘅象牙底（漸變最暗嘅地方）都要過 WCAG AA
+    it.each(GREY_INKS)('should keep %s at 4.5:1 or more on the ivory stage', (name) => {
+        const ink = token(name) ?? '';
+        for (const paper of [token('--color-stage') ?? '', paperAt(0, 0), paperAt(1, 0)]) {
+            expect(contrast(ink, paper)).toBeGreaterThanOrEqual(WCAG_AA);
+        }
+    });
+
+    // MV 背景：模糊 30 + 象牙色薄紗 0.8（設計稿 fBackdropR、gStage veil）
+    it('should blur the MV backdrop by the paper veil blur', () => {
+        expect(token('--tv-veil-blur')).toBe(String(PAPER.veilBlur));
+    });
+
+    it('should veil the MV backdrop with the ivory gradient at the paper veil opacity', () => {
+        const veil = (token('--tv-veil-paper') ?? '').replace(/\s+/g, ' ').replace(/\(\s/g, '(');
+        const pct = (value: number) => `${Math.round(value * 100)}%`;
+        const { at, size } = PAPER;
+        expect(veil).toContain(
+            `radial-gradient(${pct(size.x)} ${pct(size.y)} at ${pct(at.x)} ${pct(at.y)},`,
+        );
+        for (const [colour, offset] of PAPER.stops) {
+            const [r, g, b] = rgbOf(colour);
+            expect(veil).toContain(`rgb(${r} ${g} ${b} / ${pct(PAPER.veil)}) ${pct(offset)}`);
+        }
+    });
+
+    it('should no longer define the white MV veil', () => {
+        expect(token('--color-tv-veil')).toBeUndefined();
     });
 });

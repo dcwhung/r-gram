@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { DEF } from '../components/metal/defIds';
+import { PAPER } from '../components/metal/paper';
 import { fitStage } from './fitStage';
 import { StageContext } from './StageContext';
 import { StageSvg } from './StageSvg';
@@ -45,9 +46,10 @@ describe('StageSvg bleed', () => {
         const { svg, numbers } = renderSvg();
         const gradient = svg.querySelector(`radialGradient#${DEF.stage}`) as SVGElement;
         expect(gradient).toHaveAttribute('gradientUnits', 'userSpaceOnUse');
-        expect(gradient).toHaveAttribute('cx', '0.3');
-        expect(gradient).toHaveAttribute('cy', '0.12');
-        expect(gradient).toHaveAttribute('r', '1.1');
+        // T-142：光心喺右上（PAPER），單位圓再拉成橢圓
+        expect(gradient).toHaveAttribute('cx', String(PAPER.at.x));
+        expect(gradient).toHaveAttribute('cy', String(PAPER.at.y));
+        expect(gradient).toHaveAttribute('r', '1');
         const transform = gradient.getAttribute('gradientTransform') ?? '';
         const [, , scaleX, scaleY] = numbers(transform.replace(/[a-z()]/g, ' ').trim());
         expect(transform).toMatch(/^translate\(0 0\) scale\(/);

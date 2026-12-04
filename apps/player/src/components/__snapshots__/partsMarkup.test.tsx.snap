@@ -48,7 +48,7 @@ exports[`part markup for the phone layout > should draw the platter exactly as p
     data-part="spindle-pin"
   >
     <circle
-      cx="942"
+      cx="938"
       cy="1200"
       fill="#000"
       filter="url(#rg-shadow)"
@@ -1105,7 +1105,7 @@ exports[`part markup for the phone layout > should draw the spindle with no song
 exports[`part markup for the phone layout > should draw the tonearm parked exactly as ported from the mockup 1`] = `
 <svg>
   <circle
-    cx="905"
+    cx="895"
     cy="339"
     fill="#000"
     filter="url(#rg-shadow)"
@@ -1312,7 +1312,7 @@ exports[`part markup for the phone layout > should draw the tonearm parked exact
 exports[`part markup for the phone layout > should draw the tonearm paused with the needle lifted exactly as ported from the mockup 1`] = `
 <svg>
   <circle
-    cx="905"
+    cx="895"
     cy="339"
     fill="#000"
     filter="url(#rg-shadow)"
@@ -1519,7 +1519,7 @@ exports[`part markup for the phone layout > should draw the tonearm paused with 
 exports[`part markup for the phone layout > should draw the tonearm playing exactly as ported from the mockup 1`] = `
 <svg>
   <circle
-    cx="905"
+    cx="895"
     cy="339"
     fill="#000"
     filter="url(#rg-shadow)"

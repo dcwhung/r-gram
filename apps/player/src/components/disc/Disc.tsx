@@ -3,7 +3,7 @@ import { DEF, ref } from '../metal/defIds';
 import { ratio } from '../svgNumber';
 import { CdArt } from './CdArt';
 import './disc.css';
-import { DISC_ART, DISC_ART_RADIUS as ART } from './discArt';
+import { DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
 import type { DiscArtProps, DiscLayout } from './discArtTypes';
 import type { DiscCoverProps } from './DiscCover';
 import { DiscShadow } from './DiscShadow';
@@ -37,7 +37,7 @@ export const discHole = (layout: DiscLayout, style: DiscStyle): number => {
     return layout.hub.clamp;
 };
 
-/** 向量落影：模糊嘅環，向下少少 */
+/** 向量落影：模糊嘅環，向左下少少（光源喺右上） */
 const VectorShadow = ({ layout, discStyle }: Pick<DiscProps, 'layout' | 'discStyle'>) => (
     <path
         data-part="shadow"
@@ -46,7 +46,7 @@ const VectorShadow = ({ layout, discStyle }: Pick<DiscProps, 'layout' | 'discSty
         fill="#000"
         opacity=".3"
         filter={ref(DEF.shadowLarge)}
-        transform={`translate(0 ${DISC_ART.shadowDrop})`}
+        transform={DISC_SHADOW_TRANSFORM}
     />
 );
 

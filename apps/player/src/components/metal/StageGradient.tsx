@@ -1,10 +1,12 @@
 import { memo } from 'react';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
+import { PAPER } from './paper';
 
-/** 設計稿 template.html 嘅舞台漸層（gStage）：以舞台做 0–1 嘅中心、半徑 */
-const CENTRE_X = 0.3;
-const CENTRE_Y = 0.12;
-const RADIUS = 1.1;
+/** 單位圓：橢圓嘅大細喺 gradientTransform（設計稿 applySkinDefs：r = 1 再 scale(size)） */
+const UNIT_RADIUS = 1;
+const { at, size } = PAPER;
+/** 以光心做中心拉成橢圓（設計稿 applySkinDefs 嘅 gradientTransform） */
+const ELLIPSE = `translate(${at.x} ${at.y}) scale(${size.x} ${size.y}) translate(${-at.x} ${-at.y})`;
 
 interface StageGradientProps {
     id: string;
@@ -15,20 +17,21 @@ interface StageGradientProps {
 }
 
 /**
- * 舞台底色（徑向漸層），排喺舞台個框上面（userSpaceOnUse + 縮放 = 以前 objectBoundingBox 喺舞台上嘅樣）。
+ * 舞台底色（徑向漸層；T-142：暖象牙色三個色標，光心右上），排喺舞台個框上面（userSpaceOnUse + 縮放 = 以前 objectBoundingBox 喺舞台上嘅樣）。
  * T-117：底色畫埋上下延伸，漸層唔可以跟住畫嘅範圍拉長，否則安全區入面嘅顏色會變；延伸部分自然接落去
  */
 export const StageGradient = memo(({ id, top = 0, height }: StageGradientProps) => (
     <radialGradient
         id={id}
         gradientUnits="userSpaceOnUse"
-        cx={CENTRE_X}
-        cy={CENTRE_Y}
-        r={RADIUS}
-        gradientTransform={`translate(0 ${top}) scale(${DESIGN_WIDTH} ${height})`}
+        cx={at.x}
+        cy={at.y}
+        r={UNIT_RADIUS}
+        gradientTransform={`translate(0 ${top}) scale(${DESIGN_WIDTH} ${height}) ${ELLIPSE}`}
     >
-        <stop offset="0" stopColor="#ffffff" />
-        <stop offset="1" stopColor="#eeefec" />
+        {PAPER.stops.map(([colour, offset]) => (
+            <stop key={offset} offset={offset} stopColor={colour} />
+        ))}
     </radialGradient>
 ));
 StageGradient.displayName = 'StageGradient';

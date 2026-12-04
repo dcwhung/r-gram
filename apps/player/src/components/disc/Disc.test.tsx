@@ -124,9 +124,10 @@ describe('Disc', () => {
             expect(line).toHaveAttribute('stroke-width', width);
         });
 
-        it('should drop the shadow by the mockup offset and size the cover to the art', () => {
+        // T-142（CR-019 R8；設計稿第 25 版 discShadeReal）：光源喺右上，落影向左下
+        it('should drop the shadow to the bottom left by the mockup offset and size the cover to the art', () => {
             const shadow = art(700)?.querySelector('[data-part="shadow"]');
-            expect(shadow).toHaveAttribute('transform', 'translate(0 8)');
+            expect(shadow).toHaveAttribute('transform', 'translate(-2.4 4.3)');
             expect(shadow?.getAttribute('d')).toContain('M-500 0');
             expect(shadow?.getAttribute('d')).toContain('M-59 0');
             expect(art(700)?.querySelector('[data-part="cover-fill"]')).toHaveAttribute('r', '500');

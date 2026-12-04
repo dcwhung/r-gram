@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { Disc } from './Disc';
-import { DISC_ART, DISC_ART_RADIUS as ART } from './discArt';
+import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE, type DiscStyle } from './discStyle';
 import { SHADOW_LAYER } from './shadowLayer';
 
@@ -42,7 +42,7 @@ describe('Disc shadow', () => {
     it('should keep the blurred vector shadow elsewhere', () => {
         const shadow = renderDisc(DISC_STYLE.VINYL_LABEL).querySelector('[data-part="shadow"]');
         expect(shadow?.tagName.toLowerCase()).toBe('path');
-        expect(shadow).toHaveAttribute('transform', `translate(0 ${DISC_ART.shadowDrop})`);
+        expect(shadow).toHaveAttribute('transform', 'translate(-2.4 4.3)');
         expect(shadow).toHaveAttribute('filter');
     });
 

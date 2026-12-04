@@ -22,16 +22,20 @@ describe('shadowLayerRequest', () => {
         expect(svg.getAttribute('viewBox')).toBe(
             `${-extent} ${-extent} ${extent * 2} ${extent * 2}`,
         );
+        const { x, y } = DISC_ART.shadowOffset;
         expect(SHADOW_LAYER.margin).toBeGreaterThanOrEqual(
-            3 * SHADOW_LAYER.blur + DISC_ART.shadowDrop,
+            3 * SHADOW_LAYER.blur + Math.max(Math.abs(x), Math.abs(y)),
         );
     });
 
-    it('should draw the blurred ring of the vinyl hole, dropped by the art shadow offset', () => {
+    // T-142（CR-019 R8；設計稿第 25 版 discShadeReal）：光源喺右上，落影向左下
+    it('should draw the blurred ring of the vinyl hole, dropped to the bottom left', () => {
         const ring = svg.querySelector('path');
         expect(ring).toHaveAttribute('fill-rule', 'evenodd');
         expect(ring).toHaveAttribute('opacity', '.3');
-        expect(ring).toHaveAttribute('transform', `translate(0 ${DISC_ART.shadowDrop})`);
+        expect(ring).toHaveAttribute('transform', 'translate(-2.4 4.3)');
+        expect(DISC_ART.shadowOffset.x).toBeLessThan(0);
+        expect(DISC_ART.shadowOffset.y).toBeGreaterThan(0);
         expect(ring?.getAttribute('d')).toContain(`M-${ART} 0`);
         expect(ring?.getAttribute('d')).toContain(
             `M-${ART * PHONE_LAYOUT.discStyles.vinylLabel.hole} 0`,
