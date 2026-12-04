@@ -499,6 +499,48 @@ describe('audioEngine sound that does not move', () => {
         expect(element.currentTime).toBe(30);
     });
 
+    // S-352 E2：落針（預備未完已經落針 = goLive）之後報 playing 但時間唔郁：一樣當卡住（泊位再播、揀歌播都行呢條路）
+    it('should report a stall when the needle lands but the time does not move', () => {
+        const { element, engine, types } = setup();
+        element.playMode = 'hold';
+        engine.cue(ONE, 30);
+        engine.land();
+        element.resolvePlay();
+        expect(types()).toEqual(['playing']);
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        expect(types().at(-1)).toBe('stalled');
+    });
+
+    // S-352 E8：暫停、換歌、停之後唔再記住「卡住」：下一下 play() 照常播，唔無端重載
+    it('should play on without a reload after a stall was followed by a pause', () => {
+        const { element, engine } = stuckAfterResume();
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        engine.pause();
+        engine.play();
+        expect(element.src).toBe(ONE.url);
+        expect(element.currentTime).toBe(30);
+        expect(engine.durationSec).toBe(DURATION_SEC);
+    });
+
+    it.each([
+        ['a track change', (engine: ReturnType<typeof setup>['engine']) => engine.prepare(TWO)],
+        [
+            'a stop',
+            (engine: ReturnType<typeof setup>['engine']) => {
+                engine.stop();
+                engine.prepare(TWO);
+            },
+        ],
+    ])('should play on without a reload after a stall was followed by %s', (_, change) => {
+        const { element, engine } = stuckAfterResume();
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        change(engine);
+        element.loadMetadata(DURATION_SEC);
+        engine.play();
+        expect(element.src).toBe(TWO.url);
+        expect(engine.durationSec).toBe(DURATION_SEC);
+    });
+
     it('should not report a stall for sound whose time moves', () => {
         const { element, types } = stuckAfterResume();
         element.advance(0.25);

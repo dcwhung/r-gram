@@ -104,3 +104,31 @@ describe('playbackController lock-screen play that makes no sound', () => {
         expect(session.playbackState).toBe('playing');
     });
 });
+
+// S-352 C3：開場（唱臂行緊、未落針）時鎖屏㩒播放：唔好叫 engine.play()（會即刻落針），等開場行完先出聲
+describe('playbackController lock-screen play during the lead-in', () => {
+    it('should leave the landing to the lead-in', () => {
+        const element = new FakeAudioElement();
+        const engine = createAudioEngine(asAudio(element), {
+            isHidden: () => false,
+            onVisible: () => {},
+        });
+        const session = new FakeMediaSession();
+        const controller = createPlaybackController({
+            engine,
+            random: () => 0,
+            reduceMotion: () => false,
+            isHidden: () => false,
+            storage: null,
+            session: createMediaSession(asSession(session), asMetadata(FakeMetadata)),
+        });
+        controller.start(SOURCE, 'room-01');
+        const plays = element.plays.length;
+        session.trigger('play');
+        expect(element.plays).toHaveLength(plays);
+        expect(controller.getSnapshot().audible).toBe(false);
+        vi.advanceTimersByTime(LEAD_IN_MS);
+        expect(element.plays).toHaveLength(plays + 1);
+        expect(controller.getSnapshot().audible).toBe(true);
+    });
+});
