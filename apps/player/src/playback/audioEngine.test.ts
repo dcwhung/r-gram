@@ -301,16 +301,18 @@ describe('audioEngine errors and stalls', () => {
         expect(element.plays).toHaveLength(STALL_MAX_RETRIES + 1);
     });
 
-    it('should not watch for stalls once sound starts or after a pause', () => {
+    // T-142：出咗聲（playing）之後要見到時間郁先算數；郁咗或者暫停之後唔再睇
+    it('should stop watching for stalls once the time moves after sound starts, or after a pause', () => {
         const { element, engine, types } = setup();
         element.playMode = 'hold';
         engine.playNow(ONE);
         element.resolvePlay();
+        element.advance(1);
         vi.advanceTimersByTime(STALL_RETRY_MS);
         element.fire('waiting');
         engine.pause();
         vi.advanceTimersByTime(STALL_RETRY_MS);
-        expect(types()).toEqual(['playing', 'paused']);
+        expect(types()).toEqual(['playing', 'time', 'paused']);
     });
 
     it('should watch again when the element waits for data mid-song', () => {
@@ -434,5 +436,74 @@ describe('audioEngine prepare', () => {
         engine.play();
         expect(element.plays.at(-1)).toEqual({ src: TWO.url, muted: false });
         expect(types().at(-1)).toBe('playing');
+    });
+});
+
+/*
+ * T-142（用戶 2026-12-04 iPhone：喺 app 暫停 → 鎖機 → 鎖屏播放：冇聲，鎖屏時間照行；返 app 時間唔郁、碟照轉）：
+ * element 報 playing 但時間唔郁 = 冇出聲。要當卡住：報 stalled（碟停、鎖屏唔再當播緊），之後重載；
+ * 鎖屏再㩒播放（手勢入面）即刻喺同一個位置重載
+ */
+describe('audioEngine sound that does not move', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    /** 播咗 30 秒、暫停、再播：element 報 playing，但時間唔郁 */
+    const stuckAfterResume = (hidden = false) => {
+        const context = setup();
+        const { element, engine, hide } = context;
+        engine.playNow(ONE);
+        element.loadMetadata(DURATION_SEC);
+        element.advance(30);
+        engine.pause();
+        hide(hidden);
+        engine.play();
+        return context;
+    };
+
+    it('should report a stall when the element says playing but the time does not move', () => {
+        const { types } = stuckAfterResume();
+        expect(types().at(-1)).toBe('playing');
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        expect(types().at(-1)).toBe('stalled');
+    });
+
+    it('should report sound again once the stuck time moves', () => {
+        const { element, types } = stuckAfterResume();
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        element.advance(1);
+        expect(types().slice(-3)).toEqual(['stalled', 'playing', 'time']);
+        vi.advanceTimersByTime(STALL_RETRY_MS);
+        expect(element.plays).toHaveLength(2);
+    });
+
+    it('should reload at the same position after the retry time in the foreground', () => {
+        const { element } = stuckAfterResume();
+        vi.advanceTimersByTime(STALL_RETRY_MS);
+        expect(element.plays).toHaveLength(3);
+        expect(element.plays.at(-1)).toEqual({ src: ONE.url, muted: false });
+        element.loadMetadata(DURATION_SEC);
+        expect(element.currentTime).toBe(30);
+    });
+
+    it('should wait for the page while hidden and reload at once on the next play()', () => {
+        const { element, engine, types } = stuckAfterResume(true);
+        vi.advanceTimersByTime(STALL_NOTICE_MS);
+        expect(types().at(-1)).toBe('stalled');
+        expect(element.plays).toHaveLength(2);
+        // 鎖屏再㩒播放（手勢入面）：同一個 call stack 入面重載同 play()
+        engine.play();
+        expect(element.plays).toHaveLength(3);
+        expect(element.src).toBe(ONE.url);
+        element.loadMetadata(DURATION_SEC);
+        expect(element.currentTime).toBe(30);
+    });
+
+    it('should not report a stall for sound whose time moves', () => {
+        const { element, types } = stuckAfterResume();
+        element.advance(0.25);
+        vi.advanceTimersByTime(STALL_RETRY_MS);
+        expect(types()).not.toContain('stalled');
+        expect(element.plays).toHaveLength(2);
     });
 });
