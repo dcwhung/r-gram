@@ -4,6 +4,7 @@ import { t } from '../../i18n/t';
 import { heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
+import { haloProps } from './TitleHalo';
 import { heldTitleX } from './useShownTitles';
 
 interface HeldTrackRowProps {
@@ -14,6 +15,8 @@ interface HeldTrackRowProps {
     accent: string;
     /** 顯示嘅歌名（已經截短，useShownTitles） */
     shown: string;
+    /** 歌名白邊漸層嘅 id 開頭（成欄共用；TitleHalo） */
+    haloId: string;
     /** 出現時飄落要遲幾耐（毫秒；null = 唔飄）。只喺 mount 嗰陣定，之後唔變（捲動唔會重播） */
     enterDelayMs?: number | null;
 }
@@ -21,10 +24,10 @@ interface HeldTrackRowProps {
 type BodyProps = Omit<HeldTrackRowProps, 'enterDelayMs'>;
 
 /**
- * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」）。
+ * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D174）。
  * 範圍唔係掣：只係蓋住下面嘅碟面，㩒落歌單欄唔會開弧線歌單（B-086 ①）；喺度拖照捲
  */
-export const RowBody = ({ layout, row, y, accent, shown }: BodyProps) => {
+export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) => {
     const column = layout.heldTracks;
     return (
         <>
@@ -54,6 +57,7 @@ export const RowBody = ({ layout, row, y, accent, shown }: BodyProps) => {
                 x={heldTitleX(layout)}
                 y={px(y)}
                 fontSize={column.size}
+                {...haloProps(column.halo, haloId)}
             >
                 {shown}
             </text>
