@@ -37,6 +37,15 @@ describe('heldTracks.css', () => {
         expect(declarationsOf('.held-row--off .held-title {')).toContain('fill-opacity: 0.32');
     });
 
+    /*
+     * D174（設計稿第 25 版）：白邊喺歌名 <text> 上面，設計稿嘅 opacity 連白邊一齊淡（0.9；未有音檔 0.32）。
+     * 我哋用 fill-opacity（T-118），所以白邊要用同一個值嘅 stroke-opacity
+     */
+    it('should tint the title halo with the same opacity as the title', () => {
+        expect(declarationsOf('.held-title {')).toContain('stroke-opacity: 0.9');
+        expect(declarationsOf('.held-row--off .held-title {')).toContain('stroke-opacity: 0.32');
+    });
+
     /* D127（設計稿第 21 版 panelCollapse）：收起用 columnCollapseMs；減少動態效果冇（即刻開弧線歌單） */
     it('should fold the column with the collapse token only when motion is welcome', () => {
         const at = CSS.indexOf('.held-collapse {');
