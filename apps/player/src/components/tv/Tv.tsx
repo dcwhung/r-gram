@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
 import type { TvView } from '../../app/tvView';
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
@@ -6,8 +6,7 @@ import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { TvButtons, type TvHandlers } from './TvButtons';
-import { TvDefs } from './TvDefs';
-import { TvGlass } from './TvGlass';
+import { TvGlass, TvGlassOver } from './TvGlass';
 import { TvPanel } from './TvPanel';
 import { TvScreen } from './TvScreen';
 import { TvShell } from './TvShell';
@@ -36,16 +35,33 @@ const useTvKeys = (locked: boolean, onStop: () => void) => {
     return { root, onKeyDown };
 };
 
+/** 同舞台一樣嘅畫布（闊 1080、高跟手機）：機身一層、片上面嘅玻璃一層 */
+const TvSvg = ({ className, children }: { className: string; children: ReactNode }) => {
+    const { heightUnits } = useStageFitContext();
+    return (
+        <svg
+            className={className}
+            viewBox={`0 0 ${DESIGN_WIDTH} ${heightUnits}`}
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMin meet"
+        >
+            {children}
+        </svg>
+    );
+};
+
 /**
  * MV 電視（設計稿「MV 電視」tvSet()；Functional Spec US-007、§CR-002「MV 電視」、FR-038 過場）：
- * 背後一層模糊 + 淡白（唱片機）→ 機身（升起／收埋）→ 螢幕（HTML `<video>`，開機／熄機）。
+ * 背後一層模糊 + 薄紗（唱片機）→ 機身（升起／收埋）→ 螢幕（HTML `<video>`，開機／熄機）→ 片上面嘅玻璃（另一個 SVG）。
  * 貼底組：高身手機跟畫面底（FR-039）。熄機期間鎖住電視掣（Technical Spec「MV 電視過場」）。
  */
 export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProps) => {
-    const { heightUnits, extraUnits } = useStageFitContext();
+    const { extraUnits } = useStageFitContext();
     const locked = tv.phase === 'closing';
     const { root, onKeyDown } = useTvKeys(locked, handlers.onStop);
     const set = layout.tv;
+    const place = `translate(${set.x} ${set.y + extraUnits})`;
     return (
         <div
             ref={root}
@@ -59,23 +75,21 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
         >
             <div className="tv-veil" data-part="tv-veil" />
             <div className="tv-motion">
-                <svg
-                    className="tv-svg"
-                    viewBox={`0 0 ${DESIGN_WIDTH} ${heightUnits}`}
-                    width="100%"
-                    height="100%"
-                    preserveAspectRatio="xMidYMin meet"
-                >
-                    <TvDefs />
-                    <g data-part="tv-set" transform={`translate(${set.x} ${set.y + extraUnits})`}>
+                <TvSvg className="tv-svg">
+                    <g data-part="tv-set" transform={place}>
                         <TvShell tv={set} />
                         <TvGlass tv={set} />
                         <TvPanel layout={layout} view={tv} handlers={handlers} locked={locked} />
                         <TvStrip tv={set} view={tv} measure={measure} />
                         <TvButtons layout={layout} view={tv} handlers={handlers} locked={locked} />
                     </g>
-                </svg>
+                </TvSvg>
                 <TvScreen tv={set} video={tv.video} failed={tv.failed} />
+                <TvSvg className="tv-svg tv-svg--over">
+                    <g transform={place}>
+                        <TvGlassOver tv={set} />
+                    </g>
+                </TvSvg>
             </div>
             <p className="visually-hidden" aria-live="polite" data-part="tv-notice">
                 {tv.failed ? t('mv.failedNotice', { title: tv.title }) : null}

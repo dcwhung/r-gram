@@ -34,6 +34,11 @@
     display: block;
 }
 
+/* 片上面嗰層玻璃（TvGlassOver）：唔收 pointer */
+.tv-svg--over {
+    pointer-events: none;
+}
+
 .tv-antenna {
     transform-origin: 0 0;
 }
@@ -82,6 +87,11 @@
     fill: var(--color-info-soft);
 }
 
+/* 字嘅凹刻：底下一份白色向下錯位（TvStripText） */
+.tv-emboss text {
+    fill: var(--color-tv-emboss);
+}
+
 /* 螢幕：16:9 畫面（上下黑邊喺玻璃度） */
 .tv-screen {
     position: absolute;
@@ -114,21 +124,21 @@
     background: var(--color-tv-screen);
 }
 
-/* 掃描線（設計稿 pattern scan：每 4 單位一條 1.5 單位、黑 16%）、暗角、左上反光 */
+/*
+ * 掃描線（設計稿第 25 版 rsScan：每 pitch 一條 line 高、黑 20%；TvScreen 由 skin 表計好 --tv-scan-*），跟開機縮放。
+ * 暗角、反光、玻璃邊喺片上面嗰層 SVG（TvGlassOver），唔跟開機縮放
+ */
 .tv-crt::after {
     content: '';
     position: absolute;
     inset: 0;
-    background:
-        linear-gradient(145deg, var(--color-tv-glare), var(--color-tv-glare-end) 40%, transparent),
-        radial-gradient(ellipse at center, transparent 42%, var(--color-tv-vignette) 100%),
-        repeating-linear-gradient(
-            to bottom,
-            var(--color-tv-scan) 0,
-            var(--color-tv-scan) calc(var(--u) * 1.5),
-            transparent calc(var(--u) * 1.5),
-            transparent calc(var(--u) * 4)
-        );
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--color-tv-scan) 0,
+        var(--color-tv-scan) calc(var(--u) * var(--tv-scan-line)),
+        transparent calc(var(--u) * var(--tv-scan-line)),
+        transparent calc(var(--u) * var(--tv-scan-pitch))
+    );
 }
 
 .tv-failed {

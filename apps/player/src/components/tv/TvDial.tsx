@@ -1,86 +1,111 @@
 import { polar } from '../../stage/geometry';
 import type { TvLayout } from '../../stage/layouts';
-import { DEF, ref } from '../metal/defIds';
-import { Metal } from '../metal/Metal';
-import { px } from '../svgNumber';
+import { tvSkinK } from '../../stage/layouts/skin/tv';
+import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
+import { RealDrop, RealFace, RealRing } from '../metal/RealFace';
+import { REAL_DEF, realRef } from '../metal/realDefIds';
+import { ratio } from '../svgNumber';
+import { RealTex } from '../textures/RealTex';
+import { ShadowOf } from './TvEffects';
 import { TV_DEF, tvRef } from './tvDefIds';
 
-/* 設計稿 tvDial()（v16 drawTvDial）：黑色底盤 + 刻度 + 金屬旋鈕 + 凸起嘅把手 */
-const BASE_FILL = '#0b0b0d';
-const RING = { gap: 2, colour: '#4a4c52', width: 3.5 } as const;
-const TICK = { inset: 5, long: 12, short: 7, every: 6, width: 2.4 } as const;
-const TICK_OPACITY = { long: 0.9, short: 0.42 } as const;
-const KNOB = { rot: 30, bevel: 0.1 } as const;
-/** 把手：落影、圓柱、頂部指示坑（尺寸係設計稿寫死嘅數） */
-const GRIP = {
-    w: 18,
-    rx: 8,
-    top: 4,
-    shorter: 8,
-    shadowDx: 2,
-    shadowDy: 5,
-    notchW: 4,
-    notchH: 16,
-    notchTop: 9,
-} as const;
-const GRIP_SHADOW_OPACITY = 0.4;
-const GRIP_STROKE = '#5f5f5f';
-const NOTCH_FILL = '#2e3035';
+/* 設計稿第 25 版 tvKnobReal()：黑色刻度盤 + 滾花銀帽 + 拉絲鋁面 + 凸起把手（預覽 px，原點 = 旋鈕中心） */
+const { dial } = TV_PARTS;
+const { handle, ticks } = dial;
 const FULL_TURN = 360;
+/** 預覽座標入面畫，k = 1 */
+const UNIT = 1;
+const ORIGIN = { x: 0, y: 0 };
 
-const Ticks = ({ x, y, tv }: { x: number; y: number; tv: TvLayout }) => {
-    const { dialR, ticks } = tv.knobs;
-    const step = FULL_TURN / ticks;
-    return Array.from({ length: ticks }, (_, i) => {
-        const long = i % TICK.every === 0;
-        const from = polar({ x, y }, dialR - TICK.inset, i * step);
-        const to = polar({ x, y }, dialR - TICK.inset - (long ? TICK.long : TICK.short), i * step);
-        return (
-            <path
-                key={i}
-                d={`M${px(from.x)} ${px(from.y)}L${px(to.x)} ${px(to.y)}`}
-                stroke="#fff"
-                strokeOpacity={long ? TICK_OPACITY.long : TICK_OPACITY.short}
-                strokeWidth={TICK.width}
-            />
-        );
-    });
-};
+/** 刻度：每 every 格一條長嘅 */
+const Ticks = ({ count }: { count: number }) => (
+    <g stroke={ticks.color} strokeOpacity={ticks.opacity} strokeLinecap="round">
+        {Array.from({ length: count }, (_, i) => {
+            const mark = i % ticks.every === 0 ? ticks.long : ticks.short;
+            const deg = (i * FULL_TURN) / count;
+            const from = polar(ORIGIN, mark.from, deg);
+            const to = polar(ORIGIN, mark.to, deg);
+            const d = `M${ratio(from.x)} ${ratio(from.y)}L${ratio(to.x)} ${ratio(to.y)}`;
+            return <path key={i} d={d} strokeWidth={mark.width} />;
+        })}
+    </g>
+);
 
-/** 把手（跟住旋鈕轉） */
-const Grip = ({ r }: { r: number }) => {
-    const height = r * 2 - GRIP.shorter;
-    return (
-        <>
-            <rect
-                x={-GRIP.w / 2 + GRIP.shadowDx}
-                y={-r + GRIP.top + GRIP.shadowDy}
-                width={GRIP.w}
-                height={height}
-                rx={GRIP.rx}
-                fill="#000"
-                opacity={GRIP_SHADOW_OPACITY}
-                filter={ref(DEF.shadow)}
-            />
-            <rect
-                x={-GRIP.w / 2}
-                y={-r + GRIP.top}
-                width={GRIP.w}
-                height={height}
-                rx={GRIP.rx}
-                fill={tvRef(TV_DEF.cylinderH)}
-                stroke={GRIP_STROKE}
-            />
-            <rect
-                x={-GRIP.notchW / 2}
-                y={-r + GRIP.notchTop}
-                width={GRIP.notchW}
-                height={GRIP.notchH}
-                fill={NOTCH_FILL}
-            />
-        </>
-    );
-};
+/** 黑色刻度盤：落影、盤、光邊、刻度 */
+const Plate = ({ count }: { count: number }) => (
+    <>
+        <RealDrop cx={0} cy={0} r={dial.r} drop={dial.drop} k={UNIT} />
+        <circle
+            r={dial.r}
+            fill={tvRef(TV_DEF.dial)}
+            stroke={dial.edge.color}
+            strokeWidth={dial.edge.width}
+        />
+        <RealRing
+            cx={0}
+            cy={0}
+            r={dial.rim.r}
+            stroke={realRef(REAL_DEF.rim)}
+            width={dial.rim.width}
+            opacity={dial.rim.opacity}
+        />
+        <Ticks count={count} />
+    </>
+);
+
+/** 滾花銀帽 + 拉絲鋁面 */
+const Cap = () => (
+    <>
+        {dial.cap.drops.map((drop) => (
+            <RealDrop key={drop.blur} cx={0} cy={0} r={dial.cap.r} drop={drop} k={UNIT} />
+        ))}
+        <RealTex name="knurl" cx={0} cy={0} r={dial.cap.r} />
+        <RealRing
+            cx={0}
+            cy={0}
+            r={dial.cap.r}
+            stroke={dial.cap.edge.color}
+            width={dial.cap.edge.width}
+        />
+        <RealFace cx={0} cy={0} r={dial.face} k={UNIT} />
+    </>
+);
+
+const HandleShape = () => (
+    <rect
+        x={-handle.w / 2}
+        y={-handle.h / 2}
+        width={handle.w}
+        height={handle.h}
+        rx={handle.w / 2}
+    />
+);
+
+/** 把手（跟旋鈕轉；0° = 指示坑向上） */
+const Handle = () => (
+    <>
+        <g
+            fill={tvRef(TV_DEF.handle)}
+            stroke={handle.stroke.color}
+            strokeWidth={handle.stroke.width}
+        >
+            <HandleShape />
+        </g>
+        <path
+            d={handle.shine.d}
+            stroke="#fff"
+            strokeWidth={handle.shine.width}
+            strokeLinecap="round"
+        />
+        <rect {...handle.notch} rx={handle.notch.w / 2} fill={handle.notch.color} />
+        <path
+            d={handle.notchShine.d}
+            stroke="#fff"
+            strokeOpacity={handle.notchShine.opacity}
+            strokeWidth={handle.notchShine.width}
+        />
+    </>
+);
 
 interface TvDialFaceProps {
     tv: TvLayout;
@@ -89,24 +114,24 @@ interface TvDialFaceProps {
     turn: number;
 }
 
-/** 一粒大旋鈕嘅樣（底盤、刻度、旋鈕、把手） */
+/** 一粒大旋鈕嘅樣：盤同帽唔轉；把手落影喺畫面方向（光喺右上，落左下），把手本身跟 turn 轉 */
 export const TvDialFace = ({ tv, y, turn }: TvDialFaceProps) => {
-    const { x, r, dialR, rim } = tv.knobs;
+    const { x, ticks: count } = tv.knobs;
+    const k = ratio(tvSkinK(tv.w));
+    const spin = `rotate(${ratio(turn)}) scale(${k})`;
     return (
         <>
-            <circle cx={x} cy={y} r={dialR + rim} fill={BASE_FILL} />
-            <circle
-                cx={x}
-                cy={y}
-                r={dialR + RING.gap}
-                fill="none"
-                stroke={RING.colour}
-                strokeWidth={RING.width}
-            />
-            <Ticks x={x} y={y} tv={tv} />
-            <Metal cx={x} cy={y} r={r} rot={KNOB.rot} bevel={KNOB.bevel} />
-            <g data-part="tv-dial-grip" transform={`translate(${x} ${y}) rotate(${px(turn)})`}>
-                <Grip r={r} />
+            <g transform={`translate(${x} ${y}) scale(${k})`}>
+                <Plate count={count} />
+                <Cap />
+                <ShadowOf shadow={handle.shadow}>
+                    <g transform={`rotate(${ratio(turn)})`}>
+                        <HandleShape />
+                    </g>
+                </ShadowOf>
+            </g>
+            <g data-part="tv-dial-grip" transform={`translate(${x} ${y}) ${spin}`}>
+                <Handle />
             </g>
         </>
     );

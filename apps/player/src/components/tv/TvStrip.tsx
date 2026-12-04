@@ -1,48 +1,17 @@
 import type { TvView } from '../../app/tvView';
 import type { TvLayout } from '../../stage/layouts';
+import { TV_SKIN, tvSkinK } from '../../stage/layouts/skin/tv';
 import { truncateLine } from '../../utils/truncateLine';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { DEF, ref } from '../metal/defIds';
-import { px } from '../svgNumber';
+import { px, ratio } from '../svgNumber';
+import { useInsetFilter } from '../textures/realFilters';
+import { TvLed, TvStripText } from './TvStripText';
 
-/* 設計稿 tvSet() 機身下面嗰條：顏色同透明度 */
-const TRACK = { fill: '#000', opacity: 0.14 } as const;
-const LED_HALO_OPACITY = 0.5;
-/** 時間用 slab light（量字時當 300）；歌名比基線低 1（設計稿 textY + 1） */
+/* 設計稿第 25 版 tvSetReal()「底部一行」：位置喺幾何表（設計單位），大細同顏色喺 skin（預覽 px × k） */
+const { groove, dashes } = TV_SKIN.strip;
+/** 時間用 slab light（量字時當 300） */
 const TIME_WEIGHT = 300;
-const TITLE_DY = 1;
-const VENT = { h: 5, rx: 2.5, opacity: 0.3, shineDy: 5, shineH: 1.2, shineOpacity: 0.8 } as const;
 const TITLE_WEIGHT = 700;
-const MV_LABEL = 'MV';
-
-const Vents = ({ tv }: { tv: TvLayout }) => {
-    const { lineX, textY, vents } = tv.strip;
-    return Array.from({ length: vents.count }, (_, i) => {
-        const x = lineX + i * vents.pitch;
-        const y = textY + vents.dy;
-        return (
-            <g key={x}>
-                <rect
-                    x={x}
-                    y={y}
-                    width={vents.w}
-                    height={VENT.h}
-                    rx={VENT.rx}
-                    fill="#000"
-                    opacity={VENT.opacity}
-                />
-                <rect
-                    x={x}
-                    y={y + VENT.shineDy}
-                    width={vents.w}
-                    height={VENT.shineH}
-                    fill="#fff"
-                    opacity={VENT.shineOpacity}
-                />
-            </g>
-        );
-    });
-};
 
 interface TvStripProps {
     tv: TvLayout;
@@ -50,7 +19,7 @@ interface TvStripProps {
     measure: TextMeasure;
 }
 
-/** 歌名放唔落（撞到時間）就截短（設計稿寫死 40 號字，冇講長歌名） */
+/** 歌名放唔落（撞到時間）就截短（設計稿寫死字級，冇講長歌名） */
 const fittedTitle = ({ tv, view, measure }: TvStripProps) => {
     const { strip } = tv;
     const timeFont = {
@@ -70,64 +39,73 @@ const fittedTitle = ({ tv, view, measure }: TvStripProps) => {
     return truncateLine(view.title, room, (text) => measure(text, font));
 };
 
-/** 進度線（底條 + 專輯色）同指示燈 */
+/** 凹槽進度線：下面一條白光、灰槽、專輯色進度、內陰影 */
 const Progress = ({ tv, view }: Pick<TvStripProps, 'tv' | 'view'>) => {
     const { strip } = tv;
-    const ledY = strip.textY + strip.led.dy;
-    const line = { x: strip.lineX, y: strip.lineY, height: strip.lineH, rx: strip.lineH / 2 };
+    const k = tvSkinK(tv.w);
+    const line = {
+        x: strip.lineX,
+        y: strip.lineY,
+        height: ratio(groove.h * k),
+        rx: ratio(groove.rx * k),
+    };
+    const inset = useInsetFilter(groove.inset);
+    const done = Math.max(groove.minW * k, strip.lineW * view.progress);
     return (
         <>
-            <rect {...line} width={strip.lineW} fill={TRACK.fill} opacity={TRACK.opacity} />
             <rect
                 {...line}
-                data-part="tv-progress"
-                width={px(strip.lineW * view.progress)}
-                fill={view.accent}
+                y={px(strip.lineY + groove.shine.dy * k)}
+                width={strip.lineW}
+                fill={groove.shine.color}
             />
-            <circle
-                cx={strip.led.x}
-                cy={ledY}
-                r={strip.led.halo}
-                fill={view.glow}
-                opacity={LED_HALO_OPACITY}
-                filter={ref(DEF.glow)}
-            />
-            <circle cx={strip.led.x} cy={ledY} r={strip.led.r} fill={view.glow} />
+            <rect {...line} width={strip.lineW} fill={groove.track} />
+            <rect {...line} data-part="tv-progress" width={px(done)} fill={view.accent} />
+            <g transform={`translate(${strip.lineX} ${strip.lineY}) scale(${ratio(k)})`}>
+                <rect
+                    width={ratio(strip.lineW / k)}
+                    height={groove.h}
+                    rx={groove.rx}
+                    filter={inset}
+                />
+            </g>
         </>
     );
 };
 
-/** 機身下面：進度線（專輯色）、指示燈、`MV` + 歌名、已播時間、散熱坑（US-007） */
+/** 凹刻虛線（取代散熱坑）：白色光線 + 灰線（預覽 px，原點 = 進度線左上） */
+const Dashes = ({ tv }: { tv: TvLayout }) => {
+    const { lineX, lineY } = tv.strip;
+    const k = ratio(tvSkinK(tv.w));
+    return (
+        <g
+            data-part="tv-dashes"
+            transform={`translate(${lineX} ${lineY}) scale(${k})`}
+            fill="none"
+            strokeDasharray={dashes.pattern}
+        >
+            <path
+                d={`M0 ${ratio(dashes.dy + dashes.shine.dy)}h${dashes.w}`}
+                stroke="#fff"
+                strokeOpacity={dashes.shine.opacity}
+            />
+            <path
+                d={`M0 ${ratio(dashes.dy + dashes.line.dy)}h${dashes.w}`}
+                stroke={dashes.line.color}
+            />
+        </g>
+    );
+};
+
+/** 機身下面：凹槽進度線（專輯色）、指示燈（著燈色）、`MV` + 歌名、已播時間、凹刻虛線（US-007） */
 export const TvStrip = (props: TvStripProps) => {
     const { tv, view } = props;
-    const { strip } = tv;
     return (
         <g data-part="tv-strip">
             <Progress tv={tv} view={view} />
-            <text className="tv-mv" x={strip.mv.x} y={strip.textY} fontSize={strip.mv.size}>
-                {MV_LABEL}
-            </text>
-            <text
-                data-part="tv-title"
-                className="tv-title"
-                x={strip.title.x}
-                y={strip.textY + TITLE_DY}
-                fontSize={strip.title.size}
-            >
-                {fittedTitle(props)}
-            </text>
-            <text
-                data-part="tv-time"
-                className="tv-time"
-                x={strip.lineX + strip.lineW}
-                y={strip.textY}
-                textAnchor="end"
-                fontSize={strip.time.size}
-                letterSpacing={strip.time.spacing}
-            >
-                {view.timeText}
-            </text>
-            <Vents tv={tv} />
+            <TvLed tv={tv} glow={view.glow} />
+            <TvStripText tv={tv} title={fittedTitle(props)} time={view.timeText} />
+            <Dashes tv={tv} />
         </g>
     );
 };

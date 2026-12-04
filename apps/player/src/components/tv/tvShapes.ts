@@ -1,42 +1,47 @@
 /*
- * 電視嘅形狀（純函數；設計稿 crtPath()、tvLeg()、tvSet()）。座標係機身入面（機身左上 = 0, 0）。
+ * 電視嘅形狀（純函數；設計稿第 25 版 realistic.js `barrel()`、`tvSetReal`）。
+ * `barrel` 用預覽 px（零件自己嘅座標）；`tvPicture`、`tvLegBottom` 用設計單位（機身左上 = 0, 0）。
  */
-import type { TvBox, TvCurve, TvLayout } from '../../stage/layouts';
-import { px } from '../svgNumber';
+import type { TvBox, TvLayout } from '../../stage/layouts';
+import { type BarrelSpec, tvSkinK } from '../../stage/layouts/skin/tv';
+import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
+import { ratio } from '../svgNumber';
 
-const DEG_TO_RAD = Math.PI / 180;
 /** 16:9 嘅片 */
 const PICTURE_ASPECT = 9 / 16;
-/** 每段腳上下各疊 0.5，段與段之間唔會見到隙 */
-const SLICE_OVERLAP = 0.5;
+/** 四邊中間嗰段 Bézier 嘅控制點：邊長嘅 30% */
+const SPAN = 0.3;
+/** 圓角嘅控制點：圓角大細嘅 55%（近似四分一圓） */
+const CORNER_PULL = 0.55;
+/** 上下邊中間嘅控制點比邊高出拱位嘅 1/3（左右一樣） */
+const BULGE_PULL = 3;
 
-/** 螢幕形狀：上下左右邊向外拱（設計稿 crtPath）；`grow` = 向外擴幾多 */
-export const crtPath = (
-    { x, y, w, h, bulgeX: bx, bulgeY: by, corner }: TvCurve,
-    grow = 0,
-): string => {
-    const [l, t, r, b, c] = [x - grow, y - grow, x + w + grow, y + h + grow, corner + grow];
-    const mx = (l + r) / 2;
-    const my = (t + b) / 2;
+const cubic = (...points: number[]) => `C${points.map(ratio).join(' ')}`;
+
+/**
+ * 顯像管弧面（設計稿 barrel）：四邊向外拱嘅圓角長方形，(0, 0) 到 (w, h)；
+ * 上下邊拱 bulgeY、左右邊拱 bulgeX，四角圓角闊 corner、高 cornerH
+ */
+export const barrel = ({ w, h, bulgeX: bx, bulgeY: by, corner: c, cornerH: cv }: BarrelSpec) => {
+    const span = (w - 2 * c) * SPAN;
+    const vspan = (h - 2 * by - 2 * cv) * SPAN;
+    const [top, bottom, left, right] = [by, h - by, bx, w - bx];
+    const [y1, y2] = [by + cv, h - by - cv];
+    const pull = CORNER_PULL * (c - bx);
+    const arc = CORNER_PULL * cv;
     return [
-        `M${px(l + c)} ${px(t)}Q${px(mx)} ${px(t - by)} ${px(r - c)} ${px(t)}`,
-        `Q${px(r)} ${px(t)} ${px(r)} ${px(t + c)}Q${px(r + bx)} ${px(my)} ${px(r)} ${px(b - c)}`,
-        `Q${px(r)} ${px(b)} ${px(r - c)} ${px(b)}Q${px(mx)} ${px(b + by)} ${px(l + c)} ${px(b)}`,
-        `Q${px(l)} ${px(b)} ${px(l)} ${px(b - c)}Q${px(l - bx)} ${px(my)} ${px(l)} ${px(t + c)}`,
-        `Q${px(l)} ${px(t)} ${px(l + c)} ${px(t)}z`,
+        `M${ratio(c)} ${ratio(top)}`,
+        cubic(c + span, -by / BULGE_PULL, w - c - span, -by / BULGE_PULL, w - c, top),
+        cubic(w - c + pull, top, right, y1 - arc, right, y1),
+        cubic(w + bx / BULGE_PULL, y1 + vspan, w + bx / BULGE_PULL, y2 - vspan, right, y2),
+        cubic(right, y2 + arc, w - c + pull, bottom, w - c, bottom),
+        cubic(w - c - span, h + by / BULGE_PULL, c + span, h + by / BULGE_PULL, c, bottom),
+        cubic(c - pull, bottom, left, y2 + arc, left, y2),
+        cubic(-bx / BULGE_PULL, y2 - vspan, -bx / BULGE_PULL, y1 + vspan, left, y1),
+        cubic(left, y1 - arc, c - pull, top, c, top),
+        'z',
     ].join('');
 };
-
-/** 暖白斜邊框嘅第 n 層（設計稿 maskShape(inset)） */
-export const maskCurve = ({ mask }: TvLayout, inset: number): TvCurve => ({
-    x: mask.x + inset,
-    y: mask.y + inset,
-    w: mask.w - inset * 2,
-    h: mask.h - inset * 2,
-    bulgeX: mask.bulgeX,
-    bulgeY: mask.bulgeY,
-    corner: mask.corner - inset * mask.cornerShrink,
-});
 
 /** 16:9 嘅畫面：同玻璃一樣闊，上下置中（上下黑邊；US-007） */
 export const tvPicture = ({ glass }: TvLayout): TvBox => {
@@ -44,45 +49,21 @@ export const tvPicture = ({ glass }: TvLayout): TvBox => {
     return { x: glass.x, y: glass.y + (glass.h - h) / 2, w: glass.w, h };
 };
 
-/** 腳沿住佢自己嘅方向有幾長（斜咗，所以比垂直高度長） */
-const legLength = ({ leg }: TvLayout) =>
-    (leg.length + leg.tuck) / Math.cos(leg.leanDeg * DEG_TO_RAD);
-
-/** 隻腳落地嘅位（機身入面嘅 y） */
-export const tvLegBottom = (tv: TvLayout): number =>
-    tv.h - tv.leg.tuck + legLength(tv) * Math.cos(tv.leg.leanDeg * DEG_TO_RAD);
-
-export interface LegSlice {
-    d: string;
-    /** 黑色膠腳嗰段 */
-    tip: boolean;
-}
-
-/** 腳由上至下逐段上色：明暗跟住隻腳自己嘅闊度（設計稿 tvLeg） */
-export const legSlices = (tv: TvLayout): LegSlice[] => {
-    const { slices, topHalf, tipHalf, tipFrom } = tv.leg;
-    const length = legLength(tv);
-    const half = (k: number) => topHalf + (tipHalf - topHalf) * k;
-    return Array.from({ length: slices }, (_, i) => {
-        const [k0, k1] = [i / slices, (i + 1) / slices];
-        const top = px(k0 * length - SLICE_OVERLAP);
-        const bottom = px(k1 * length + SLICE_OVERLAP);
-        const d = `M${px(-half(k0))} ${top}H${px(half(k0))}L${px(half(k1))} ${bottom}H${px(-half(k1))}z`;
-        return { d, tip: k0 >= tipFrom };
-    });
+/** 隻腳落地嘅位（機身入面嘅 y，設計單位）：圓錐腳頂 + 腳長（設計稿 TV_LEGS_PX、tvLegArt） */
+export const tvLegBottom = (tv: TvLayout): number => {
+    const [leg] = TV_PARTS.legs.at;
+    return (leg.y + TV_PARTS.legs.bottom) * tvSkinK(tv.w);
 };
 
-/** 機底投落隻腳度嘅陰影（成隻腳一塊） */
-export const legShadePath = (tv: TvLayout): string => {
-    const { topHalf, tipHalf } = tv.leg;
-    return `M${-topHalf} 0H${topHalf}L${tipHalf} ${px(legLength(tv))}H${-tipHalf}z`;
-};
-
-/** 圓角長方形嘅屬性（設計稿 roundBox：每縮入 1，圓角都少 1） */
-export const roundBox = ({ x, y, w, h }: TvBox, corner: number, inset = 0) => ({
-    x: x + inset,
-    y: y + inset,
-    width: w - inset * 2,
-    height: h - inset * 2,
-    rx: corner - inset,
+/** 圓角長方形嘅屬性（設計稿 rr）：每邊縮入 inset */
+export const roundRect = (
+    { x, y, w, h }: TvBox,
+    corner: number,
+    inset = 0,
+): { x: number; y: number; width: number; height: number; rx: number } => ({
+    x: ratio(x + inset),
+    y: ratio(y + inset),
+    width: ratio(w - inset * 2),
+    height: ratio(h - inset * 2),
+    rx: ratio(corner),
 });

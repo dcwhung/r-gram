@@ -1,7 +1,11 @@
 import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { t } from '../../i18n/t';
 import type { TvLayout } from '../../stage/layouts';
+import { TV_SKIN, tvSkinK } from '../../stage/layouts/skin/tv';
+import { ratio } from '../svgNumber';
 import { tvPicture } from './tvShapes';
+
+const { scan } = TV_SKIN.glass;
 
 interface TvScreenProps {
     tv: TvLayout;
@@ -12,7 +16,7 @@ interface TvScreenProps {
 
 /**
  * MV 嘅畫面（Technical Spec「電視」：`<video>` 係疊喺畫布上面嘅 HTML element，位置由幾何表換算）：
- * 16:9 放喺 4:3 螢幕入面（上下黑邊），掃描線、暗角、反光用 CSS 疊層；開機／熄機（crtOn／crtOff）喺 `.tv-crt` 縮放。
+ * 16:9 放喺螢幕入面（上下黑邊），掃描線用 CSS 疊層（暗角、反光喺上面嗰層 SVG，TvGlassOver）；開機／熄機（crtOn／crtOff）喺 `.tv-crt` 縮放。
  * 位置喺貼底組：高身手機加 `--stage-extra`。螢幕本身係畫面，讀屏唔讀（載入失敗由 Tv 嘅 live region 講）
  */
 export const TvScreen = ({ tv, video, failed }: TvScreenProps) => {
@@ -25,11 +29,14 @@ export const TvScreen = ({ tv, video, failed }: TvScreenProps) => {
         element.appendChild(video);
     }, [video]);
     const picture = tvPicture(tv);
+    const k = tvSkinK(tv.w);
     const style = {
         '--tv-screen-x': tv.x + picture.x,
         '--tv-screen-y': tv.y + picture.y,
         '--tv-screen-w': picture.w,
         '--tv-screen-h': picture.h,
+        '--tv-scan-pitch': ratio(scan.pitch * k),
+        '--tv-scan-line': ratio(scan.line * k),
     } as CSSProperties;
     return (
         <div className="tv-screen" data-part="tv-screen" style={style} aria-hidden="true">

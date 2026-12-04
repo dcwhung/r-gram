@@ -1,49 +1,60 @@
 import type { TvView } from '../../app/tvView';
-import type { StageLayout, TvLayout } from '../../stage/layouts';
+import type { StageLayout } from '../../stage/layouts';
+import { tvSkinK } from '../../stage/layouts/skin/tv';
+import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
+import { ratio } from '../svgNumber';
 import type { TvHandlers } from './TvButtons';
+import { Insets, ShadowOf } from './TvEffects';
 import { TV_DEF, tvRef } from './tvDefIds';
 import { TvSeekKnob } from './TvSeekKnob';
-import { roundBox } from './tvShapes';
+import { roundRect } from './tvShapes';
 import { TvVolumeKnob } from './TvVolumeKnob';
 
-/* 設計稿 tvSet()：右邊控制板嘅喇叭坑 */
-const PANEL_EDGE_WIDTH = 2;
-const SLOT = {
-    fill: '#050506',
-    shine: '#fff',
-    shineOpacity: 0.22,
-    shineInset: 2,
-    shineH: 1.2,
-} as const;
+/* 設計稿第 25 版 tvSetReal()「控制面板」（預覽 px，原點 = 控制板左上） */
+const { panel } = TV_PARTS;
+const BOX = { x: 0, y: 0, w: panel.w, h: panel.h };
+const { grille } = panel;
+const SLOTS = Array.from(
+    { length: Math.ceil(grille.span / grille.pitch) },
+    (_, i) => grille.top + i * grille.pitch,
+);
 
-const Grille = ({ tv }: { tv: TvLayout }) => {
-    const { panel } = tv;
-    const { top, bottom, pitch, inset, slot } = panel.grille;
-    const count = Math.ceil((bottom - top) / pitch);
-    return Array.from({ length: count }, (_, i) => {
-        const y = panel.y + top + i * pitch;
-        return (
-            <g key={y}>
-                <rect
-                    x={panel.x + inset}
-                    y={y}
-                    width={panel.w - inset * 2}
-                    height={slot}
-                    rx={slot / 2}
-                    fill={SLOT.fill}
-                />
-                <rect
-                    x={panel.x + inset + SLOT.shineInset}
-                    y={y + slot}
-                    width={panel.w - (inset + SLOT.shineInset) * 2}
-                    height={SLOT.shineH}
-                    fill={SLOT.shine}
-                    opacity={SLOT.shineOpacity}
-                />
-            </g>
-        );
-    });
-};
+const PanelShape = () => <rect {...roundRect(BOX, panel.corner)} />;
+
+/** 喇叭柵：黑坑 + 下面一條光線 */
+const Grille = () =>
+    SLOTS.map((y) => (
+        <g key={y}>
+            <rect x={grille.x} y={ratio(y)} width={grille.w} height={grille.slot} fill="#000" />
+            <rect
+                x={grille.x}
+                y={ratio(y + grille.slot)}
+                width={grille.w}
+                height={grille.shine}
+                fill="#fff"
+                opacity={panel.grilleShineOpacity}
+            />
+        </g>
+    ));
+
+/** 控制板：落影 → 黑框、光邊 → 面 → 內光暗 → 喇叭柵 */
+const PanelFace = () => (
+    <>
+        <ShadowOf shadow={panel.shadow}>
+            <PanelShape />
+        </ShadowOf>
+        {panel.frames.map(({ grow, corner, color }) => (
+            <rect key={grow} {...roundRect(BOX, corner, -grow)} fill={color} />
+        ))}
+        <g fill={tvRef(TV_DEF.panel)}>
+            <PanelShape />
+        </g>
+        <Insets specs={panel.insets}>
+            <PanelShape />
+        </Insets>
+        <Grille />
+    </>
+);
 
 interface TvPanelProps {
     layout: StageLayout;
@@ -53,17 +64,19 @@ interface TvPanelProps {
     locked: boolean;
 }
 
-/** 右邊控制板：喇叭坑 + 兩粒大旋鈕（音量；快轉／倒轉，T-061）同下面嘅 icon */
-export const TvPanel = ({ layout, view, handlers, locked }: TvPanelProps) => (
-    <>
-        <rect
-            {...roundBox(layout.tv.panel, layout.tv.panel.corner)}
-            fill={tvRef(TV_DEF.panel)}
-            stroke={tvRef(TV_DEF.panelEdge)}
-            strokeWidth={PANEL_EDGE_WIDTH}
-        />
-        <Grille tv={layout.tv} />
-        <TvVolumeKnob layout={layout} view={view} handlers={handlers} locked={locked} />
-        <TvSeekKnob layout={layout} view={view} handlers={handlers} locked={locked} />
-    </>
-);
+/** 右邊控制板：喇叭柵 + 兩粒黑色刻度盤旋鈕（音量；快轉／倒轉，T-061）同下面嘅 icon */
+export const TvPanel = ({ layout, view, handlers, locked }: TvPanelProps) => {
+    const k = ratio(tvSkinK(layout.tv.w));
+    return (
+        <>
+            <g
+                data-part="tv-panel"
+                transform={`scale(${k}) translate(${panel.at.x} ${panel.at.y})`}
+            >
+                <PanelFace />
+            </g>
+            <TvVolumeKnob layout={layout} view={view} handlers={handlers} locked={locked} />
+            <TvSeekKnob layout={layout} view={view} handlers={handlers} locked={locked} />
+        </>
+    );
+};
