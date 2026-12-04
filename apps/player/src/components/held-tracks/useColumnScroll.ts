@@ -21,6 +21,8 @@ export interface ScrollSpec {
     unit: number;
     /** 拖動門檻（CSS px） */
     thresholdPx: number;
+    /** 一開始捲咗幾多（設計單位；冇 = 由頂；T-141 暫停直排打開時對正唱緊嗰句） */
+    initial?: number;
 }
 
 type Move = (scroll: number) => number;
@@ -60,7 +62,7 @@ export interface ColumnScroll {
 }
 
 export const useColumnScroll = (spec: ScrollSpec): ColumnScroll => {
-    const [raw, setRaw] = useState(0);
+    const [raw, setRaw] = useState(spec.initial ?? 0);
     const metrics = columnMetrics({ ...spec, scroll: raw });
     const most = metrics.maxScroll;
     const scrollTo = useCallback<ScrollTo>(
