@@ -8,15 +8,18 @@
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
     Preload 唔顯示百分比（用戶 2026-12-03，已定）：preloadCard 拎走進度線下面嘅百分比數字；進度線同「R Gram / 歌迷自製　非官方 · 版本」照舊。
-    第 24 版（2026-12-04，草稿，等用戶揀）：畫面上嘅「上一首／由頭／下一首」（用戶：「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，
-      去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」）。兩個方案並排比較，頁頂「上下首（比較用）：A 掣／B 撥」，預設 A：
-      A：唱片壓碟上下各一粒細掣（⏮ 上面、⏭ 下面，同弧線歌單一樣：早啲嘅歌喺上面）——prevNextLayer、PREV_NEXT；
-      B：喺碟面上下撥（向上撥 = 下一首、向下撥 = 上一首），冇新掣；輕㩒照舊開弧線歌單——SWIPE、swipePreview。
-      共用（Functional Spec D110）：上一首 = 播咗超過 PREVIOUS_RESTART_S（3 秒）或者冇上一首就由頭再播，否則去上一首（㩒一下由頭、即刻再㩒去上一首）；
-      下一首跟播放模式（順序／重覆全部／重覆一首／隨機）；順序同重覆一首喺最後一首按下一首 = 照「播完最後一首」（D99：停、唱針返泊位、3 秒後變返未揀歌）；
-      重覆全部 = 返去第一首；隨機 = 隨機另一首。換歌時唱針輕輕升起再放低、左上歌名同時間即時換、進度由 0:00 開始。
-      只喺有歌載入（播緊或者暫停）先有；冇歌、弧線歌單開住、拎住另一隻碟（細唱片機）、轉碟（字母盤）、MV 時冇。
-      歌書開住：A 照樣顯示同㩒得（喺暗層上面，揀咗「跟歌詞由頭再聽」最常用）；B 撥唔到（暗層蓋住碟面）。減少動態效果：冇動畫、即時。
+    第 24 版（2026-12-04，草稿：B 定咗，回應樣式等用戶揀）：畫面上嘅「上一首／由頭／下一首」。
+      用戶要求：「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。
+      用戶揀咗：「B，依家個風格同 app 本身唔夾，做多三款設計我揀」——B（喺碟面上下撥）定咗；A 唔要（用戶 2026-12-04）：拎走壓碟上下粒掣、A／B 切換、PREV_NEXT。
+      B 嘅規則（不變）：向上撥 = 下一首、向下撥 = 上一首；輕㩒（郁唔夠 SWIPE.startPx）照舊開弧線歌單；撥過 SWIPE.distancePx，或者快撥
+      （velocityPxPerMs 兼 ≥ minVelocityPx）先算；上一首 = 播咗 > PREVIOUS_RESTART_S（3 秒）或者冇上一首就由頭（D110）；下一首跟播放模式，
+      最後一首照「播完最後一首」（D99）；有歌載入先有，弧線歌單／拎住另一隻碟／轉碟／MV 冇；歌書開住撥唔到；鍵盤後備：focus 喺碟面時 ↑ ↓（aria-keyshortcuts）。
+      舊嘅「黑色膠囊預告 + 歌名變淡」唔要（同 app 唔夾）。三款回應（頁頂「撥嘅回應（比較用）：B1／B2／B3」，預設 B1），全部唔加新膠囊／徽章：
+      B1「歌名捲動」：左上歌名同歌號嗰行好似歌詞捲動咁跟手指上落，下一首／上一首由下面／上面捲入；由頭 = 歌名唔郁，淨係時間嗰行捲去 0:00。
+      B2「弧線預覽」：碟面淡淡哋出弧線歌單嘅幾行（同歌單一樣嘅字款、9.2° 一行、中間 42 粗），跟手指移一行；由頭 = 上面嗰行寫「由頭再播」。
+      B3「唱臂提針」：唱臂提起、向入（下一首）或者向出（上一首）移去另一條坑；過咗門檻左上歌名先淡淡哋換；放手針落（換歌嗰個落針）。由頭 = 唱臂輕輕向出、時間變 0:00。
+      放手：過咗門檻就用 ROLL.seekGlideMs（300，同 lyricAdvanceMs）行埋餘下嗰段先換歌；未過就用同樣時間彈返。減少動態效果：撥嘅時候照樣跟手指（直接操作），放手即時。
+      平時（冇撥）同第 23 版一模一樣。
     第 23 版 補四（2026-12-03，用戶已定）：「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——全頁冇 highlight 框：
       ① 歌書歌詞（逐句排法、長行試排、第 23 版捲動示範）：拎走 book-frame 同佢嘅開收過場、捲動示範嘅框（rollFrameH／frameH／ROLL_ROW_SPAN）；
       ② 弧線歌單：拎走 list-frame 同佢由唱片夾伸出嘅過場（MOTION.listFrameMs、frameOut／frameIn、LIST.frame、focusFrame 全部刪除）；
@@ -182,8 +185,8 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
-/* 第 24 版 B：撥緊時左上歌名即時跟手指；放手先 transition 返原位 */
-svg.live[data-swiping="true"] [data-anim="songfade"] { transition: none; }
+/* 第 24 版：撥緊時（同放手後行埋／彈返）唱臂跟手指，唔做 transition（B3） */
+svg.live[data-swiping="true"] [data-anim="arm"], svg.live[data-swiping="true"] [data-anim="armlift"], svg.live[data-swiping="true"] [data-anim="armshadow"] { transition: none; }
 /* B：碟面有 tabindex（鍵盤後備），用滑鼠／手指㩒唔好出 focus 框；用鍵盤先出 */
 svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 /* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
@@ -212,6 +215,11 @@ svg.live[data-playing="false"] .eq-bar { animation: none; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; }
 .hero table { min-width: 0; }
+/* 第 24 版：比較表喺 393 闊都唔使橫捲：固定欄闊、字細啲、可以斷行 */
+.compare-card { max-width: none; grid-column: 1 / -1; }
+table.compare { min-width: 0; table-layout: fixed; font-size: 13px; }
+table.compare th, table.compare td { padding: 7px 6px; overflow-wrap: anywhere; white-space: normal; }
+table.compare th[scope="row"] { width: 22%; }
 /* 「歌單欄飄落」示範格：自動重播，唔理系統有冇開「減少動態效果」（只係設計稿示範；正式 app 開咗就即時出現） */
 svg.demo .panel-row-in { animation: panelRowIn .46s cubic-bezier(.22, .75, .25, 1) var(--d) both; }
 .demo-card { max-width: 420px; }
@@ -290,7 +298,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 24 版（2026-12-04，草稿，等你揀）：上一首／由頭／下一首。</b>你嘅要求：「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。兩個方案（頁頂「上下首（比較用）」切換）：<b>A</b> 唱片壓碟上下各一粒細掣；<b>B</b> 喺碟面上下撥，冇新掣。見下面「上下首」一節同比較表。</p>
+    <p class="lede"><b>第 24 版（2026-12-04，草稿：B 定咗，回應樣式等你揀）：上一首／由頭／下一首。</b>你揀咗：「B，依家個風格同 app 本身唔夾，做多三款設計我揀」——喺碟面上下撥（A 掣唔要）。三款撥嘅回應（頁頂「撥嘅回應」切換）：<b>B1</b> 歌名捲動、<b>B2</b> 弧線預覽、<b>B3</b> 唱臂提針。見下面「上下首」一節同比較表。</p>
     <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞、弧線歌單、唱片壓碟外面嘅白圈全部拎走。而家嗰句／揀中嗰首照舊粗、最光，其他照舊變細變淡。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
@@ -323,20 +331,22 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <label class="chk"><input type="radio" name="favState" value="yes" checked> 有收藏</label>
             <label class="chk"><input type="radio" name="favState" value="no"> 冇收藏</label>
         </span>
-        <span role="radiogroup" aria-label="上下首（比較用）" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">上下首（比較用）：
-            <label class="chk"><input type="radio" name="prevNext" value="A" checked> A 掣</label>
-            <label class="chk"><input type="radio" name="prevNext" value="B"> B 撥</label>
+        <span role="radiogroup" aria-label="撥嘅回應（比較用）" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">撥嘅回應（比較用）：
+            <label class="chk"><input type="radio" name="swipeStyle" value="B1" checked> B1 歌名捲動</label>
+            <label class="chk"><input type="radio" name="swipeStyle" value="B2"> B2 弧線預覽</label>
+            <label class="chk"><input type="radio" name="swipeStyle" value="B3"> B3 唱臂提針</label>
         </span>
     </div>
 
-    <h2 style="margin-top:0">上下首（第 24 版，草稿，等你揀）</h2>
-    <p class="lede"><b>你嘅要求（2026-12-04）：</b>「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。而家畫面上換歌只可以開弧線歌單；鎖屏同耳機已經有上一首／下一首（Media Session）。兩個方案：</p>
+    <h2 style="margin-top:0">上下首：喺碟面上下撥（第 24 版，草稿：B 定咗，回應樣式等你揀）</h2>
+    <p class="lede"><b>你嘅要求（2026-12-04）：</b>「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。<b>你揀咗：</b>「B，依家個風格同 app 本身唔夾，做多三款設計我揀」。</p>
     <ul class="lede" style="margin: 0 0 12px; padding-left: 1.4em; color: var(--muted)">
-        <li><b>A 掣：</b>唱片壓碟（播放／暫停）上面一粒 ⏮、下面一粒 ⏭；方向同弧線歌單一樣（早啲嘅歌喺上面）。細、線條 icon，同左邊三粒細掣一樣嘅金屬掣；喺圓標外面，唔掂唱臂、歌詞、旋鈕。</li>
-        <li><b>B 撥：</b>冇新掣。喺碟面向上撥 = 下一首、向下撥 = 上一首（同弧線方向一樣）；輕㩒照舊開弧線歌單。拖住時左上歌名跟住郁少少，壓碟旁邊預告下一首／上一首（或者「由頭再播」）。</li>
-        <li><b>兩個都一樣：</b>上一首 = 播咗超過 3 秒（或者冇上一首）就由頭再播，否則去上一首——即係㩒一下由頭、即刻再㩒一下去上一首。下一首跟播放模式；最後一首（順序）照「播完最後一首」。換歌時唱針輕輕升起再放低，左上歌名同時間即時換。冇歌、弧線歌單開住、拎住另一隻碟、轉碟、MV 時冇。</li>
+        <li><b>手勢（定咗）：</b>喺碟面向上撥 = 下一首、向下撥 = 上一首（同弧線歌單方向一樣）；輕㩒照舊開弧線歌單。上一首 = 播咗超過 3 秒（或者冇上一首）就由頭，否則上一首。冇歌、弧線歌單、拎住另一隻碟、轉碟、MV、歌書開住時撥唔到。</li>
+        <li><b>B1 歌名捲動：</b>左上歌名同歌號嗰行跟手指上落（好似歌詞捲動），下一首由下面捲入、上一首由上面捲入；由頭 = 歌名唔郁，時間捲去 0:00。</li>
+        <li><b>B2 弧線預覽：</b>碟面淡淡哋出弧線歌單嘅幾行（同歌單一樣嘅字），跟手指移一行；由頭 = 上面嗰行寫「由頭再播」。</li>
+        <li><b>B3 唱臂提針：</b>唱臂提起，向入（下一首）或者向出（上一首）移去另一條坑；過咗門檻左上歌名先淡淡哋換；放手針落。由頭 = 唱臂輕輕向出、時間變 0:00。</li>
     </ul>
-    <p class="lede">互動格可以試：頁頂揀 A 或者 B，㩒唱片壓碟播歌之後用 ⏮ ⏭（A）或者喺碟面上下撥（B）。</p>
+    <p class="lede">互動格可以試：頁頂揀 B1／B2／B3，㩒唱片壓碟播歌，之後喺碟面上下撥（滑鼠拖都得）。平時（冇撥）同而家一模一樣。</p>
     <div class="grid" id="prevNextGrid"></div>
 
     <h2>歌詞連續捲動（第 23 版，已確認（用戶 2026-12-03））</h2>
@@ -831,19 +841,22 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, prevNext: 'A' };
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, swipeStyle: 'B1' };
     /*
-     * 第 24 版（草稿）：上一首／由頭／下一首。
+     * 第 24 版（草稿：B 定咗）：喺碟面上下撥 = 上一首／由頭／下一首。
      * PREVIOUS_RESTART_S：上一首嘅「由頭再播」門檻（Functional Spec D110，同鎖屏一樣）；ENDED_RELEASE_MS：播完最後一首隔幾耐變返未揀歌（D99）。
-     * PREV_NEXT（A 掣）：offset = 粒掣中心喺碟心上／下幾遠（喺圓標 233 外面）；dx = 向右移幾多（避開播緊時唱臂頭（約 865, 935），右邊離畫面邊仲有位）；r = 金屬掣半徑；icon = icon 大細；
-     *   hit = 感應範圍半徑（HIT / 2 ≈ 61，即 44pt，393 闊時 ≈ 44 CSS px）。
-     * SWIPE（B 撥）：startPx = 郁過幾多先當撥（之前當輕㩒）；distancePx = 撥過幾多就算（放手換歌）；velocityPxPerMs + minVelocityPx = 快撥：
-     *   夠快兼郁過 minVelocityPx 都算；nudge = 左上歌名跟手指郁幾多（倍數）、maxNudge = 最多郁幾多（設計單位）；previewGap = 預告離碟心幾遠
+     * SWIPE：startPx = 郁過幾多先當撥（之前當輕㩒）；distancePx = 撥過幾多就算；velocityPxPerMs + minVelocityPx = 快撥：夠快兼郁過 minVelocityPx 都算；
+     *   settleMs = 放手之後行埋／彈返用幾耐（= ROLL.seekGlideMs = 播放端 lyricAdvanceMs 300）；fadeMs = B2 弧線淡走（= MOTION.dialPlateFadeMs 220）。
+     * SWIPE_B1：rollDist = 歌名捲一下嘅距離（設計單位，約一行歌名高）；clip = 捲動可見範圍（左上資訊）；lineTop = 歌號嗰行由幾高開始（由頭只捲呢行）。
+     * SWIPE_B2：rows = 中間上下各見幾行；wash = 碟面淡淡哋壓暗幾多（歌單係 0.8，呢度係預覽）；peak = 弧線字最光幾多。
+     * SWIPE_B3：seekDeg = 唱臂向入／向出最多轉幾多度（約一條歌嘅坑距）；restartDeg = 由頭時向出幾多度；titleFrom = 歌名由幾多進度開始淡淡哋換。
      */
     const PREVIOUS_RESTART_S = 3;
     const ENDED_RELEASE_MS = 3000;
-    const PREV_NEXT = { offset: 300, dx: 50, r: 36, icon: 34, hit: HIT / 2 };
-    const SWIPE = { startPx: 10, distancePx: 56, velocityPxPerMs: 0.5, minVelocityPx: 24, nudge: 0.15, maxNudge: 22, previewGap: 190 };
+    const SWIPE = { startPx: 10, distancePx: 56, velocityPxPerMs: 0.5, minVelocityPx: 24, settleMs: 300, fadeMs: 220 };
+    const SWIPE_B1 = { rollDist: 74, clip: [40, 262, 860, 132], lineTop: 342 }; // clip 由年份嗰行下面開始，捲走嘅歌名唔會疊住年份
+    const SWIPE_B2 = { rows: 2, wash: 0.45, peak: 0.95 };
+    const SWIPE_B3 = { seekDeg: 4, restartDeg: 2.2, titleFrom: 0.7 };
     const live = { album: 'komorebi', song: false, paused: false, parked: false, booklet: false, list: false, mv: false, mvPaused: false, mvFresh: false, mvClosing: false, bookFresh: false, bookClosing: false, armFresh: false, armSeq: 0, wheel: 0 };
 
     /* ---------- 工具 ---------- */
@@ -945,9 +958,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const STROKE = `fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
     const HEART = 'M24 38.5S10.5 30 10.5 20.6c0-5 3.7-8.1 7.5-8.1 2.6 0 4.8 1.4 6 3.5 1.2-2.1 3.4-3.5 6-3.5 3.8 0 7.5 3.1 7.5 8.1C37.5 30 24 38.5 24 38.5z';
     const ICONS = {
-        // 第 24 版：上一首／下一首（線條：一條直線 + 空心三角）
-        prev: () => `<path d="M13 12v24M35 12L18 24l17 12z" ${STROKE}/>`,
-        next: () => `<path d="M35 12v24M13 12l17 12-17 12z" ${STROKE}/>`,
         info: () => `<circle cx="24" cy="12.5" r="3.9"/><path d="M17.5 20.5h10v13.5h3.5v3.2h-14v-3.2h3.6v-10.3h-3.1z"/>`,
         heart: () => `<path d="${HEART}"/>`,
         // 復古電視：天線、機身（挖走螢幕同右邊三粒旋鈕）、腳
@@ -1290,7 +1300,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const pos = `transform: ${pose.transform}; opacity: ${absent ? 0 : n(pose.opacity)}`;
             return (
                 `<g data-anim="disc-${i}" style="${pos}"${current || pickable ? '' : ' pointer-events="none"'}>` +
-                `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}"${fid === 'live' && prevNextMode(st) === 'B' && prevNextAvailable(st) ? ` tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown" aria-description="${T.previousTrack}：ArrowUp；${T.nextTrack}：ArrowDown"` : ''}>${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
+                `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}"${fid === 'live' && prevNextAvailable(st) ? ` tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown" aria-description="${T.previousTrack}：ArrowUp；${T.nextTrack}：ArrowDown"` : ''}>${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
                 `<path data-anim="veil-${i}" fill-rule="evenodd" d="${ringPath(ART, ART * discHole(style))}" fill="#fff" style="opacity: ${pose.veil}" pointer-events="none"/></g>`
             );
         });
@@ -1325,8 +1335,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const tonearm = (st) => {
         const { x, y, len, base, park, play, bend } = ARM;
         const { glow } = ALBUMS[st.album];
-        const deg = armOnDisc(st) ? play : park;
-        const lifted = armLifted(st);
+        // 第 24 版 B3：撥緊時唱臂提起，向入（下一首）／向出（上一首、由頭）轉少少
+        const seek = swipeStyleOf(st) === 'B3' && st.swipe && armOnDisc(st) ? swipeArmSeek(st.swipe) : null;
+        const deg = (armOnDisc(st) ? play : park) + (seek ?? 0);
+        const lifted = armLifted(st) || seek !== null;
         const tube = Math.max(16, base * 0.2);
         const headX = len - 58;
         const headY = bend * ARM_CURVE.drop;
@@ -2504,35 +2516,78 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return out;
     };
 
-    /* ---------- 第 24 版：上一首／下一首 ---------- */
-    /** 有歌載入、唔係開咗弧線歌單／拎住另一隻碟／轉碟／MV 先有上下首 */
+    /* ---------- 第 24 版：喺碟面上下撥（B 定咗；B1／B2／B3 三款回應） ---------- */
+    /** 有歌載入、唔係開咗弧線歌單／拎住另一隻碟／轉碟／MV 先撥得 */
     const prevNextAvailable = (st) => Boolean(st.song && !st.list && !st.away && !st.mv && st.wheel === 0 && !st.swapping && !st.returning);
-    const prevNextMode = (st) => st.prevNext ?? ui.prevNext;
-    /** A：唱片壓碟上面 ⏮、下面 ⏭（早啲嘅歌喺上面，同弧線歌單一樣）。金屬細掣 + 線條 icon；感應範圍 44pt */
-    const prevNextLayer = (st) => {
-        if (prevNextMode(st) !== 'A' || !prevNextAvailable(st)) return '';
-        const one = (act, glyph, label, dy) => {
-            const cy = DISC.y + dy;
-            return `<g data-act="${act}" role="button" aria-label="${label}">` +
-                `<circle cx="${DISC.x + PREV_NEXT.dx}" cy="${cy}" r="${n(PREV_NEXT.hit)}" fill="transparent"/>` +
-                metal(DISC.x + PREV_NEXT.dx, cy, PREV_NEXT.r, { rot: 24, bevel: 0.1 }) + icon(glyph, DISC.x + PREV_NEXT.dx, cy, PREV_NEXT.icon, ICON_COLOR) + '</g>';
-        };
-        return one('prevtrack', 'prev', `${T.previousTrack}（${T.restartTrack}）`, -PREV_NEXT.offset) + one('nexttrack', 'next', T.nextTrack, PREV_NEXT.offset);
+    const swipeStyleOf = (st) => st.swipeStyle ?? ui.swipeStyle;
+    /** 撥緊嘅狀態：dir = next / prev；p = 0（啱啱開始）至 1（過咗門檻）；target = { index } / { restart } / { ended }；fade = B2 淡走 */
+    const swipeSign = (sw) => (sw.dir === 'next' ? -1 : 1); // 向上撥 = 下一首（內容向上走）
+    /** B3：唱臂角度偏移（度）：下一首向入（角度細啲），上一首向出；由頭只係輕輕向出 */
+    const swipeArmSeek = (sw) => {
+        const p = clamp01(sw.p);
+        if (sw.target.restart) return SWIPE_B3.restartDeg * p;
+        return (sw.dir === 'next' ? -1 : 1) * SWIPE_B3.seekDeg * p;
     };
-    /** B：撥緊時喺碟心旁邊預告（向上撥 = 下一首喺下面升上嚟；向下撥 = 上一首喺上面落嚟）；過咗門檻變光 */
-    const swipePreview = (st) => {
+    /** 撥落去之後嗰首嘅樣（用嚟畫將會出現嘅歌名／時間） */
+    const swipeTargetSt = (st) => {
+        const { target } = st.swipe;
+        if (target.restart) return { ...st, swipe: null, elapsedText: '0:00', progress: 0 };
+        if (target.ended) return { ...st, swipe: null, songTitle: T.loadedEnded }; // 最後一首（順序）：下一首 = 播完（D99）
+        const [title] = TRACKS[st.songAlbum ?? st.album].rows[target.index];
+        return { ...st, swipe: null, songNo: target.index + 1, songTitle: title, elapsedText: '0:00', progress: 0 };
+    };
+    /** B1：左上歌名同歌號嗰行捲動（好似歌詞捲動）。由頭：歌名唔郁，淨係歌號嗰行（時間）捲 */
+    const swipeRollInfo = (st, songFade) => {
         const sw = st.swipe;
-        if (!sw || prevNextMode(st) !== 'B' || !prevNextAvailable(st)) return '';
+        const p = clamp01(sw.p);
+        const move = swipeSign(sw) * p * SWIPE_B1.rollDist;
+        const [cx, cy, cw, ch] = SWIPE_B1.clip;
+        const now = info({ ...st, swipe: null }, 'song');
+        const next = info(swipeTargetSt(st), 'song');
+        const clip = (id, y, h) => `<clipPath id="${id}"><rect x="${cx}" y="${y}" width="${cw}" height="${h}"/></clipPath>`;
+        const pair = (clipId) =>
+            `<g clip-path="url(#${clipId})"><g transform="translate(0 ${n(move)})" opacity="${n((1 - p) * 100) / 100}">${now}</g>` +
+            `<g transform="translate(0 ${n(move - swipeSign(sw) * SWIPE_B1.rollDist)})" opacity="${n(p * 100) / 100}">${next}</g></g>`;
+        if (!sw.target.restart) return `<g opacity="${songFade}">${clip('b1-all', cy, ch)}${pair('b1-all')}</g>`;
+        // 由頭：歌名嗰部分唔郁；歌號同時間嗰行捲去 0:00
+        return `<g opacity="${songFade}">${clip('b1-top', cy, SWIPE_B1.lineTop - cy)}${clip('b1-line', SWIPE_B1.lineTop, cy + ch - SWIPE_B1.lineTop)}` +
+            `<g clip-path="url(#b1-top)">${now}</g>${pair('b1-line')}</g>`;
+    };
+    /** B3：過咗 titleFrom 先淡淡哋換歌名（由頭：淨係時間變 0:00） */
+    const swipeFadeInfo = (st, songFade) => {
+        const sw = st.swipe;
+        const k = clamp01((sw.p - SWIPE_B3.titleFrom) / (1 - SWIPE_B3.titleFrom));
+        return `<g opacity="${songFade}"><g opacity="${n((1 - k) * 100) / 100}">${info({ ...st, swipe: null }, 'song')}</g><g opacity="${n(k * 100) / 100}">${info(swipeTargetSt(st), 'song')}</g></g>`;
+    };
+    /** B2：碟面淡淡哋出弧線歌單嘅幾行（同 listLayer 一樣嘅字款同光暗），跟手指移一行；由頭 = 上面嗰行寫「由頭再播」，最尾 = 下面嗰行寫「已播完」 */
+    const swipeArcPreview = (st) => {
+        const sw = st.swipe;
+        if (!sw || swipeStyleOf(st) !== 'B2') return '';
         const { accent } = ALBUMS[st.album];
-        const next = sw.dir === 'next';
-        const y = DISC.y + (next ? SWIPE.previewGap : -SWIPE.previewGap) + sw.dyUnits * 0.5;
-        const passed = sw.progress >= 1;
-        const label = `${next ? '↑' : '↓'}  ${sw.label}`;
-        const w = textWidth(label, 30) + 48;
-        const right = DISC.x - 110;
-        return `<g opacity="${n(clamp01(sw.progress * 1.4) * 100) / 100}" pointer-events="none">` +
-            `<rect x="${n(right - w)}" y="${n(y - 30)}" width="${n(w)}" height="60" rx="30" fill="#000" fill-opacity="${passed ? 0.78 : 0.55}" stroke="${passed ? accent : '#fff'}" stroke-opacity="${passed ? 1 : 0.35}" stroke-width="2.5"/>` +
-            `<text x="${n(right - w + 24)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${passed ? 700 : 500}" font-size="30" fill="${PAPER}">${esc(label)}</text></g>`;
+        const rows = TRACKS[st.songAlbum ?? st.album].rows;
+        const cur = (st.songNo ?? SONG.no) - 1;
+        const shift = (sw.dir === 'next' ? 1 : -1) * clamp01(sw.p); // 下一首：行向上走一行
+        const show = clamp01(sw.p * 1.6) * (sw.fade ?? 1);
+        let out = `<path fill-rule="evenodd" d="${ringPath(DISC.r, dimHoleRadius(discStyleFor(st, st.album)))}" transform="translate(${DISC.x} ${DISC.y})" fill="#000" opacity="${n(SWIPE_B2.wash * show * 100) / 100}"/>`;
+        for (let j = -SWIPE_B2.rows - 1; j <= SWIPE_B2.rows + 1; j += 1) {
+            const k = j - shift;
+            if (Math.abs(k) > SWIPE_B2.rows + 0.5) continue;
+            let label = null;
+            let number = null;
+            if (j === -1 && sw.dir === 'prev' && sw.target.restart) label = T.restartTrack;
+            else if (j === 1 && sw.dir === 'next' && sw.target.ended) label = T.loadedEnded;
+            else if (rows[cur + j]) { label = rows[cur + j][0]; number = String(cur + j + 1).padStart(2, '0'); }
+            if (!label) continue;
+            const near = clamp01(1 - Math.abs(k));
+            const [x, y] = polar(DISC.x, DISC.y, LIST.r, 180 - k * LIST.step);
+            const size = lerp(LIST.rest, LIST.focus, near);
+            const depth = Math.pow(clamp01(1 - Math.abs(k) / (SWIPE_B2.rows + 0.6)), 1.5) * lerp(0.62, 1, near);
+            const numberSize = size * LIST.number;
+            out += `<g opacity="${n(Math.max(0.06, depth) * SWIPE_B2.peak * show * 100) / 100}">`;
+            if (number) out += `<text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(numberSize)}" fill="${accent}">${number}</text>`;
+            out += `<text x="${n(number ? x + numberSize * 1.25 + 18 : x)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${esc(label)}</text></g>`;
+        }
+        return `<g pointer-events="none">${out}</g>`;
     };
 
     /* ---------- 砌一格畫面 ---------- */
@@ -2571,13 +2626,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const buttons = `<g data-anim="buttons" style="opacity: ${buttonsFade}"${buttonsFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="buttons">${BUTTONS.map((b) => button(b, st)).join('')}</g></g>`;
         // 第 18 版：揀碟時（同換碟嗰下）歌名嗰部分同唱臂、細掣一齊淡出；碟名留低，跟住旋鈕指住嘅碟變
         const songFade = st.list || st.booklet ? 1 : fade;
-        // 第 24 版 B：撥緊時左上歌名跟手指郁少少兼變淡（提示撥得）
-        const nudge = st.swipe ? Math.max(-SWIPE.maxNudge, Math.min(SWIPE.maxNudge, st.swipe.dyUnits * SWIPE.nudge)) : 0;
-        const songOpacity = st.swipe ? n(songFade * (1 - 0.5 * clamp01(st.swipe.progress)) * 100) / 100 : songFade;
+        // 第 24 版：撥緊時嘅回應——B1 歌名捲動、B3 歌名淡淡哋換；B2 喺碟面出弧線（prevNext 嗰層）
+        const swiping = Boolean(st.swipe && prevNextAvailable(st));
+        const songInner = !swiping ? info(st, 'song')
+            : swipeStyleOf(st) === 'B1' ? swipeRollInfo(st, 1)
+                : swipeStyleOf(st) === 'B3' ? swipeFadeInfo(st, 1) : info(st, 'song');
         const infoLayer =
             `<g data-swap="info">${info(st, 'album')}</g>` +
-            `<g data-anim="songfade" style="opacity: ${songOpacity}; transform: translateY(${n(nudge)}px)"${songFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="songinfo">${info(st, 'song')}</g></g>`;
-        const prevNext = `<g data-swap="prevnext">${prevNextLayer(st)}${swipePreview(st)}</g>`;
+            `<g data-anim="songfade" style="opacity: ${songFade}"${songFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="songinfo">${songInner}</g></g>`;
+        const prevNext = `<g data-swap="prevnext">${swiping ? swipeArcPreview(st) : ''}</g>`;
         // MV：成部唱片機連標題變模糊，加一層淡白，電視喺上面。模糊層疊喺清晰層上面淡入 / 淡出；電視升起 / 收埋
         if (st.mv) {
             const behind = `${turntable}${buttons}${infoLayer}`;
@@ -2644,38 +2701,41 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
 
     /*
-     * 第 24 版：上下首嘅示範格。A：播緊、暫停、歌書開住、壓碟附近放大；B：平時（同而家一樣）、開始拖、過咗門檻、放手之後；最尾係比較表
+     * 第 24 版：撥嘅回應示範格（跟頁頂「撥嘅回應」：B1／B2／B3）。每款：開始拖、過咗門檻、放手（換咗）、彈返（未過門檻）、向下撥（由頭）；
+     * 第一格係平時（同而家一樣）。示範：KOMOREBI 第 07 首，下一首 08 揀睇誌，上一首（播咗 0:41 > 3 秒）= 由頭
      */
-    const swipeFrame = (dyUnits, progress, dir, label) => ({ dyUnits, progress, dir, label });
-    const NEXT_LABEL = `${T.nextTrack}  08 揀睇誌`;
-    const PREV_NEXT_VIEWS = [
-        ['A 掣：播緊', '壓碟上面 ⏮、下面 ⏭（線條 icon，金屬細掣）；喺圓標外面，唔掂唱臂、旋鈕', { album: 'komorebi', song: true, wheel: 0, prevNext: 'A' }, 'A'],
-        ['A 掣：暫停', '暫停都有（有歌載入就有）；㩒 ⏭ 換歌之後保持暫停', { album: 'komorebi', song: true, paused: true, wheel: 0, prevNext: 'A' }, 'A'],
-        ['A 掣：歌書開住', '照樣喺暗層上面、㩒得：跟住歌詞由頭再聽最常用。歌詞右邊停喺壓碟前面，最多只係遠處淡咗嘅行貼近上面粒掣', { album: 'komorebi', song: true, booklet: true, wheel: 0, prevNext: 'A' }, 'A'],
-        ['A 掣：壓碟附近（放大）', '每粒感應範圍 44pt（393 闊 ≈ 44 CSS px）；上下粒掣中心喺碟心上／下 300、向右 50（避開唱臂頭），圓標半徑 233。⏮：播咗 > 3 秒 = 由頭，否則上一首（卡片說明，介面冇字）', { album: 'komorebi', song: true, wheel: 0, prevNext: 'A' }, 'A-zoom'],
-        ['B 撥：平時', '同而家一模一樣：冇新掣', { album: 'komorebi', song: true, wheel: 0, prevNext: 'B' }, 'B'],
-        ['B 撥：開始拖（向上）', '左上歌名跟手指郁少少兼變淡；壓碟旁邊淡淡哋預告下一首', { album: 'komorebi', song: true, wheel: 0, prevNext: 'B', swipe: swipeFrame(-60, 0.4, 'next', NEXT_LABEL) }, 'B'],
-        ['B 撥：過咗門檻', '撥過 56 px（或者快撥 ≥ 0.5 px/ms 兼 ≥ 24 px）：預告變實、框住專輯色，放手就換', { album: 'komorebi', song: true, wheel: 0, prevNext: 'B', swipe: swipeFrame(-170, 1, 'next', NEXT_LABEL) }, 'B'],
-        ['B 撥：放手之後', '換咗去第 08 首：唱針輕輕升起再放低，左上歌名同時間即時換（0:00）', { album: 'komorebi', song: true, wheel: 0, prevNext: 'B', songNo: 8, songTitle: '揀睇誌', elapsedText: '0:00', progress: 0, needleBlip: true }, 'B'],
-        ['B 撥：向下（播咗 > 3 秒）', '向下撥 = 上一首；播咗超過 3 秒就係「由頭再播」', { album: 'komorebi', song: true, wheel: 0, prevNext: 'B', swipe: swipeFrame(150, 1, 'prev', T.restartTrack) }, 'B'],
-    ];
+    const demoSwipe = (dir, p, target) => ({ dir, p, target });
+    const DEMO_NEXT = { index: 7 };
+    const SWIPE_CAPTIONS = {
+        B1: ['左上歌名同歌號嗰行跟手指向上捲，下一首由下面捲入（淡淡哋）', '捲咗一行：下一首喺原位、上一首已經捲走；放手就換', '換咗去第 08 首；歌名唔使再郁，唱針輕輕升起再放低', '未過門檻放手：捲返原位（0.3 秒）', '向下撥、播咗 > 3 秒：歌名唔郁，淨係時間嗰行捲去 0:00'],
+        B2: ['碟面淡淡哋壓暗，出弧線歌單嘅幾行（同歌單一樣嘅字），跟手指向上移', '移咗一行：下一首喺中心（42 粗、最光）；放手就換', '換咗之後弧線淡走（0.22 秒），左上歌名換、唱針升起再放低', '未過門檻放手：行同壓暗一齊退返（0.3 秒）', '向下撥、播咗 > 3 秒：上面嗰行寫「由頭再播」，移到中心'],
+        B3: ['唱臂提起，向入（下一首）移少少，好似搵下一條坑', '移夠一格：左上歌名淡淡哋換做下一首；放手就落針', '放手：針落（換歌嗰個落針），左上資訊換好', '未過門檻放手：唱臂返原位、落返針（0.3 秒）', '向下撥、播咗 > 3 秒：唱臂輕輕向出（返去呢首嘅頭），時間變 0:00'],
+    };
+    const prevNextViews = (style) => {
+        const base = { album: 'komorebi', song: true, wheel: 0, swipeStyle: style };
+        const cap = SWIPE_CAPTIONS[style];
+        return [
+            [`${style}：平時`, '同而家一模一樣：冇撥就冇任何新嘢', base],
+            [`${style}：開始拖（向上）`, cap[0], { ...base, swipe: demoSwipe('next', 0.4, DEMO_NEXT) }],
+            [`${style}：過咗門檻`, cap[1], { ...base, swipe: demoSwipe('next', 1, DEMO_NEXT) }],
+            [`${style}：放手（換咗）`, cap[2], { ...base, songNo: 8, songTitle: '揀睇誌', elapsedText: '0:00', progress: 0, needleBlip: true, ...(style === 'B2' ? { swipe: { ...demoSwipe('next', 1, DEMO_NEXT), fade: 0.35 } } : {}) }],
+            [`${style}：彈返（未過門檻）`, cap[3], { ...base, swipe: demoSwipe('next', 0.18, DEMO_NEXT) }],
+            [`${style}：向下撥（由頭再播）`, cap[4], { ...base, swipe: demoSwipe('prev', 1, { restart: true }) }],
+        ];
+    };
     const PREV_NEXT_TABLE = [
-        ['睇唔睇到（易唔易發現）', '一眼見到兩粒掣', '冇提示，要人教或者偶然發現；第一次用要靠說明'],
-        ['畫面雜唔雜', '多兩粒細掣（壓碟上下）', '同而家一樣，零新元素'],
-        ['步數', '由頭 1 步；上一首 2 步（快㩒兩下）；下一首 1 步', '一樣：每樣 1 撥（上一首 2 撥）'],
-        ['單手（右手拇指）', '壓碟喺右邊，上下粒掣易㩒；上面粒略高', '碟面大，邊度撥都得，最易'],
-        ['無障礙', '真掣：讀屏、鍵盤、切換控制全部用得', '單靠手勢唔夠：要加鍵盤後備（focus 喺碟面時 ↑ ↓，aria-keyshortcuts）同讀屏自訂動作；冇可見掣'],
-        ['誤觸風險', '低：粒掣細、離圓標同唱臂有位；不過近壓碟，㩒播放時有機會㩒錯', '中：碟面同時係「㩒開歌單」，斜斜咁㩒或者捲歌單習慣會誤撥；開咗歌書或者字母盤要停用'],
+        ['同 app 嘅樣夾唔夾', '夾：同歌詞捲動同一個動作，字款不變', '最夾：就係弧線歌單，同一套字、9.2° 一行', '夾：用唱片機本身（唱臂）講換歌'],
+        ['方向清唔清楚', '清楚：歌名跟手指上落', '最清楚：見到上下嘅歌喺邊', '一般：向入／向出要識唱片先明'],
+        ['放手前見到乜', '下一首／上一首嘅歌名（由頭：時間 0:00）', '上下兩三首嘅歌名同歌號，揀中嗰首喺中心', '過咗門檻先見到歌名換（由頭：時間 0:00）'],
+        ['iPhone 動畫成本', '低：左上一小塊 transform + 透明度', '中：碟面一層壓暗 + 幾行字，每格改 transform／透明度', '低：唱臂 rotate + scale（已經有）+ 歌名交替'],
+        ['減少動態效果', '撥嘅時候照跟手指；放手即時換、冇捲埋', '同左：放手即時，冇淡走', '同左：放手即時，冇落針動畫'],
     ];
     const prevNextGrid = () => {
-        const cards = PREV_NEXT_VIEWS.map(([label, caption, st, kind], i) => {
-            const zoom = kind === 'A-zoom';
-            const viewBox = zoom ? `${DISC.x - 360} ${DISC.y - 420} 540 840` : `0 0 ${W} ${H}`;
-            return `<article class="card"><h3>${label}</h3><p class="tag">${caption}</p><svg class="stage" viewBox="${viewBox}" role="img" aria-label="${label}">${scene(st, `pn${i}`)}</svg></article>`;
-        }).join('');
-        const rows = PREV_NEXT_TABLE.map(([k, a, b]) => `<tr><td>${k}</td><td>${a}</td><td>${b}</td></tr>`).join('');
-        const table = `<article class="card" style="max-width: none; grid-column: 1 / -1" id="prevNextTable"><h3>比較</h3><div class="table-wrap"><table><thead><tr><th></th><th>A 掣</th><th>B 撥</th></tr></thead><tbody>${rows}</tbody></table></div>` +
-            `<p class="note">兩個都：有歌先有；冇歌、弧線歌單、拎住另一隻碟、轉碟、MV 時冇；減少動態效果冇動畫。B 嘅衝突位：字母盤同旋鈕（撥唔到，碟面俾碟疊蓋住）、歌書開住（暗層蓋住碟面，撥唔到）、弧線歌單（開咗就係揀歌，唔會撥）。</p></article>`;
+        const cards = prevNextViews(ui.swipeStyle).map(([label, caption, st], i) =>
+            `<article class="card"><h3>${label}</h3><p class="tag">${caption}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${scene(st, `pn${i}`)}</svg></article>`).join('');
+        const rows = PREV_NEXT_TABLE.map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('');
+        const table = `<article class="card compare-card" id="prevNextTable"><h3>B1／B2／B3 比較</h3><div class="table-wrap"><table class="compare"><thead><tr><th></th><th scope="col">B1 歌名捲動</th><th scope="col">B2 弧線預覽</th><th scope="col">B3 唱臂提針</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+            `<p class="note">三款都：手勢、門檻、上一首／由頭（D110）、下一首（播放模式、D99）、幾時撥得、鍵盤後備全部一樣；只係撥緊時嘅樣唔同。A 掣唔要（用戶 2026-12-04）。</p></article>`;
         return cards + table;
     };
 
@@ -2973,8 +3033,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             turnTo(target.dataset.to);
         },
         closelist: () => { Object.assign(live, { list: false, listOpen: false }); },
-        prevtrack: () => skipTrack(-1),
-        nexttrack: () => skipTrack(1),
         playpause: () => {
             if (live.mv || live.wheel > 0) return;
             if (live.list && !TRACKS[live.album]) { live.list = false; return; } // 示範：呢隻碟冇歌單
@@ -3015,7 +3073,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             setTimeout(() => { Object.assign(live, { mv: false, mvClosing: false, paused: true, parked: true }); renderLive(); }, reducedMotion() ? 0 : TV_CLOSE_MS);
         },
     };
-    const LIVE_ONLY = new Set(['wheel', 'turn', 'back', 'favourites', 'list', 'closelist', 'playpause', 'info', 'mv', 'tvplay', 'tvpause', 'tvstop', 'prevtrack', 'nexttrack']);
+    const LIVE_ONLY = new Set(['wheel', 'turn', 'back', 'favourites', 'list', 'closelist', 'playpause', 'info', 'mv', 'tvplay', 'tvpause', 'tvstop']);
 
     /* 歌單板上下捲（互動格）：拖動或者滾輪；拖過就唔當㩒 */
     const drag = { on: false, y: 0, from: 0, moved: false };
@@ -3267,16 +3325,37 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 第 24 版 B：喺碟面上下撥。郁過 SWIPE.startPx 先當撥（之前當輕㩒，照舊開弧線歌單）；向上 = 下一首、向下 = 上一首。
      * 放手時撥過 distancePx，或者夠快（velocityPxPerMs）兼郁過 minVelocityPx，就換歌；否則彈返原位。撥完嗰下嘅 click 唔當輕㩒。
      */
-    const swipe = { id: null, y: 0, t: 0, moved: false, swallow: false };
-    const swipeLabel = (dir) => {
-        const target = skipTarget(dir === 'next' ? 1 : -1);
-        if (target.restart) return T.restartTrack;
-        if (target.ended) return `${T.nextTrack}：${T.loadedEnded}`;
-        return `${dir === 'next' ? T.nextTrack : T.previousTrack}  ${String(target.index + 1).padStart(2, '0')} ${TRACKS[live.songAlbum].rows[target.index][0]}`;
+    const swipe = { id: null, y: 0, t: 0, moved: false, swallow: false, settling: 0 };
+    /** 放手之後：行埋（p → 1，再換歌）或者彈返（p → 0），用 SWIPE.settleMs；B2 換歌前弧線淡走 SWIPE.fadeMs；減少動態效果即時 */
+    const tween = (ms, step, done) => {
+        const t0 = performance.now();
+        const tick = (now) => {
+            const k = clamp01((now - t0) / ms);
+            step(1 - (1 - k) ** 3);
+            renderLive();
+            if (k < 1) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+    };
+    const settleSwipe = (commit) => {
+        const sw = live.swipe;
+        const finish = () => {
+            delete liveSvg.dataset.swiping;
+            live.swipe = null;
+            if (commit) skipTrack(sw.dir === 'next' ? 1 : -1, sw.target);
+            renderLive();
+        };
+        if (!sw || reducedMotion()) { finish(); return; }
+        const from = sw.p;
+        const to = commit ? 1 : 0;
+        tween(SWIPE.settleMs, (k) => { sw.p = lerp(from, to, k); }, () => {
+            if (commit && ui.swipeStyle === 'B2') tween(SWIPE.fadeMs, (k) => { sw.fade = 1 - k; }, finish);
+            else finish();
+        });
     };
     liveSvg.addEventListener('pointerdown', (event) => {
         swipe.swallow = false;
-        if (ui.prevNext !== 'B' || !event.target.closest('[data-act="list"]') || !prevNextAvailable(liveView()) || live.booklet) return;
+        if (!event.target.closest('[data-act="list"]') || !prevNextAvailable(liveView()) || live.booklet || live.swipe) return;
         Object.assign(swipe, { id: event.pointerId, y: event.clientY, t: performance.now(), moved: false });
     });
     liveSvg.addEventListener('pointermove', (event) => {
@@ -3285,44 +3364,39 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (!swipe.moved && Math.abs(dy) < SWIPE.startPx) return;
         if (!swipe.moved) { swipe.moved = true; liveSvg.setPointerCapture(event.pointerId); liveSvg.dataset.swiping = 'true'; }
         const dir = dy < 0 ? 'next' : 'prev';
-        live.swipe = { dyUnits: dy * unitsPerPx(), dir, progress: Math.min(1, Math.abs(dy) / SWIPE.distancePx), label: swipeLabel(dir) };
+        const target = !live.swipe || live.swipe.dir !== dir ? skipTarget(dir === 'next' ? 1 : -1) : live.swipe.target; // 方向一定，目標就定（隨機唔會跳）
+        live.swipe = { dir, p: Math.min(1, Math.abs(dy) / SWIPE.distancePx), target };
         renderLive();
     });
     const endSwipe = (event) => {
         if (event.pointerId !== swipe.id) return;
         swipe.id = null;
-        delete liveSvg.dataset.swiping;
         if (!swipe.moved) return;
         swipe.swallow = true;
         const dy = event.clientY - swipe.y;
         const speed = Math.abs(dy) / Math.max(1, performance.now() - swipe.t);
         const passed = Math.abs(dy) >= SWIPE.distancePx || (speed >= SWIPE.velocityPxPerMs && Math.abs(dy) >= SWIPE.minVelocityPx);
-        live.swipe = null;
-        if (passed && event.type === 'pointerup') skipTrack(dy < 0 ? 1 : -1);
-        renderLive();
+        settleSwipe(passed && event.type === 'pointerup');
     };
     liveSvg.addEventListener('pointerup', endSwipe);
     liveSvg.addEventListener('pointercancel', endSwipe);
     liveSvg.addEventListener('click', (event) => { if (swipe.swallow) { swipe.swallow = false; event.stopPropagation(); } }, true);
-    // B 嘅鍵盤後備（冇可見 UI）：focus 喺碟面時 ↑ = 上一首、↓ = 下一首（同弧線歌單方向一樣；aria-keyshortcuts 寫喺碟面）
+    // 鍵盤後備（冇可見 UI）：focus 喺碟面時 ↑ = 上一首、↓ = 下一首（同弧線歌單方向一樣；aria-keyshortcuts 寫喺碟面）
     document.addEventListener('keydown', (event) => {
-        if (ui.prevNext !== 'B' || !document.activeElement?.closest?.('#live [data-act="list"]')) return;
+        if (!document.activeElement?.closest?.('#live [data-act="list"]')) return;
         const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
         if (!step || live.wheel > 0) return;
         event.preventDefault();
         skipTrack(step);
         renderLive();
     });
-    // 互動格嘅假時鐘：播緊就每秒更新時間同進度圈
-    setInterval(() => { if (live.trackClock && live.song && !live.paused && !live.list && !live.mv) renderLive(); }, 1000);
-    document.querySelectorAll('input[name="prevNext"]').forEach((input) => input.addEventListener('change', (event) => {
-        ui.prevNext = event.target.value;
+    // 互動格嘅假時鐘：播緊就每秒更新時間同進度圈（撥緊唔使）
+    setInterval(() => { if (live.trackClock && live.song && !live.paused && !live.list && !live.mv && !live.swipe) renderLive(); }, 1000);
+    document.querySelectorAll('input[name="swipeStyle"]').forEach((input) => input.addEventListener('change', (event) => {
+        ui.swipeStyle = event.target.value;
         live.swipe = null;
         liveSignature = '';
         render();
-        renderUpdateDemos();
-        renderLoopCards();
-        playPanelDemo();
     }));
     /* 第 21 版：頁頂切換碟款：成頁重畫（互動格成格重畫，唔做動畫） */
     /* 第 22 版：頁頂「有收藏／冇收藏」：冇收藏 = 冇 ♥ 碟（刻度、♥ 掣、碟疊都冇）；成頁重畫 */
