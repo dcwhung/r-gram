@@ -12,6 +12,8 @@ export const DEF = {
     shadowLarge: 'rg-shadow-large',
     glow: 'rg-glow',
     lathe: 'rg-lathe',
+    /** 底色幼紋 tile（CR-019；紋理圖 rt-… 嘅 id 見 textures/textureIds） */
+    grain: 'rs-grain',
 } as const;
 
 export type DefId = (typeof DEF)[keyof typeof DEF];

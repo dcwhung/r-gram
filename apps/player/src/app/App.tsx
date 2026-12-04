@@ -1,5 +1,6 @@
 import { VinylLayerWarmup } from '../components/disc/VinylLayerWarmup';
 import { PreloadScreen } from '../components/flag/PreloadScreen';
+import { TextureWarmup } from '../components/textures/TextureWarmup';
 import type { MvController } from '../mv/mvController';
 import type { PlaybackController } from '../playback/playbackController';
 import { RotateNotice } from '../components/rotate-notice/RotateNotice';
@@ -54,6 +55,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
                  * Preload 期間旗佔住主線，有空嘅時間正正係 Preload 收尾，喺嗰度砌會拖慢 Preload 完成
                  */}
                 {preload.exit === 'gone' ? <VinylLayerWarmup /> : null}
+                {preload.exit === 'gone' ? <TextureWarmup /> : null}
                 {home.stage.scene !== 'preload' && view && handlers ? (
                     <HomeScene
                         view={view}

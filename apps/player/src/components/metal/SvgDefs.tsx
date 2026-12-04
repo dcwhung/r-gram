@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { TextureDefs } from '../textures/TextureDefs';
 import { DEF } from './defIds';
 import { latheWedges } from './lathe';
 import { SHADOW_LARGE_BLUR, SHADOW_LARGE_MARGIN } from './shadowLarge';
@@ -77,6 +78,8 @@ export const SvgDefs = memo(() => (
                 <path key={d} d={d} fill={fill} />
             ))}
         </g>
+        {/* 擬真材質（CR-019）：紋理圖 rt-…、幼紋、模糊／內陰影濾鏡；自己訂閱，畫好唔使成份 defs re-render */}
+        <TextureDefs />
     </defs>
 ));
 SvgDefs.displayName = 'SvgDefs';
