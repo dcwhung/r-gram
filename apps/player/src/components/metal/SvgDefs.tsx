@@ -44,6 +44,13 @@ const Gradients = () => (
             <stop offset=".55" stopColor="#101010" />
             <stop offset="1" stopColor="#1c1c1c" />
         </radialGradient>
+        {/* 凹位邊（設計稿第 25 版 rsSunk）：圓標邊等；做 stroke 用 */}
+        <linearGradient id={DEF.sunk} x1=".6" y1="0" x2=".4" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity=".38" />
+            <stop offset=".4" stopColor="#000" stopOpacity="0" />
+            <stop offset=".7" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff" stopOpacity=".9" />
+        </linearGradient>
         {/* 舞台底色（DEF.stage）要知舞台高度：StageGradient（StageSvg 入面） */}
     </>
 );

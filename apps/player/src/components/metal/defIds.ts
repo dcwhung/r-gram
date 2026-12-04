@@ -14,6 +14,8 @@ export const DEF = {
     lathe: 'rg-lathe',
     /** 底色幼紋 tile（CR-019；紋理圖 rt-… 嘅 id 見 textures/textureIds） */
     grain: 'rs-grain',
+    /** 凹位邊嘅光暗（設計稿第 25 版 rsSunk：上暗下光，光源喺右上；CR-019） */
+    sunk: 'rs-sunk',
 } as const;
 
 export type DefId = (typeof DEF)[keyof typeof DEF];

@@ -1,17 +1,14 @@
 import type { StageLayout } from '../../stage/layouts';
+import { PLATTER_REAL, type PlatterDrop } from '../../stage/layouts/skin/platter';
 import { DEF, ref } from '../metal/defIds';
-import { Metal, Shadow } from '../metal/Metal';
+import { Shadow } from '../metal/Metal';
 import { px } from '../svgNumber';
+import { useBlurFilter } from '../textures/realFilters';
+import { RealTex } from '../textures/RealTex';
+import { PLATTER_R } from '../textures/stops';
 
-/** 轉盤嘅形狀（設計稿 platter()）。轉盤半徑喺幾何表 `platter.r` */
-const PLATTER_SHAPE = {
-    /** 落影：偏移、深淺 */
-    shadow: { dx: 0, dy: 14, opacity: 0.22 },
-    /** 車床鋁面：車床紋角度、斜邊（以轉盤半徑做 1） */
-    surface: { rot: 12, bevel: 0.007 },
-    /** 淺色面：由轉盤邊縮入幾多 */
-    faceInset: 6,
-} as const;
+/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍 */
+const BLUR_PER_DEVIATION = 2;
 
 /**
  * 鋼中軸嘅形狀（設計稿第 21 版補一 spindlePin()）。「× pin」= 以幾何表 `spindlePin` 做 1：
@@ -54,16 +51,42 @@ const SpindlePin = ({ disc, spindlePin }: Pick<PlatterLayout, 'disc' | 'spindleP
     );
 };
 
-/** 轉盤：淺色車床鋁面，碟放上去只見到外面一圈；正中有鋼中軸 */
+/** 一層落影（設計稿 realDrop()）：k = 設計單位／預覽 px */
+const Drop = ({
+    disc,
+    r,
+    k,
+    drop,
+}: {
+    disc: StageLayout['disc'];
+    r: number;
+    k: number;
+    drop: PlatterDrop;
+}) => (
+    <circle
+        data-part="platter-drop"
+        cx={px(disc.x + drop.dx * k)}
+        cy={px(disc.y + drop.dy * k)}
+        r={r}
+        fill={drop.colour}
+        opacity={drop.opacity}
+        filter={useBlurFilter(px((drop.blur * k) / BLUR_PER_DEVIATION))}
+    />
+);
+
+/**
+ * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上）+ T-141 `platter` 紋理（拉絲錐形漸變、
+ * 幼紋、邊唇；一張靜止點陣）；碟放上去只見到外面一圈；正中有鋼中軸
+ */
 export const Platter = ({ layout }: { layout: PlatterLayout }) => {
     const { disc, platter } = layout;
-    const { shadow, surface, faceInset } = PLATTER_SHAPE;
-    const centre = { cx: disc.x, cy: disc.y };
+    const k = platter.r / PLATTER_R;
     return (
         <>
-            <Shadow {...centre} r={platter.r} {...shadow} large />
-            <Metal {...centre} r={platter.r} {...surface} shadow={false} />
-            <circle {...centre} r={platter.r - faceInset} fill="#f6f6f4" opacity=".5" />
+            {PLATTER_REAL.drops.map((drop) => (
+                <Drop key={drop.blur} disc={disc} r={platter.r} k={k} drop={drop} />
+            ))}
+            <RealTex name="platter" cx={disc.x} cy={disc.y} r={platter.r} />
             <SpindlePin disc={disc} spindlePin={layout.spindlePin} />
         </>
     );
