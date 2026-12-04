@@ -62,26 +62,23 @@ export const SpindleArt = (props: SpindleArtProps) => {
     const r = hubRadius(layout, hubKind);
     const face = { r, mode, progress, accent };
     const at = `translate(${disc.x} ${disc.y})`;
-    const shadow = <Shadow cx={disc.x} cy={disc.y} r={r} {...SPINDLE_SHAPE.shadow} />;
     if (hubKind === HUB_KIND.CLAMP) {
         // CD 開關：markup 同第 20 版一模一樣（partsMarkup snapshot）
         return (
             <>
-                {shadow}
+                <Shadow cx={disc.x} cy={disc.y} r={r} {...SPINDLE_SHAPE.shadow} />
                 <g data-part="clamp" transform={at}>
                     <ClampFace {...face} />
                 </g>
             </>
         );
     }
+    // 壓碟嘅落影喺 RecordWeight 入面（第 25 版 recordWeightReal：光喺右上，影落左下）
     return (
-        <>
-            <g data-part="hub-shadow">{shadow}</g>
-            <g data-part="weight" transform={at}>
-                <RecordWeight r={r} weight={layout.weight} />
-                <WeightFace {...face} weight={layout.weight} />
-            </g>
-        </>
+        <g data-part="weight" transform={at}>
+            <RecordWeight r={r} weight={layout.weight} />
+            <WeightFace {...face} weight={layout.weight} />
+        </g>
     );
 };
 
