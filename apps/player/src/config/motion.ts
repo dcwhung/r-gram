@@ -170,5 +170,10 @@ export const MOTION = {
          * Technical Spec「播完最後一首」）。減少動態效果照等
          */
         endedReleaseMs: 3000,
+        /**
+         * MV 電視出咗之後幾耐先理㩒薄紗（W-091 覆檢）：連㩒兩下觀看 MV，第二下會落喺薄紗，唔好開完即刻熄。
+         * 比一般連㩒兩下嘅間隔（約 300 ms）長少少
+         */
+        tvVeilArmMs: 400,
     },
 } as const;
