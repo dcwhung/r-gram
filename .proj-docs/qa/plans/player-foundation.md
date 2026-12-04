@@ -47,6 +47,7 @@
 - 2026-12-04（CR-019 round 2，`550829a`）：AC-31 `tokens.css` `--color-info-faint`／`--color-version` `#67635b`（D175 A，對 `#ece6d9` ≥ 4.5:1，`tokens.node.test`）、`--color-glow` `hsl(146 95% 52%)`（D180）；擬真零件表 `stage/layouts/skin/{metalParts,platter,tonearm,vinyl}.ts`（新，連 `tonearm.node.test`）；`phone.ts`／`types.ts` 跟改、`clearance.test` 用 J 位管粗。Browser = scratchpad `qa-cr019r2/r2.cjs`（computed `--color-info-faint`、`--color-glow`）
 - 2026-12-04（CR-019 T-148，`4a7c489`）：AC-32 `tokens.css` 拎走 `--color-tv-glare*`、`--color-tv-vignette`，`--color-tv-scan` 20%，加 `--color-tv-emboss`；`stage/layouts/index.ts` 唔再 export `TvCurve`。`stage/layouts/skin/tv*` 屬 `player-mv`
 - 2026-12-04（CR-020 T-151 + W-091，`b1a2c48`）：AC-33 `motion.ts` `MOTION.input.tvVeilArmMs` 400（電視出咗幾耐先理㩒薄紗；冇對應 CSS token，`motion.test` 全部 input 正數）。行為驗喺 `player-mv` AC-15
+- 2026-12-04（D182，`7eeb20f` → `4f9bb27`）：AC-11 補充（MV 背後 token）：`metal/paper.ts` `PAPER.veilBlur` 14、`PAPER.veil` 0.6 = `tokens.css` `--tv-veil-blur: 14` 同 `--tv-veil-paper` 三個色標 `/ 60%`（`tokens.node.test` 對數）。Browser 見 `player-mv` AC-11
 - PWA gate: no（2026-11-26 起 PWA plugin、manifest、`index.html`、`vite.config.ts`、`main.tsx` 屬 `player-pwa`）
 - Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已記錄）：`App.tsx` 係暫時外殼；PWA icon、`updateManager`、「請打直」（T-039）；字體未隨 app 提供；格數 8–10、15–18 以外嘅感應範圍（backlog B-010）；高身手機多出嘅高度點對位（B-009）；`npm audit` moderate（B-008）
