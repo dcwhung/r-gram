@@ -7,6 +7,7 @@ import { rollPosition, rollRows } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { RollLineView } from './RollLineView';
+import type { RollLook } from './usePausedSwap';
 import { type RollModel, useRoll } from './useRoll';
 
 /** 斷行用框入面嘅字量：粗體（設計稿補三：44 粗） */
@@ -23,7 +24,16 @@ interface RollingLyricsProps {
     positionSec: number;
     /** 減少動態效果：同一個排法，每個有時間嘅行即時跳到框正中（設計稿第 23 版補二） */
     reduced: boolean;
+    /** 暫停直排（T-141）：收埋（淡走）、淡返出嚟緊；冇 = 照常 */
+    look?: RollLook;
 }
+
+/** 弧線嘅 class：收埋 = 字嘅 fill-opacity 變 0（CSS 過場，booklet.css） */
+const ROLL_CLASS: Readonly<Record<RollLook, string>> = {
+    shown: 'lyrics-roll',
+    hidden: 'lyrics-roll lyrics-roll--hidden',
+    showing: 'lyrics-roll lyrics-roll--showing',
+};
 
 const useModel = (lines: readonly LyricLine[], layout: StageLayout, measure: TextMeasure) =>
     useMemo<RollModel>(() => {
@@ -62,7 +72,13 @@ export const RollingLyrics = (props: RollingLyricsProps) => {
     const opening = rollPosition(clock(), model.source, durationSec, roll.maxTravelS, reduced);
     const { disc } = layout;
     return (
-        <g ref={root} data-part="lyrics-roll" pointerEvents="none">
+        <g
+            ref={root}
+            data-part="lyrics-roll"
+            className={ROLL_CLASS[props.look ?? 'shown']}
+            aria-hidden={props.look === 'hidden' || undefined}
+            pointerEvents="none"
+        >
             <g
                 role="group"
                 aria-label={t('booklet.lyrics')}

@@ -275,8 +275,9 @@ const usePlayer = (controller: PlaybackController | undefined) => {
         () =>
             controller ?? createPlaybackController({ engine: createAudioEngine(), session: null }),
     );
-    const { playback, mode, audible } = useSyncExternalStore(player.subscribe, player.getSnapshot);
-    return { player, playback, mode, audible };
+    const snapshot = useSyncExternalStore(player.subscribe, player.getSnapshot);
+    const { playback, mode, audible, sequence } = snapshot;
+    return { player, playback, mode, audible, sequence };
 };
 
 /** Preload 載入完開主頁（launchHome）；播放位置（歌書跟歌行） */
@@ -306,7 +307,7 @@ export const useHome = (
     mvController?: MvController,
 ): Home => {
     const [stage, dispatch] = useReducer(stageReducer, catalog, initialStage);
-    const { player, playback, mode, audible } = usePlayer(controller);
+    const { player, playback, mode, audible, sequence } = usePlayer(controller);
     const { mv, snapshot: tvState } = useMvController(mvController);
     useTvClosed(tvState, stage, dispatch);
     const loaded = loadedAlbumOf(playback);
@@ -320,7 +321,7 @@ export const useHome = (
     const base = { stage, playback, covers, ...useLaunch(document, covers, player, dispatch) };
     if (!document) return { ...base, view: null, handlers: null, tv: null, tvHandlers: null };
     const marks = { ids: favourites.ids, keepHeart: held };
-    const view = homeView(document, stage, playback, covers, mode, audible, marks);
+    const view = homeView(document, stage, playback, covers, mode, audible, marks, sequence);
     const context = { catalog: document, stage, playback, view, covers, dispatch, player, mv };
     const handlers = handlersFor({ ...context, favourites, keepHeartWhileHeld });
     return { ...base, view, handlers, ...tvParts(mv, tvState, view) };

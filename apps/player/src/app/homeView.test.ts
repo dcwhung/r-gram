@@ -501,6 +501,34 @@ describe('homeView disc swipe', () => {
         expect(homeView(document, stage, state).canSkip).toBe(can);
     });
 
+    // T-141（補一 A ④）：隨機播放時預覽用真正嘅次序（controller 嘅歷史同隊列）
+    it('should carry the shuffle order for the preview, and none in other modes', () => {
+        const sequence = { history: ['apollo-18-03'], upcoming: ['apollo-18-03'] };
+        const state = playback({ trackId: 'apollo-18-01' });
+        const shuffled = homeView(
+            document,
+            home(),
+            state,
+            undefined,
+            'shuffle',
+            true,
+            undefined,
+            sequence,
+        );
+        expect(shuffled.skip?.sequence).toEqual(sequence);
+        expect(homeView(document, home(), state).skip?.sequence).toBeUndefined();
+    });
+
+    // T-141（D168）：歌書直排淨係暫停緊（用戶暫停、重開 app 泊位）先有；開場（播緊）、播完嗰 3 秒唔係
+    it.each([
+        ['user paused', userPaused, true],
+        ['parked after a reopen', playback({ status: 'paused', pauseReason: 'restore' }), true],
+        ['playing', playback(), false],
+        ['ended', playback({ status: 'ended' }), false],
+    ])('should tell whether the loaded song is paused when %s', (_c, state, paused) => {
+        expect(homeView(document, home(), state).paused).toBe(paused);
+    });
+
     it('should carry the rows of the loaded disc and the loaded track only when it swipes', () => {
         const view = homeView(document, home(), playback({ trackId: 'apollo-18-03' }));
         expect(view.skip?.rows.map((row) => row.number)).toEqual(['01', '02', '03']);

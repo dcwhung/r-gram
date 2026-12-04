@@ -61,6 +61,61 @@ describe('skipRowLabel', () => {
     });
 });
 
+/*
+ * T-141（設計稿第 24 版補一 A ④ swipeSeqIndex()）：隨機播放：預覽 = 真正嘅播放次序：上面 = 歷史（j = −1 係啱啱播過嗰首）、
+ * 下面 = 隨機隊列（j = 1 係下一首）；歌號會跳；唔畫專輯隔籬
+ */
+describe('skipRowLabel in shuffle', () => {
+    // 而家第 3 首（t3）；播過 t5 → t2（最近 = t2）；隊列 t6、t1
+    const sequence = { history: ['t5', 't2'], upcoming: ['t6', 't1'] };
+    const shuffled = { ...base, sequence };
+    const next = { step: 1, target: { kind: 'track', trackId: 't6' } } as const;
+    const prev = { step: -1, target: { kind: 'track', trackId: 't2' } } as const;
+
+    it('should draw the history above, most recent nearest, and the queue below', () => {
+        expect(skipRowLabel({ ...shuffled, drag: next }, -1)).toEqual({
+            number: '02',
+            title: '佔位歌名2',
+        });
+        expect(skipRowLabel({ ...shuffled, drag: next }, -2)).toEqual({
+            number: '05',
+            title: '佔位歌名5',
+        });
+        expect(skipRowLabel({ ...shuffled, drag: next }, 1)).toEqual({
+            number: '06',
+            title: '佔位歌名6',
+        });
+        expect(skipRowLabel({ ...shuffled, drag: next }, 2)).toEqual({
+            number: '01',
+            title: '佔位歌名1',
+        });
+        expect(skipRowLabel({ ...shuffled, drag: prev }, -1)).toEqual({
+            number: '02',
+            title: '佔位歌名2',
+        });
+    });
+
+    it('should never draw the album neighbours, and nothing beyond a short history', () => {
+        const short = { ...base, sequence: { history: ['t5'], upcoming: ['t6'] }, drag: next };
+        expect(skipRowLabel(short, -2)).toBeNull();
+        expect(skipRowLabel(short, 2)).toBeNull();
+        expect(skipRowLabel(short, -1)).toEqual({ number: '05', title: '佔位歌名5' });
+    });
+
+    it('should hide the rest of the history above a restart', () => {
+        const restart = { step: -1, target: { kind: 'restart' } } as const;
+        expect(skipRowLabel({ ...shuffled, drag: restart }, -1)).toEqual({
+            number: null,
+            title: RESTART,
+        });
+        expect(skipRowLabel({ ...shuffled, drag: restart }, -2)).toBeNull();
+        expect(skipRowLabel({ ...shuffled, drag: restart }, 1)).toEqual({
+            number: '06',
+            title: '佔位歌名6',
+        });
+    });
+});
+
 /* 設計稿 swipeArcPreview() 照抄（第 24 版 TPL ~2546），用嚟對答案 */
 const mockup = (j: number, side: number, p: number, show: number) => {
     const k = j - side * Math.min(1, Math.max(0, p));

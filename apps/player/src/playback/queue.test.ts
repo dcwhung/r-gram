@@ -1,4 +1,14 @@
-import { createQueue, firstTrack, nextTrack, previousTrack, refreshQueue, withMode } from './queue';
+import {
+    backInHistory,
+    createQueue,
+    firstTrack,
+    nextTrack,
+    pickInRound,
+    previousTrack,
+    refreshQueue,
+    withMode,
+    withPlayed,
+} from './queue';
 
 const IDS = ['a', 'b', 'c', 'd'] as const;
 
@@ -165,5 +175,58 @@ describe('queue: refreshing the tracks of the loaded disc', () => {
             ZERO,
         );
         expect(nextTrack(queue, 'b', 'auto', ZERO).trackId).toBe('c');
+    });
+});
+
+/*
+ * T-141（設計稿第 24 版補一 A；用戶 2026-12-04：「隨機模式下『上一首』，應該係跟歷史」）：
+ * history = 呢次隨機播過嘅歌（舊 → 新）；轉模式、換碟由零開始
+ */
+describe('queue: shuffle history', () => {
+    const shuffled = () => createQueue(IDS, 'shuffle', 'a', ZERO);
+
+    it('should start every queue with an empty history', () => {
+        expect(createQueue(IDS, 'order', 'a', ZERO).history).toEqual([]);
+        expect(shuffled().history).toEqual([]);
+        const played = withPlayed(shuffled(), 'a');
+        expect(withMode(played, 'shuffle', 'b', ZERO).history).toEqual([]);
+    });
+
+    it('should remember played tracks only in shuffle mode', () => {
+        expect(withPlayed(withPlayed(shuffled(), 'a'), 'c').history).toEqual(['a', 'c']);
+        const order = createQueue(IDS, 'order', 'a', ZERO);
+        expect(withPlayed(order, 'a')).toBe(order);
+    });
+
+    // ②：上一首 = 歷史最尾嗰首；返去時而家嗰首排返佢後面（再撥向上會返嚟）
+    it('should go back to the last played track and put the current one right after it', () => {
+        const queue = withPlayed(withPlayed(shuffled(), 'a'), 'd');
+        const current = queue.order.find((id) => id !== 'a' && id !== 'd') ?? '';
+        const back = backInHistory(queue, current);
+        expect(back?.trackId).toBe('d');
+        expect(back?.queue.history).toEqual(['a']);
+        const at = back?.queue.order.indexOf('d') ?? -1;
+        expect(back?.queue.order[at + 1]).toBe(current);
+        expect(back?.queue.order.filter((id) => id === 'd')).toHaveLength(1);
+        expect(nextTrack(back!.queue, 'd', 'skip', ZERO).trackId).toBe(current);
+    });
+
+    it('should have nowhere to go back to without a history', () => {
+        expect(backInHistory(shuffled(), 'a')).toBeNull();
+    });
+
+    // ⑤：喺弧線歌單揀歌 = 而家嗰首入歷史、揀中嗰首由隊列拎走（排喺而家嗰首後面當佢開始播）
+    it('should count a pick from the list as a play', () => {
+        const queue = shuffled();
+        const picked = queue.order[3] ?? '';
+        const next = pickInRound(queue, 'a', picked);
+        expect(next.history).toEqual(['a']);
+        expect(next.order.filter((id) => id === picked)).toHaveLength(1);
+        expect(next.order[next.order.indexOf('a') + 1]).toBe(picked);
+    });
+
+    it('should drop removed tracks from the history when the list changes', () => {
+        const queue = withPlayed(withPlayed(shuffled(), 'b'), 'c');
+        expect(refreshQueue(queue, ['a', 'c', 'd'], ZERO).history).toEqual(['c']);
     });
 });

@@ -3,13 +3,9 @@ import { t } from '../../i18n/t';
 import { hasWords } from '../../lyrics/lyricsJson';
 import { type LyricsState, useLyrics } from '../../lyrics/useLyrics';
 import type { StageLayout } from '../../stage/layouts';
-import { useStageFitContext } from '../../stage/StageContext';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { px } from '../svgNumber';
-import { prefersReducedMotion } from '../../utils/motion';
 import { PlainLyrics } from './PlainLyrics';
-import { RollingLyrics } from './RollingLyrics';
-import { LyricsNotice } from './LyricsNotice';
+import { TimedLyrics } from './TimedLyrics';
 
 /** 有字嘅歌詞；冇（攞緊、冇歌詞檔、攞唔到、全部空白）= null */
 const wordsOf = (state: LyricsState) =>
@@ -22,7 +18,7 @@ const noticeOf = (state: LyricsState): string | null => {
     return state.status === 'ready' && !hasWords(state.lyrics) ? t('booklet.noLyrics') : null;
 };
 
-interface BookletLyricsProps {
+export interface BookletLyricsProps {
     layout: StageLayout;
     booklet: BookletView;
     measure: TextMeasure;
@@ -31,6 +27,8 @@ interface BookletLyricsProps {
     durationSec?: number | null;
     /** 已播（秒；store 嘅，一秒一格）：暫停時變咗歌詞先行一格（W-086） */
     positionSec?: number;
+    /** 暫停緊（用戶暫停、重開 app 泊位）：有時間標記嘅歌詞改做直排（T-141，D168） */
+    paused?: boolean;
 }
 
 /**
@@ -40,9 +38,8 @@ interface BookletLyricsProps {
  *（設計稿冇畫，同冇歌嘅歌單一樣做法，D39）。設計稿第 23 版補四：任何情況都冇 highlight 框。換歌 = 由頭排（以歌做 key）
  */
 export const BookletLyrics = (props: BookletLyricsProps) => {
-    const { layout, booklet, measure, playing } = props;
+    const { layout, booklet, measure } = props;
     const state = useLyrics(booklet.lyricsUrl);
-    const { extraUnits } = useStageFitContext();
     const lyrics = wordsOf(state);
     if (lyrics && !lyrics.synced) {
         return (
@@ -54,22 +51,12 @@ export const BookletLyrics = (props: BookletLyricsProps) => {
             />
         );
     }
-    const notice = noticeOf(state);
     return (
-        <g transform={`translate(0 ${px(extraUnits)})`}>
-            {lyrics?.synced ? (
-                <RollingLyrics
-                    key={booklet.trackId}
-                    layout={layout}
-                    lines={lyrics.lines}
-                    measure={measure}
-                    playing={playing}
-                    durationSec={props.durationSec ?? null}
-                    positionSec={props.positionSec ?? 0}
-                    reduced={prefersReducedMotion()}
-                />
-            ) : null}
-            {notice ? <LyricsNotice layout={layout} text={notice} /> : null}
-        </g>
+        <TimedLyrics
+            key={booklet.trackId}
+            {...props}
+            lines={lyrics?.synced ? lyrics.lines : null}
+            notice={noticeOf(state)}
+        />
     );
 };

@@ -68,11 +68,17 @@ export interface RollLyricsLayout {
  * 歌書歌詞（T-082）。右邊界：純文字欄去到唱片夾窿左邊 `hubGap`；有時間標記嘅句去到唱片壓碟前面再留 `rim` 同
  * roll.hubGap
  */
+/** 暫停時直排（T-141；設計稿第 24 版補一 PAUSE_COLUMN）：唱緊嗰句以外嘅列嘅光暗 */
+export interface PausedLyricsLayout {
+    other: number;
+}
+
 export interface BookletLyricsLayout {
     hubGap: number;
     rim: number;
     arc: ArcLyricsLayout;
     plain: PlainLyricsLayout;
+    paused: PausedLyricsLayout;
     roll: RollLyricsLayout;
 }
 
