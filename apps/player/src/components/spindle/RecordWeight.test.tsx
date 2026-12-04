@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { spindleHitRadius } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
-import { px } from '../svgNumber';
+import { px, ratio } from '../svgNumber';
 import { Spindle, type SpindleMode } from './Spindle';
 
 const ACCENT = '#2f8f57';
@@ -33,14 +33,31 @@ const renderWeight = (mode: SpindleMode, progress = 0.25) => {
  * 係鋼中軸 + 車床鋁唱片壓碟，▶ ❚❚ 同進度圈喺壓碟上；四個狀態同唱片夾一樣，感應範圍同 focus 不變
  */
 describe('Spindle with the record weight', () => {
-    it('should draw a turned-aluminium weight with a knurled edge and a dark inlay', () => {
+    /* CR-019 T-143（D167；設計稿第 25 版 recordWeightReal()）：拉絲鋁 → 滾花 → 倒角 → 黑色嵌片 */
+    it('should draw a brushed-aluminium weight with a knurled ring, a bevel and a dark inlay', () => {
         const { part } = renderWeight('idle');
+        const use = (name: string) => part(name)?.querySelector('use');
         expect(part('weight')).toHaveAttribute('transform', 'translate(940 1196)');
         expect(part('clamp')).toBeNull();
-        expect(part('weight-knurl')).toHaveAttribute('stroke-dasharray', '2.2 2.9');
+        expect(use('weight-side')).toHaveAttribute('href', '#rt-shadeAlu');
+        expect(use('weight-side')?.getAttribute('transform')).toContain(`scale(${ratio(R)})`);
+        expect(use('weight-knurl')).toHaveAttribute('href', '#rt-knurl');
+        expect(use('weight-knurl')?.getAttribute('transform')).toContain(
+            `scale(${ratio((25 * R) / 28.5)})`,
+        );
+        expect(part('weight')?.querySelector('[fill="url(#rs-bevel-weight)"]')).toHaveAttribute(
+            'r',
+            String(px((20 * R) / 28.5)),
+        );
         expect(part('weight-inlay')).toHaveAttribute('r', String(px(ICON)));
-        expect(part('weight-inlay')).toHaveAttribute('fill', 'url(#rg-clamp)');
-        expect(part('weight-side')).toHaveAttribute('r', String(px(R)));
+        expect(part('weight-inlay')).toHaveAttribute('fill', 'url(#rs-inlay)');
+        expect(part('weight')?.innerHTML).not.toContain('data:');
+    });
+
+    it('should drop the shadow of the weight to the bottom left', () => {
+        const drop = renderWeight('idle').part('hub-shadow')?.querySelector('circle');
+        expect(Number(drop?.getAttribute('cx'))).toBeLessThan(0);
+        expect(Number(drop?.getAttribute('cy'))).toBeGreaterThan(0);
     });
 
     it('should show play without a backdrop when no song is chosen', () => {

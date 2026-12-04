@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { px } from '../svgNumber';
 import { MetalButton } from './MetalButton';
 
 const renderButton = (props: Partial<Parameters<typeof MetalButton>[0]> = {}) => {
@@ -22,6 +23,10 @@ const renderButton = (props: Partial<Parameters<typeof MetalButton>[0]> = {}) =>
     );
     return { onPress, container, button: screen.getByRole('button', { name: '歌書' }) };
 };
+
+/** 掣面嗰個 icon（凹刻嘅白色錯位喺 icon-emboss 入面，唔計） */
+const faceIcon = (container: HTMLElement) =>
+    container.querySelector(':not([data-part="icon-emboss"]) > [data-part="icon"]');
 
 describe('MetalButton', () => {
     it('should call onPress when clicked', async () => {
@@ -55,7 +60,7 @@ describe('MetalButton', () => {
             'stroke',
             '#24f96f',
         );
-        expect(on.container.querySelector('[data-part="icon"]')).toHaveAttribute('fill', '#24f96f');
+        expect(faceIcon(on.container)).toHaveAttribute('fill', '#24f96f');
     });
 
     /* S-034：光圈係外觀，「已按下」係開關掣嘅狀態，兩樣分開；唔係開關掣就唔出 aria-pressed */
@@ -78,5 +83,62 @@ describe('MetalButton', () => {
     it('should give the touch target the radius it is told (44pt rule)', () => {
         const { container } = renderButton();
         expect(container.querySelector('[data-part="hit"]')).toHaveAttribute('r', '61');
+    });
+
+    /* CR-019 T-143（D167、D171；設計稿第 25 版 buttonReal()） */
+    describe('realistic skin', () => {
+        const X = 112;
+        const Y = 1380;
+        const K = PHONE_LAYOUT.buttons.r / 16.3;
+
+        it('should draw brushed aluminium inside a bevelled silver ring', () => {
+            const { container } = renderButton();
+            expect(container.querySelector('[data-part="button-bevel"]')).toHaveAttribute(
+                'fill',
+                'url(#rs-bevel)',
+            );
+            expect(container.querySelector('use')).toHaveAttribute('href', '#rt-alu');
+            expect(container.innerHTML).not.toContain('data:');
+        });
+
+        it('should recess the icon: a white copy offset down and right under a dark icon', () => {
+            const { container } = renderButton();
+            const emboss = container.querySelector('[data-part="icon-emboss"]');
+            expect(emboss).toHaveAttribute('opacity', '0.9');
+            expect(emboss?.querySelector('[data-part="icon"]')).toHaveAttribute('fill', '#fff');
+            expect(
+                emboss?.querySelector('[data-part="icon"]')?.getAttribute('transform'),
+            ).toContain(`translate(${px(X + 0.35 * K)} ${px(Y + 0.5 * K)})`);
+            expect(faceIcon(container)).toHaveAttribute('fill', '#232426');
+        });
+
+        it('should keep the lit ring in the album colour', () => {
+            const { container } = renderButton({ lit: true, glow: '#c8442b' });
+            expect(container.querySelector('[data-part="glow-ring"]')).toHaveAttribute(
+                'stroke',
+                '#c8442b',
+            );
+            expect(faceIcon(container)).toHaveAttribute('fill', '#c8442b');
+        });
+
+        it('should drop its shadows to the bottom left', () => {
+            const drops = [...renderButton().container.querySelectorAll('[data-part="real-drop"]')];
+            expect(drops).toHaveLength(2);
+            drops.forEach((drop) => {
+                expect(Number(drop.getAttribute('cx'))).toBeLessThan(X);
+                expect(Number(drop.getAttribute('cy'))).toBeGreaterThan(Y);
+            });
+        });
+
+        it('should veil a disabled button in the ivory of the stage', () => {
+            const { container } = renderButton({ disabled: true });
+            const veil = container.querySelector('[data-part="disabled-veil"]');
+            expect(veil).toHaveAttribute('fill', '#f7f3ea');
+            expect(veil).toHaveAttribute('opacity', '0.62');
+            cleanup();
+            expect(
+                renderButton().container.querySelector('[data-part="disabled-veil"]'),
+            ).toBeNull();
+        });
     });
 });

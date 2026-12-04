@@ -326,9 +326,11 @@ describe('App home scene', () => {
         ['arm', 'weight', 'cover'].forEach((name) => {
             expect(bottom?.querySelector(`[data-part="${name}"]`)).not.toBeNull();
         });
-        // 每粒螺絲一個車床面 <use>
-        expect(top?.querySelectorAll('[data-part="screws"] use')).toHaveLength(2);
-        expect(bottom?.querySelectorAll('[data-part="screws"] use')).toHaveLength(1);
+        // 每粒螺絲一個（第 25 版 screwsReal：圓頂 + 一字坑）
+        expect(top?.querySelectorAll('[data-part="screws"] [data-part="screw"]')).toHaveLength(2);
+        expect(bottom?.querySelectorAll('[data-part="screws"] [data-part="screw"]')).toHaveLength(
+            1,
+        );
     });
 });
 

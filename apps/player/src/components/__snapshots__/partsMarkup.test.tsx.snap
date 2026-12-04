@@ -92,102 +92,90 @@ exports[`part markup for the phone layout > should draw the record weight in the
       r="82.6"
     />
     <g
-      data-part="hub-shadow"
-    >
-      <circle
-        cx="940"
-        cy="1201"
-        fill="#000"
-        filter="url(#rg-shadow)"
-        opacity="0.4"
-        r="78.4"
-      />
-    </g>
-    <g
       data-part="weight"
       transform="translate(940 1196)"
     >
-      <circle
+      <g
+        data-part="hub-shadow"
+      >
+        <circle
+          cx="-8.3"
+          cy="13.8"
+          data-part="real-drop"
+          fill="rgba(0,0,0,.5)"
+          filter="url(#rsb-12_4)"
+          r="78.4"
+        />
+      </g>
+      <g
         data-part="weight-side"
-        fill="url(#rg-cylinder)"
+      >
+        <use
+          href="#rt-shadeAlu"
+          transform="translate(0 0) scale(78.4)"
+        />
+      </g>
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        r="77.3"
+        stroke="url(#rs-rim)"
+        stroke-width="2.4758"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
         r="78.4"
-        stroke="#5a5a5a"
-        stroke-width="1.2"
+        stroke="rgba(0,0,0,.55)"
+        stroke-width="1.6505"
       />
-      <circle
+      <g
         data-part="weight-knurl"
-        fill="none"
-        r="74.5"
-        stroke="#5e5e5e"
-        stroke-dasharray="2.2 2.9"
-        stroke-opacity="0.75"
-        stroke-width="7.1"
-      />
-      <use
-        href="#rg-lathe"
-        transform="translate(0 0) rotate(32) scale(67.4)"
-      />
-      <circle
-        cx="0"
-        cy="0"
-        fill="url(#rg-dome)"
-        r="67.4"
-      />
+      >
+        <use
+          href="#rt-knurl"
+          transform="translate(0 0) scale(68.7719)"
+        />
+      </g>
       <circle
         cx="0"
         cy="0"
         fill="none"
-        r="65.7"
-        stroke="url(#rg-bevel)"
-        stroke-width="3.4"
+        r="68.8"
+        stroke="rgba(0,0,0,.45)"
+        stroke-width="1.3754"
       />
       <circle
         cx="0"
-        cy="0"
-        fill="none"
-        r="67.4"
-        stroke="#5f5f5f"
-        stroke-opacity=".5"
-        stroke-width="1.5"
+        cy="2.2"
+        data-part="real-drop"
+        fill="rgba(0,0,0,.4)"
+        filter="url(#rsb-2_1)"
+        r="55"
       />
       <circle
-        fill="none"
-        r="62.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="59.6"
-        stroke="#000"
-        stroke-opacity="0.14"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="51.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <path
-        d="M-43.7 -12.5L-64.8 -18.6A67.4 67.4 0 0 1 -20.8 -64.1L-14.1 -43.2A45.5 45.5 0 0 0 -43.7 -12.5z"
-        fill="#fff"
-        filter="url(#rg-glow)"
-        opacity="0.38"
-      />
-      <circle
-        fill="none"
-        r="47.5"
-        stroke="#fff"
-        stroke-opacity="0.7"
-        stroke-width="2"
+        fill="url(#rs-bevel-weight)"
+        r="55"
+        stroke="rgba(0,0,0,.5)"
+        stroke-width="1.3754"
       />
       <circle
         data-part="weight-inlay"
-        fill="url(#rg-clamp)"
+        fill="url(#rs-inlay)"
         r="45.5"
+        stroke="#000"
+        stroke-width="1.6505"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        opacity="0.6"
+        r="43.8"
+        stroke="url(#rs-sunk)"
+        stroke-width="3.3011"
       />
       <path
         d="M-17.2 -22.9L25.4 0L-17.2 22.9z"
@@ -215,102 +203,90 @@ exports[`part markup for the phone layout > should draw the record weight paused
       r="82.6"
     />
     <g
-      data-part="hub-shadow"
-    >
-      <circle
-        cx="940"
-        cy="1201"
-        fill="#000"
-        filter="url(#rg-shadow)"
-        opacity="0.4"
-        r="78.4"
-      />
-    </g>
-    <g
       data-part="weight"
       transform="translate(940 1196)"
     >
-      <circle
+      <g
+        data-part="hub-shadow"
+      >
+        <circle
+          cx="-8.3"
+          cy="13.8"
+          data-part="real-drop"
+          fill="rgba(0,0,0,.5)"
+          filter="url(#rsb-12_4)"
+          r="78.4"
+        />
+      </g>
+      <g
         data-part="weight-side"
-        fill="url(#rg-cylinder)"
+      >
+        <use
+          href="#rt-shadeAlu"
+          transform="translate(0 0) scale(78.4)"
+        />
+      </g>
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        r="77.3"
+        stroke="url(#rs-rim)"
+        stroke-width="2.4758"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
         r="78.4"
-        stroke="#5a5a5a"
-        stroke-width="1.2"
+        stroke="rgba(0,0,0,.55)"
+        stroke-width="1.6505"
       />
-      <circle
+      <g
         data-part="weight-knurl"
-        fill="none"
-        r="74.5"
-        stroke="#5e5e5e"
-        stroke-dasharray="2.2 2.9"
-        stroke-opacity="0.75"
-        stroke-width="7.1"
-      />
-      <use
-        href="#rg-lathe"
-        transform="translate(0 0) rotate(32) scale(67.4)"
-      />
-      <circle
-        cx="0"
-        cy="0"
-        fill="url(#rg-dome)"
-        r="67.4"
-      />
+      >
+        <use
+          href="#rt-knurl"
+          transform="translate(0 0) scale(68.7719)"
+        />
+      </g>
       <circle
         cx="0"
         cy="0"
         fill="none"
-        r="65.7"
-        stroke="url(#rg-bevel)"
-        stroke-width="3.4"
+        r="68.8"
+        stroke="rgba(0,0,0,.45)"
+        stroke-width="1.3754"
       />
       <circle
         cx="0"
-        cy="0"
-        fill="none"
-        r="67.4"
-        stroke="#5f5f5f"
-        stroke-opacity=".5"
-        stroke-width="1.5"
+        cy="2.2"
+        data-part="real-drop"
+        fill="rgba(0,0,0,.4)"
+        filter="url(#rsb-2_1)"
+        r="55"
       />
       <circle
-        fill="none"
-        r="62.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="59.6"
-        stroke="#000"
-        stroke-opacity="0.14"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="51.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <path
-        d="M-43.7 -12.5L-64.8 -18.6A67.4 67.4 0 0 1 -20.8 -64.1L-14.1 -43.2A45.5 45.5 0 0 0 -43.7 -12.5z"
-        fill="#fff"
-        filter="url(#rg-glow)"
-        opacity="0.38"
-      />
-      <circle
-        fill="none"
-        r="47.5"
-        stroke="#fff"
-        stroke-opacity="0.7"
-        stroke-width="2"
+        fill="url(#rs-bevel-weight)"
+        r="55"
+        stroke="rgba(0,0,0,.5)"
+        stroke-width="1.3754"
       />
       <circle
         data-part="weight-inlay"
-        fill="url(#rg-clamp)"
+        fill="url(#rs-inlay)"
         r="45.5"
+        stroke="#000"
+        stroke-width="1.6505"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        opacity="0.6"
+        r="43.8"
+        stroke="url(#rs-sunk)"
+        stroke-width="3.3011"
       />
       <circle
         data-part="progress-track"
@@ -356,102 +332,90 @@ exports[`part markup for the phone layout > should draw the record weight playin
       r="82.6"
     />
     <g
-      data-part="hub-shadow"
-    >
-      <circle
-        cx="940"
-        cy="1201"
-        fill="#000"
-        filter="url(#rg-shadow)"
-        opacity="0.4"
-        r="78.4"
-      />
-    </g>
-    <g
       data-part="weight"
       transform="translate(940 1196)"
     >
-      <circle
+      <g
+        data-part="hub-shadow"
+      >
+        <circle
+          cx="-8.3"
+          cy="13.8"
+          data-part="real-drop"
+          fill="rgba(0,0,0,.5)"
+          filter="url(#rsb-12_4)"
+          r="78.4"
+        />
+      </g>
+      <g
         data-part="weight-side"
-        fill="url(#rg-cylinder)"
+      >
+        <use
+          href="#rt-shadeAlu"
+          transform="translate(0 0) scale(78.4)"
+        />
+      </g>
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        r="77.3"
+        stroke="url(#rs-rim)"
+        stroke-width="2.4758"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
         r="78.4"
-        stroke="#5a5a5a"
-        stroke-width="1.2"
+        stroke="rgba(0,0,0,.55)"
+        stroke-width="1.6505"
       />
-      <circle
+      <g
         data-part="weight-knurl"
-        fill="none"
-        r="74.5"
-        stroke="#5e5e5e"
-        stroke-dasharray="2.2 2.9"
-        stroke-opacity="0.75"
-        stroke-width="7.1"
-      />
-      <use
-        href="#rg-lathe"
-        transform="translate(0 0) rotate(32) scale(67.4)"
-      />
-      <circle
-        cx="0"
-        cy="0"
-        fill="url(#rg-dome)"
-        r="67.4"
-      />
+      >
+        <use
+          href="#rt-knurl"
+          transform="translate(0 0) scale(68.7719)"
+        />
+      </g>
       <circle
         cx="0"
         cy="0"
         fill="none"
-        r="65.7"
-        stroke="url(#rg-bevel)"
-        stroke-width="3.4"
+        r="68.8"
+        stroke="rgba(0,0,0,.45)"
+        stroke-width="1.3754"
       />
       <circle
         cx="0"
-        cy="0"
-        fill="none"
-        r="67.4"
-        stroke="#5f5f5f"
-        stroke-opacity=".5"
-        stroke-width="1.5"
+        cy="2.2"
+        data-part="real-drop"
+        fill="rgba(0,0,0,.4)"
+        filter="url(#rsb-2_1)"
+        r="55"
       />
       <circle
-        fill="none"
-        r="62.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="59.6"
-        stroke="#000"
-        stroke-opacity="0.14"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="51.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <path
-        d="M-43.7 -12.5L-64.8 -18.6A67.4 67.4 0 0 1 -20.8 -64.1L-14.1 -43.2A45.5 45.5 0 0 0 -43.7 -12.5z"
-        fill="#fff"
-        filter="url(#rg-glow)"
-        opacity="0.38"
-      />
-      <circle
-        fill="none"
-        r="47.5"
-        stroke="#fff"
-        stroke-opacity="0.7"
-        stroke-width="2"
+        fill="url(#rs-bevel-weight)"
+        r="55"
+        stroke="rgba(0,0,0,.5)"
+        stroke-width="1.3754"
       />
       <circle
         data-part="weight-inlay"
-        fill="url(#rg-clamp)"
+        fill="url(#rs-inlay)"
         r="45.5"
+        stroke="#000"
+        stroke-width="1.6505"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        opacity="0.6"
+        r="43.8"
+        stroke="url(#rs-sunk)"
+        stroke-width="3.3011"
       />
       <circle
         data-part="progress-track"
@@ -512,102 +476,90 @@ exports[`part markup for the phone layout > should draw the record weight with n
       r="82.6"
     />
     <g
-      data-part="hub-shadow"
-    >
-      <circle
-        cx="940"
-        cy="1201"
-        fill="#000"
-        filter="url(#rg-shadow)"
-        opacity="0.4"
-        r="78.4"
-      />
-    </g>
-    <g
       data-part="weight"
       transform="translate(940 1196)"
     >
-      <circle
+      <g
+        data-part="hub-shadow"
+      >
+        <circle
+          cx="-8.3"
+          cy="13.8"
+          data-part="real-drop"
+          fill="rgba(0,0,0,.5)"
+          filter="url(#rsb-12_4)"
+          r="78.4"
+        />
+      </g>
+      <g
         data-part="weight-side"
-        fill="url(#rg-cylinder)"
+      >
+        <use
+          href="#rt-shadeAlu"
+          transform="translate(0 0) scale(78.4)"
+        />
+      </g>
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        r="77.3"
+        stroke="url(#rs-rim)"
+        stroke-width="2.4758"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
         r="78.4"
-        stroke="#5a5a5a"
-        stroke-width="1.2"
+        stroke="rgba(0,0,0,.55)"
+        stroke-width="1.6505"
       />
-      <circle
+      <g
         data-part="weight-knurl"
-        fill="none"
-        r="74.5"
-        stroke="#5e5e5e"
-        stroke-dasharray="2.2 2.9"
-        stroke-opacity="0.75"
-        stroke-width="7.1"
-      />
-      <use
-        href="#rg-lathe"
-        transform="translate(0 0) rotate(32) scale(67.4)"
-      />
-      <circle
-        cx="0"
-        cy="0"
-        fill="url(#rg-dome)"
-        r="67.4"
-      />
+      >
+        <use
+          href="#rt-knurl"
+          transform="translate(0 0) scale(68.7719)"
+        />
+      </g>
       <circle
         cx="0"
         cy="0"
         fill="none"
-        r="65.7"
-        stroke="url(#rg-bevel)"
-        stroke-width="3.4"
+        r="68.8"
+        stroke="rgba(0,0,0,.45)"
+        stroke-width="1.3754"
       />
       <circle
         cx="0"
-        cy="0"
-        fill="none"
-        r="67.4"
-        stroke="#5f5f5f"
-        stroke-opacity=".5"
-        stroke-width="1.5"
+        cy="2.2"
+        data-part="real-drop"
+        fill="rgba(0,0,0,.4)"
+        filter="url(#rsb-2_1)"
+        r="55"
       />
       <circle
-        fill="none"
-        r="62.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="59.6"
-        stroke="#000"
-        stroke-opacity="0.14"
-        stroke-width="1.2"
-      />
-      <circle
-        fill="none"
-        r="51.7"
-        stroke="#fff"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
-      />
-      <path
-        d="M-43.7 -12.5L-64.8 -18.6A67.4 67.4 0 0 1 -20.8 -64.1L-14.1 -43.2A45.5 45.5 0 0 0 -43.7 -12.5z"
-        fill="#fff"
-        filter="url(#rg-glow)"
-        opacity="0.38"
-      />
-      <circle
-        fill="none"
-        r="47.5"
-        stroke="#fff"
-        stroke-opacity="0.7"
-        stroke-width="2"
+        fill="url(#rs-bevel-weight)"
+        r="55"
+        stroke="rgba(0,0,0,.5)"
+        stroke-width="1.3754"
       />
       <circle
         data-part="weight-inlay"
-        fill="url(#rg-clamp)"
+        fill="url(#rs-inlay)"
         r="45.5"
+        stroke="#000"
+        stroke-width="1.6505"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        fill="none"
+        opacity="0.6"
+        r="43.8"
+        stroke="url(#rs-sunk)"
+        stroke-width="3.3011"
       />
       <path
         d="M-16 -21.4L23.7 0L-16 21.4z"
@@ -621,108 +573,132 @@ exports[`part markup for the phone layout > should draw the record weight with n
 
 exports[`part markup for the phone layout > should draw the screws exactly as ported from the mockup 1`] = `
 <svg>
-  <use
-    href="#rg-lathe"
-    transform="translate(62 62) rotate(70) scale(11)"
-  />
-  <circle
-    cx="62"
-    cy="62"
-    fill="url(#rg-dome)"
-    r="11"
-  />
-  <circle
-    cx="62"
-    cy="62"
-    fill="none"
-    r="9.9"
-    stroke="url(#rg-bevel)"
-    stroke-width="2.2"
-  />
-  <circle
-    cx="62"
-    cy="62"
-    fill="none"
-    r="11"
-    stroke="#5f5f5f"
-    stroke-opacity=".5"
-    stroke-width="1.5"
-  />
-  <path
-    d="M56 62H68.1"
-    stroke="#555"
-    stroke-linecap="round"
-    stroke-width="2.4"
-    transform="rotate(35 62 62)"
-  />
-  <use
-    href="#rg-lathe"
-    transform="translate(62 1858) rotate(70) scale(11)"
-  />
-  <circle
-    cx="62"
-    cy="1858"
-    fill="url(#rg-dome)"
-    r="11"
-  />
-  <circle
-    cx="62"
-    cy="1858"
-    fill="none"
-    r="9.9"
-    stroke="url(#rg-bevel)"
-    stroke-width="2.2"
-  />
-  <circle
-    cx="62"
-    cy="1858"
-    fill="none"
-    r="11"
-    stroke="#5f5f5f"
-    stroke-opacity=".5"
-    stroke-width="1.5"
-  />
-  <path
-    d="M56 1858H68.1"
-    stroke="#555"
-    stroke-linecap="round"
-    stroke-width="2.4"
-    transform="rotate(35 62 1858)"
-  />
-  <use
-    href="#rg-lathe"
-    transform="translate(1018 62) rotate(70) scale(11)"
-  />
-  <circle
-    cx="1018"
-    cy="62"
-    fill="url(#rg-dome)"
-    r="11"
-  />
-  <circle
-    cx="1018"
-    cy="62"
-    fill="none"
-    r="9.9"
-    stroke="url(#rg-bevel)"
-    stroke-width="2.2"
-  />
-  <circle
-    cx="1018"
-    cy="62"
-    fill="none"
-    r="11"
-    stroke="#5f5f5f"
-    stroke-opacity=".5"
-    stroke-width="1.5"
-  />
-  <path
-    d="M1012 62H1024.1"
-    stroke="#555"
-    stroke-linecap="round"
-    stroke-width="2.4"
-    transform="rotate(35 1018 62)"
-  />
+  <g
+    data-part="screw"
+  >
+    <circle
+      cx="62"
+      cy="62"
+      fill="rgba(120,105,80,.10)"
+      r="15.1"
+    />
+    <circle
+      cx="60.2"
+      cy="64.8"
+      data-part="real-drop"
+      fill="rgba(0,0,0,.35)"
+      filter="url(#rsb-1_8)"
+      r="11"
+    />
+    <circle
+      cx="62"
+      cy="62"
+      fill="url(#rs-screw)"
+      r="11"
+      stroke="rgba(0,0,0,.38)"
+      stroke-width="1.5"
+    />
+    <g
+      transform="translate(62 62) rotate(35)"
+    >
+      <path
+        d="M-9.5 0H9.5"
+        stroke="#45474a"
+        stroke-width="2.4"
+      />
+      <path
+        d="M-8.8 1.6H8.8"
+        data-part="screw-shine"
+        stroke="#fff"
+        stroke-opacity="0.85"
+        stroke-width="0.8953"
+      />
+    </g>
+  </g>
+  <g
+    data-part="screw"
+  >
+    <circle
+      cx="62"
+      cy="1858"
+      fill="rgba(120,105,80,.10)"
+      r="15.1"
+    />
+    <circle
+      cx="60.2"
+      cy="1860.8"
+      data-part="real-drop"
+      fill="rgba(0,0,0,.35)"
+      filter="url(#rsb-1_8)"
+      r="11"
+    />
+    <circle
+      cx="62"
+      cy="1858"
+      fill="url(#rs-screw)"
+      r="11"
+      stroke="rgba(0,0,0,.38)"
+      stroke-width="1.5"
+    />
+    <g
+      transform="translate(62 1858) rotate(-28)"
+    >
+      <path
+        d="M-9.5 0H9.5"
+        stroke="#45474a"
+        stroke-width="2.4"
+      />
+      <path
+        d="M-8.8 1.6H8.8"
+        data-part="screw-shine"
+        stroke="#fff"
+        stroke-opacity="0.85"
+        stroke-width="0.8953"
+      />
+    </g>
+  </g>
+  <g
+    data-part="screw"
+  >
+    <circle
+      cx="1018"
+      cy="62"
+      fill="rgba(120,105,80,.10)"
+      r="15.1"
+    />
+    <circle
+      cx="1016.2"
+      cy="64.8"
+      data-part="real-drop"
+      fill="rgba(0,0,0,.35)"
+      filter="url(#rsb-1_8)"
+      r="11"
+    />
+    <circle
+      cx="1018"
+      cy="62"
+      fill="url(#rs-screw)"
+      r="11"
+      stroke="rgba(0,0,0,.38)"
+      stroke-width="1.5"
+    />
+    <g
+      transform="translate(1018 62) rotate(-40)"
+    >
+      <path
+        d="M-9.5 0H9.5"
+        stroke="#45474a"
+        stroke-width="2.4"
+      />
+      <path
+        d="M-8.8 1.6H8.8"
+        data-part="screw-shine"
+        stroke="#fff"
+        stroke-opacity="0.85"
+        stroke-width="0.8953"
+      />
+    </g>
+  </g>
 </svg>
 `;
 
