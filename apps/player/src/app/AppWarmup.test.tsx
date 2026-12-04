@@ -53,4 +53,13 @@ describe('App groove warm-up', () => {
         await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
         expect(screen.getByTestId('groove-warmup')).toBeInTheDocument();
     });
+
+    // U-34：主頁紋理喺 Preload 期間開始畫（唔係等旗淡走）
+    it('should start painting the home textures while the preload flag is up', async () => {
+        const warmTextures = vi.fn(() => new Promise<void>(() => {}));
+        render(<App playback={testPlayback()} startup={{ ...pendingStartup(), warmTextures }} />);
+        await act(async () => {});
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(warmTextures).toHaveBeenCalledTimes(1);
+    });
 });

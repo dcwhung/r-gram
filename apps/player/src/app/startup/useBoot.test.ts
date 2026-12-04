@@ -160,4 +160,30 @@ describe('useBoot leaving Preload with motion', () => {
         expect(result.current.home.stage.scene).toBe('home');
         expect(result.current.preload.exit).toBe('leaving');
     });
+
+    // U-34（iPhone Safari）：主頁嘅紋理喺 Preload 期間畫好先淡出，唔會先見平色再換材質
+    it('should hold the flag until the home textures are painted, then hold and fade', async () => {
+        const textures = deferred<void>();
+        const deps: StartupDeps = {
+            loadCatalog: () => Promise.resolve(ready(makeDocument([makeAlbum('room', [])]))),
+            loadFonts: () => Promise.resolve(),
+            loadImage: () => Promise.resolve(true),
+            warmTextures: vi.fn(() => textures.promise),
+        };
+        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { preloadStepMs, preloadHoldMs } = MOTION.scene;
+        expect(deps.warmTextures).toHaveBeenCalledTimes(1);
+        for (let round = 0; round < FLUSH_ROUNDS; round += 1) await act(async () => {});
+        expect(result.current.preload.progress).toBe(1);
+        await act(() => vi.advanceTimersByTimeAsync(preloadStepMs + preloadHoldMs * 2));
+        expect(result.current.preload.exit).toBe('shown');
+        expect(result.current.home.stage.scene).toBe('preload');
+        await act(async () => textures.resolve());
+        // 進度線早已行完：只係停一停
+        await act(() => vi.advanceTimersByTimeAsync(preloadHoldMs - 1));
+        expect(result.current.preload.exit).toBe('shown');
+        await act(() => vi.advanceTimersByTimeAsync(1));
+        expect(result.current.home.stage.scene).toBe('home');
+        expect(result.current.preload.exit).toBe('leaving');
+    });
 });

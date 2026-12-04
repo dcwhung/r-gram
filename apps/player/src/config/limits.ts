@@ -50,6 +50,12 @@ export const FONT_LOAD_TIMEOUT_MS = 3000;
  */
 export const COVER_PRELOAD_TIMEOUT_MS = 5000;
 
+/**
+ * Preload 等主頁紋理（CR-019 擬真材質；U-34）最多幾耐，之後照入主頁（未畫好嘅照用平色，畫好再換）。
+ * Spec 冇定數值：T-150 量到 7 款合共冇減速約 0.5 秒、4 倍減速約 2 秒；背景分頁冇畫格就唔會畫，唔好卡住 Preload
+ */
+export const TEXTURE_PRELOAD_TIMEOUT_MS = 3000;
+
 /*
  * 播放卡住（T-011 報告 §2.3「卡住」）：想播而冇出聲／等數據幾耐先算。唔係動畫，所以唔入 motion.ts。
  * 數值由報告定：4 秒通知、8 秒（前景）重新載入，每首最多重試 2 次，之後當載入失敗。
