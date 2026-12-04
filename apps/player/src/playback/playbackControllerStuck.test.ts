@@ -44,7 +44,7 @@ const pausedThenLocked = () => {
     controller.toggle();
     hidden = true;
     const snapshot = () => controller.getSnapshot();
-    return { element, session, snapshot };
+    return { element, session, snapshot, controller };
 };
 
 beforeEach(() => vi.useFakeTimers());
@@ -62,6 +62,16 @@ describe('playbackController lock-screen play that makes no sound', () => {
         session.trigger('play');
         expect(element.plays).toHaveLength(plays + 1);
         expect(snapshot().playback.status).toBe('playing');
+    });
+
+    // 鎖屏嘅播放：handler 入面第一件事就係 element.play()，先至通知畫面（React）同寫記錄
+    it('should start the element before it tells the screen', () => {
+        const { element, session, controller } = pausedThenLocked();
+        const plays = element.plays.length;
+        const seen: number[] = [];
+        controller.subscribe(() => seen.push(element.plays.length));
+        session.trigger('play');
+        expect(seen[0]).toBe(plays + 1);
     });
 
     it('should stop the disc and show paused on the lock screen when the time does not move', () => {
