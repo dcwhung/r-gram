@@ -13,13 +13,12 @@ const declarationsOf = (selector: string): string => {
 };
 
 /*
- * D127（設計稿第 21 版 list-open）：弧線歌單打開同歌書一樣：暗層淡入、框線由壓碟伸出、歌名由框入面沿弧線展開。
- * 只喺冇要求減少動態效果時先有；LIST_FLOAT（由歌單欄飄落）拎走
+ * D127（設計稿第 21 版 list-open）：弧線歌單打開同歌書一樣：暗層淡入、歌名由中心位置沿弧線展開。
+ * 只喺冇要求減少動態效果時先有；LIST_FLOAT（由歌單欄飄落）拎走；第 23 版補四冇框（冇框線伸出）
  */
 describe('arcList.css opening', () => {
     it.each([
         ['.arc-list--in .arc-veil', '--motion-scene-list-veil'],
-        ['.arc-list--in .arc-frame-motion', '--motion-scene-list-frame'],
         ['.arc-list--in .arc-line', '--motion-scene-list-line-fan'],
     ])('should animate %s with %s when motion is welcome', (selector, token) => {
         expect(CSS.indexOf(selector)).toBeGreaterThan(CSS.indexOf(MOTION_QUERY));
@@ -48,5 +47,44 @@ describe('arcList.css opening', () => {
         'list-frame-delay',
     ])('should no longer carry the column float (%s)', (name) => {
         expect(CSS).not.toContain(name);
+    });
+
+    // 設計稿第 23 版補四（owner 2026-12-03）：「同時所有地方都唔再用 highlight 框」
+    it.each(['arc-frame', 'arc-frame-motion', 'arc-frame-out', '--motion-scene-list-frame'])(
+        'should no longer carry the frame (%s)',
+        (name) => {
+            expect(CSS).not.toContain(name);
+        },
+    );
+});
+
+/*
+ * 鍵盤 focus（WCAG 2.4.7；Functional Spec D161 🅰️、Plan T-139 A5）：以前歌單攞到 focus 時框線加粗；冇框之後，
+ * 揀中嗰首字下面一條專輯色短線，只喺歌單（listbox）`:focus-visible` 先出（㩒、拖唔出）；淡入淡出用 token，
+ * 減少動態效果即時
+ */
+describe('arcList.css keyboard focus', () => {
+    const SHOWN = '.arc-list:has(.arc-listbox:focus-visible) .arc-focus-line';
+
+    // U-31（owner 揀白色）：同歌名（.arc-title）一樣用 --color-paper，唔用專輯色
+    it('should draw the focus line in the same white as the titles', () => {
+        expect(declarationsOf('.arc-title {')).toContain('fill: var(--color-paper);');
+        expect(declarationsOf('.arc-focus-line {')).toContain('stroke: var(--color-paper);');
+    });
+
+    it('should hide the focus line unless the list has keyboard focus', () => {
+        expect(declarationsOf('.arc-focus-line {')).toMatch(/opacity:\s*0;/);
+        expect(declarationsOf(SHOWN)).toMatch(/opacity:\s*1;/);
+    });
+
+    it('should fade the focus line with the fade token only when motion is welcome', () => {
+        const fade = CSS.indexOf('transition: opacity var(--motion-feedback-fade)');
+        expect(fade).toBeGreaterThan(CSS.indexOf(MOTION_QUERY));
+        expect(CSS.slice(0, CSS.indexOf(MOTION_QUERY))).not.toContain('transition');
+    });
+
+    it('should not outline the rows or the touch areas', () => {
+        expect(CSS).not.toContain("[data-part='arc-hit']");
+        expect(CSS).not.toContain('.arc-row:focus');
     });
 });

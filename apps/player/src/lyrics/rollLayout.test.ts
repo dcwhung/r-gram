@@ -1,115 +1,110 @@
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
 import { PHONE_LAYOUT } from '../stage/layouts';
-import { rollAngles, rollFrameHeight, rollLines, rollTextWidth } from './rollLayout';
+import * as rollLayout from './rollLayout';
+import { rollItemPos, rollItems, rollTextWidth } from './rollLayout';
 
 const layout = PHONE_LAYOUT;
-const { roll, long, arc, rim } = layout.booklet.lyrics;
-const { stepDeg, r } = layout.arc;
-const FRAME = layout.booklet.frame.height;
+const { roll, arc, rim } = layout.booklet.lyrics;
+const { r } = layout.arc;
 /** 設計稿 textWidth()：中文字 = 字級，其他 = 0.56 × 字級 */
 const measure = (text: string, size: number) =>
     [...text].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.56), 0);
-/** 佔位文字，唔係真歌詞 */
-const PH = (count: number) => '佔位文字示範'.repeat(20).slice(0, count);
-const TEXTS = ['佔位第一句', '佔位第二句', PH(30), '佔位第四句', '佔位第五句'];
-const lines = rollLines(TEXTS, layout, measure);
-const DEG_PER_UNIT = 180 / (Math.PI * r);
+/** 佔位文字（設計稿 PH()），唔係真歌詞 */
+const PH = (count: number) => '歌詞佔位文字'.repeat(8).slice(0, count);
+const items = (texts: string[]) => rollItems(texts, layout, measure);
+const rowsOf = (text: string) => items([text])[0]?.rows;
 
-/* T-135：設計稿第 23 版補一 rollRows()、rollLayout()（TPL ~1909–1930）、rollFrameH()（~1954） */
-describe('rollLines', () => {
-    it('should fit a line between the arc and the band before the record weight', () => {
+/* T-138（CR-017 D153）：設計稿第 23 版補三 rollRows()、rollLayout()（TPL ~1961–1977） */
+describe('rollTextWidth', () => {
+    it('should run from the arc to hubGap before the record weight, as in the mockup', () => {
         const left = layout.disc.x - r;
-        const bandRight = layout.disc.x - dimHoleRadius(layout, hubKindFor()) - rim;
-        expect(rollTextWidth(layout)).toBe(bandRight - roll.fadeBand - left);
-    });
-
-    it('should keep a short line on one row at the full size with the one-row frame', () => {
-        expect(lines[0]).toMatchObject({ rows: ['佔位第一句'], size: arc.now });
-        expect(lines[0]?.frameHeight).toBe(FRAME);
-        expect(lines[0]?.extraDeg).toBe(0);
-    });
-
-    it('should wrap a long line in a taller frame and turn the extra height into arc degrees', () => {
-        const wrapped = lines[2]!;
-        expect(wrapped.rows.length).toBeGreaterThan(1);
-        expect(wrapped.size).toBe(long.size);
-        expect(wrapped.frameHeight).toBe(wrapped.rows.length * long.pitch + long.pad);
-        expect(wrapped.extraDeg).toBeCloseTo((wrapped.frameHeight - FRAME) * DEG_PER_UNIT, 10);
+        const hubRight = layout.disc.x - dimHoleRadius(layout, hubKindFor()) - rim;
+        expect(rollTextWidth(layout)).toBe(hubRight - roll.hubGap - left);
+        expect(rollTextWidth(layout)).toBeCloseTo(425.6, 6);
     });
 });
 
-/* 設計稿第 23 版補一 rollAngles()（TPL ~1936）：相鄰兩句相隔 ARC.step + 兩句「打開咗」嘅 extraDeg 各一半 */
-describe('rollAngles', () => {
-    /** 設計稿 rollAngles() 照抄（openRange [0.6, 1]），用嚟對答案 */
-    const mockup = (p: number) => {
-        const [c0, c1] = [0.6, 1];
-        const open = (j: number) =>
-            j >= 0 && j < lines.length
-                ? lines[j]!.extraDeg * Math.min(1, Math.max(0, (c1 - Math.abs(j - p)) / (c1 - c0)))
-                : 0;
-        const space = (j: number) => stepDeg + (open(j) + open(j + 1)) / 2;
-        const a = Math.floor(p);
-        const us: number[] = new Array<number>(lines.length);
-        let u = -(p - a) * space(a);
-        for (let j = a; j < lines.length; j += 1) {
-            if (j >= 0) us[j] = u;
-            u += space(j);
+describe('rollItems wrapping (A1)', () => {
+    it('should keep a line that fits at 44 on one row, without shrinking a longer one', () => {
+        expect(rowsOf(PH(9))).toEqual([PH(9)]);
+        // 以前 44 → 32 縮字放得落；而家照 44 分列
+        expect(rowsOf(PH(10))).toHaveLength(2);
+    });
+
+    it('should fill each row as far as it goes (11 characters = 9 + 2)', () => {
+        expect(rowsOf(PH(11))).toEqual([PH(9), PH(11).slice(9)]);
+    });
+
+    it('should break at full- and half-width spaces before breaking by characters', () => {
+        expect(rowsOf(`${PH(4)}\u3000${PH(6)}`)).toEqual([PH(4), PH(6)]);
+        expect(rowsOf(`${PH(3)} ${PH(3)} ${PH(7)}`)).toEqual([`${PH(3)} ${PH(3)}`, PH(7)]);
+    });
+
+    it('should break a word that does not fit a row by characters', () => {
+        expect(rowsOf(PH(20))).toEqual([PH(9), PH(20).slice(9, 18), PH(20).slice(18)]);
+    });
+
+    it('should wrap a long English line at its spaces within the width', () => {
+        const text = 'Placeholder lyric line in English that keeps on going';
+        const rows = rowsOf(text) ?? [];
+        expect(rows.length).toBeGreaterThan(1);
+        expect(rows.join(' ')).toBe(text);
+        rows.forEach((row) =>
+            expect(measure(row, arc.now)).toBeLessThanOrEqual(rollTextWidth(layout)),
+        );
+    });
+
+    it('should measure at the in-frame size (arc.now)', () => {
+        const spy = vi.fn(measure);
+        rollItems([PH(3)], layout, spy);
+        spy.mock.calls.forEach(([, size]) => expect(size).toBe(arc.now));
+    });
+});
+
+describe('rollItems slots (A2)', () => {
+    const list = items(['佔位甲', PH(11), '', PH(20), '佔位乙']);
+
+    it('should give every row its own slot and centre each line on its rows', () => {
+        expect(list.map((item) => item.slot0)).toEqual([0, 1, 3, 4, 7]);
+        expect(list.map((item) => item.centre)).toEqual([0, 1.5, 3, 5, 7]);
+    });
+
+    it('should give a blank line one empty slot', () => {
+        expect(list[2]).toEqual({ text: '', rows: [''], slot0: 3, centre: 3 });
+    });
+
+    // 設計稿第 23 版補四（用戶 2026-12-03）：冇 highlight 框，唔再計框高（ROLL_ROW_SPAN、rollFrameH 拎走）
+    it('should not work out a frame any more', () => {
+        list.forEach((item) => expect(item).not.toHaveProperty('frameHeight'));
+        expect(rollLayout).not.toHaveProperty('rollFrameHeight');
+        expect(rollLayout).not.toHaveProperty('rollRowSpan');
+    });
+});
+
+/* 設計稿 rollItemPos() 照抄，用嚟對答案 */
+describe('rollItemPos', () => {
+    const list = items(['佔位甲', PH(11), '', PH(20), '佔位乙']);
+    const mockupPos = (p: number) => {
+        const first = list[0]!;
+        const last = list.at(-1)!;
+        if (p <= first.centre) return p - first.centre;
+        for (let k = 0; k + 1 < list.length; k += 1) {
+            const [a, b] = [list[k]!.centre, list[k + 1]!.centre];
+            if (p <= b) return k + (p - a) / (b - a);
         }
-        u = -(p - a) * space(a);
-        for (let j = a - 1; j >= 0; j -= 1) {
-            u -= space(j);
-            if (j < lines.length) us[j] = u;
-        }
-        return us;
+        return list.length - 1 + (p - last.centre);
     };
 
-    it('should use the mockup open range', () => {
-        expect(roll.open).toEqual({ from: 0.6, to: 1 });
-        expect(roll.crossfade).toEqual({ from: 0.5, to: 0.7 });
-    });
-
-    it.each([-1, -0.4, 0, 0.5, 1, 1.3, 1.7, 2, 2.25, 2.75, 3, 3.6, 4, 4.5, 5])(
-        'should match the mockup angles at p = %s',
+    it.each([-1, -0.4, 0, 0.6, 1.5, 2.2, 3, 4, 5, 6.5, 7, 8])(
+        'should match the mockup at slot %s',
         (p) => {
-            const angles = rollAngles(lines, p, roll.open, stepDeg);
-            angles.forEach((u, index) => expect(u).toBeCloseTo(mockup(p)[index]!, 10));
+            expect(rollItemPos(list, p)).toBeCloseTo(mockupPos(p), 10);
         },
     );
 
-    // 用戶要求：停喺一句開始嘅位置時，每句嘅位置同第 22 版逐句排法（TimedLyrics 嘅弧線：180 − k × step）一模一樣
-    it.each([0, 1, 3, 4])(
-        'should put every line on the per-line arc at the start of line %s',
-        (p) => {
-            const angles = rollAngles(lines, p, roll.open, stepDeg);
-            angles.forEach((u, index) => expect(u).toBeCloseTo((index - p) * stepDeg, 10));
-        },
-    );
-
-    it('should push the neighbours of a wrapped line in the frame out by half its extra height', () => {
-        const angles = rollAngles(lines, 2, roll.open, stepDeg);
-        const half = lines[2]!.extraDeg / 2;
-        expect(angles[2]).toBe(0);
-        expect(angles[3]).toBeCloseTo(stepDeg + half, 10);
-        expect(angles[1]).toBeCloseTo(-(stepDeg + half), 10);
-        expect(angles[4]! - angles[3]!).toBeCloseTo(stepDeg, 10);
-    });
-
-    it('should move continuously as p goes on', () => {
-        for (let p = -1; p < 5; p += 0.05) {
-            const now = rollAngles(lines, p, roll.open, stepDeg);
-            const next = rollAngles(lines, p + 0.001, roll.open, stepDeg);
-            now.forEach((u, index) => expect(Math.abs(next[index]! - u)).toBeLessThan(0.1));
-        }
-    });
-});
-
-describe('rollFrameHeight', () => {
-    it('should follow the line in the frame and change continuously in between', () => {
-        const wrapped = lines[2]!.frameHeight;
-        expect(rollFrameHeight(lines, 1)).toBe(FRAME);
-        expect(rollFrameHeight(lines, 2)).toBe(wrapped);
-        expect(rollFrameHeight(lines, 1.5)).toBeCloseTo((FRAME + wrapped) / 2, 8);
-        expect(rollFrameHeight(lines, -0.5)).toBe(FRAME);
-        expect(rollFrameHeight(lines, 5)).toBe(FRAME);
+    it('should count whole lines at their centres', () => {
+        list.forEach((item, index) =>
+            expect(rollItemPos(list, item.centre)).toBeCloseTo(index, 10),
+        );
     });
 });

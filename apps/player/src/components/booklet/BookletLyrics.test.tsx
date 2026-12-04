@@ -120,19 +120,19 @@ describe('BookletLyrics', () => {
         const { container } = renderLyrics(booklet(nextUrl()), () => 5.5);
         await settle();
         expect(container.querySelector('[data-part="lyrics-roll"]')).not.toBeNull();
-        const current = container.querySelector('[aria-current="true"]');
+        const current = container.querySelector('[aria-current="true"] [data-roll-row="0"]');
         expect(focusText()).toBe(`${PH(5)}二`);
         expect(current).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
     });
 
-    // 空白行 = 間奏：唔 highlight 任何一行，框照喺度
+    // 空白行 = 間奏：唔 highlight 任何一行（設計稿第 23 版補四：冇 highlight 框）
     it('should highlight nothing on a timestamp-only row with reduced motion', async () => {
         reduceMotion();
         serve(TIMED);
         renderLyrics(booklet(nextUrl()), () => 7.5);
         await settle();
         expect(focusText()).toBeUndefined();
-        expect(document.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(document.querySelector('[data-part="booklet-frame"]')).toBeNull();
     });
 
     // T-135（用戶 2026-12-03 第二次決定）：空白行喺弧線上佔一格空位；佢嘅時間到就對正框（框入面冇句）
@@ -144,7 +144,11 @@ describe('BookletLyrics', () => {
         const rows = document.querySelectorAll('[data-roll-line]');
         expect(rows).toHaveLength(4);
         expect(rows[2]?.querySelectorAll('text')).toHaveLength(0);
-        expect(rows[2]).toHaveAttribute('transform', 'translate(-556 0) scale(1)');
+        // T-138：空白格都係一格（一個冇字嘅列）
+        expect(rows[2]?.querySelector('[data-roll-row="0"]')).toHaveAttribute(
+            'transform',
+            'translate(-556 0) scale(1)',
+        );
     });
 
     it('should show plain lyrics as one scrolling column without a frame', async () => {
@@ -162,10 +166,10 @@ describe('BookletLyrics', () => {
     });
 
     /*
-     * T-134（用戶 iPhone 15，2026-12-03）：「要先隱藏，再檢查有無時間標籤，有時間標籤先顯示 highlight 框再顯示歌詞」。
-     * 攞緊：乜都唔畫（冇框）；攞到有時間標記 = 框同歌詞一齊出（同之前一樣嘅開場）；冇時間標記 = 永遠冇框
+     * 設計稿第 23 版補四（用戶 2026-12-03）：歌書冇 highlight 框（T-134 嘅「歌詞到咗先出框」唔再需要）。
+     * 攞緊：乜都唔畫；攞到有時間標記 = 歌詞出（同之前一樣嘅開場）；任何時候都冇框
      */
-    it('should draw nothing, not even the frame, while the lyrics are on their way', () => {
+    it('should draw nothing while the lyrics are on their way', () => {
         vi.stubGlobal(
             'fetch',
             vi.fn(() => new Promise<Response>(() => {})),
@@ -191,14 +195,14 @@ describe('BookletLyrics', () => {
         return (body: unknown) => answer(body);
     };
 
-    it('should draw the frame with the lines only once timed lyrics have arrived', async () => {
+    it('should draw the timed lines without a frame once they have arrived', async () => {
         const answer = answerLater();
         const { container } = renderLyrics(booklet(nextUrl()), () => 4.5);
         await settle();
-        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
+        expect(container.querySelector('.lyric-text')).toBeNull();
         answer(TIMED);
         await settle();
-        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
         expect(focusText()).toBe(`${PH(5)}二`);
     });
 
@@ -213,15 +217,15 @@ describe('BookletLyrics', () => {
         expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
     });
 
-    // 同一個 session 已經攞過（記喺記憶體）：即刻有框同歌詞，唔使等
-    it('should draw the frame at once for timed lyrics already loaded', async () => {
+    // 同一個 session 已經攞過（記喺記憶體）：即刻有歌詞，唔使等；冇框
+    it('should draw timed lyrics already loaded at once, without a frame', async () => {
         serve(TIMED);
         const url = nextUrl();
         const first = renderLyrics(booklet(url));
         await settle();
         first.unmount();
         const { container } = renderLyrics(booklet(url), () => 4.5);
-        expect(container.querySelector('[data-part="booklet-frame"]')).not.toBeNull();
+        expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
         expect(focusText()).toBe(`${PH(5)}二`);
     });
 
@@ -235,7 +239,7 @@ describe('BookletLyrics', () => {
         const { container } = renderLyrics(booklet(body === null ? null : nextUrl()));
         await settle();
         expect(screen.getByText(notice)).toHaveClass('booklet-lyrics-notice');
-        // T-134：冇歌詞、攞唔到 = 冇框（提示照喺原位）
+        // 冇歌詞、攞唔到 = 冇框（提示照喺原位）
         expect(container.querySelector('[data-part="booklet-frame"]')).toBeNull();
     });
 

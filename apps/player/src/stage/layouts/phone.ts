@@ -120,15 +120,18 @@ const HELD_TRACKS = {
 } as const;
 
 /*
- * 弧線歌單（T-037）照設計稿第 18 版 LIST（focus、rest、number、frame、visible）；listLayer()、focusFrame()、dimLayer()
- * 入面寫死嘅數變成有名常數：歌名 x = 歌號 x + 歌號字級 × 1.25 + 18；框左邊圓頭前面 6、線粗 3；淡出指數 1.5、
- * 其他行 × 0.62、未有音檔 × 0.5、最淡 0.06；暗層 0.8。歌名約 8 個中文字（設計稿表格、Functional Spec D23）
+ * 弧線歌單（T-037）照設計稿第 23 版補四 LIST（focus、rest、number、visible；冇 frame）；listLayer()、dimLayer()
+ * 入面寫死嘅數變成有名常數：歌名 x = 歌號 x + 歌號字級 × 1.25 + 18；淡出指數 1.5、
+ * 其他行 × 0.62、未有音檔 × 0.5、最淡 0.06；暗層 0.8。歌名約 8 個中文字（設計稿表格、Functional Spec D23）。
+ * hitLead：行嘅感應範圍左邊喺弧線左邊之前幾多（設計稿冇感應範圍；T-139 拎走框之後照舊留以前框圓頭嘅位 6 + 88 ÷ 2）
  */
 const ARC_LIST = {
     focusSize: 42,
     restSize: 32,
     number: { scale: 0.72, gapEm: 1.25, pad: 18 },
-    frame: { height: 88, gap: 6, stroke: 3 },
+    hitLead: 50,
+    // 鍵盤 focus 標示（Functional Spec D161 🅰️；設計稿冇）：中心位置嗰首字下面，碟心下面 dy、長 length、粗 width
+    focusLine: { dy: 30, length: 48, width: 4 },
     visible: 4.3,
     fade: { power: 1.5, rest: 0.62, off: 0.5, min: 0.06 },
     veil: 0.8,
@@ -140,47 +143,32 @@ const ARC_LIST = {
 } as const;
 
 /*
- * 歌書（T-072）照設計稿第 18 版 CREDITS、ARC.frame、dimLayer()、focusFrame()：曲詞編監 x 74、第一行基線 446、
- * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8；框高 92、圓頭前面 6、線粗 3。
+ * 歌書（T-072）照設計稿第 18 版 CREDITS、dimLayer()：曲詞編監 x 74、第一行基線 446、
+ * 行距 48、字 24（曲詞編監）同 26（名，喺字右邊 44）；暗層 0.8。第 23 版補四：冇 highlight 框（ARC.frame 拎走）。
  * 名太長設計稿冇畫：縮字最細 20（每次 2），再放唔落先「…」；轉盤上面嘅高度右邊停喺同碟名一樣嘅位
  */
 /*
- * 歌書歌詞（T-082）照設計稿第 17、18 版：ARC = { now: 44, other: 32 }、其他行 opacity 0.7 − (|k| − 1) × 0.2（最淡 0.18）、
- * 上下各 3 行（LYRICS 七行）；D22：而家嗰行縮到 32（每次 2，同左上歌名一樣）。LONG = { size: 32, pitch: 44, pad: 34,
- * inset: 24, rim: 10, gap: 14, other: 28, otherPitch: 50, around: 3, fade: 110, edge: W − 40 }、
- * opacity 0.74 − (|k| − 1) × 0.22；CLAMP_BAND、PLAIN_RIGHT = 唱片夾窿 + 20。PLAIN_LAYOUT = { x: 230, top: 690,
- * bottom: 1650, size: 30 }、PLAIN = { pitch: 1.45, fade: 110, indent: 1 }。
- * 設計稿冇畫：框入面最多 12 列（框高 562，仍然喺曲詞編監同旋鈕之間）
+ * 歌書歌詞（T-082）照設計稿第 17、18 版：ARC = { now: 44, other: 32 }、離框嘅行 opacity 0.7 − (|k| − 1) × 0.2（最淡 0.18）；
+ * LONG.rim 10（唱片壓碟前面留嘅位）；PLAIN_RIGHT = 唱片夾窿 + 20。PLAIN_LAYOUT = { x: 230, top: 690, bottom: 1650,
+ * size: 30 }、PLAIN = { pitch: 1.45, fade: 110, indent: 1 }。nowMin 32 = 冇歌詞嘅提示字級
  */
 const BOOKLET_LYRICS = {
     hubGap: 20,
-    edgeGap: 40,
-    cutFade: 110,
     rim: 10,
     arc: {
         now: 44,
         nowMin: 32,
-        nowStep: 2,
         other: 32,
         fade: { near: 0.7, step: 0.2, min: 0.18 },
     },
-    long: {
-        size: 32,
-        pitch: 44,
-        pad: 34,
-        maxRows: 12,
-    },
     plain: { x: 230, top: 690, bottom: 1650, size: 30, pitch: 1.45, indentEm: 1, fade: 110 },
     /*
-     * 連續捲動（T-135；設計稿第 23 版補一 ROLL）：行距同第 22 版逐句一樣（arc.r、arc.stepDeg、frame.height、字 44 / 32）；
-     * 多列句只喺近框時推開隔籬句（open），幾列 ↔ 一列交替（crossfade）
+     * 連續捲動（T-135、T-138；設計稿第 23 版補三 ROLL = { maxTravelS: 6, hubGap: 40, visibleSteps: 6 }）：
+     * 每列一格，沿弧線（arc.r、arc.stepDeg）；行闊去到唱片壓碟前面再留 hubGap
      */
     roll: {
         maxTravelS: 6,
-        open: { from: 0.6, to: 1 },
-        crossfade: { from: 0.5, to: 0.7 },
-        fadeBand: 40,
-        bandHalf: 120,
+        hubGap: 40,
         visibleSteps: 6,
     },
 } as const;
@@ -198,7 +186,6 @@ const BOOKLET = {
         step: 2,
         maxRight: DESIGN_WIDTH - INFO_X,
     },
-    frame: { height: 92, gap: 6, stroke: 3 },
     lyrics: BOOKLET_LYRICS,
 } as const;
 

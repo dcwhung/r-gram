@@ -4,11 +4,8 @@ export type { TvBox, TvCurve, TvLayout } from './tvTypes';
 export type {
     ArcLyricsLayout,
     BookletCreditsLayout,
-    BookletFrameLayout,
     BookletLayout,
     BookletLyricsLayout,
-    FadeRange,
-    LongLyricsLayout,
     LyricFade,
     PlainLyricsLayout,
     RollLyricsLayout,

@@ -52,11 +52,11 @@ describe('Spindle with the record weight', () => {
         expect(part('pause')).toBeNull();
     });
 
-    it('should ring the weight in white with play in the track list', () => {
+    // 設計稿第 23 版補四（owner 2026-12-03）：歌單開住時壓碟外面冇白圈，▶ 照舊（嵌片 × 0.9）
+    it('should show play without a white ring in the track list', () => {
         const { part } = renderWeight('list');
-        expect(part('list-ring')).toHaveAttribute('r', String(px(R + 1.5)));
-        expect(part('list-ring')).toHaveAttribute('stroke-width', '3');
-        expect(part('play')).not.toBeNull();
+        expect(part('list-ring')).toBeNull();
+        expect(part('play')?.getAttribute('d')).toContain(`L${px(ICON * 0.9 * 0.62)} 0`);
         expect(part('progress')).toBeNull();
     });
 

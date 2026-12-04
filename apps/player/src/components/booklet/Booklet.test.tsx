@@ -125,26 +125,18 @@ describe('Booklet', () => {
         expect(part('booklet-credits')?.closest('[transform]')).toBeNull();
     });
 
-    // 設計稿第 21 版補一 focusFrame()：框高 92，右端接住暗層個窿（碟心 x − 壓碟半徑 − dimGap），左邊圓頭喺弧線左邊 6 之外
-    // T-134：框只喺有時間標記嘅歌詞攞到之後先出（佔位歌詞，唔係真歌詞）
-    it('should draw the frame from the record weight to the arc', async () => {
+    // 設計稿第 23 版補四（用戶 2026-12-03）：歌書冇 highlight 框；有時間標記嘅歌詞照出（佔位歌詞，唔係真歌詞）
+    it('should draw no highlight frame for timed lyrics', async () => {
         const timed = { synced: true, lines: [{ t: 0, text: '佔位歌詞' }] };
         vi.stubGlobal(
             'fetch',
             vi.fn(() => Promise.resolve(new Response(JSON.stringify(timed)))),
         );
-        const lyricsUrl = 'https://api.example/catalog/v1/lyrics/booklet-frame-test.json';
+        const lyricsUrl = 'https://api.example/catalog/v1/lyrics/booklet-no-frame-test.json';
         const { part } = renderBooklet({ view: booklet({ lyricsUrl }) });
         await act(async () => {});
-        const right = 940 - (700 * 0.112 + 2);
-        const frame = part('booklet-frame');
-        expect(frame?.closest('g[transform]')).toHaveAttribute(
-            'transform',
-            `translate(${px(right)} 1196)`,
-        );
-        expect(frame?.getAttribute('d')).toBe(
-            `M0 -46H${px(940 - 556 - 6 - right)}a46 46 0 0 0 0 92H0`,
-        );
-        expect(frame).toHaveAttribute('stroke-width', '3');
+        expect(part('lyrics-roll')).not.toBeNull();
+        expect(part('booklet-frame')).toBeNull();
+        expect(part('lyrics-roll')?.querySelector('path')).toBeNull();
     });
 });

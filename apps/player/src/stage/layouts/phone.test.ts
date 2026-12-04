@@ -223,9 +223,10 @@ describe('PHONE_LAYOUT', () => {
     });
 
     /*
-     * T-037：設計稿第 18 版 LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, frame: 88, visible: 4.3 }；
-     * listLayer()、focusFrame()、dimLayer() 寫死嘅數：歌名喺歌號後面 numberSize × 1.25 + 18；框左邊圓頭前面留 6、
-     * 線粗 3；越遠越淡 = (1 − |k| ÷ visible)^1.5，唔係揀中嗰行 × 0.62，未有音檔再 × 0.5，最淡 0.06；暗層 80% 黑。
+     * T-037：設計稿第 23 版補四 LIST = { r: 556, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }（冇 frame）；
+     * listLayer()、dimLayer() 寫死嘅數：歌名喺歌號後面 numberSize × 1.25 + 18；行嘅感應範圍左邊喺弧線左邊之前 50
+     *（以前框圓頭嘅最左 = 6 + 88 ÷ 2；設計稿冇感應範圍，T-139 照舊留位）；鍵盤 focus 短線（D161 🅰️，設計稿冇）
+     * 喺碟心下面 30、長 48、粗 4；越遠越淡 = (1 − |k| ÷ visible)^1.5，唔係揀中嗰行 × 0.62，未有音檔再 × 0.5，最淡 0.06；暗層 80% 黑。
      * 歌名約 8 個中文字（以揀中嗰行嘅字級計，設計稿表格「歌名最多約 8 個中文字」）；拖動門檻同歌單欄一樣 6 px（互動格）。
      * 第 20 版 LIST_LOOP = { markW: 230, markStroke: 5, dot: 9, gap: 8, minOpacity: 0.45 }：接駁位嘅點同短線
      */
@@ -235,7 +236,8 @@ describe('PHONE_LAYOUT', () => {
             focusSize: 42,
             restSize: 32,
             number: { scale: 0.72, gapEm: 1.25, pad: 18 },
-            frame: { height: 88, gap: 6, stroke: 3 },
+            hitLead: 50,
+            focusLine: { dy: 30, length: 48, width: 4 },
             visible: 4.3,
             fade: { power: 1.5, rest: 0.62, off: 0.5, min: 0.06 },
             veil: 0.8,
@@ -294,22 +296,20 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
-    // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、
-    // dimLayer() 0.8、ARC.frame 92、focusFrame() 圓頭前面 6、線粗 3
+    // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、dimLayer() 0.8；
+    // 第 23 版補四（用戶 2026-12-03）：冇 highlight 框（ARC.frame、focusFrame() 拎走）
     it('should carry the booklet of the mockup', () => {
         expect(PHONE_LAYOUT.booklet).toMatchObject({
             veil: 0.8,
             credits: { x: 74, y: 446, pitch: 48, label: 24, value: 26, valueDx: 44 },
-            frame: { height: 92, gap: 6, stroke: 3 },
         });
+        expect(PHONE_LAYOUT.booklet).not.toHaveProperty('frame');
     });
 
     // T-082：設計稿第 18 版 ARC（44 / 32、0.7 − 0.2 × …）、第 17 版 LONG、PLAIN_LAYOUT、PLAIN、CLAMP_BAND（+ 20）
     it('should carry the booklet lyrics of the mockup', () => {
         expect(PHONE_LAYOUT.booklet.lyrics).toMatchObject({
             hubGap: 20,
-            edgeGap: 40,
-            cutFade: 110,
             rim: 10,
             arc: {
                 now: 44,
@@ -317,7 +317,6 @@ describe('PHONE_LAYOUT', () => {
                 other: 32,
                 fade: { near: 0.7, step: 0.2, min: 0.18 },
             },
-            long: { size: 32, pitch: 44, pad: 34 },
             plain: {
                 x: 230,
                 top: 690,
@@ -330,13 +329,21 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
-    // S-342（T-135 review）：逐句排法（T-082）先用嘅值，連續捲動冇用，唔留
-    it('should not keep the values of the per-line lyrics', () => {
+    // T-138（CR-017）：設計稿第 23 版補三 ROLL = { maxTravelS: 6, hubGap: 40, visibleSteps: 6 }
+    it('should carry the rolling lyrics of the mockup', () => {
+        expect(PHONE_LAYOUT.booklet.lyrics.roll).toEqual({
+            maxTravelS: 6,
+            hubGap: 40,
+            visibleSteps: 6,
+        });
+    });
+
+    // S-342（T-135 review）、T-138 A7：逐句排法同右邊淡出、縮字、交替先用嘅值，唔留
+    it('should not keep the values of the per-line lyrics or the right-edge fade', () => {
         const { lyrics } = PHONE_LAYOUT.booklet;
-        expect(lyrics).not.toHaveProperty('inset');
-        expect(lyrics.arc).not.toHaveProperty('around');
-        ['gap', 'other', 'otherPitch', 'around', 'fade'].forEach((name) =>
-            expect(lyrics.long).not.toHaveProperty(name),
+        ['inset', 'long', 'cutFade', 'edgeGap'].forEach((name) =>
+            expect(lyrics).not.toHaveProperty(name),
         );
+        ['around', 'nowStep'].forEach((name) => expect(lyrics.arc).not.toHaveProperty(name));
     });
 });

@@ -1,10 +1,9 @@
-import { px } from '../svgNumber';
 import { Clamp } from './Clamp';
 import { PauseGlyph, PlayBackdrop, PlayGlyph, ProgressRing } from './SpindleGlyphs';
 import type { SpindleMode } from './spindleMode';
 import { SPINDLE_SHAPE } from './spindleShape';
 
-const { play, listRing } = SPINDLE_SHAPE;
+const { play } = SPINDLE_SHAPE;
 
 interface ClampFaceProps {
     /** 唱片夾半徑 */
@@ -24,18 +23,8 @@ export const ClampFace = ({ r, mode, progress, accent }: ClampFaceProps) => (
                 <PlayGlyph size={r * play.pausedSize} />
             </g>
         )}
-        {mode === 'list' && (
-            <>
-                <circle
-                    data-part="list-ring"
-                    r={px(r)}
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth={listRing.width}
-                />
-                <PlayGlyph size={r * play.listSize} />
-            </>
-        )}
+        {/* 第 23 版補四：歌單開住時冇白圈，淨係 ▶ */}
+        {mode === 'list' && <PlayGlyph size={r * play.listSize} />}
         {(mode === 'playing' || mode === 'paused') && (
             <ProgressRing r={r} progress={progress} accent={accent} />
         )}
