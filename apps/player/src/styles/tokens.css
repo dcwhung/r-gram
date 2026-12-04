@@ -17,11 +17,12 @@
     --color-muted: #8f8c85;
     /*
      * 左上資訊：年份、歌號同時間、心形；右上版本號（設計稿 info()）。
-     * T-142（D170；設計稿第 25 版 REAL_INK soft／faint）：灰字加深，喺象牙底有 4.5:1；版本號用 faint
+     * T-142（D170；設計稿第 25 版 REAL_INK soft／faint）：灰字加深，喺象牙底有 4.5:1；版本號用 faint。
+     * faint 比設計稿 #6f6b63 再深少少（D170 用戶 2026-12-04 揀 A）：連漸變最暗色標 #ece6d9 都有 4.81:1
      */
     --color-info-soft: #55524c;
-    --color-info-faint: #6f6b63;
-    --color-version: #6f6b63;
+    --color-info-faint: #67635b;
+    --color-version: #67635b;
     /* 有新版本時嘅版本掣（設計稿第 20 版 UPDATE_PILL.color；T-109）：框線同字，純色 */
     --color-update: #f09a00;
     /* 歌單開住（暗層上面）左上資訊：年份（設計稿 infoParts() 嘅 soft） */
