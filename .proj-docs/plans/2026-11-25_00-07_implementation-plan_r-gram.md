@@ -535,7 +535,7 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | T-145 | **唱臂 J 位、銀色唱頭、小燈**（D168、D173）：新形狀同配重；`playDeg` 99.2；預覽座標換算入 `phone.ts`；落影保持畫面方向（`rotate(-deg) translate() rotate(deg)`）；小燈唱頭座標 (14, 0)、播緊專輯色、開場等放低先著；泊位 = 同一隻唱臂轉角度；升針 = 放大 + 影移遠 | feature | Frontend | mockup: HT 第 25 版（`_mockups_/home-turntable/src/realistic.js` `ARM_REAL*`、`tonearmReal`、`ledReal`） | 1.5 | T-141、T-142 | P1 | **新（CR-019）**。QA 鏈：`player-home`、`player-holding` |
 | T-146 | **MV 電視外觀**（D169）：機身拉絲、深凹面板、拱形邊框同玻璃（`barrel()`）、掃描線同反光、黑色刻度盤旋鈕、圓錐機腳、三節天線；外殼用 SVG `clipPath`；旋鈕操作不變 | feature | Frontend | mockup: HT 第 25 版（`_mockups_/home-turntable/src/realistic.js` `TV_PX`、`TV_SHAPES`、`tvSetReal` 等） | 2 | T-141、T-142、T-143 | P1 | **新（CR-019）**。QA 鏈：`player-mv` |
 | T-147 | **歌單欄歌名白邊**（D174）：歌名 `stroke="url(#gTitleHalo)"` 闊 6、`paint-order="stroke"`；漸變 `objectBoundingBox` 0 → alpha 0、1 → alpha 0.5；歌號唔加；飄落同縮短嘅行一樣有 | feature | Frontend | mockup: HT 第 25 版（`template.html` `TITLE_HALO.fade50`、`gTitleHalo50`） | 0.25 | — | P1 | **新（CR-019）**；可以開工。QA 鏈：`player-holding` |
-| T-148 | **實機效能同 Safari**（R-042、R-043、R-044）：同 T-131 一樣量 fps 同 p95（碟轉、MV 升起、轉碟）；紋理記憶體（dpr 3）；Safari 摩爾紋同 clipPath；唔夠就降紋理解像度 | test | Frontend | none-required（量度） | 0.5 | T-143 至 T-146 | P1 | **新（CR-019）**；結果寫入 `reports/`。之後 U-33 |
+| T-148 | **實機效能同 Safari**（R-042、R-043、R-044）：同 T-131 一樣量 fps 同 p95（碟轉、MV 升起、轉碟）；紋理記憶體（dpr 3）；Safari 摩爾紋同 clipPath；唔夠就降紋理解像度 | test | Frontend | none-required（量度） | 0.5 | T-143 至 T-146 | P1 | ✅ 2026-12-04（報告 `.proj-docs/reports/2026-12-04_perf-report_T-148.md`；紋理預熱改做每個閒置空檔畫一個）。C11：碟轉、轉碟過；**MV 升起未過**（Chromium 軟件繪圖甩格 7.5 → 16）：用戶 2026-12-04 揀 A，等 U-33 S8 實機睇，順就接受 R-042，卡先開新任務預先畫電視外殼。之後 U-33 |
 
 **T-108 驗收標準**（Functional Spec §CR-008 決定 1–8）
 
@@ -1022,7 +1022,7 @@ Phase L（P2 項目）而家唔拆。
 | R-039 | v1.18（CR-016）：連續捲動要一個夠密嘅播放時鐘；用約 4 Hz 嘅 store 位置會見到一級一級；rAF 一路行會多啲耗電 | 中 | 中 | 讀 `<audio>` `currentTime` 或者外推（Technical Spec）；暫停、歌書收埋、畫面隱藏唔排 rAF；T-135 A2、A8 | Frontend ⚠️ **v1.19**：T-135 已照做（store 位置 + 外推最多 0.5 秒、只准向前；暫停同收埋唔排 rAF；QA 量到 p 誤差 ≤ 0.015 行、倒退 0 格）；等 U-24 ⑭ 真機 |
 | R-040 | v1.19（CR-017）：長句按 44 分列之後列數多咗（約 9 個中文字一列），框跟住變高（12 列約 1073，以前 562）；好長嘅句框會撞曲詞編監或者旋鈕，或者超過上下見到嘅行數（`visibleSteps` 6） | 中 | 中 | T-138 A6：淨空測試定最多幾列同超過時嘅做法，寫返 Technical Spec；截圖帶包最長嘅佔位句 | Frontend／QA⚠️ **v1.20：關閉**：第 23 版補四冇框（D160），冇框高；T-138 A6 作廢 |
 | R-041 | v1.21（CR-018）：碟面輕按（開歌單）同上下撥（換歌）分唔清，或者同旋鈕、字母盤、唱片壓碟搶手勢；預覽嘅目標同實際換嘅歌唔一樣（隨機、D110 時間） | 中 | 中 | 門檻（10 px 先當撥、56 px 或者快撥先換）、未過門檻彈返；淨係碟面環收撥、pointer capture、吞撥後 click；預覽同換歌用同一個目標（`peekSkip`／`skip`）；T-140 A3–A6；真機 U-24 ⑱ | Frontend／QA |
-| R-042 | v1.23（CR-019）：全畫面幼紋、多層紋理、模糊令碟轉同 MV 過場跌 frame | 中 | 高 | 紋理同幼紋預先畫成點陣（冇逐格濾鏡）；T-148 量 fps；唔夠先降解像度 | Architect |
+| R-042 | v1.23（CR-019）：全畫面幼紋、多層紋理、模糊令碟轉同 MV 過場跌 frame | 中 | 高 | 紋理同幼紋預先畫成點陣（冇逐格濾鏡）；T-148 量 fps；唔夠先降解像度。T-148 結果：碟轉、轉碟同合併前一樣；MV 升起喺 Chromium 甩格多咗（電視濾鏡 16 → 42 係部分原因）；用戶 2026-12-04 揀等 U-33 S8 實機決定 | Architect |
 | R-043 | v1.23（CR-019）：幼坑紋喺非整數縮放出摩爾紋；Safari 對 CSS `clip-path: path()` 支援唔一致 | 低 | 中 | 點陣按裝置像素比畫；電視外殼用 SVG `clipPath`；T-148 同 U-33 實機睇 | Frontend |
 | R-044 | v1.23（CR-019）：紋理點陣（唱盤、黑膠每張約 1400²）加埋 T-131 碟面快取，dpr 3 記憶體偏高 | 中 | 中 | 每款只畫一次、共用 `<use>`；T-148 量；必要時按畫面大細畫 | Architect |
 
@@ -1147,7 +1147,7 @@ CR-019：T-131、T-122（✅）→ T-141 → T-142 →（T-143（T-139 ✅ 之�
 | U-30 | **v1.19（CR-017）：T-136 上線步驟**（review T-136「擁有人安全步驟」；同 0002 一樣）：① push 之前關晒同步頁；push 之後喺 Workers Build log 見到 `0003_reread_song_texts_for_spacers.sql` ✅ 同 deploy 成功；② `/api/health` 見到 `version: 0.1.2` 先好同步（deploy 失敗就唔好同步）；③ 同步全部資料夾一次（有文字檔嘅歌都會列做「已更新」，屬預期）；④ 核對（只讀）：`tracks` 入面有 `text_key` 而 `text_source_etag` 係 NULL 嘅數目應該係 0（同步頁列出嘅出錯檔除外）；⑤ 重開播放端，載入新 catalog；⑥ 第 ② 步之前有人同步過：通知 main session（要另一個同內容嘅 migration 或者重新儲存嗰啲歌嘅文字） | T-136 | T-136 push 之後（T-136 ✅ 已合併；未知做咗未，要問用戶） |
 | U-31 | **v1.20（CR-017 補充）：確認預設**（🅰️；唔阻）：弧線歌單冇框之後嘅鍵盤 focus 標示：揀中嗰首字下面一條專輯色短線，只喺鍵盤 focus 時出（Functional Spec D161） | T-139 | ✅ 用戶 2026-12-04 揀**白色**（同歌名一樣，`--color-paper`；比較圖：灰／深藍專輯）；S-348 解決 |
 | U-32 | ~~**v1.21（CR-018）：確認預設**~~ ✅ **v1.22：用戶 2026-12-04 已答**（Functional Spec D166）：① 暫停時撥去上一首／下一首 = **換歌但保持暫停**（重頭播起一樣；同 PM 原本建議唔同；鎖屏同 Media Session 不變）② 重覆全部／重覆一首喺第一首、3 秒內向下撥 = 兜去最後一首（照建議）④ 重開 app 泊位用記低嘅位置計 3 秒 = 重頭播起，撥同鎖屏都係（照建議；B-116 由 T-140 修）。冇問、照建議：③ 重覆一首最後一首向上撥無反應、鎖屏照兜；⑤ 播完最後一首嗰 3 秒冇撥；另外鍵盤 ↓ = 下一首、FR-019 只加註、常數同 token 照提議 | T-140 | ✅ 已答 |
-| U-33 | **v1.23（CR-019）：真機睇第 25 版**（T-148 之後；唔阻其他任務）：iPhone 主畫面 App ① 碟轉順唔順 ② MV 升起同熄機 ③ 細字（年份、歌號時間、版本號）清唔清楚 ④ 唱頭小燈 ⑤ 歌單欄白邊疊住唱臂時 ⑥ 用耐咗有冇閃退（記憶體） |
+| U-33 | **v1.23（CR-019）：真機睇第 25 版**（T-148 之後；唔阻其他任務）：iPhone 主畫面 App ① 碟轉順唔順 ② MV 升起同熄機 ③ 細字（年份、歌號時間、版本號）清唔清楚 ④ 唱頭小燈 ⑤ 歌單欄白邊疊住唱臂時 ⑥ 用耐咗有冇閃退（記憶體）。**T-148 加**：S1 黑膠坑紋（靜止同轉緊）冇摩爾紋 S2 旋鈕邊同配重滾花冇摩爾紋 S3 拉絲（細掣、旋鈕面、唱臂底座、電視機身）冇摩爾紋 S4 電視玻璃拱形邊、反光唔出界 S5 電視機腳係錐形 S6 電視機身同玻璃反光冇黑位或者缺位 S7 碟轉 1 分鐘順 S8 **MV 升起同開機 5 次冇卡（決定 C11：順 = 接受 R-042；卡 = 開新任務預先畫電視外殼）** S9 MV 播 30 秒順 S10 Preload 淡出即刻㩒播放冇明顯停頓 S11 用 15 分鐘、轉 app 再返嚟冇閃退 |
 
 ---
 
