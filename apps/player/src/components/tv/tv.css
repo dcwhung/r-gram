@@ -1,6 +1,6 @@
 /*
  * MV 電視（T-060；設計稿「MV 電視」嘅 CSS 同 tvSet()）。尺寸一律 calc(var(--u) * N)；時長用 tokens.css 嘅 token。
- * 開（tv--open）：背後模糊層淡入、機身升起（回彈）、天線彈出、螢幕由一條白線打開。
+ * 開（tv--waiting 喺起點等兩格 → tv--open）：背後模糊層淡入、機身升起（回彈）、天線彈出、螢幕由一條白線打開。
  * 收（tv--closing）：螢幕熄機（閃白 → 一條線 → 一點）、天線縮返、機身向下收埋、模糊層淡走。
  * 減少動態效果：冇動畫（mvController 即時轉狀態）。
  */
@@ -164,28 +164,52 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    /*
+     * 開（U-34 S8、效能報告 T-150 §2.2）：mount 時係 tv--waiting：同一套動畫、暫停喺第 0 格（機身喺下面），
+     * 等兩格（畫好、raster 好）先轉 tv--open 一齊行，模糊層、天線、開機同機身同一下開始（useTvRise）
+     */
+    .tv--waiting .tv-veil,
     .tv--open .tv-veil {
         animation: tv-fade-in var(--motion-scene-tv-veil-in) ease both;
     }
 
+    .tv--waiting .tv-motion,
     .tv--open .tv-motion {
         animation: tv-rise var(--motion-scene-tv-rise) cubic-bezier(0.3, 1.45, 0.55, 1) both;
     }
 
+    .tv--waiting .tv-antenna,
     .tv--open .tv-antenna {
         animation: tv-antenna-out var(--motion-scene-tv-antenna-out) cubic-bezier(0.3, 1.6, 0.5, 1)
             var(--motion-scene-tv-antenna-out-delay) both;
     }
 
+    .tv--waiting .tv-crt,
     .tv--open .tv-crt {
         animation: tv-crt-on var(--motion-scene-crt-on) ease-out var(--motion-scene-crt-on-delay)
             both;
     }
 
+    .tv--waiting .tv-crt-flash,
     .tv--open .tv-crt-flash {
         opacity: 1;
         animation: tv-fade-out var(--motion-scene-crt-flash-out) ease-out
             var(--motion-scene-crt-flash-out-delay) both;
+    }
+
+    .tv--waiting .tv-veil,
+    .tv--waiting .tv-motion,
+    .tv--waiting .tv-antenna,
+    .tv--waiting .tv-crt,
+    .tv--waiting .tv-crt-flash {
+        animation-play-state: paused;
+    }
+
+    /* 機身升起同收埋期間自己一層（整層郁，唔使逐格 raster 濾鏡）；升完除咗，慳記憶體 */
+    .tv--waiting .tv-motion,
+    .tv--open:not(.tv--risen) .tv-motion,
+    .tv--closing .tv-motion {
+        will-change: transform;
     }
 
     .tv--closing .tv-crt {

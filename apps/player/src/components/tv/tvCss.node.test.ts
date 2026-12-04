@@ -99,7 +99,7 @@ describe('tv.css rise start', () => {
     });
 
     it('should not move or hold anything when motion is reduced', () => {
-        const outside = TV_CSS.replace(motionBlock(), '');
+        const outside = TV_CSS.replace(motionBlock(), '').replace(/\/\*[\s\S]*?\*\//g, '');
         expect(outside).not.toMatch(/will-change|animation-play-state|tv--waiting/);
     });
 });

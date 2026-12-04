@@ -11,6 +11,7 @@ import { TvPanel } from './TvPanel';
 import { TvScreen } from './TvScreen';
 import { TvShell } from './TvShell';
 import { TvStrip } from './TvStrip';
+import { tvClassName, useTvRise } from './useTvRise';
 import './tv.css';
 
 export type { TvHandlers } from './TvButtons';
@@ -60,12 +61,13 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
     const { extraUnits } = useStageFitContext();
     const locked = tv.phase === 'closing';
     const { root, onKeyDown } = useTvKeys(locked, handlers.onStop);
+    const { rise, onAnimationEnd } = useTvRise();
     const set = layout.tv;
     const place = `translate(${set.x} ${set.y + extraUnits})`;
     return (
         <div
             ref={root}
-            className={`tv tv--${tv.phase}`}
+            className={tvClassName(tv.phase, rise)}
             data-part="tv"
             role="group"
             aria-label={t('mv.tv')}
@@ -74,7 +76,7 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
             style={{ '--tv-rise': set.rise } as CSSProperties}
         >
             <div className="tv-veil" data-part="tv-veil" />
-            <div className="tv-motion">
+            <div className="tv-motion" onAnimationEnd={onAnimationEnd}>
                 <TvSvg className="tv-svg">
                     <g data-part="tv-set" transform={place}>
                         <TvShell tv={set} />
