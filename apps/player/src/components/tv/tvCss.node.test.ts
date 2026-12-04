@@ -37,3 +37,27 @@ describe('tv.css backdrop veil', () => {
         expect(veilRule()).toContain(`backdrop-filter:${blur};`);
     });
 });
+
+/** `selector { … }` 嘅內容（冇空白） */
+const ruleOf = (selector: string) => {
+    const at = TV_CSS.indexOf(`\n${selector} {`);
+    if (at < 0) return '';
+    return TV_CSS.slice(at, TV_CSS.indexOf('}', at)).replace(/\s+/g, '');
+};
+
+/* T-146（CR-019 D169）：玻璃用 SVG clipPath（Safari 唔支援 CSS clip-path: path()，R-043） */
+describe('tv.css realistic skin', () => {
+    it('should not clip anything with CSS clip-path', () => {
+        expect(TV_CSS).not.toMatch(/clip-path\s*:/);
+    });
+
+    it('should let taps through the glass layer above the video', () => {
+        expect(ruleOf('.tv-svg--over')).toContain('pointer-events:none;');
+    });
+
+    it('should draw the scanlines from the skin pitch and paint the engraving white', () => {
+        expect(ruleOf('.tv-crt::after')).toContain('var(--tv-scan-pitch)');
+        expect(ruleOf('.tv-crt::after')).toContain('var(--tv-scan-line)');
+        expect(ruleOf('.tv-emboss text')).toContain('fill:var(--color-tv-emboss);');
+    });
+});

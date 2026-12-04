@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { TextureDefs } from '../textures/TextureDefs';
 import { ArmDefs } from '../tonearm/ArmDefs';
+import { TvSkinDefs } from '../tv/TvSkinDefs';
 import { DEF } from './defIds';
 import { latheWedges } from './lathe';
 import { RealGradients } from './RealGradients';
@@ -86,6 +87,8 @@ export const SvgDefs = memo(() => (
         <RealGradients />
         {/* 擬真唱臂嘅漸層同 pattern（T-145） */}
         <ArmDefs />
+        {/* 擬真電視嘅漸層、pattern 同機腳 clipPath（T-146） */}
+        <TvSkinDefs />
     </defs>
 ));
 SvgDefs.displayName = 'SvgDefs';

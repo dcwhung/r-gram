@@ -52,10 +52,8 @@
     --color-tv-screen: #000000;
     --color-tv-screen-text: #ffffff;
     --color-tv-flash: #ffffff;
-    --color-tv-glare: rgb(255 255 255 / 24%);
-    --color-tv-glare-end: rgb(255 255 255 / 4%);
-    --color-tv-vignette: rgb(0 0 0 / 62%);
-    --color-tv-scan: rgb(0 0 0 / 16%);
+    --color-tv-scan: rgb(0 0 0 / 20%);
+    --color-tv-emboss: #ffffff;
     /*
      * MV 背後（T-142；設計稿第 25 版 fBackdropR、gStage veil）：唱片機模糊 30 單位，上面一層象牙色薄紗（底色漸變 × 80%）。
      * 漸變同 StageGradient 一樣：橢圓 130% × 85%、光心 (64%, 16%)、三個色標
