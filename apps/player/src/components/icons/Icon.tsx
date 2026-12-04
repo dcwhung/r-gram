@@ -4,7 +4,8 @@ import { ICON_PATHS } from './paths';
 export type IconName = keyof typeof ICON_PATHS;
 export const ICON_NAMES = Object.keys(ICON_PATHS) as IconName[];
 
-const ICON_GRID = 48;
+/** icon 畫喺幾大嘅格（設計稿 ICONS 嘅 48 × 48） */
+export const ICON_GRID = 48;
 
 interface IconProps {
     name: IconName;

@@ -7,16 +7,38 @@
 <title>R Gram 播放端場景</title>
 <!--
     R Gram — 主頁改版 preview（Functional Spec v1.2 §Design Proposal P-4，FR-025）
-    第 24 版（2026-12-03，等用戶確認；CR-018）：擬真材質（Realistic Skin）。來源：用戶 2026-12-03 喺設計 session 確認嘅
+    第 25 版（2026-12-04，用戶已確認；CR-019；疊喺第 24 版上下首之上）：擬真材質（Realistic Skin）。來源：用戶 2026-12-03 喺設計 session 確認嘅
       _mockups_/realistic-skin（唱盤主畫面 + MV 電視；決定 R1–R8 見 _design_/realistic-skin/HANDOFF.md §3）。畫法喺 src/realistic.js（build.py 插入）：
-      ① 版面、文字、大細同位置全部照第 23 版（R1），只換材質、光暗同機械細節；頁頂「材質」可以切返第 23 版對照（ui.skin）。
+      ① 版面、文字、大細同位置全部照第 24 版（R1），只換材質、光暗同機械細節；頁頂「材質」可以切返原本材質對照（ui.skin）。
       ② 底色：暖象牙色放射漸變（光心右上）+ feTurbulence 幼紋（R2）；灰字加深 #55524c / #6f6b63（象牙底 4.5:1）。光源統一右上，陰影落左下（R8）。
       ③ 拉絲鋁、髮絲紋、滾花、黑膠坑紋同反光：開頁時用 canvas 預先畫成點陣（REAL_TEX，喺共用 defs 放一次，<use> 引用），唔逐格重算。
       ④ 唱臂 J 位（R3）：主管直落 → 彎 → 直管入銀色唱頭（R4）；播放角度 ARM_REAL.play 99.2°（主管方向），泊位照 ARM.park。唱頭小燈保留（用戶 2026-12-04）：兩條長槽中間，播緊著專輯色。
       ⑤ MV 電視（R5–R7）：顯像管同米色邊框上下向外拱（barrel()）、圓錐機腳（粗一半、短三分一、外撇 11°）、背景模糊 30 + 象牙色薄紗 0.8。
-      ⑥ 專輯色（Q1，預設）：照第 23 版用法——音量條、進度圈、旋鈕指針、著燈光圈、歌號、電視 LED 同進度線；預覽用嘅灰色／橙色只係示意。
+      ⑥ 專輯色（Q1，預設）：照原本用法——音量條、進度圈、旋鈕指針、著燈光圈、歌號、電視 LED 同進度線；預覽用嘅灰色／橙色只係示意。
       其他畫面（字母盤、弧線歌單、歌書、細唱片機、Preload）自動用新零件同底色，但未逐個設計（Q3）。
     Preload 唔顯示百分比（用戶 2026-12-03，已定）：preloadCard 拎走進度線下面嘅百分比數字；進度線同「R Gram / 歌迷自製　非官方 · 版本」照舊。
+    第 24 版（2026-12-04，用戶已確認：B2、實心雙三角、最後一首向上撥無反應）：畫面上嘅「上一首／重頭播起／下一首」。
+      用戶要求：「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。
+      用戶揀咗：「B，依家個風格同 app 本身唔夾，做多三款設計我揀」——B（喺碟面上下撥）定咗；A 唔要（用戶 2026-12-04）。
+      用戶再揀：「揀 B2，『由頭再播』改成『重頭播起』，並加返 fast forward icon 係前面；scroll 到上一首歌或下一首歌都要出 fast forward / backward icon」
+      ——B2「弧線預覽」定咗；B1、B3 同頁頂「撥嘅回應」切換拎走（用戶 2026-12-04）。
+      B 嘅規則（不變）：向上撥 = 下一首、向下撥 = 上一首；輕㩒（郁唔夠 SWIPE.startPx）照舊開弧線歌單；撥過 SWIPE.distancePx，或者快撥
+      （velocityPxPerMs 兼 ≥ minVelocityPx）先算；上一首 = 播咗 > PREVIOUS_RESTART_S（3 秒）或者冇上一首就重頭播起（D110）；下一首跟播放模式，
+      冇下一首（順序／重覆一首嘅最後一首）向上撥 = 無反應；有歌載入先有，弧線歌單／拎住另一隻碟／轉碟／MV 冇；歌書開住撥唔到；鍵盤後備：focus 喺碟面時 ↑ ↓（aria-keyshortcuts）。
+      B2（定咗，照第 24 版草稿）：碟面淡淡哋壓暗（SWIPE_ARC.wash），出弧線歌單嘅幾行（同歌單一樣嘅字款、9.2° 一行、中間 42 粗），跟手指移一行；
+      過咗門檻放手：用 ROLL.seekGlideMs（300）行埋，弧線淡走（SWIPE.fadeMs 220）先換歌；未過就用 300 彈返。減少動態效果：撥嘅時候照跟手指，放手即時。
+      文字：「由頭再播」改「重頭播起」（文字表 T.restartTrack，app 入 i18n）。
+      用戶再覆（2026-12-04）：「icon 要用實心；最後一首向上撥應該係無反應，唔會任何嘢，包括已播完」。
+      最後一首向上撥 = 無反應（用戶 2026-12-04）：順序／重覆一首喺最後一首（冇下一首）向上撥，冇壓暗、冇弧線、冇 icon、冇「已播完」、左上唔換，
+        手勢成個唔理（唔會觸發 D99），鍵盤 ↓ 一樣唔做嘢；輕㩒照舊開弧線歌單。重覆全部（返第一首）同隨機一定有下一首，照撥。
+        第一首向下撥照舊重頭播起（冇上一首，D110）。
+      圖示：淨係目標嗰行（將會移入中心嗰行）喺歌號前面有一個實心 icon；而家嗰行冇。全部同一款實心雙三角（用戶：「icon 要用實心」）：
+        下一首 = ⏩（skipNext，兩個實心三角向右）；上一首 = ⏪（skipBack，兩個實心三角向左）；
+        「重頭播起」= ⏪（同上一首一樣嘅 skipBack，冇直線）——用戶 2026-12-04：「用雙三角形個款」。
+        大細：icon 嘅線條高 ≈ 嗰行字嘅大楷高（SWIPE_ARC.iconCap × 字號：中心 42 → 約 29，旁邊 32 → 約 22，跟字一齊縮細）；
+        色：專輯色（同歌號一樣），等 icon 同歌號成一組，唔同白色歌名爭；位置：歌號前面 SWIPE_ARC.iconGap，同行字一樣企直（弧線歌單嘅字本身唔轉）。
+        出現：一開始拖就喺目標行出（SWIPE_ARC.iconFrom 嘅光暗），過咗門檻全光；隨機／跳過未有音檔：目標行顯示真正嘅目標，嗰邊再遠嘅行唔顯示（唔會誤導）。
+      平時（冇撥）同第 23 版一模一樣。
     第 23 版 補四（2026-12-03，用戶已定）：「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——全頁冇 highlight 框：
       ① 歌書歌詞（逐句排法、長行試排、第 23 版捲動示範）：拎走 book-frame 同佢嘅開收過場、捲動示範嘅框（rollFrameH／frameH／ROLL_ROW_SPAN）；
       ② 弧線歌單：拎走 list-frame 同佢由唱片夾伸出嘅過場（MOTION.listFrameMs、frameOut／frameIn、LIST.frame、focusFrame 全部刪除）；
@@ -183,6 +205,8 @@ svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-s
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
 svg.live[data-returning="prep"] [data-anim] { transition: none !important; }
+/* B：碟面有 tabindex（鍵盤後備），用滑鼠／手指㩒唔好出 focus 框；用鍵盤先出 */
+svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 /* 第 22 版補一：去細唱片機（返去嘅倒轉）：轉盤即時收埋、由縮緊嘅機身影代替；細唱片機縮到位先即時出現。曲線係返去嗰條嘅倒轉 */
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
@@ -209,6 +233,11 @@ svg.live[data-playing="false"] .eq-bar { animation: none; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; }
 .hero table { min-width: 0; }
+/* 第 24 版：比較表喺 393 闊都唔使橫捲：固定欄闊、字細啲、可以斷行 */
+.compare-card { max-width: none; grid-column: 1 / -1; }
+table.compare { min-width: 0; table-layout: fixed; font-size: 13px; }
+table.compare th, table.compare td { padding: 7px 6px; overflow-wrap: anywhere; white-space: normal; }
+table.compare th[scope="row"] { width: 22%; }
 /* 「歌單欄飄落」示範格：自動重播，唔理系統有冇開「減少動態效果」（只係設計稿示範；正式 app 開咗就即時出現） */
 svg.demo .panel-row-in { animation: panelRowIn .46s cubic-bezier(.22, .75, .25, 1) var(--d) both; }
 .demo-card { max-width: 420px; }
@@ -287,7 +316,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 24 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返第 23 版對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D169），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
+    <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D174），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
+    <p class="lede"><b>第 24 版（2026-12-04，已確認）：上一首／重頭播起／下一首。</b>你揀咗：「揀 B2，『由頭再播』改成『重頭播起』，並加返 fast forward icon 係前面；scroll 到上一首歌或下一首歌都要出 fast forward / backward icon」。喺碟面上下撥，碟面出弧線歌單嘅幾行；目標嗰行前面有實心 icon（下一首向右雙三角；上一首同重頭播起向左雙三角）。你再覆：「icon 要用實心；最後一首向上撥應該係無反應，唔會任何嘢，包括已播完」——最後一首向上撥 = 無反應。見下面「上下首」一節。</p>
     <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞、弧線歌單、唱片壓碟外面嘅白圈全部拎走。而家嗰句／揀中嗰首照舊粗、最光，其他照舊變細變淡。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
     <p class="lede"><b>第 23 版 補一（2026-12-03，用戶已提出）：</b>框外（等緊入框、已經出框）嘅歌詞行距收返做一列嘅行距；好長嘅句只喺入框時先打開成幾列嘅高度，出框再收返。</p>
@@ -316,11 +346,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <label class="chk"><input type="radio" name="discStyle" value="picture-disc"> 全部圖案黑膠</label>
             <label class="chk"><input type="radio" name="discStyle" value="cd"> 全部 CD（後備）</label>
         </span>
-        <span role="radiogroup" aria-label="材質" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">材質（第 24 版）：
+        <span role="radiogroup" aria-label="材質" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">材質（第 25 版）：
             <label class="chk"><input type="radio" name="skin" value="real" checked> 擬真（建議）</label>
-            <label class="chk"><input type="radio" name="skin" value="classic"> 原本（第 23 版）</label>
+            <label class="chk"><input type="radio" name="skin" value="classic"> 原本材質</label>
         </span>
-        <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 24 版，D169）：
+        <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 25 版，D174）：
             <label class="chk"><input type="radio" name="halo" value="none"> 冇</label>
             <label class="chk"><input type="radio" name="halo" value="thin"> 幼</label>
             <label class="chk"><input type="radio" name="halo" value="fade50" checked> 幼（左淡右 50%，已定）</label>
@@ -334,7 +364,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         </span>
     </div>
 
-    <h2 style="margin-top:0">歌詞連續捲動（第 23 版，已確認（用戶 2026-12-03））</h2>
+    <h2 style="margin-top:0">上下首：喺碟面上下撥（第 24 版，已確認）</h2>
+    <p class="lede"><b>你嘅要求（2026-12-04）：</b>「播緊想跳返去首歌最頭再聽過；聽上一首歌；播緊唔想聽依家首歌，去下一首；要諗掣放係邊，又可以點樣保持介面簡潔，操作又唔複雜」。<b>你揀咗：</b>「揀 B2，『由頭再播』改成『重頭播起』，並加返 fast forward icon 係前面；scroll 到上一首歌或下一首歌都要出 fast forward / backward icon」。</p>
+    <ul class="lede" style="margin: 0 0 12px; padding-left: 1.4em; color: var(--muted)">
+        <li><b>手勢（定咗）：</b>喺碟面向上撥 = 下一首、向下撥 = 上一首（同弧線歌單方向一樣）；輕㩒照舊開弧線歌單。上一首 = 播咗超過 3 秒（或者冇上一首）就重頭播起，否則上一首；冇下一首（最後一首）向上撥 = 無反應。冇歌、弧線歌單、拎住另一隻碟、轉碟、MV、歌書開住時撥唔到。</li>
+        <li><b>B2 弧線預覽（定咗）：</b>碟面淡淡哋出弧線歌單嘅幾行（同歌單一樣嘅字），跟手指移一行；放手就換。B1、B3 唔要。</li>
+        <li><b>圖示：</b>淨係目標嗰行喺歌號前面有 icon，全部同一款實心雙三角：下一首向右；上一首同重頭播起向左（你講：「用雙三角形個款」、「icon 要用實心」）。見下面圖示一覽。專輯色（同歌號一樣），大細跟嗰行字；一開始拖就淡淡哋出，過咗門檻全光。</li>
+        <li><b>最後一首向上撥 = 無反應：</b>順序／重覆一首喺最後一首冇下一首，向上撥乜都唔出（冇壓暗、弧線、icon、「已播完」），左上唔換；鍵盤 ↓ 一樣。重覆全部同隨機一定有下一首，照撥。</li>
+    </ul>
+    <p class="lede">互動格可以試：㩒唱片壓碟播歌，之後喺碟面上下撥（滑鼠拖都得）。平時（冇撥）同而家一模一樣。</p>
+    <div class="grid" id="prevNextGrid"></div>
+
+    <h2>歌詞連續捲動（第 23 版，已確認（用戶 2026-12-03））</h2>
     <p class="lede"><b>第 23 版補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞冇框；而家唱緊嗰句照舊 44 粗、最光，其他 32 幼、變淡。下面講「框」嘅地方 = 弧線上嘅中心位置。</p>
     <p class="lede"><b>用戶 2026-12-03：</b>「依家有時間標籤嘅歌詞係一句彈去下一句，我想要自然咁 scroll 上去，好似 roll 字幕咁」——揀咗<b>連續捲動</b>：歌詞一路慢慢向上行（唔再每句 0.3 秒跳一下）；捲到邊度由播放時間決定，每句啱啱開始唱嗰刻到達框正中；行入框嗰陣逐漸變光、變大、變粗，離開逐漸變暗。弧線排法、框線、框入面斷行、框外長行右邊淡出全部照舊。下面係假時鐘示範（佔位歌詞，唔係真歌詞）：㩒 ▶ 播，拉時間條可以跳位。</p>
     <div class="demo-bar" style="flex-wrap: wrap">
@@ -674,6 +715,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         play: '播放',
         pause: '暫停',
         favouriteSong: '收藏這首歌',
+        previousTrack: '上一首',
+        nextTrack: '下一首',
+        restartTrack: '重頭播起',
         goFavourites: '前往「我的收藏」',
         changeDisc: '選擇唱片',
         changeDiscDone: '完成選擇',
@@ -826,7 +870,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50' }; // halo：D169 用戶 2026-12-04 揀「幼（左淡右 50%）」 // skin：第 24 版擬真材質（'classic' = 第 23 版）
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50' }; // skin：第 25 版擬真材質（'classic' = 原本材質）；halo：D174 用戶 2026-12-04 揀「幼（左淡右 50%）」
+    /*
+     * 第 24 版（B2 定咗）：喺碟面上下撥 = 上一首／重頭播起／下一首。
+     * PREVIOUS_RESTART_S：上一首嘅「重頭播起」門檻（Functional Spec D110，同鎖屏一樣）。
+     * SWIPE：startPx = 郁過幾多先當撥（之前當輕㩒）；distancePx = 撥過幾多就算；velocityPxPerMs + minVelocityPx = 快撥：夠快兼郁過 minVelocityPx 都算；
+     *   settleMs = 放手之後行埋／彈返用幾耐（= ROLL.seekGlideMs = 播放端 lyricAdvanceMs 300）；fadeMs = 換歌前弧線淡走（= MOTION.dialPlateFadeMs 220）。
+     * SWIPE_ARC（B2 弧線預覽）：rows = 中間上下各見幾行；wash = 碟面淡淡哋壓暗幾多（歌單係 0.8，呢度係預覽）；peak = 弧線字最光幾多；
+     *   iconCap = icon 線條高 ÷ 字號（≈ 大楷高）；iconGap = icon 同歌號之間嘅距離（設計單位）；iconFrom = 啱啱開始拖時 icon 嘅光暗（過咗門檻 = 1）。
+     */
+    const PREVIOUS_RESTART_S = 3;
+    const SWIPE = { startPx: 10, distancePx: 56, velocityPxPerMs: 0.5, minVelocityPx: 24, settleMs: 300, fadeMs: 220 };
+    const SWIPE_ARC = { rows: 2, wash: 0.45, peak: 0.95, iconCap: 0.7, iconGap: 14, iconFrom: 0.4 };
     const live = { album: 'komorebi', song: false, paused: false, parked: false, booklet: false, list: false, mv: false, mvPaused: false, mvFresh: false, mvClosing: false, bookFresh: false, bookClosing: false, armFresh: false, armSeq: 0, wheel: 0 };
 
     /* ---------- 工具 ---------- */
@@ -879,7 +934,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 唱臂喺碟上面：揀咗歌、冇開電視、唔係 MV 收返之後（parked）。暫停唔會收臂（同真唱片機一樣） */
     const armOnDisc = (st) => Boolean(st.song && !st.mv && !st.parked);
     /** 暫停：唱針略為升起，唱臂留喺原位 */
-    const armLifted = (st) => armOnDisc(st) && Boolean(st.paused);
+    const armLifted = (st) => armOnDisc(st) && Boolean(st.paused || st.needleBlip); // 第 24 版：換歌時唱針輕輕升起再放低
     const MIXED = `'RB Slab Light', Rockwell, ${CJK}`; // 英文用 slab，中文退去 CJK
 
     /** 有固定 seed 嘅隨機數（封面佔位圖每次一樣） */
@@ -908,7 +963,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const shadowClassic = (cx, cy, r, { dx = 5, dy = 9, opacity = 0.3, big = false } = {}) =>
         `<circle cx="${n(cx + dx)}" cy="${n(cy + dy)}" r="${n(r)}" fill="#000" opacity="${opacity}" filter="url(#${big ? 'fShadowL' : 'fShadow'})"/>`;
 
-    /** 第 24 版：擬真材質（realistic.js）時用新畫法 */
+    /** 第 25 版：擬真材質（realistic.js）時用新畫法 */
     const shadow = (cx, cy, r, opts) => (isReal() ? shadowReal(cx, cy, r, opts) : shadowClassic(cx, cy, r, opts));
     const metal = (cx, cy, r, opts) => (isReal() ? metalReal(cx, cy, r, opts) : metalClassic(cx, cy, r, opts));
     const metalClassic = (cx, cy, r, { rot = 24, bevel = 0.1, withShadow = true } = {}) => {
@@ -931,6 +986,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const STROKE = `fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
     const HEART = 'M24 38.5S10.5 30 10.5 20.6c0-5 3.7-8.1 7.5-8.1 2.6 0 4.8 1.4 6 3.5 1.2-2.1 3.4-3.5 6-3.5 3.8 0 7.5 3.1 7.5 8.1C37.5 30 24 38.5 24 38.5z';
     const ICONS = {
+        // 第 24 版：撥嘅目標行前面（實心，用戶：「icon 要用實心」）：⏩ 下一首、⏪ 上一首同重頭播起（用戶：「用雙三角形個款」）
+        skipNext: () => `<path d="M7 12l16 12-16 12zM25 12l16 12-16 12z"/>`,
+        skipBack: () => `<path d="M41 12L25 24l16 12zM23 12L7 24l16 12z"/>`,
         info: () => `<circle cx="24" cy="12.5" r="3.9"/><path d="M17.5 20.5h10v13.5h3.5v3.2h-14v-3.2h3.6v-10.3h-3.1z"/>`,
         heart: () => `<path d="${HEART}"/>`,
         // 復古電視：天線、機身（挖走螢幕同右邊三粒旋鈕）、腳
@@ -1065,7 +1123,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const circ = 2 * Math.PI * ringR;
             const width = n(r * WEIGHT.ringWidth);
             out += `<circle r="${n(ringR)}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${width}"/>`;
-            out += `<circle r="${n(ringR)}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${n(circ * SONG.progress)} ${n(circ)}" transform="rotate(-90)"/>`;
+            out += `<circle r="${n(ringR)}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${n(circ * (st.progress ?? SONG.progress))} ${n(circ)}" transform="rotate(-90)"/>`;
         }
         if (isPlaying(st)) {
             const barW = icon * 0.26;
@@ -1095,7 +1153,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const barH = r * 0.56;
             out += `<circle r="${n(r * 0.74)}" fill="#0b0b0c" opacity=".78"/>`; // icon 底下壓暗少少，先睇得清
             out += `<circle r="${n(ringR)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="${width}"/>`;
-            out += `<circle r="${n(ringR)}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${n(circ * SONG.progress)} ${n(circ)}" transform="rotate(-90)"/>`;
+            out += `<circle r="${n(ringR)}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${n(circ * (st.progress ?? SONG.progress))} ${n(circ)}" transform="rotate(-90)"/>`;
             if (isPlaying(st)) {
                 out += `<rect x="${n(-barW * 1.45)}" y="${n(-barH / 2)}" width="${n(barW)}" height="${n(barH)}" rx="${n(barW * 0.25)}" fill="#fff"/>`;
                 out += `<rect x="${n(barW * 0.45)}" y="${n(-barH / 2)}" width="${n(barW)}" height="${n(barH)}" rx="${n(barW * 0.25)}" fill="#fff"/>`;
@@ -1274,7 +1332,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const pos = `transform: ${pose.transform}; opacity: ${absent ? 0 : n(pose.opacity)}`;
             return (
                 `<g data-anim="disc-${i}" style="${pos}"${current || pickable ? '' : ' pointer-events="none"'}>` +
-                `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}">${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
+                `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}"${fid === 'live' && prevNextAvailable(st) ? ` tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown" aria-description="${T.previousTrack}：ArrowUp；${T.nextTrack}：ArrowDown"` : ''}>${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
                 `<path data-anim="veil-${i}" fill-rule="evenodd" d="${ringPath(ART, ART * discHole(style))}" fill="#fff" style="opacity: ${pose.veil}" pointer-events="none"/></g>`
             );
         });
@@ -1437,7 +1495,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
     const trackPitch = () => TRACKLIST.pitch;
-    /** 第 24 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
+    /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
     // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
     const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
     const titleHalo = () => {
@@ -1576,7 +1634,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const sub = st.empty && st.album === 'favourites' ? T.trackCount(0) : ALBUMS[st.album].sub; // 未有收藏：0 首；冇歌嘅專輯照顯示年份
         const dark = Boolean(st.booklet || st.list);
         const ink = dark ? PAPER : INK;
-        const soft = dark ? '#b5b2aa' : isReal() ? REAL_INK.soft : '#555'; // 第 24 版：灰字加深（象牙底 4.5:1）
+        const soft = dark ? '#b5b2aa' : isReal() ? REAL_INK.soft : '#555'; // 第 25 版：灰字加深（象牙底 4.5:1）
         const faint = dark ? '#8f8c85' : isReal() ? REAL_INK.faint : '#777';
         const SUB_SIZE = 29;
         const SUB_SPACING = 6;
@@ -1627,7 +1685,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         out += '</g>';
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
-        out += `<text x="74" y="368" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(SONG.time, SONG.total)}</text>`;
+        out += `<text x="74" y="368" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}</text>`;
         return [album, out];
     };
     /** part：'album' = 碟名部分、'song' = 歌名部分；唔講 = 兩部分一齊 */
@@ -2499,6 +2557,60 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return out;
     };
 
+    /* ---------- 第 24 版：喺碟面上下撥（B2 弧線預覽定咗） ---------- */
+    /** 有歌載入、唔係開咗弧線歌單／拎住另一隻碟／轉碟／MV 先撥得 */
+    const prevNextAvailable = (st) => Boolean(st.song && !st.list && !st.away && !st.mv && st.wheel === 0 && !st.swapping && !st.returning);
+    /** 撥緊嘅狀態：dir = next / prev；p = 0（啱啱開始）至 1（過咗門檻）；target = { index } / { restart }；fade = 換歌前淡走（冇下一首就冇撥緊嘅狀態） */
+    const swipeSide = (sw) => (sw.dir === 'next' ? 1 : -1); // 目標行喺中心下面（下一首）定上面（上一首）
+    /** 目標行嘅 icon：下一首 ⏩、上一首同重頭播起 ⏪（同一款實心雙三角） */
+    const swipeIconName = (sw) => (sw.dir === 'next' ? 'skipNext' : 'skipBack');
+    /** 第 j 行（相對而家嗰首）寫乜：目標行 = 真正嘅目標（隨機／跳過未有音檔都啱）；目標唔係隔籬嗰首時，嗰邊再遠嘅行唔顯示 */
+    const swipeRowLabel = (sw, rows, cur, j) => {
+        const side = swipeSide(sw);
+        const { target } = sw;
+        if (j === side) {
+            if (target.restart) return { label: T.restartTrack, number: null };
+            return { label: rows[target.index][0], number: String(target.index + 1).padStart(2, '0') };
+        }
+        const adjacent = target.index === cur + side;
+        if (Math.sign(j) === side && !adjacent) return null;
+        const row = rows[cur + j];
+        return row ? { label: row[0], number: String(cur + j + 1).padStart(2, '0') } : null;
+    };
+    /** 目標行歌號前面嘅 icon（專輯色）：線條高 ≈ 嗰行字嘅大楷高；開始拖就出（iconFrom），過咗門檻全光 */
+    const swipeRowIcon = (sw, x, y, size, accent) => {
+        const box = (size * SWIPE_ARC.iconCap) * 2; // icon 格 48，線條佔中間 24
+        const opacity = n(lerp(SWIPE_ARC.iconFrom, 1, clamp01(sw.p)) * 100) / 100;
+        return `<g data-swipe-icon="${swipeIconName(sw)}" opacity="${opacity}" aria-hidden="true">${icon(swipeIconName(sw), x - SWIPE_ARC.iconGap - box * 0.36, y, box, accent)}</g>`;
+    };
+    /** B2：碟面淡淡哋出弧線歌單嘅幾行（同 listLayer 一樣嘅字款同光暗），跟手指移一行；目標行前面有 icon */
+    const swipeArcPreview = (st) => {
+        const sw = st.swipe;
+        if (!sw?.target) return ''; // 冇下一首：無反應
+        const { accent } = ALBUMS[st.album];
+        const rows = TRACKS[st.songAlbum ?? st.album].rows;
+        const cur = (sw.from ?? st.songNo ?? SONG.no) - 1; // from：示範「放手（換咗）」時左上已經換咗，弧線仲係由原本嗰首計
+        const shift = swipeSide(sw) * clamp01(sw.p); // 下一首：行向上走一行
+        const show = clamp01(sw.p * 1.6) * (sw.fade ?? 1);
+        let out = `<path fill-rule="evenodd" d="${ringPath(DISC.r, dimHoleRadius(discStyleFor(st, st.album)))}" transform="translate(${DISC.x} ${DISC.y})" fill="#000" opacity="${n(SWIPE_ARC.wash * show * 100) / 100}"/>`;
+        for (let j = -SWIPE_ARC.rows - 1; j <= SWIPE_ARC.rows + 1; j += 1) {
+            const k = j - shift;
+            if (Math.abs(k) > SWIPE_ARC.rows + 0.5) continue;
+            const row = swipeRowLabel(sw, rows, cur, j);
+            if (!row) continue;
+            const near = clamp01(1 - Math.abs(k));
+            const [x, y] = polar(DISC.x, DISC.y, LIST.r, 180 - k * LIST.step);
+            const size = lerp(LIST.rest, LIST.focus, near);
+            const depth = Math.pow(clamp01(1 - Math.abs(k) / (SWIPE_ARC.rows + 0.6)), 1.5) * lerp(0.62, 1, near);
+            const numberSize = size * LIST.number;
+            out += `<g opacity="${n(Math.max(0.06, depth) * SWIPE_ARC.peak * show * 100) / 100}">`;
+            if (j === swipeSide(sw)) out += swipeRowIcon(sw, x, y, size, accent);
+            if (row.number) out += `<text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(numberSize)}" fill="${accent}">${row.number}</text>`;
+            out += `<text x="${n(row.number ? x + numberSize * 1.25 + 18 : x)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${esc(row.label)}</text></g>`;
+        }
+        return `<g pointer-events="none">${out}</g>`;
+    };
+
     /* ---------- 砌一格畫面 ---------- */
 
     /**
@@ -2535,9 +2647,13 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const buttons = `<g data-anim="buttons" style="opacity: ${buttonsFade}"${buttonsFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="buttons">${BUTTONS.map((b) => button(b, st)).join('')}</g></g>`;
         // 第 18 版：揀碟時（同換碟嗰下）歌名嗰部分同唱臂、細掣一齊淡出；碟名留低，跟住旋鈕指住嘅碟變
         const songFade = st.list || st.booklet ? 1 : fade;
+        // 第 24 版：撥緊時碟面出弧線預覽（prevNext 嗰層）；左上資訊放手換歌先換
+        const swiping = Boolean(st.swipe && prevNextAvailable(st));
+        const songInner = info(st, 'song');
         const infoLayer =
             `<g data-swap="info">${info(st, 'album')}</g>` +
-            `<g data-anim="songfade" style="opacity: ${songFade}"${songFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="songinfo">${info(st, 'song')}</g></g>`;
+            `<g data-anim="songfade" style="opacity: ${songFade}"${songFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="songinfo">${songInner}</g></g>`;
+        const prevNext = `<g data-swap="prevnext">${swiping ? swipeArcPreview(st) : ''}</g>`;
         // MV：成部唱片機連標題變模糊，加一層淡白，電視喺上面。模糊層疊喺清晰層上面淡入 / 淡出；電視升起 / 收埋
         if (st.mv) {
             const behind = `${turntable}${buttons}${infoLayer}`;
@@ -2554,11 +2670,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (st.list && st.listOpen) return [turntable, buttons, ghostOnly(info({ ...st, list: false }, 'album')), listLayer(st), `<g class="list-info-in">${infoLayer}</g>`].join('');
         if (st.list) return [turntable, buttons, listLayer(st), infoLayer].join('');
         const panel = `<g data-swap="panel">${trackPanel(st)}</g>`;
-        if (!st.booklet) return [turntable, buttons, panel, infoLayer, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
+        if (!st.booklet) return [turntable, buttons, panel, infoLayer, prevNext, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
         // 歌書：左上資訊由黑字轉白字。過場期間喺暗層下面墊一份黑字，上面嗰份白字淡入 / 淡出
         const moving = Boolean(st.bookFresh || st.bookClosing);
         const inkInfo = moving ? info({ ...st, booklet: false }).replace(/ data-(swap|anim|act|follow)=/g, ' data-ghost-$1=') : '';
-        return [turntable, inkInfo, booklet(st), buttons, `<g class="${bookMotion(st, 'book-info')}">${infoLayer}</g>`, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
+        return [turntable, inkInfo, booklet(st), buttons, `<g class="${bookMotion(st, 'book-info')}">${infoLayer}</g>`, prevNext, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
     };
 
     const staticCard = ([label, caption, st], i) =>
@@ -2603,6 +2719,48 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return out;
     };
 
+    /*
+     * 第 24 版：B2 弧線預覽示範格。第一格係平時（同而家一樣）。
+     * 示範：KOMOREBI 第 07 首；下一首 08 揀睇誌；上一首（播咗 0:02，未夠 3 秒）= 06；播咗 0:41 > 3 秒 = 重頭播起；最後一首（第 12 首）再撥 = 已播完
+     */
+    const demoSwipe = (dir, p, target) => ({ dir, p, target });
+    const DEMO_NEXT = { index: 7 };
+    const DEMO_PREV = { index: 5 };
+    const prevNextViews = () => {
+        const base = { album: 'komorebi', song: true, wheel: 0 };
+        const last = TRACKS.komorebi.rows.length;
+        const lastSt = { ...base, songNo: last, songTitle: TRACKS.komorebi.rows[last - 1][0] };
+        return [
+            ['平時', '同而家一模一樣：冇撥就冇任何新嘢', base],
+            ['向上撥：開始拖', '碟面淡淡哋壓暗，出弧線歌單嘅幾行，跟手指向上移；下一首嗰行前面已經淡淡哋出 ⏩', { ...base, swipe: demoSwipe('next', 0.4, DEMO_NEXT) }],
+            ['向上撥：過咗門檻', '移咗一行：下一首喺中心（42 粗、最光），⏩ 全光；放手就換', { ...base, swipe: demoSwipe('next', 1, DEMO_NEXT) }],
+            ['放手（換咗）', '弧線同 icon 一齊淡走（0.22 秒），左上歌名換、唱針升起再放低', { ...base, songNo: 8, songTitle: '揀睇誌', elapsedText: '0:00', progress: 0, needleBlip: true, swipe: { ...demoSwipe('next', 1, DEMO_NEXT), fade: 0.35, from: 7 } }],
+            ['彈返（未過門檻）', '未過門檻放手：行、壓暗同 icon 一齊退返（0.3 秒）', { ...base, swipe: demoSwipe('next', 0.18, DEMO_NEXT) }],
+            ['向下撥：上一首（播咗 3 秒內）', '上一首嗰行前面出 ⏪，移到中心；放手就換', { ...base, elapsedText: '0:02', progress: 0.01, swipe: demoSwipe('prev', 1, DEMO_PREV) }],
+            ['向下撥：重頭播起（播咗 > 3 秒）', '上面嗰行寫「重頭播起」，前面出 ⏪（同上一首一樣嘅雙三角），移到中心', { ...base, swipe: demoSwipe('prev', 1, { restart: true }) }],
+            ['最後一首向上撥：無反應', '順序／重覆一首喺最後一首（冇下一首）：向上撥乜都唔出，同平時一模一樣（呢格就係撥緊嘅樣）；鍵盤 ↓ 一樣唔做嘢', { ...lastSt, swipe: demoSwipe('next', 1, null) }],
+        ];
+    };
+    /** 第 24 版：B1／B3 拎走咗，比較表改做 B2 圖示一覽 */
+    const SWIPE_ICON_TABLE = [
+        ['向上撥（下一首）', '下面嗰行（下一首）', '⏩ 兩個實心三角向右'],
+        ['向下撥，播咗 ≤ 3 秒（上一首）', '上面嗰行（上一首）', '⏪ 兩個實心三角向左'],
+        ['向下撥，播咗 > 3 秒或者第一首（重頭播起）', '上面嗰行寫「重頭播起」', '⏪ 兩個實心三角向左（同上一首）'],
+        ['最後一首向上撥（順序／重覆一首）', '無反應：乜都唔出', '冇'],
+    ];
+    /** 說明文字入面嘅 ⏩ ⏪ 換做真嘅實心 icon（emoji 會出彩色圖） */
+    const SWIPE_ICON_GLYPHS = { '⏩': ['skipNext', '向右雙三角'], '⏪': ['skipBack', '向左雙三角'] };
+    const withIcons = (text) => text.replace(/[⏩⏪]/g, (g) =>
+        `<svg viewBox="0 0 48 48" width="1.4em" height="1.4em" style="vertical-align: -0.38em; color: currentColor" role="img" aria-label="${SWIPE_ICON_GLYPHS[g][1]}">${ICONS[SWIPE_ICON_GLYPHS[g][0]]()}</svg>`);
+    const prevNextGrid = () => {
+        const cards = prevNextViews().map(([label, caption, st], i) =>
+            `<article class="card"><h3>${label}</h3><p class="tag">${withIcons(caption)}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${scene(st, `pn${i}`)}</svg></article>`).join('');
+        const rows = SWIPE_ICON_TABLE.map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map((x) => `<td>${withIcons(x)}</td>`).join('')}</tr>`).join('');
+        const table = `<article class="card compare-card" id="prevNextTable"><h3>B2 圖示一覽</h3><div class="table-wrap"><table class="compare"><thead><tr><th scope="col">撥</th><th scope="col">目標行</th><th scope="col">icon（歌號前面）</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+            `<p class="note">淨係目標行有 icon，而家嗰行冇；全部實心。最後一首向上撥 = 無反應。專輯色（同歌號一樣），線條高 ≈ 嗰行字嘅大楷高，跟字一齊縮細；一開始拖就淡淡哋出，過咗門檻全光。隨機播放：目標行顯示隨機揀中嗰首，嗰邊再遠嘅行唔顯示。B1、B3、A 掣唔要（用戶 2026-12-04）。</p></article>`;
+        return cards + table;
+    };
+
     const measurements = () => {
         const pitch = minButtonPitch();
         const check = (value, min) => (value >= min ? '<b class="ok">符合</b>' : '<b class="warn">唔符合</b>');
@@ -2635,7 +2793,22 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             loadedPaused: live.paused,
             loadedTitle: live.songTitle,
             empty: !TRACKS[live.album] || (live.album === 'favourites' && !ui.favourites), // 示範資料只有三隻碟有歌單；第 22 版：冇收藏時嘅 ♥ 碟係空
+            ...(live.trackClock && !away ? { elapsedText: formatClock(liveElapsed()), progress: clamp01(liveElapsed() / SONG_TOTAL_S) } : {}),
         };
+    };
+    /* 第 24 版：互動格嘅播放時鐘（假）：base = 暫停時累積嘅秒數，startedAt = 呢次開始播嘅時間 */
+    const SONG_TOTAL_S = 271; // 4:31（示範全長）
+    const formatClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    const liveElapsed = () => {
+        const clock = live.trackClock;
+        if (!clock) return 0;
+        return Math.min(SONG_TOTAL_S, clock.base + (clock.startedAt !== null ? (performance.now() - clock.startedAt) / 1000 : 0));
+    };
+    const startTrackClock = (playing = true) => { live.trackClock = { base: 0, startedAt: playing ? performance.now() : null }; };
+    const pauseTrackClock = (paused) => {
+        if (!live.trackClock) return;
+        if (paused) live.trackClock = { base: liveElapsed(), startedAt: null };
+        else live.trackClock = { base: live.trackClock.base, startedAt: performance.now() };
     };
     let liveSignature = '';
 
@@ -2705,6 +2878,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const renderStatic = () => {
         document.getElementById('grid').innerHTML = VIEWS.map(staticCard).join('') + wholeDisc() + preloadCard();
         document.getElementById('discStyleGrid').innerHTML = discStyleGrid();
+        document.getElementById('prevNextGrid').innerHTML = prevNextGrid();
         document.getElementById('modes').innerHTML = modeShowcase();
         document.getElementById('scales').innerHTML = scaleShowcase();
         renderPlainLab();
@@ -2712,7 +2886,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
 
     /* ================================================================================================
-     * 第 24 版：擬真材質（用戶 2026-12-03 確認 _mockups_/realistic-skin 兩個畫面；CR-018）。
+     * 第 25 版：擬真材質（用戶 2026-12-03 確認 _mockups_/realistic-skin 兩個畫面；CR-019）。
      * 由 build.py 插入 template.html 嘅 script（同一個 scope，用得返 DISC、ARM、ui 等）。
      *
      * 做法：
@@ -2955,7 +3129,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="url(#rsHi)"/>` +
         ring(cx, cy, r - 0.5 * k, `url(#${sunk ? 'rsSunk' : 'rsRim'})`, 1.1 * k) +
         ring(cx, cy, r, 'rgba(0,0,0,.42)', 0.6 * k);
-    /** 通用金屬圓面（取代 metal()；第 24 版其他零件都有自己嘅畫法，呢個留畀未改嘅地方用） */
+    /** 通用金屬圓面（取代 metal()；第 25 版其他零件都有自己嘅畫法，呢個留畀未改嘅地方用） */
     const metalReal = (cx, cy, r, { withShadow = true } = {}) => {
         const k = r / 16.3;
         return (withShadow ? realDrop(cx, cy, r, [-2.5 * k, 4.5 * k, 7 * k, 'rgba(60,50,30,.3)']) : '') + realFace(cx, cy, r, k);
@@ -2976,7 +3150,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         else g.removeAttribute('gradientTransform');
         g.innerHTML = (real ? REAL_PAPER.stops : STAGE_CLASSIC.stops).map(([color, at]) => `<stop offset="${at}" stop-color="${color}"/>`).join('');
     };
-    /** 舞台底：漸變 + 幼紋（第 24 版） */
+    /** 舞台底：漸變 + 幼紋（第 25 版） */
     const stageBg = (w = W, h = H) =>
         `<rect width="${w}" height="${h}" fill="url(#gStage)"/>` +
         (isReal() ? `<rect width="${w}" height="${h}" filter="url(#rsGrain)" opacity="${REAL_PAPER.grain}" style="mix-blend-mode: multiply" pointer-events="none"/>` : '');
@@ -3405,6 +3579,44 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 主頁狀態（冇開歌單、電視、轉碟）先可以做主頁嘅動作 */
     const atHome = () => !live.list && !live.mv && live.wheel === 0;
     /** 唱針開場：成格重畫一次等動畫由頭播；播完就清走記號（之後重畫唔會再播） */
+    /*
+     * 第 24 版：上一首／下一首（撥同鍵盤後備共用）。D110：上一首 = 播咗 > PREVIOUS_RESTART_S 秒或者冇上一首 → 重頭播起；否則上一首。
+     * 下一首跟播放模式：順序／重覆一首 = 下一首，最後一首冇下一首 → 無反應（用戶 2026-12-04：唔觸發 D99）；
+     * 重覆全部 = 最後一首之後返第一首；隨機 = 隨機另一首。未有音檔（off）嘅歌跳過。
+     * 換歌：唱針輕輕升起再放低（ARM_LIFT，needleBlip）、左上歌名同時間即時換、時間由 0:00 開始；減少動態效果：冇升起（transition 本身冇）
+     */
+    const playableRows = (album) => (TRACKS[album] ?? { rows: [] }).rows.map((row, i) => [row, i]).filter(([[, flag]]) => flag !== 'off');
+    /** 撥／鍵盤：而家撥落去會去邊首、重頭播起，或者 null（冇下一首 = 無反應） */
+    const skipTarget = (step) => {
+        const list = playableRows(live.songAlbum);
+        const at = list.findIndex(([, i]) => i === live.songNo - 1);
+        if (step < 0) {
+            if (liveElapsed() > PREVIOUS_RESTART_S || at <= 0) return { restart: true };
+            return { index: list[at - 1][1] };
+        }
+        if (ui.mode === 'shuffle' && list.length > 1) {
+            const others = list.filter(([, i]) => i !== live.songNo - 1);
+            return { index: others[Math.floor(Math.random() * others.length)][1] };
+        }
+        if (at + 1 < list.length) return { index: list[at + 1][1] };
+        if (ui.mode === 'all') return { index: list[0][1] };
+        return null; // 順序／重覆一首嘅最後一首：冇下一首 → 無反應（用戶 2026-12-04）
+    };
+    const blipNeedle = () => {
+        if (reducedMotion()) return;
+        live.needleBlip = true;
+        setTimeout(() => { live.needleBlip = false; renderLive(); }, ARM_IN.dropMs * 2);
+    };
+    const skipTrack = (step, target = skipTarget(step)) => {
+        if (!target || !prevNextAvailable(liveView())) return; // 冇下一首：無反應（唔觸發 D99）
+        if (!target.restart) {
+            const [title] = TRACKS[live.songAlbum].rows[target.index];
+            Object.assign(live, { songTitle: title, songNo: target.index + 1 });
+        }
+        Object.assign(live, { parked: false });
+        startTrackClock(!live.paused);
+        blipNeedle();
+    };
     const startArmIn = () => {
         Object.assign(live, { armFresh: true, armSeq: live.armSeq + 1 });
         setTimeout(() => {
@@ -3519,17 +3731,21 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             if (live.list && !TRACKS[live.album]) { live.list = false; return; } // 示範：呢隻碟冇歌單
             // 由泊位開始播（歌單揀歌、MV 收返之後）：唱針由上方轉到碟上再放低；暫停後再播只係放低
             const fromPark = live.list || (liveView().song && live.paused && live.parked);
-            if (live.list) { const { rows } = TRACKS[live.album]; const focus = listFocusOf(live); Object.assign(live, { list: false, listOpen: false, song: true, paused: false, parked: false, songAlbum: live.album, songTitle: rows[focus][0], songNo: focus + 1 }); } // 歌單：播揀中嗰首（= 將呢隻碟放入唱片機）
+            if (live.list) { const { rows } = TRACKS[live.album]; const focus = listFocusOf(live); Object.assign(live, { list: false, listOpen: false, song: true, paused: false, parked: false, songAlbum: live.album, songTitle: rows[focus][0], songNo: focus + 1 }); startTrackClock(); } // 歌單：播揀中嗰首（= 將呢隻碟放入唱片機）
             else if (!liveView().song) {
                 // 未揀歌（或者手上拎住另一隻碟）：play = 播呢隻碟第一首有音檔嘅歌；隻碟入機、落針（揀其他歌先㩒碟面開歌單）
                 const rows = (TRACKS[live.album] ?? { rows: [] }).rows;
                 const first = rows.findIndex(([, flag]) => flag !== 'off');
                 if (first < 0) return; // 呢隻碟未有可以播嘅歌
                 Object.assign(live, { song: true, paused: false, parked: false, songAlbum: live.album, songTitle: rows[first][0], songNo: first + 1, listScroll: 0 });
+                startTrackClock();
                 startArmIn();
                 return;
             }
-            else Object.assign(live, { paused: !live.paused, parked: false }); // 歌書開住時暫停：歌書留住，歌詞停喺當時嗰句
+            else {
+                Object.assign(live, { paused: !live.paused, parked: false }); // 歌書開住時暫停：歌書留住，歌詞停喺當時嗰句
+                pauseTrackClock(live.paused);
+            }
             if (fromPark) startArmIn();
         },
         // 歌書：打開有過場；收返先播收起動畫，完咗先真正閂
@@ -3797,6 +4013,77 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         new IntersectionObserver(([entry]) => { cancelAnimationFrame(loopDemoFrame); if (entry.isIntersecting) playLoopDemo(performance.now()); }, { threshold: 0.2 }).observe(loopDemo);
     };
     const renderUpdateDemos = () => UPDATE_DEMOS.forEach(([id, st]) => { document.getElementById(id).innerHTML = scene(st, id); });
+    /*
+     * 第 24 版 B：喺碟面上下撥。郁過 SWIPE.startPx 先當撥（之前當輕㩒，照舊開弧線歌單）；向上 = 下一首、向下 = 上一首。
+     * 放手時撥過 distancePx，或者夠快（velocityPxPerMs）兼郁過 minVelocityPx，就換歌；否則彈返原位。撥完嗰下嘅 click 唔當輕㩒。
+     */
+    const swipe = { id: null, y: 0, t: 0, moved: false, swallow: false, settling: 0 };
+    /** 放手之後：行埋（p → 1，再換歌）或者彈返（p → 0），用 SWIPE.settleMs；換歌前弧線淡走 SWIPE.fadeMs；減少動態效果即時 */
+    const tween = (ms, step, done) => {
+        const t0 = performance.now();
+        const tick = (now) => {
+            const k = clamp01((now - t0) / ms);
+            step(1 - (1 - k) ** 3);
+            renderLive();
+            if (k < 1) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+    };
+    const settleSwipe = (commit) => {
+        const sw = live.swipe;
+        const finish = () => {
+            live.swipe = null;
+            if (commit) skipTrack(sw.dir === 'next' ? 1 : -1, sw.target);
+            renderLive();
+        };
+        if (!sw || reducedMotion()) { finish(); return; }
+        const from = sw.p;
+        const to = commit ? 1 : 0;
+        tween(SWIPE.settleMs, (k) => { sw.p = lerp(from, to, k); }, () => {
+            if (commit) tween(SWIPE.fadeMs, (k) => { sw.fade = 1 - k; }, finish);
+            else finish();
+        });
+    };
+    liveSvg.addEventListener('pointerdown', (event) => {
+        swipe.swallow = false;
+        if (!event.target.closest('[data-act="list"]') || !prevNextAvailable(liveView()) || live.booklet || live.swipe) return;
+        Object.assign(swipe, { id: event.pointerId, y: event.clientY, t: performance.now(), moved: false });
+    });
+    liveSvg.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== swipe.id) return;
+        const dy = event.clientY - swipe.y;
+        if (!swipe.moved && Math.abs(dy) < SWIPE.startPx) return;
+        if (!swipe.moved) { swipe.moved = true; liveSvg.setPointerCapture(event.pointerId); }
+        const dir = dy < 0 ? 'next' : 'prev';
+        const target = !live.swipe || live.swipe.dir !== dir ? skipTarget(dir === 'next' ? 1 : -1) : live.swipe.target; // 方向一定，目標就定（隨機唔會跳）
+        live.swipe = target ? { dir, p: Math.min(1, Math.abs(dy) / SWIPE.distancePx), target } : null; // 冇下一首：無反應，乜都唔出
+        renderLive();
+    });
+    const endSwipe = (event) => {
+        if (event.pointerId !== swipe.id) return;
+        swipe.id = null;
+        if (!swipe.moved) return;
+        swipe.swallow = true; // 拖過就唔當輕㩒（無反應嗰下都係）
+        if (!live.swipe) return; // 冇下一首：無反應
+        const dy = event.clientY - swipe.y;
+        const speed = Math.abs(dy) / Math.max(1, performance.now() - swipe.t);
+        const passed = Math.abs(dy) >= SWIPE.distancePx || (speed >= SWIPE.velocityPxPerMs && Math.abs(dy) >= SWIPE.minVelocityPx);
+        settleSwipe(passed && event.type === 'pointerup');
+    };
+    liveSvg.addEventListener('pointerup', endSwipe);
+    liveSvg.addEventListener('pointercancel', endSwipe);
+    liveSvg.addEventListener('click', (event) => { if (swipe.swallow) { swipe.swallow = false; event.stopPropagation(); } }, true);
+    // 鍵盤後備（冇可見 UI）：focus 喺碟面時 ↑ = 上一首、↓ = 下一首（同弧線歌單方向一樣；aria-keyshortcuts 寫喺碟面）
+    document.addEventListener('keydown', (event) => {
+        if (!document.activeElement?.closest?.('#live [data-act="list"]')) return;
+        const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!step || live.wheel > 0) return;
+        event.preventDefault();
+        skipTrack(step);
+        renderLive();
+    });
+    // 互動格嘅假時鐘：播緊就每秒更新時間同進度圈（撥緊唔使）
+    setInterval(() => { if (live.trackClock && live.song && !live.paused && !live.list && !live.mv && !live.swipe) renderLive(); }, 1000);
     /* 第 21 版：頁頂切換碟款：成頁重畫（互動格成格重畫，唔做動畫） */
     /* 第 22 版：頁頂「有收藏／冇收藏」：冇收藏 = 冇 ♥ 碟（刻度、♥ 掣、碟疊都冇）；成頁重畫 */
     document.querySelectorAll('input[name="favState"]').forEach((input) => input.addEventListener('change', (event) => {
@@ -3806,7 +4093,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         renderLoopCards();
         playPanelDemo();
     }));
-    /* 第 24 版：頁頂切換材質（擬真 ↔ 第 23 版）：換底色漸變，成頁重畫 */
+    /* 第 25 版：頁頂切換材質（擬真 ↔ 原本）：換底色漸變，成頁重畫 */
     document.querySelectorAll('input[name="skin"]').forEach((input) => input.addEventListener('change', (event) => {
         ui.skin = event.target.value;
         applySkinDefs();
@@ -3817,7 +4104,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         playPanelDemo();
         rollRender();
     }));
-    /* 第 24 版（試）：歌單欄歌名白邊 冇／幼／粗 */
+    /* 第 25 版（試）：歌單欄歌名白邊 冇／幼／粗 */
     document.querySelectorAll('input[name="halo"]').forEach((input) => input.addEventListener('change', (event) => {
         ui.halo = event.target.value;
         liveSignature = '';

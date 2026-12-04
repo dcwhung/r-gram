@@ -1,4 +1,4 @@
-"""Build ../index.html from template.html + fonts.css + logo-full.png + realistic.js (第 24 版擬真材質).
+"""Build ../index.html from template.html + fonts.css + logo-full.png + realistic.js (第 25 版擬真材質).
 
 Run: python3 src/build.py   (from _mockups_/home-turntable)
 """

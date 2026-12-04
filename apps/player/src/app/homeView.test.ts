@@ -476,6 +476,40 @@ describe('homeView arc list', () => {
     });
 });
 
+/* T-140（CR-018 D162、D166 ⑤）：碟面上下撥幾時有；有就帶埋載入嘅碟嘅行（預覽用，同弧線歌單一樣） */
+describe('homeView disc swipe', () => {
+    const document = sampleDocument();
+
+    it.each([
+        ['playing the disc on screen', home(), playback(), true],
+        ['paused on the disc on screen', home(), userPaused, true],
+        [
+            'parked after a reopen',
+            home(),
+            playback({ status: 'paused', pauseReason: 'restore' }),
+            true,
+        ],
+        ['nothing is loaded', home(), IDLE_PLAYBACK, false],
+        ['the last track ended (D99 wait)', home(), playback({ status: 'ended' }), false],
+        ['the track failed', home(), playback({ status: 'error' }), false],
+        ['another disc is held', home({ viewAlbumId: 'room' }), playback(), false],
+        ['the dial is open', home({ scene: 'discChange' }), playback(), false],
+        ['the list is open', home({ scene: 'list' }), playback(), false],
+        ['the MV is open', home({ overlay: 'mv' }), playback(), false],
+        ['the booklet is open', home({ overlay: 'booklet' }), playback(), false],
+    ])('should tell whether the disc face swipes when %s', (_c, stage, state, can) => {
+        expect(homeView(document, stage, state).canSkip).toBe(can);
+    });
+
+    it('should carry the rows of the loaded disc and the loaded track only when it swipes', () => {
+        const view = homeView(document, home(), playback({ trackId: 'apollo-18-03' }));
+        expect(view.skip?.rows.map((row) => row.number)).toEqual(['01', '02', '03']);
+        expect(view.skip?.index).toBe(2);
+        expect(view.skip?.accent).toBe(view.accent);
+        expect(homeView(document, home({ scene: 'list' }), playback()).skip).toBeNull();
+    });
+});
+
 /* T-072：歌書（Functional Spec CR-002「歌書」、D24、CR-003 決定 5） */
 describe('homeView booklet', () => {
     const document = sampleDocument();

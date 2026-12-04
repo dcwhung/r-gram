@@ -20,7 +20,7 @@ import { discGlow } from '../favourites/favouritesAlbum';
 import { type BookletView, bookletView } from './bookletView';
 import { dialView, type DialView } from './dialView';
 import { type FavouriteParts, favouriteParts } from './favouritesView';
-import { type TrackColumnView, trackColumnView } from './heldTracksView';
+import { trackRow, type TrackColumnView, trackColumnView, type TrackRow } from './heldTracksView';
 import { isHolding, isLoadedHere, loadedAlbumOf } from './holding';
 import { type ArcListView, listView } from './listView';
 import { loadedArmPose, type MiniView, miniView } from './miniView';
@@ -116,6 +116,20 @@ export interface HomeView extends FavouriteParts {
     list: ArcListView | null;
     /** 歌單開住時框入面嗰首（左上白字顯示）；冇 = null */
     listTrack: CatalogTrack | null;
+    /**
+     * 碟面上下撥（T-140；D162、D166 ⑤）：播緊或者暫停緊載入嘅碟、喺主頁（冇開歌單、字母盤、MV、歌書、冇拎住另一隻碟）。
+     * 播完嗰 3 秒（D99）、載入失敗都冇
+     */
+    canSkip: boolean;
+    /** 撥嘅預覽要嘅行（載入嘅碟，同弧線歌單一樣）同而家嗰首；撥唔到 = null */
+    skip: SkipView | null;
+}
+
+export interface SkipView {
+    rows: readonly TrackRow[];
+    /** 而家嗰首喺 rows 第幾行 */
+    index: number;
+    accent: string;
 }
 
 /** 收藏（useFavourites）同擰緊旋鈕時留唔留 ♥ 格 */
@@ -228,6 +242,27 @@ const listParts = (document: CatalogDocument, album: CatalogAlbum | null, stage:
             : null,
 });
 
+const canSkipNow = (stage: StageState, playback: PlaybackState) =>
+    (playback.status === 'playing' || playback.status === 'paused') &&
+    stage.scene === 'home' &&
+    stage.overlay === null &&
+    isLoadedHere(stage, playback);
+
+/** 碟面上下撥（T-140）：幾時有，同預覽要嘅行 */
+const skipParts = (
+    document: CatalogDocument,
+    stage: StageState,
+    playback: PlaybackState,
+    album: CatalogAlbum | null,
+) => {
+    const accent = album?.accent ?? NEUTRAL_ACCENT;
+    const canSkip = canSkipNow(stage, playback);
+    if (!canSkip || !playback.albumId) return { canSkip, skip: null };
+    const rows = albumTracks(document, playback.albumId).map(trackRow);
+    const index = rows.findIndex((row) => row.id === playback.trackId);
+    return { canSkip, skip: { rows, index, accent } };
+};
+
 /** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause）；音量條播緊先跳，字母盤開住靜止（D129） */
 const spindleParts = (stage: StageState, playback: PlaybackState) => {
     const spindle = spindleMode(stage, playback);
@@ -235,17 +270,20 @@ const spindleParts = (stage: StageState, playback: PlaybackState) => {
     return { spindle, playing, barsMoving: playing && stage.scene !== 'discChange' };
 };
 
-/** 弧線歌單同收藏：左上嗰首 = 歌單開住時框入面嗰首，否則播緊嗰首（T-070） */
+/**
+ * 弧線歌單、碟面上下撥（T-140）同收藏：左上嗰首 = 歌單開住時框入面嗰首，否則播緊嗰首（T-070）
+ */
 const listAndFavourites = (
     document: CatalogDocument,
     album: CatalogAlbum | null,
     track: CatalogTrack | null,
-    state: { stage: StageState; favouriteIds: ReadonlySet<string> },
+    state: { stage: StageState; playback: PlaybackState; ids: ReadonlySet<string> },
 ) => {
     const lists = listParts(document, album, state.stage);
     return {
         ...lists,
-        ...favouriteParts(document, album, lists.listTrack ?? track, state.favouriteIds),
+        ...skipParts(document, state.stage, state.playback, album),
+        ...favouriteParts(document, album, lists.listTrack ?? track, state.ids),
     };
 };
 
@@ -276,6 +314,6 @@ export const homeView = (
         dial,
         ...choosing,
         ...heldParts(document, stage, playback, dial, choosing.holding),
-        ...listAndFavourites(document, album, track, { stage, favouriteIds: favourites.ids }),
+        ...listAndFavourites(document, album, track, { stage, playback, ids: favourites.ids }),
     };
 };

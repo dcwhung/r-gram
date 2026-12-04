@@ -274,6 +274,36 @@ export interface WeightLayout {
     turned: readonly number[];
 }
 
+/**
+ * 碟面上下撥（T-140；設計稿第 24 版 SWIPE；CSS px = 螢幕上手指郁嘅距離，唔跟舞台縮放）：郁過 `startPx` 先當撥
+ *（之前當輕㩒）；放手時撥過 `distancePx`，或者夠快（`velocityPxPerMs`）兼郁過 `minVelocityPx` 就換
+ */
+export interface SkipLayout {
+    startPx: number;
+    distancePx: number;
+    velocityPxPerMs: number;
+    minVelocityPx: number;
+}
+
+/**
+ * 撥嘅弧線預覽（T-140；設計稿第 24 版 SWIPE_ARC，B2）：中間上下各見 `rows` 行；碟面壓暗 `wash`；字最光 `peak`；
+ * icon 線條高 = 字級 × `iconCap`，喺歌號前面 `iconGap`，開始拖時光暗 `iconFrom`。
+ * 設計稿 swipeArcPreview() 寫死嘅數：預覽喺撥咗 1 ÷ `showRate` 行之內淡入；`rows` 再多 `reach` 行先淡晒；
+ * 離中心多過 `rows` + `edge` 行唔畫；icon 中心喺歌號前面 iconGap 再加 icon 盒 × `iconLead`
+ */
+export interface SkipPreviewLayout {
+    rows: number;
+    wash: number;
+    peak: number;
+    iconCap: number;
+    iconGap: number;
+    iconFrom: number;
+    showRate: number;
+    reach: number;
+    edge: number;
+    iconLead: number;
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 主頁嘅碟（圓心、半徑） */
@@ -378,6 +408,8 @@ export interface StageLayout {
     arc: { r: number; stepDeg: number };
     /** 弧線歌單（㩒碟面；T-037） */
     list: ArcListLayout;
+    skip: SkipLayout;
+    skipPreview: SkipPreviewLayout;
     /** 歌書（㩒 i；T-072）：暗層、曲詞編監、框線 */
     booklet: BookletLayout;
     /** MV 電視（T-060） */

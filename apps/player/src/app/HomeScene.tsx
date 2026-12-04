@@ -88,6 +88,7 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                 <Turntable
                     layout={layout}
                     view={view}
+                    measure={measure}
                     handlers={{ ...handlers, onOpenList: opener.openList }}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}

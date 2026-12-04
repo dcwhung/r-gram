@@ -1,5 +1,5 @@
     /* ================================================================================================
-     * 第 24 版：擬真材質（用戶 2026-12-03 確認 _mockups_/realistic-skin 兩個畫面；CR-018）。
+     * 第 25 版：擬真材質（用戶 2026-12-03 確認 _mockups_/realistic-skin 兩個畫面；CR-019）。
      * 由 build.py 插入 template.html 嘅 script（同一個 scope，用得返 DISC、ARM、ui 等）。
      *
      * 做法：
@@ -242,7 +242,7 @@
         `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="url(#rsHi)"/>` +
         ring(cx, cy, r - 0.5 * k, `url(#${sunk ? 'rsSunk' : 'rsRim'})`, 1.1 * k) +
         ring(cx, cy, r, 'rgba(0,0,0,.42)', 0.6 * k);
-    /** 通用金屬圓面（取代 metal()；第 24 版其他零件都有自己嘅畫法，呢個留畀未改嘅地方用） */
+    /** 通用金屬圓面（取代 metal()；第 25 版其他零件都有自己嘅畫法，呢個留畀未改嘅地方用） */
     const metalReal = (cx, cy, r, { withShadow = true } = {}) => {
         const k = r / 16.3;
         return (withShadow ? realDrop(cx, cy, r, [-2.5 * k, 4.5 * k, 7 * k, 'rgba(60,50,30,.3)']) : '') + realFace(cx, cy, r, k);
@@ -263,7 +263,7 @@
         else g.removeAttribute('gradientTransform');
         g.innerHTML = (real ? REAL_PAPER.stops : STAGE_CLASSIC.stops).map(([color, at]) => `<stop offset="${at}" stop-color="${color}"/>`).join('');
     };
-    /** 舞台底：漸變 + 幼紋（第 24 版） */
+    /** 舞台底：漸變 + 幼紋（第 25 版） */
     const stageBg = (w = W, h = H) =>
         `<rect width="${w}" height="${h}" fill="url(#gStage)"/>` +
         (isReal() ? `<rect width="${w}" height="${h}" filter="url(#rsGrain)" opacity="${REAL_PAPER.grain}" style="mix-blend-mode: multiply" pointer-events="none"/>` : '');

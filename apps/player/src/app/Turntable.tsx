@@ -1,24 +1,22 @@
 import { type RefObject, useState } from 'react';
-import { DiscStack } from '../components/disc-stack/DiscStack';
 import { createLiveTurn } from '../components/disc-stack/liveTurn';
-import { type HubLayer, useHubLayer } from '../components/disc-stack/useHubLayer';
+import { useHubLayer } from '../components/disc-stack/useHubLayer';
 import { HeldScrim } from '../components/held-tracks/HeldScrim';
 import { Screws } from '../components/metal/Screws';
 import { MachineGhost } from '../components/mini-turntable/MachineGhost';
-import { SwapMachine } from '../components/mini-turntable/SwapMachine';
 import { NO_SWAP, SWAP_PHASE, type SwapState } from '../components/mini-turntable/useMachineSwap';
-import { Spindle } from '../components/spindle/Spindle';
 import { useArmLeadIn } from '../components/tonearm/useArmLeadIn';
 import { useSwapInstant } from '../components/tonearm/useSwapInstant';
 import { DESIGN_HEIGHT } from '../stage/fitStage';
 import type { Point, StageLayout } from '../stage/layouts';
 import { DialControls, type DialHandlers } from './DialControls';
-import { DiscFace } from './DiscFace';
 import type { HomeView } from './homeView';
 import { MachineChrome } from './MachineChrome';
-import { SpindleUnder } from './SpindleUnder';
+import { type SkipHandlers, useTurntableSkip } from './SkipLayer';
+import { TurntableDeck } from './TurntableHub';
+import type { TextMeasure } from '../utils/textMeasure';
 
-export interface HomeHandlers extends DialHandlers {
+export interface HomeHandlers extends DialHandlers, SkipHandlers {
     /** 㩒唱片夾：播第一首（未揀歌）｜播框入面嗰首（歌單）｜暫停 / 繼續 */
     onSpindle: () => void;
     onBooklet: () => void;
@@ -41,7 +39,7 @@ export interface HomeHandlers extends DialHandlers {
 /** 螺絲分兩組：上半嘅貼頂，下半嘅（左下）跟唱片機貼底（FR-039） */
 export const isLowerHalf = ({ y }: Point) => y > DESIGN_HEIGHT / 2;
 
-interface TurntableProps {
+export interface TurntableProps {
     layout: StageLayout;
     view: HomeView;
     handlers: HomeHandlers;
@@ -53,34 +51,9 @@ interface TurntableProps {
     collapsing?: boolean;
     /** 大唱片機 ↔ 細唱片機嘅過場（T-127） */
     swap?: SwapState;
+    /** 量文字闊度（撥嘅預覽截短歌名，T-140） */
+    measure: TextMeasure;
 }
-
-/**
- * 緊接喺而家隻碟後面：唱片壓碟，再上面係碟面嘅感應範圍（中間留返壓碟嘅位；T-037，只喺開得歌單時先有）。
- * 壓碟喺碟下面時（`hubLayer.under`：碟滑緊 T-118、字母盤開住 D125）佢嘅樣收埋（轉盤層嗰份喺碟下面），個掣照喺度
- */
-const Hub = ({ layout, view, handlers, spindleRef, faceRef, hubLayer }: HubProps) => (
-    <>
-        <Spindle
-            ref={spindleRef}
-            layout={layout}
-            mode={view.spindle}
-            progress={view.progress}
-            accent={view.accent}
-            // 電視開住時唱片夾喺電視後面（T-060）、字母盤開住時（B-086 ④），useHome 唔理；停用令讀屏用戶知（S-073）
-            disabled={view.mvOpen || view.dial.open}
-            concealed={hubLayer.under}
-            sliding={hubLayer.sliding}
-            faded={hubLayer.faded}
-            onPress={handlers.onSpindle}
-        />
-        {view.canOpenList && (
-            <DiscFace ref={faceRef} layout={layout} onPress={handlers.onOpenList} />
-        )}
-    </>
-);
-
-type HubProps = TurntableProps & { hubLayer: HubLayer };
 
 /**
  * 唱片機（貼底組，FR-039；設計稿第 18 版 scene()）：左下螺絲 → 轉盤 → 碟（唱片夾緊接喺而家隻碟後面）→
@@ -93,8 +66,10 @@ type HubProps = TurntableProps & { hubLayer: HubLayer };
  */
 export const Turntable = (props: TurntableProps) => {
     const { layout, view, handlers, collapsing = false, swap = NO_SWAP } = props;
+    const skip = useTurntableSkip(layout, view, handlers, props.measure);
+    const shown = { ...view, armPose: skip.armPose };
     const instant = useSwapInstant(view.album?.id ?? null) || view.armHidden;
-    const leadIn = useArmLeadIn(view.armPose, instant);
+    const leadIn = useArmLeadIn(shown.armPose, instant);
     const hubLayer = useHubLayer(view.dial.current, view.dial.open);
     const [liveTurn] = useState(createLiveTurn);
     const shrinking = swap.phase === SWAP_PHASE.SHRINKING;
@@ -104,30 +79,13 @@ export const Turntable = (props: TurntableProps) => {
             <g data-part="screws">
                 <Screws points={lowerScrews} />
             </g>
-            <SwapMachine
-                layout={layout}
-                holding={view.holding}
-                swap={swap}
-                entries={view.dial.entries}
-                onLanded={hubLayer.onLanded}
-                look={view.mini}
-            >
-                {hubLayer.under && (
-                    <SpindleUnder layout={layout} view={view} faded={hubLayer.faded} />
-                )}
-                {/* 碟等唱針放低之後先轉（leadIn） */}
-                <DiscStack
-                    {...{ layout, liveTurn }}
-                    entries={view.dial.entries}
-                    current={view.dial.current}
-                    open={view.dial.open}
-                    spinning={view.spinning && leadIn === null}
-                    onLanded={hubLayer.onLanded}
-                    onSnap={hubLayer.onSnap}
-                >
-                    <Hub {...props} hubLayer={hubLayer} />
-                </DiscStack>
-            </SwapMachine>
+            {/* 碟等唱針放低之後先轉（leadIn） */}
+            <TurntableDeck
+                {...props}
+                {...{ hubLayer, liveTurn }}
+                skip={skip.face}
+                spinning={view.spinning && leadIn === null}
+            />
             {shrinking && view.mini && (
                 <MachineGhost layout={layout} mini={view.mini} phase={SWAP_PHASE.SHRINKING} />
             )}
@@ -136,7 +94,8 @@ export const Turntable = (props: TurntableProps) => {
                 shown={view.trackColumn !== null && !collapsing}
                 screws={lowerScrews}
             />
-            <MachineChrome layout={layout} view={view} leadIn={leadIn} instant={instant} />
+            <MachineChrome layout={layout} view={shown} leadIn={leadIn} instant={instant} />
+            {skip.preview}
             <DialControls {...{ layout, view, handlers, liveTurn }} />
         </>
     );

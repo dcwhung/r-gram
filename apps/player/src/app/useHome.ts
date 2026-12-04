@@ -10,6 +10,7 @@ import { createAudioEngine } from '../playback/audioEngine';
 import { createPlaybackController, type PlaybackController } from '../playback/playbackController';
 import { playbackSource } from '../playback/playbackSource';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
+import type { SkipStep, SkipTarget } from '../playback/skipTarget';
 import { isHolding, loadedAlbumOf } from './holding';
 import { endedWaitRuns, useEndedRelease } from './useEndedRelease';
 import { homeView, listFocusTrackId, type HomeView } from './homeView';
@@ -190,6 +191,17 @@ const listHandlers = (context: HomeContext) => ({
     onPlayListTrack: (trackId: string) => playListTrack(context, trackId),
 });
 
+/**
+ * 碟面上下撥同 ↑ ↓（T-140；D162–D166）：撥得（view.canSkip）先問 controller；放手照撥緊時顯示嘅目標換。
+ * 播完嗰 3 秒（D99）撥唔到（輕㩒照舊 D99 ①）
+ */
+const skipHandlers = ({ view, player }: HomeContext) => ({
+    onPeekSkip: (step: SkipStep) => (view.canSkip ? player.peekSkip(step) : null),
+    onSkip: (target: SkipTarget) => {
+        if (view.canSkip) player.skip(target);
+    },
+});
+
 /** 播完而冇拎住另一隻碟（3 秒等緊，D99） */
 const isEndedHere = ({ playback, view }: HomeContext) =>
     playback.status === 'ended' && !view.holding;
@@ -229,6 +241,7 @@ const handlersFor = (context: HomeContext): HomeHandlers => ({
     onMode: () => context.player.cycleMode(),
     onCloseList: () => context.dispatch({ type: 'closeList' }),
     ...listHandlers(context),
+    ...skipHandlers(context),
     onReturnToLoaded: () => returnToLoaded(context),
     // 心形掣（US-010）：左上嗰首（播緊、暫停緊嘅歌）
     onFavourite: () => {
