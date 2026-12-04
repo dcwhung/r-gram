@@ -68,7 +68,7 @@ const PlatterShadow = ({ layout }: { layout: PlatterLayout }) => {
 };
 
 /**
- * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上；一張圖）+ T-141 `platter` 紋理（拉絲錐形漸變、
+ * 轉盤（設計稿第 25 版 platterReal()）：兩層向左下嘅落影（光源喺右上；一張圖）+ T-143 `platter` 紋理（拉絲錐形漸變、
  * 幼紋、邊唇；一張靜止點陣）；碟放上去只見到外面一圈；正中有鋼中軸
  */
 export const Platter = ({ layout }: { layout: PlatterLayout }) => {

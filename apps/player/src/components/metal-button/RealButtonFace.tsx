@@ -20,7 +20,7 @@ const VEIL_COLOR = PAPER.stops[1][0];
 
 /**
  * 細掣本體（設計稿第 25 版 buttonReal()）：兩層落影 → 倒角銀圈 → 拉絲鋁面 → 凹刻 icon
- * （白色錯位 + 深色 icon；著燈 = 專輯色，D171）
+ * （白色錯位 + 深色 icon；著燈 = 專輯色，D176）
  */
 export const RealButtonFace = ({ x, y, icon, lit, glow, metrics }: RealButtonFaceProps) => {
     const { previewR, drops, bevel, face, emboss } = BUTTON_REAL;

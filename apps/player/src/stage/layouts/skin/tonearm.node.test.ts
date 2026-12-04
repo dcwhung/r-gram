@@ -15,7 +15,7 @@ const mainTubeDeg = (): number => {
     return Math.atan2(y1 - y0, x1 - x0) * RAD_TO_DEG;
 };
 
-/* CR-019 D168：J 位唱臂嘅預覽座標同幾何表一致 */
+/* CR-019 D173：J 位唱臂嘅預覽座標同幾何表一致 */
 describe('ARM_SKIN', () => {
     it('should start the tube at the pivot', () => {
         expect(ARM_SKIN.path.startsWith(`M${ARM_SKIN.pivot.x} ${ARM_SKIN.pivot.y} `)).toBe(true);

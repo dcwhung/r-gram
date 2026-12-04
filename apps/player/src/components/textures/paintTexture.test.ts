@@ -114,7 +114,7 @@ describe('paintTexture', () => {
     });
 });
 
-/* 設計稿 rsGrain：feTurbulence 每格跑；app 改為預先畫一塊 256 px tile（R-042） */
+/* 設計稿 rsGrain：feTurbulence 每格跑；app 改為預先畫一塊 256 px tile（R-043） */
 describe('grainTileMarkup', () => {
     it('should draw stitched fractal noise in the warm grain colour of the design', () => {
         const markup = grainTileMarkup(128);

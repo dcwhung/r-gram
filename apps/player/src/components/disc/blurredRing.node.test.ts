@@ -1,7 +1,7 @@
 import { blurredRingAlpha, blurredRingReach, blurredRingStops } from './blurredRing';
 
 /*
- * T-144：圓標落影（設計稿係模糊咗嘅黑圈）用放射漸變畫，唔用模糊濾鏡（T-131）。
+ * T-146：圓標落影（設計稿係模糊咗嘅黑圈）用放射漸變畫，唔用模糊濾鏡（T-131）。
  * 橫切面 = 粗 w 嘅實心帶 × 高斯 σ：α · (Φ((d + w/2)/σ) − Φ((d − w/2)/σ))
  */
 describe('blurredRing', () => {

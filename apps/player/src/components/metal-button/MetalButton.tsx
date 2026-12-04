@@ -66,8 +66,8 @@ const GlowRing = ({
 );
 
 /**
- * 圓形拉絲鋁掣（設計稿第 25 版 buttonReal()；CR-019 D167）：倒角銀圈、拉絲鋁面、凹刻 icon；
- * 著燈光圈同 icon 用專輯色（D171）
+ * 圓形拉絲鋁掣（設計稿第 25 版 buttonReal()；CR-019 D172）：倒角銀圈、拉絲鋁面、凹刻 icon；
+ * 著燈光圈同 icon 用專輯色（D176）
  */
 export const MetalButton = (props: MetalButtonProps) => {
     const { x, y, icon, label, lit = false, disabled = false, covered = false } = props;

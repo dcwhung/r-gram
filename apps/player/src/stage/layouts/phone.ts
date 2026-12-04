@@ -14,7 +14,7 @@ const KNOB_Y = 1784;
 const KNOB_RADIUS = 76;
 const BUTTON_COLUMN_X = 112;
 const SCREW_INSET = 62;
-/** 唱臂：軸心、底座半徑、泊位角度；播放角度 = J 位主管方向（設計稿第 25 版 ARM_REAL.play；CR-019 D168） */
+/** 唱臂：軸心、底座半徑、泊位角度；播放角度 = J 位主管方向（設計稿第 25 版 ARM_REAL.play；CR-019 D173） */
 const ARM = { x: 900, y: 330, base: 92, parkDeg: 176, playDeg: 99.2 } as const;
 /*
  * 左上資訊嘅闊度上限：碟名右邊留返同左邊一樣嘅位（T-035 定）；碟名縮字最細 48。
@@ -118,7 +118,7 @@ const HELD_TRACKS = {
     scrim: { solid: 0, end: DESIGN_WIDTH, opacity: 0.62 },
     dragThresholdPx: 6,
     entrance: { dx: 170, dy: -62 },
-    // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D174）
+    // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
     halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
 } as const;
 

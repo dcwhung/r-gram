@@ -13,7 +13,7 @@ const renderArm = (pose: ArmPose, leadIn: ArmLeadIn = null) => {
     return Object.assign(part, { container });
 };
 
-/** CR-019 D168：播放角度 99.2（J 位主管方向）；泊位角度不變 */
+/** CR-019 D173：播放角度 99.2（J 位主管方向）；泊位角度不變 */
 const PARK = 'translate(900px, 330px) rotate(176deg)';
 const PLAY = 'translate(900px, 330px) rotate(99.2deg)';
 /**
@@ -70,7 +70,7 @@ describe('Tonearm', () => {
     });
 });
 
-/* CR-019 D168、技術設計：成組喺預覽座標畫，scale(RS) rotate(−99.2) translate(−軸心) */
+/* CR-019 D173、技術設計：成組喺預覽座標畫，scale(RS) rotate(−99.2) translate(−軸心) */
 describe('Tonearm J shape in preview coordinates', () => {
     it('should draw the arm in the preview coordinates of the play angle', () => {
         const part = renderArm('parked');
@@ -120,7 +120,7 @@ describe('Tonearm shadow in screen space', () => {
     });
 });
 
-/* D168：唱頭小燈保留，喺唱頭座標 (14, 0) */
+/* D173：唱頭小燈保留，喺唱頭座標 (14, 0) */
 describe('Tonearm cartridge lamp', () => {
     it('should sit between the two slots of the headshell', () => {
         const part = renderArm('playing');

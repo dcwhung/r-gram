@@ -10,7 +10,7 @@ interface PointerProps extends Pick<StageLayout, 'knob'> {
     respread: boolean;
 }
 
-/** 指針嘅線：刻坑（白色錯位喺下面）+ 專輯色（D171；設計稿第 25 版 knobReal） */
+/** 指針嘅線：刻坑（白色錯位喺下面）+ 專輯色（D176；設計稿第 25 版 knobReal） */
 const PointerLines = ({ knob, accent }: Pick<PointerProps, 'knob' | 'accent'>) => {
     const { from, to, width, highlight } = KNOB_REAL.pointer;
     const k = knobK(knob);

@@ -57,7 +57,7 @@ interface ColumnBackProps {
     ghosts: ColumnMotion['ghosts'];
 }
 
-/** 欄後面：成欄共用嘅歌名白邊漸層（D174），同鬆手時淡出嘅行（佢哋嘅歌名一樣有白邊） */
+/** 欄後面：成欄共用嘅歌名白邊漸層（D179），同鬆手時淡出嘅行（佢哋嘅歌名一樣有白邊） */
 export const ColumnBack = ({ id, layout, held, shown, ghosts }: ColumnBackProps) => (
     <>
         <TitleHalo id={id} halo={layout.heldTracks.halo} />

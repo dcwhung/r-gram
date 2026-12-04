@@ -1,5 +1,5 @@
 /**
- * 光源（CR-019 D167、R8；設計稿第 25 版 `shadowReal`）：光喺右上，落影落左下。
+ * 光源（CR-019 D172、R8；設計稿第 25 版 `shadowReal`）：光喺右上，落影落左下。
  * 設計稿零件嘅落影位移照舊寫向右下（dx 正數），畫嘅時候 x 乘 `shadowSignX` 反轉。
  */
 export const LIGHT = {

@@ -46,7 +46,7 @@ describe('onIdle', () => {
     });
 });
 
-/* T-148：一個大工作拆開，每件一個空檔（唔好一次過塞爆一個 idle callback，變成 > 2 秒嘅 long task） */
+/* T-150：一個大工作拆開，每件一個空檔（唔好一次過塞爆一個 idle callback，變成 > 2 秒嘅 long task） */
 describe('onIdleEach', () => {
     let idles: (() => void)[];
     const cancelIdle = vi.fn();

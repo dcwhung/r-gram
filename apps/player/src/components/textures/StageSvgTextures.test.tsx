@@ -15,7 +15,7 @@ const renderStage = () =>
         </StageContext.Provider>,
     ).container.querySelector('svg') as SVGSVGElement;
 
-/* T-141：舞台嘅共用 defs 有齊紋理、幼紋；底色上面蓋一層幼紋（延伸到螢幕邊，同底色一樣） */
+/* T-143：舞台嘅共用 defs 有齊紋理、幼紋；底色上面蓋一層幼紋（延伸到螢幕邊，同底色一樣） */
 describe('StageSvg textures', () => {
     it('should hold every texture and the grain pattern in the shared defs', () => {
         const svg = renderStage();

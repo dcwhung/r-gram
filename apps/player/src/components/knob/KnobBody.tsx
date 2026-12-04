@@ -9,8 +9,8 @@ import { RealTex } from '../textures/RealTex';
 export const knobK = (knob: StageLayout['knob']): number => knob.r / KNOB_REAL.previewR;
 
 /**
- * 旋鈕身（設計稿第 25 版 knobReal()；CR-019 D167）：外圈光邊同淺影 → 兩層落影 → 滾花外圈 →
- * 倒角 → 拉絲鋁面。指針喺 Knob（專輯色，D171）
+ * 旋鈕身（設計稿第 25 版 knobReal()；CR-019 D172）：外圈光邊同淺影 → 兩層落影 → 滾花外圈 →
+ * 倒角 → 拉絲鋁面。指針喺 Knob（專輯色，D176）
  */
 export const KnobBody = ({ knob }: Pick<StageLayout, 'knob'>) => {
     const { outerRings, drops, knurlEdge, bevel, face } = KNOB_REAL;

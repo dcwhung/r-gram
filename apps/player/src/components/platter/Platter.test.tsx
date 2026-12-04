@@ -15,7 +15,7 @@ const renderPlatter = () =>
  * 剛好穿過黑膠嘅細孔；壓碟淡出（字母盤開住）就見到
  */
 /*
- * T-144（CR-019 D167；設計稿第 25 版 platterReal()）：唱盤邊係 T-141 嘅 `platter` 紋理（拉絲錐形漸變、幼紋、
+ * T-146（CR-019 D172；設計稿第 25 版 platterReal()）：唱盤邊係 T-143 嘅 `platter` 紋理（拉絲錐形漸變、幼紋、
  * 邊唇；共用 defs 一張點陣），下面兩層落影向左下（光源喺右上）：暖色好散一層、黑色細一層
  */
 describe('Platter (realistic)', () => {

@@ -45,7 +45,7 @@ const BevelAndInlay = ({ r, weight, k }: RecordWeightProps & { k: number }) => {
 };
 
 /**
- * 唱片壓碟本體（設計稿第 25 版 recordWeightReal()；CR-019 D167，D124 外觀），以原點為中心，冇 icon：
+ * 唱片壓碟本體（設計稿第 25 版 recordWeightReal()；CR-019 D172，D124 外觀），以原點為中心，冇 icon：
  * 落影 → 拉絲鋁 → 滾花 → 倒角 → 黑色嵌片。▶ ❚❚ 同進度圈（專輯色）喺 WeightFace，不變
  */
 export const RecordWeight = ({ r, weight }: RecordWeightProps) => {

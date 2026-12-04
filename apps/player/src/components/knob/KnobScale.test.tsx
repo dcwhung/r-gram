@@ -89,7 +89,7 @@ describe('KnobScale', () => {
         });
     });
 
-    /* CR-019 T-143（D167、D171；設計稿第 25 版 tickReal()）：深色刻度 + 畫面方向右下嘅白色錯位 */
+    /* CR-019 T-145（D172、D176；設計稿第 25 版 tickReal()）：深色刻度 + 畫面方向右下嘅白色錯位 */
     describe('realistic skin', () => {
         it('should draw the other ticks in the darker ink', () => {
             expect(ticks(22, 10)[9]).toHaveAttribute('stroke', '#4a4740');

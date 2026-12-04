@@ -1,7 +1,7 @@
 /*
  * 碟嘅落影（T-131）：模糊嘅環、向左下少少（光源喺右上；同 Disc 嘅向量落影一樣）。每款碟一樣，砌一次做圖，碟疊入面嘅碟
  * 唔再每隻畫模糊濾鏡。模糊向外散，所以圖嘅範圍比碟大 margin。
- * 第 25 版（T-144，discShadeReal）：影細而實（模糊 26 → 約 3），所以解像度由碟面嘅 ¼ 加到 ½（¼ 會將影邊再糊多約 3 單位）
+ * 第 25 版（T-146，discShadeReal）：影細而實（模糊 26 → 約 3），所以解像度由碟面嘅 ¼ 加到 ½（¼ 會將影邊再糊多約 3 單位）
  */
 import type { StageLayout } from '../../stage/layouts';
 import { DISC_ART, DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';

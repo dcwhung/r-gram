@@ -14,7 +14,7 @@ const screws = () =>
 
 const SCREW_R = 11;
 
-/* CR-019 T-143（D167；設計稿第 25 版 screwsReal()）：圓頂 + 一字坑；光喺右上，影落左下 */
+/* CR-019 T-145（D172；設計稿第 25 版 screwsReal()）：圓頂 + 一字坑；光喺右上，影落左下 */
 describe('Screws', () => {
     it('should draw a domed screw at each point', () => {
         const all = screws();

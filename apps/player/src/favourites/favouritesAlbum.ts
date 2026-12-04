@@ -25,7 +25,7 @@ export const FAVOURITES_ACCENT = '#d7263d';
 export const FAVOURITES_GLOW = 'hsl(352 96% 60%)';
 
 /**
- * 預設著燈色（D175，用戶 2026-12-04）：設計稿第 25 版 KOMOREBI 嘅綠。專輯色冇色相（灰色）時
+ * 預設著燈色（D180，用戶 2026-12-04）：設計稿第 25 版 KOMOREBI 嘅綠。專輯色冇色相（灰色）時
  * glowColor 回近白嘅 NEUTRAL_GLOW，喺擬真銀色掣面上睇唔到，所以改用呢個綠色
  */
 export const DEFAULT_GLOW = 'hsl(146 95% 52%)';

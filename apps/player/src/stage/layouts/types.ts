@@ -181,7 +181,7 @@ export interface MiniIconLayout {
  * 一行嘅透明範圍由 0 伸到 right + `rowReach`（唔係掣，擋住下面嘅碟面）。出現時每行由 (`entrance.dx`, `entrance.dy`)
  * 飄落自己嘅位置。半透明層（舞台底色）：由左邊 `scrim.opacity`（到 `scrim.solid`）
  * 直線淡到 `scrim.end` 嘅 0。拖動要過 `dragThresholdPx`（CSS px，唔係設計單位）先當拖，拖過唔當㩒。
- * 歌名白邊（D174，第 25 版 TITLE_HALO.fade50）：總闊 `halo.width`（字外面見到一半），顏色 `halo.colour`，
+ * 歌名白邊（D179，第 25 版 TITLE_HALO.fade50）：總闊 `halo.width`（字外面見到一半），顏色 `halo.colour`，
  * 每行跟自己歌名嘅闊度由左 alpha 0 漸變到右 `halo.opacity`；歌號冇
  */
 export interface HeldTracksLayout {
@@ -329,7 +329,7 @@ export interface StageLayout {
     /** Favourites 碟紅色圓標上嘅 logo（以圓標半徑做 1；設計稿第 21 版補一 FAV_LABEL；T-119） */
     favouritesLabel: FavouritesLogoLayout;
     /**
-     * 唱臂：軸心、底座半徑、泊位同落針角度（CR-019 D168：J 位唱臂嘅形狀係預覽座標，喺 `skin/tonearm.ts`；
+     * 唱臂：軸心、底座半徑、泊位同落針角度（CR-019 D173：J 位唱臂嘅形狀係預覽座標，喺 `skin/tonearm.ts`；
      * 泊位 = 同一隻唱臂轉去泊位角度）
      */
     arm: Point & {

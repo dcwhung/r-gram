@@ -9,7 +9,7 @@ const { led, emboss } = TV_SKIN.strip;
 const TITLE_DY = 1;
 const MV_LABEL = 'MV';
 
-/** 指示燈（著燈色 view.glow；D175 灰色專輯 = 預設綠）：光暈 → 燈 → 左上反光（預覽 px × k） */
+/** 指示燈（著燈色 view.glow；D180 灰色專輯 = 預設綠）：光暈 → 燈 → 左上反光（預覽 px × k） */
 export const TvLed = ({ tv, glow }: { tv: TvLayout; glow: string }) => {
     const { x, dy } = tv.strip.led;
     const k = ratio(tvSkinK(tv.w));

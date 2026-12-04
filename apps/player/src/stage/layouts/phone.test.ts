@@ -2,7 +2,7 @@ import { PHONE_LAYOUT } from './phone';
 
 /* 幾何表嘅數值以設計稿 template.html 嘅常數做準 */
 describe('PHONE_LAYOUT', () => {
-    // W-009：設計稿 ARM = { x: 900, y: 330, base: 92, park: 176 }；CR-019 D168：播放角度 = 第 25 版 ARM_REAL.play 99.2
+    // W-009：設計稿 ARM = { x: 900, y: 330, base: 92, park: 176 }；CR-019 D173：播放角度 = 第 25 版 ARM_REAL.play 99.2
     it('should carry the tonearm pivot, base and angles of the mockup', () => {
         expect(PHONE_LAYOUT.arm).toEqual({
             x: 900,
@@ -89,7 +89,7 @@ describe('PHONE_LAYOUT', () => {
             scrim: { solid: 0, end: 1080, opacity: 0.62 },
             dragThresholdPx: 6,
             entrance: { dx: 170, dy: -62 },
-            // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D174）
+            // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
             halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
         });
     });

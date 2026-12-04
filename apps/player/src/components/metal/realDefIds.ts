@@ -1,5 +1,5 @@
 /*
- * 擬真金屬零件（CR-019，T-143）用嘅共用漸層 id（設計稿 REAL_DEFS 嘅 rsHi、rsRim……）。
+ * 擬真金屬零件（CR-019，T-145）用嘅共用漸層 id（設計稿 REAL_DEFS 嘅 rsHi、rsRim……）。
  * 放喺 RealGradients（SvgDefs 入面）；同 `DEF` 分開，免得幾條 lane 同時改同一個表
  */
 export const REAL_DEF = {

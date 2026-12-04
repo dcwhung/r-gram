@@ -1,7 +1,7 @@
 /*
  * 圖案黑膠靜止嘅一層（坑紋 + 反光；設計稿第 21 版補一 grooves()、vinylSheen()、pictureDiscArt()）。呢層唔跟碟轉、
  * 每隻碟一樣，所以只砌一份 SVG，光柵化一次做圖，所有碟共用（S-305：唔再每隻碟畫 61 個圈同一個模糊濾鏡）。
- * 以半徑 ART 畫，原點喺碟心。黑膠 + 圓標款（第 25 版，T-144）改用 T-141 嘅 `vinyl` 紋理，唔再用呢層
+ * 以半徑 ART 畫，原點喺碟心。黑膠 + 圓標款（第 25 版，T-146）改用 T-143 嘅 `vinyl` 紋理，唔再用呢層
  */
 import type { DiscStylesLayout, StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';

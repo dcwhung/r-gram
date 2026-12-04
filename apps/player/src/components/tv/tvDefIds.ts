@@ -1,5 +1,5 @@
 /*
- * 擬真電視（CR-019 D169）自己嘅漸層、pattern 同 clipPath 嘅 id 同色標（設計稿第 25 版 realistic.js
+ * 擬真電視（CR-019 D174）自己嘅漸層、pattern 同 clipPath 嘅 id 同色標（設計稿第 25 版 realistic.js
  * REAL_DEFS 入面 rsShell、rsTv*、rsTube、tv-*）。畫喺 TvSkinDefs（共用 SvgDefs 入面）；id 一律 `rg-tv-*`
  */
 export const TV_DEF = {

@@ -17,7 +17,7 @@ const layerOf = () => parse(vinylLayerMarkup(discStyles));
  * S-305（Chromium 換碟 58 → 49／57 → 36 fps；用戶實機「轉碟有少少頓」）：坑紋同反光係靜止嘅，
  * 每款碟只砌一次做一張圖（一個 <image>），唔再喺每隻碟畫 61 個圈同模糊濾鏡。
  * S-306：鎖住坑紋條數（設計稿第 21 版補一 VINYL.rings 56 → 57 條幼圈 + 4 條闊圈）同反光。
- * T-144（第 25 版）：黑膠 + 圓標改用 T-141 嘅 `vinyl` 紋理，呢層只剩圖案黑膠
+ * T-146（第 25 版）：黑膠 + 圓標改用 T-143 嘅 `vinyl` 紋理，呢層只剩圖案黑膠
  */
 describe('vinylLayerMarkup', () => {
     it('should draw the groove layer once at the art radius, ready to rasterise', () => {

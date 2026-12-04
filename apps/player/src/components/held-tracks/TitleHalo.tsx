@@ -14,7 +14,7 @@ export const haloProps = (halo: HeldTracksLayout['halo'], id: string) => ({
 });
 
 /**
- * 歌名白邊嘅漸層（設計稿第 25 版 gTitleHalo50；D174）：objectBoundingBox，所以每行跟自己歌名嘅闊度
+ * 歌名白邊嘅漸層（設計稿第 25 版 gTitleHalo50；D179）：objectBoundingBox，所以每行跟自己歌名嘅闊度
  * 由左 alpha 0 漸變到右 halo.opacity。成欄（連淡出嘅行）共用一個；id 跟欄（useSvgId），唔放 SvgDefs
  */
 export const TitleHalo = ({ id, halo }: { id: string; halo: HeldTracksLayout['halo'] }) => (

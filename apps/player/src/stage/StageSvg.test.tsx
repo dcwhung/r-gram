@@ -46,7 +46,7 @@ describe('StageSvg bleed', () => {
         const { svg, numbers } = renderSvg();
         const gradient = svg.querySelector(`radialGradient#${DEF.stage}`) as SVGElement;
         expect(gradient).toHaveAttribute('gradientUnits', 'userSpaceOnUse');
-        // T-142：光心喺右上（PAPER），單位圓再拉成橢圓
+        // T-144：光心喺右上（PAPER），單位圓再拉成橢圓
         expect(gradient).toHaveAttribute('cx', String(PAPER.at.x));
         expect(gradient).toHaveAttribute('cy', String(PAPER.at.y));
         expect(gradient).toHaveAttribute('r', '1');

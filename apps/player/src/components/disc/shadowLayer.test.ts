@@ -29,8 +29,8 @@ describe('shadowLayerRequest', () => {
     });
 
     /*
-     * T-142（CR-019 R8；設計稿第 25 版 discShadeReal）：光源喺右上，落影向左下。
-     * T-144：碟貼住唱盤，影細而實：預覽 blur 3px（stdDeviation 1.5 × ART／254.7 ≈ 2.9）、不透明度 0.65
+     * T-144（CR-019 R8；設計稿第 25 版 discShadeReal）：光源喺右上，落影向左下。
+     * T-146：碟貼住唱盤，影細而實：預覽 blur 3px（stdDeviation 1.5 × ART／254.7 ≈ 2.9）、不透明度 0.65
      */
     it('should draw the tight ring of the vinyl hole, dropped to the bottom left', () => {
         const ring = svg.querySelector('path');
@@ -46,7 +46,7 @@ describe('shadowLayerRequest', () => {
         expect(svg.querySelector('feGaussianBlur')).toHaveAttribute('stdDeviation', '2.9');
     });
 
-    // T-144：影邊硬咗，¼ 解像度會再糊約 3 單位；用 ½
+    // T-146：影邊硬咗，¼ 解像度會再糊約 3 單位；用 ½
     it('should rasterise at half the disc raster, fine enough for the tight edge', () => {
         expect(SHADOW_LAYER.rasterScale).toBe(0.5);
         expect(request.size).toBe(Math.ceil(1536 * SHADOW_LAYER.rasterScale));

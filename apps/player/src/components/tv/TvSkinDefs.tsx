@@ -18,7 +18,7 @@ const Linear = ({ id, to, user, stops }: LinearDef) => {
 };
 
 /**
- * 擬真電視（CR-019 D169，T-146）嘅漸層、外殼拉絲 pattern、機腳 clipPath：放喺共用 SvgDefs，成頁一次。
+ * 擬真電視（CR-019 D174，T-148）嘅漸層、外殼拉絲 pattern、機腳 clipPath：放喺共用 SvgDefs，成頁一次。
  * 電視收埋時都喺度（幾十個 `<stop>`，唔使等電視升起先砌）
  */
 export const TvSkinDefs = () => (

@@ -22,7 +22,7 @@ const pointer = (accent = '#c8442b') =>
         </svg>,
     ).container;
 
-/* CR-019 T-143（D167、D171；設計稿第 25 版 knobReal()） */
+/* CR-019 T-145（D172、D176；設計稿第 25 版 knobReal()） */
 describe('Knob, realistic skin', () => {
     it('should wrap a knurled ring round a bevel and a brushed face', () => {
         const container = body();
@@ -60,7 +60,7 @@ describe('Knob, realistic skin', () => {
         expect(highlight?.nextElementSibling).toBe(line);
     });
 
-    it('should follow the album colour (D171)', () => {
+    it('should follow the album colour (D176)', () => {
         expect(pointer('#2f8f57').querySelector('[data-part="pointer-line"]')).toHaveAttribute(
             'stroke',
             '#2f8f57',

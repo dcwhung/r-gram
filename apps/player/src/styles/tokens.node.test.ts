@@ -160,7 +160,7 @@ const paperAt = (x: number, y: number): string => {
 const WCAG_AA = 4.5;
 const GREY_INKS = ['--color-info-soft', '--color-info-faint', '--color-version'] as const;
 
-/* T-142（CR-019 D167、D170；設計稿第 25 版 REAL_PAPER、REAL_INK）：象牙色底、灰字加深 */
+/* T-144（CR-019 D172、D175；設計稿第 25 版 REAL_PAPER、REAL_INK）：象牙色底、灰字加深 */
 describe('tokens.css ivory stage and grey text', () => {
     it('should make the stage ivory (the middle stop of the paper)', () => {
         expect(token('--color-stage')).toBe(PAPER.stops[1][0]);
@@ -171,7 +171,7 @@ describe('tokens.css ivory stage and grey text', () => {
         ['--color-info-faint', '#67635b'],
         ['--color-version', '#67635b'],
     ])(
-        'should darken %s to %s (mockup version 25; faint grey darker still, D170 option A)',
+        'should darken %s to %s (mockup version 25; faint grey darker still, D175 option A)',
         (name, colour) => {
             expect(token(name)).toBe(colour);
         },
@@ -190,14 +190,14 @@ describe('tokens.css ivory stage and grey text', () => {
         }
     });
 
-    // D170（用戶 2026-12-04 揀 A）：歌單底部都落到漸變最暗嘅色標，灰字喺嗰度都要過 WCAG AA（S-649）
+    // D175（用戶 2026-12-04 揀 A）：歌單底部都落到漸變最暗嘅色標，灰字喺嗰度都要過 WCAG AA（S-649）
     it.each(GREY_INKS)('should keep %s at 4.5:1 or more on the darkest paper stop', (name) => {
         const darkest = PAPER.stops[PAPER.stops.length - 1]?.[0] ?? '';
         expect(contrast(token(name) ?? '', darkest)).toBeGreaterThanOrEqual(WCAG_AA);
     });
 
-    // D175：未有碟之前嘅著燈色都係預設綠色（同 DEFAULT_GLOW），唔再係近白
-    it('should default the glow to the green of D175', () => {
+    // D180：未有碟之前嘅著燈色都係預設綠色（同 DEFAULT_GLOW），唔再係近白
+    it('should default the glow to the green of D180', () => {
         expect(token('--color-glow')).toBe('hsl(146 95% 52%)');
     });
 

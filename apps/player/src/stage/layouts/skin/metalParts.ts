@@ -1,5 +1,5 @@
 /*
- * 擬真金屬零件（CR-019 D167、D171；設計稿第 25 版 realistic.js `buttonReal`、`knobReal`、`tickReal`、
+ * 擬真金屬零件（CR-019 D172、D176；設計稿第 25 版 realistic.js `buttonReal`、`knobReal`、`tickReal`、
  * `screwsReal`、`recordWeightReal`、`realFace`）嘅畫法數字。
  *
  * 設計稿喺預覽 px 畫零件，再乘每件零件自己嘅 k（= 零件半徑 ÷ 預覽半徑，即係每預覽 px 幾多設計單位）。

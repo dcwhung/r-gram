@@ -67,7 +67,7 @@ const LabelShadow = ({ labelR }: { labelR: number }) => {
 
 /**
  * 黑膠 + 圓標（設計稿第 25 版 vinylLabelArtReal()；錄音室專輯、Favourites 碟）：坑紋、分軌、扇形反光、
- * 內圈光面係 T-141 嘅 `vinyl` 紋理（一張靜止點陣，碟轉唔使重畫）；圓標跟碟轉，反光唔轉；細碟孔剛好套住中軸
+ * 內圈光面係 T-143 嘅 `vinyl` 紋理（一張靜止點陣，碟轉唔使重畫）；圓標跟碟轉，反光唔轉；細碟孔剛好套住中軸
  */
 export const VinylLabelArt = (props: DiscArtProps) => {
     const style = props.layout.discStyles.vinylLabel;

@@ -315,7 +315,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
-    <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D174），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
+    <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D179），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
     <p class="lede"><b>第 24 版（2026-12-04，已確認）：上一首／重頭播起／下一首。</b>你揀咗：「揀 B2，『由頭再播』改成『重頭播起』，並加返 fast forward icon 係前面；scroll 到上一首歌或下一首歌都要出 fast forward / backward icon」。喺碟面上下撥，碟面出弧線歌單嘅幾行；目標嗰行前面有實心 icon（下一首向右雙三角；上一首同重頭播起向左雙三角）。你再覆：「icon 要用實心；最後一首向上撥應該係無反應，唔會任何嘢，包括已播完」——最後一首向上撥 = 無反應。見下面「上下首」一節。</p>
     <p class="lede"><b>第 23 版 補四（2026-12-03，用戶已定）：</b>「弧線歌詞唔再要 highlight 框」，「同時所有地方都唔再用 highlight 框」——歌書歌詞、弧線歌單、唱片壓碟外面嘅白圈全部拎走。而家嗰句／揀中嗰首照舊粗、最光，其他照舊變細變淡。</p>
     <p class="lede"><b>第 23 版 補二（2026-12-03，用戶已定）：</b>歌詞檔入面嘅空行喺弧線上面佔一行（冇字、同樣行距），連續空行合併做一行；空行冇時間，只係喺兩句之間經過框。只有時間嘅行（間奏記號）都係空行，但係嗰刻框會停喺佢度。見下面「歌詞連續捲動」示範同表。</p>
@@ -349,7 +349,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <label class="chk"><input type="radio" name="skin" value="real" checked> 擬真（建議）</label>
             <label class="chk"><input type="radio" name="skin" value="classic"> 原本材質</label>
         </span>
-        <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 25 版，D174）：
+        <span role="radiogroup" aria-label="歌名白邊" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">歌單欄歌名白邊（第 25 版，D179）：
             <label class="chk"><input type="radio" name="halo" value="none"> 冇</label>
             <label class="chk"><input type="radio" name="halo" value="thin"> 幼</label>
             <label class="chk"><input type="radio" name="halo" value="fade50" checked> 幼（左淡右 50%，已定）</label>
@@ -869,7 +869,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50' }; // skin：第 25 版擬真材質（'classic' = 原本材質）；halo：D174 用戶 2026-12-04 揀「幼（左淡右 50%）」
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50' }; // skin：第 25 版擬真材質（'classic' = 原本材質）；halo：D179 用戶 2026-12-04 揀「幼（左淡右 50%）」
     /*
      * 第 24 版（B2 定咗）：喺碟面上下撥 = 上一首／重頭播起／下一首。
      * PREVIOUS_RESTART_S：上一首嘅「重頭播起」門檻（Functional Spec D110，同鎖屏一樣）。

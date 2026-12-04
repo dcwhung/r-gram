@@ -18,7 +18,7 @@ const MOCKUP_GLASS =
 
 const numbers = (d: string): number[] => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 
-/* CR-019 D169：顯像管弧面（設計稿 barrel） */
+/* CR-019 D174：顯像管弧面（設計稿 barrel） */
 describe('barrel', () => {
     it('should draw the glass of the mockup', () => {
         const got = numbers(barrel(TV_SKIN.glass.shape));
@@ -70,7 +70,7 @@ describe('TV_SKIN against the layout', () => {
         expect(tv.knobs.x / K).toBeLessThan(panel.at.x + panel.w);
     });
 
-    // 光喺右上（D167）：落影 dx 一律寫正數（畫嘅時候 shadowX 反轉，影落左下）、dy 向下
+    // 光喺右上（D172）：落影 dx 一律寫正數（畫嘅時候 shadowX 反轉，影落左下）、dy 向下
     it('should write every shadow offset towards the bottom right before the light flips it', () => {
         const shadows = [
             TV_SKIN.ground,

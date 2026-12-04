@@ -85,7 +85,7 @@ describe('MetalButton', () => {
         expect(container.querySelector('[data-part="hit"]')).toHaveAttribute('r', '61');
     });
 
-    /* CR-019 T-143（D167、D171；設計稿第 25 版 buttonReal()） */
+    /* CR-019 T-145（D172、D176；設計稿第 25 版 buttonReal()） */
     describe('realistic skin', () => {
         const X = 112;
         const Y = 1380;

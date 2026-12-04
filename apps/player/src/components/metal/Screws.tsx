@@ -30,7 +30,7 @@ const Slot = () => {
     );
 };
 
-/** 一字螺絲（設計稿第 25 版 screwsReal()；CR-019 D167）：淺影圈 → 落影 → 圓頂 → 一字坑；光喺右上 */
+/** 一字螺絲（設計稿第 25 版 screwsReal()；CR-019 D172）：淺影圈 → 落影 → 圓頂 → 一字坑；光喺右上 */
 export const Screw = ({ x, y, deg }: Point & { deg: number }) => (
     <g data-part="screw">
         <circle cx={x} cy={y} r={px(r + halo.grow * K)} fill={halo.color} />

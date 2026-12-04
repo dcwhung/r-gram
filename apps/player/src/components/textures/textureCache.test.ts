@@ -3,7 +3,7 @@ import { createTextureCache, texturePx } from './textureCache';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-/* 每款紋理 × 裝置像素比只畫一次（R-042、R-044）；未畫好交 null，用嘅地方用平色頂住 */
+/* 每款紋理 × 裝置像素比只畫一次（R-043、R-045）；未畫好交 null，用嘅地方用平色頂住 */
 describe('texturePx', () => {
     it('should scale the dpr-3 size of the design to the device', () => {
         expect(texturePx(512, 3)).toBe(512);

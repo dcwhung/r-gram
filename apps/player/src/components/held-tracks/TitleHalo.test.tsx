@@ -50,7 +50,7 @@ const expectHalo = (container: HTMLElement, text: Element) => {
 };
 
 /*
- * D174（設計稿第 25 版 TITLE_HALO.fade50、gTitleHalo50）：歌單欄每個歌名有幼白邊（總闊 6，字外面見到一半），
+ * D179（設計稿第 25 版 TITLE_HALO.fade50、gTitleHalo50）：歌單欄每個歌名有幼白邊（總闊 6，字外面見到一半），
  * 由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 0.5）；歌號冇
  */
 describe('HeldTrackList title halo', () => {

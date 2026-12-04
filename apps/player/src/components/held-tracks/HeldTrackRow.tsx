@@ -24,7 +24,7 @@ interface HeldTrackRowProps {
 type BodyProps = Omit<HeldTrackRowProps, 'enterDelayMs'>;
 
 /**
- * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D174）。
+ * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D179）。
  * 範圍唔係掣：只係蓋住下面嘅碟面，㩒落歌單欄唔會開弧線歌單（B-086 ①）；喺度拖照捲
  */
 export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) => {

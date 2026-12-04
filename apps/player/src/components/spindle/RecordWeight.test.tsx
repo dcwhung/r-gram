@@ -33,7 +33,7 @@ const renderWeight = (mode: SpindleMode, progress = 0.25) => {
  * 係鋼中軸 + 車床鋁唱片壓碟，▶ ❚❚ 同進度圈喺壓碟上；四個狀態同唱片夾一樣，感應範圍同 focus 不變
  */
 describe('Spindle with the record weight', () => {
-    /* CR-019 T-143（D167；設計稿第 25 版 recordWeightReal()）：拉絲鋁 → 滾花 → 倒角 → 黑色嵌片 */
+    /* CR-019 T-145（D172；設計稿第 25 版 recordWeightReal()）：拉絲鋁 → 滾花 → 倒角 → 黑色嵌片 */
     it('should draw a brushed-aluminium weight with a knurled ring, a bevel and a dark inlay', () => {
         const { part } = renderWeight('idle');
         const use = (name: string) => part(name)?.querySelector('use');

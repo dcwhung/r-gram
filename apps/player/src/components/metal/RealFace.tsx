@@ -63,7 +63,7 @@ interface RealFaceProps extends Circle {
 
 /**
  * 拉絲鋁圓面（設計稿 realFace）：拉絲紋理 → 右上柔光 → 圓邊光暗 → 外邊暗線。
- * 細掣、旋鈕面用；電視掣（T-146）都可以用
+ * 細掣、旋鈕面用；電視掣（T-148）都可以用
  */
 export const RealFace = ({ cx, cy, r, k, sunk = false }: RealFaceProps) => {
     const { rimInset, rimWidth, edge } = REAL_FACE;

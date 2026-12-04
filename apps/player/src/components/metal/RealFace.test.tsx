@@ -7,7 +7,7 @@ import { REAL_DEF } from './realDefIds';
 const K = 2;
 const DROP = { dx: 2.5, dy: 4.5, blur: 7, color: 'rgba(60,50,30,.3)' };
 
-/* CR-019 T-143（設計稿第 25 版 realDrop()、realFace()、REAL_DEFS） */
+/* CR-019 T-145（設計稿第 25 版 realDrop()、realFace()、REAL_DEFS） */
 describe('RealDrop', () => {
     const drop = () =>
         render(

@@ -39,7 +39,7 @@ const ArmBody = ({ playDeg, lit, glow }: { playDeg: number; lit: boolean; glow: 
 );
 
 /**
- * 擬真唱臂（CR-019 D168；設計稿第 25 版 tonearmReal）：底座固定；J 位臂以軸心轉動（泊位 ↔ 碟上面），
+ * 擬真唱臂（CR-019 D173；設計稿第 25 版 tonearmReal）：底座固定；J 位臂以軸心轉動（泊位 ↔ 碟上面），
  * 泊位同播放係同一隻臂轉唔同角度；升針 = 成支臂以軸心放大少少、落影移遠。
  * 角度同升降寫喺 inline style 嘅 transform，過場由 tonearm.css 做（減少動態效果時冇過場）。
  */

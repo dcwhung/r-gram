@@ -54,7 +54,7 @@ describe('Disc pressed as a vinyl record with a centre label', () => {
     });
 
     /*
-     * T-144（CR-019 D167；設計稿第 25 版 vinylLabelArtReal()；C7）：坑紋、分軌、扇形反光、內圈光面係 T-141 嘅
+     * T-146（CR-019 D172；設計稿第 25 版 vinylLabelArtReal()；C7）：坑紋、分軌、扇形反光、內圈光面係 T-143 嘅
      * `vinyl` 紋理（共用 defs 嘅一張點陣，用 <use> 引用），喺圓標下面、唔跟圓標轉；圓標跟碟轉。
      * 碟面冇逐條坑紋嘅圈、冇模糊濾鏡、冇 data URL（碟轉唔使逐格重畫坑紋）
      */

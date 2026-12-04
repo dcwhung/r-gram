@@ -39,7 +39,7 @@ describe('TextureWarmup', () => {
         TEXTURE_KEYS.forEach((key) => expect(cache.prepare).toHaveBeenCalledWith(key, 3));
     });
 
-    // T-148：每款一個空檔（一次過畫齊 7 款喺 4 倍減速係 > 2 秒嘅 long task）
+    // T-150：每款一個空檔（一次過畫齊 7 款喺 4 倍減速係 > 2 秒嘅 long task）
     it('should paint one texture per idle callback', () => {
         const cache = fakeCache();
         render(<TextureWarmup cache={cache} />);

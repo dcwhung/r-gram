@@ -12,7 +12,7 @@ const renderGradient = (top?: number) =>
         </svg>,
     ).container.querySelector('radialGradient');
 
-/* T-142（CR-019 D167；設計稿第 25 版 REAL_PAPER、applySkinDefs）：暖象牙色放射漸變，光心喺右上 */
+/* T-144（CR-019 D172；設計稿第 25 版 REAL_PAPER、applySkinDefs）：暖象牙色放射漸變，光心喺右上 */
 describe('StageGradient', () => {
     it('should draw the three ivory stops of the paper', () => {
         const stops = [...(renderGradient()?.querySelectorAll('stop') ?? [])].map((stop) => [

@@ -13,7 +13,7 @@ interface StageGrainProps {
 const MULTIPLY = { mixBlendMode: 'multiply' } as const;
 
 /**
- * 底色上面嘅幼紋（設計稿 stageBg()，CR-019）：鋪預先畫好嘅 tile（DEF.grain），唔喺每格跑 feTurbulence（R-042）。
+ * 底色上面嘅幼紋（設計稿 stageBg()，CR-019）：鋪預先畫好嘅 tile（DEF.grain），唔喺每格跑 feTurbulence（R-043）。
  * 純裝飾：唔接觸控、唔讀出
  */
 export const StageGrain = memo(({ y, height }: StageGrainProps) => (

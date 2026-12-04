@@ -1,7 +1,7 @@
 import { FAVOURITES_ALBUM_ID, NEUTRAL_ACCENT, NEUTRAL_GLOW, glowColor } from '@r-gram/catalog';
 import { DEFAULT_GLOW, FAVOURITES_GLOW, discGlow } from './favouritesAlbum';
 
-/* D175（用戶 2026-12-04）：專輯色冇色相（灰色、計出嚟係近白嘅中性光）就用預設綠色，唔用近白：銀色掣面上睇唔到 */
+/* D180（用戶 2026-12-04）：專輯色冇色相（灰色、計出嚟係近白嘅中性光）就用預設綠色，唔用近白：銀色掣面上睇唔到 */
 describe('discGlow', () => {
     it('should use the default green instead of the near-white neutral glow for a grey album', () => {
         expect(glowColor(NEUTRAL_ACCENT)).toBe(NEUTRAL_GLOW);

@@ -4,7 +4,7 @@ const FREQUENCY_DECIMALS = 1000;
 
 /**
  * 幼紋 tile 嘅 SVG（設計稿 rsGrain）：GRAIN.tile 設計單位見方，畫成 `px` px。
- * stitchTiles 令 tile 頭尾接得埋；預先光柵化一次，舞台用 <pattern> 鋪，唔使每格跑濾鏡（R-042）
+ * stitchTiles 令 tile 頭尾接得埋；預先光柵化一次，舞台用 <pattern> 鋪，唔使每格跑濾鏡（R-043）
  */
 export const grainTileMarkup = (px: number): string => {
     const tile = GRAIN.tile;

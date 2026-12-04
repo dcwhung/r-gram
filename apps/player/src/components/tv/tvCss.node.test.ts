@@ -24,7 +24,7 @@ describe('tv.css colours', () => {
 /** `.tv-veil { … }` 嘅內容（冇空白） */
 const veilRule = () => (/^\.tv-veil\s*\{([^}]*)\}/m.exec(TV_CSS)?.[1] ?? '').replace(/\s+/g, '');
 
-/* T-142（CR-019；設計稿第 25 版 fBackdropR、gStage veil）：MV 背景模糊 30 + 象牙色薄紗 0.8 */
+/* T-144（CR-019；設計稿第 25 版 fBackdropR、gStage veil）：MV 背景模糊 30 + 象牙色薄紗 0.8 */
 describe('tv.css backdrop veil', () => {
     it('should lay the ivory paper veil over the blurred turntable', () => {
         expect(veilRule()).toContain('background:var(--tv-veil-paper);');
@@ -45,7 +45,7 @@ const ruleOf = (selector: string) => {
     return TV_CSS.slice(at, TV_CSS.indexOf('}', at)).replace(/\s+/g, '');
 };
 
-/* T-146（CR-019 D169）：玻璃用 SVG clipPath（Safari 唔支援 CSS clip-path: path()，R-043） */
+/* T-148（CR-019 D174）：玻璃用 SVG clipPath（Safari 唔支援 CSS clip-path: path()，R-044） */
 describe('tv.css realistic skin', () => {
     it('should not clip anything with CSS clip-path', () => {
         expect(TV_CSS).not.toMatch(/clip-path\s*:/);

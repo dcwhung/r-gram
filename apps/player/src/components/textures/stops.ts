@@ -213,7 +213,7 @@ export const CONIC_FROM = { alu: 35, shade: 20, platter: 300, none: 0 } as const
 
 /**
  * 點陣大細（px 見方）：設計稿用嘅數，當係 dpr 3 嘅大細；其他裝置按比例（textureCache）。
- * grain = 幼紋 tile（取代每格跑嘅 feTurbulence，R-042）
+ * grain = 幼紋 tile（取代每格跑嘅 feTurbulence，R-043）
  */
 export const TEXTURE_PX = { small: 512, big: 1400, grain: 256 } as const;
 

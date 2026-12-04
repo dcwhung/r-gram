@@ -1,4 +1,4 @@
-# Code Review — T-146 擬真 MV 電視（CR-019 D169）
+# Code Review — T-148 擬真 MV 電視（CR-019 D174）
 
 - 日期：2026-12-04；審閱者：Code Reviewer（獨立）
 - 範圍：`git diff f198522..e491e3b`（`fe9b5f4` test、`79a800d` feat、合併 `fb3f9c9`、docs `e491e3b`）
@@ -18,7 +18,7 @@ all pass：lint、typecheck、player vitest 2770 個（main session 喺 HEAD 跑
 | 安全性 | 20 | 20 | |
 | 可維護性 | 20 | 20 | |
 | 測試覆蓋 | 15 | 15 | |
-| 性能 | 10 | 10 | 效能留 T-148（見最尾） |
+| 性能 | 10 | 10 | 效能留 T-150（見最尾） |
 | 代碼風格 | 10 | 10 | |
 | **總分** | **95** | **100** | |
 
@@ -26,7 +26,7 @@ all pass：lint、typecheck、player vitest 2770 個（main session 喺 HEAD 跑
 
 ## 🟡 W-089 `components/tv/TvDial.tsx` `Handle`、`skin/tvParts.ts` `dial.handle`：把手指示坑冇畫出嚟，光暗方向唔跟設計稿
 
-- **L1**：Design Source `realistic.js` `tvKnobReal()` 嘅把手有三樣嘢。第一，一個深色指示坑（`<rect x="3.9" y="-.8" width="6.4" height="1.6">`）。第二，`rsTvHandle` 漸層，打橫穿過把手：上邊白，下邊深。第三，白色光線喺上邊（`M-11 -2.7H11`）。把手係 45° 時，光邊向右上，即係向光源（D167）。CR-019 寫明電視外觀跟設計稿（D169）。
+- **L1**：Design Source `realistic.js` `tvKnobReal()` 嘅把手有三樣嘢。第一，一個深色指示坑（`<rect x="3.9" y="-.8" width="6.4" height="1.6">`）。第二，`rsTvHandle` 漸層，打橫穿過把手：上邊白，下邊深。第三，白色光線喺上邊（`M-11 -2.7H11`）。把手係 45° 時，光邊向右上，即係向光源（D172）。CR-019 寫明電視外觀跟設計稿（D174）。
 - **L2**：
   - (a) `<rect {...handle.notch}>` 展開出嚟係 `w`、`h`，唔係 `width`、`height`。我喺 jsdom 渲染 `TvDialFace`，得出 `<rect x="-0.8" y="-10.3" w="1.6" h="6.4" color="#1b1c1e" …>`，冇闊高，所以瀏覽器唔會畫。截圖 `r3-t146-zoom-knobs.png` 確實冇深色坑，設計稿 `live-mv.png` 就有。TS 唔會捉到，因為 JSX spread 唔做多餘屬性檢查。
   - (b) 把手轉做直身之後，`TV_DEF.handle` 仍然係 `DOWN`，所以漸層變咗沿把手長度行，唔再係打橫穿過。結果成支把手係中灰色，冇咗上邊嗰條亮邊。
@@ -54,7 +54,7 @@ all pass：lint、typecheck、player vitest 2770 個（main session 喺 HEAD 跑
 
 1. 旋鈕角度：接受，見 S-661。
 2. 機腳離底 21：接受，同設計稿一樣，見 S-663。
-3. `TvGlassOver` SVG `clipPath` + CSS 掃描線：接受。`.tv-svg--over` 有 `pointer-events: none`（繼承到子元素），拖旋鈕、㩒掣唔受影響。玻璃唔跟開機縮放，同設計稿 `crt-on` 嘅範圍一樣。filter 同 gradient 經 document id 跨 SVG 引用，Chromium 正常；Safari 交 T-148。
+3. `TvGlassOver` SVG `clipPath` + CSS 掃描線：接受。`.tv-svg--over` 有 `pointer-events: none`（繼承到子元素），拖旋鈕、㩒掣唔受影響。玻璃唔跟開機縮放，同設計稿 `crt-on` 嘅範圍一樣。filter 同 gradient 經 document id 跨 SVG 引用，Chromium 正常；Safari 交 T-150。
 4. `TvLayout` 減欄：接受，typecheck 通過，冇人讀舊欄。
 5. 凹刻虛線、`aria-hidden` 白字、LED：接受。虛線就係設計稿嘅 `dashY` 線。`.tv-emboss text` 嘅特異度蓋過 `.tv-title`。LED 見 S-662。
 6. Tokens：接受。`rsScan` 係 `opacity .2`，pitch 2、line 0.7，同 skin 表一樣。glare、vignette 已經冇人引用。
@@ -66,7 +66,7 @@ all pass：lint、typecheck、player vitest 2770 個（main session 喺 HEAD 跑
 - 旋鈕拖、鍵盤：`TvKnob`、`TvVolumeKnob`、`TvSeekKnob`、`useKnobDrag`、`knobKeys`、`knobAngle` 冇改，`TvKnobs.test` 全部通過。
 - 升起、開機、熄機：`tv.css` 嘅 keyframes 同 `prefers-reduced-motion: no-preference` 範圍冇改。`.tv-antenna` 仲喺底座原點。
 - 重複 id：`SvgDefs` 測試涵蓋 `RealGradients`、`ArmDefs`、`TvSkinDefs`，冇重複，全部 `rg-tv-*`。`rg-tv-glass-clip` 喺 `TvGlassOver`，只有一部電視。
-- `view.glow`：LED、生效中嘅掣（光圈、圈、icon）都用 glow，所以 D175 嘅綠色適用；進度線用 `accent`（D171）。
+- `view.glow`：LED、生效中嘅掣（光圈、圈、icon）都用 glow，所以 D180 嘅綠色適用；進度線用 `accent`（D176）。
 - 長度同 magic number：lint 通過。最長嘅 `.tsx` 係 138 行，數值全部喺 skin 表。
 
 ## ✅ 做得好嘅地方
@@ -85,7 +85,7 @@ const MOCKUP_HANDLE_OFFSET_DEG = -90;
 const spin = `rotate(${ratio(turn + MOCKUP_HANDLE_OFFSET_DEG)}) scale(${k})`;
 ```
 
-## 留俾 T-148（唔阻）
+## 留俾 T-150（唔阻）
 
 - `.tv-motion` 入面大約 37 個 filter（模糊、內陰影），升起過場時要量 fps 同 p95。
 - `TvGlassOver` 喺 `<video>` 上面有模糊（玻璃邊暗影 std 6、四條反光），播片時每格都要合成。要量播 MV 時嘅 fps，同埋 iOS Safari 跨 SVG 引用 filter 同 gradient 嘅情況。
@@ -95,15 +95,15 @@ const spin = `rotate(${ratio(turn + MOCKUP_HANDLE_OFFSET_DEG)}) scale(${k})`;
 ```
 HANDOFF_RECEIPT
 agent: code-reviewer
-task: T-146 realistic MV TV (CR-019 D169)
+task: T-148 realistic MV TV (CR-019 D174)
 status: pass
 score: 95
 hard_gates: { lint: pass, typecheck: pass, tests: pass, coverage: n/a, no_critical: pass, security: n/a }
 findings: C 0 / W-089 / S-661, S-662, S-663, S-664, S-665, S-666
 closed: S-651
 next_action: invoke_developer_for_W-089_then_qa
-report: .proj-docs/reviews/2026-12-04_review_t146-tv-skin.md
-context: Fix W-089 in one commit ("fix: W-089 | ..."): the knob handle notch rect has w/h instead of width/height, so it is not drawn; the handle gradient runs lengthwise; the shine is mirrored. Option B is recommended: copy the mockup's horizontal handle and rotate it by turn - 90. Add a DOM test. Re-review covers W-089 only. Then QA S1 on player-mv (with skin/tv*). Accept all 7 departures. S-661 (seekRestDeg vs mockup 18°) needs a user decision only if they want the exact mockup look. S-658 stays open for skin/platter and skin/tonearm. T-148: about 37 filters in .tv-motion and the blur on TvGlassOver above the video.
+report: .proj-docs/reviews/2026-12-04_review_t148-tv-skin.md
+context: Fix W-089 in one commit ("fix: W-089 | ..."): the knob handle notch rect has w/h instead of width/height, so it is not drawn; the handle gradient runs lengthwise; the shine is mirrored. Option B is recommended: copy the mockup's horizontal handle and rotate it by turn - 90. Add a DOM test. Re-review covers W-089 only. Then QA S1 on player-mv (with skin/tv*). Accept all 7 departures. S-661 (seekRestDeg vs mockup 18°) needs a user decision only if they want the exact mockup look. S-658 stays open for skin/platter and skin/tonearm. T-150: about 37 filters in .tv-motion and the blur on TvGlassOver above the video.
 ```
 
 ---
@@ -122,13 +122,13 @@ context: Fix W-089 in one commit ("fix: W-089 | ..."): the knob handle notch rec
 ```
 HANDOFF_RECEIPT
 agent: code-reviewer
-task: T-146 realistic MV TV (CR-019 D169), re-review W-089
+task: T-148 realistic MV TV (CR-019 D174), re-review W-089
 status: pass
 score: 100
 hard_gates: { lint: pass, typecheck: n/a (main agent ran lint + player vitest 2774), tests: pass, coverage: n/a, no_critical: pass, security: n/a }
 findings: C 0 / W 0 / (open from round 3: S-661, S-662, S-663, S-664, S-665, S-666)
 closed: W-089, S-651
 next_action: proceed_to_qa
-report: .proj-docs/reviews/2026-12-04_review_t146-tv-skin.md
-context: W-089 fixed by option B (ad867ee, 91eba92, merge 2667942). The volume knob now matches the mockup's 45° handle. The seek notch points up-left at seekRestDeg -63 (S-661, user decision only). Run QA S1 on player-mv (with skin/tv*). T-148 perf notes unchanged.
+report: .proj-docs/reviews/2026-12-04_review_t148-tv-skin.md
+context: W-089 fixed by option B (ad867ee, 91eba92, merge 2667942). The volume knob now matches the mockup's 45° handle. The seek notch points up-left at seekRestDeg -63 (S-661, user decision only). Run QA S1 on player-mv (with skin/tv*). T-150 perf notes unchanged.
 ```

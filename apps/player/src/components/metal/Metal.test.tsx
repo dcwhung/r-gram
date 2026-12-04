@@ -9,7 +9,7 @@ const renderShadow = (props: { dx?: number; dy?: number }) =>
         </svg>,
     ).container.querySelector('circle');
 
-/* T-142（CR-019 D167、R8；設計稿第 25 版 shadowReal）：光源喺右上，落影落左下（x 位移反轉） */
+/* T-144（CR-019 D172、R8；設計稿第 25 版 shadowReal）：光源喺右上，落影落左下（x 位移反轉） */
 describe('Shadow', () => {
     it('should put the light at the top right', () => {
         expect(LIGHT.shadowSignX).toBe(-1);

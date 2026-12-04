@@ -19,7 +19,7 @@ export const IDLE_FALLBACK_MS = 1500;
 
 /**
  * 一串背景工作（onIdleEach）冇 requestIdleCallback 時，第一件之後每件之間只讓一讓（交返畫面畫一格）。
- * 唔係每件再等 IDLE_FALLBACK_MS：7 款紋理就要等 10 秒先畫齊（T-148）
+ * 唔係每件再等 IDLE_FALLBACK_MS：7 款紋理就要等 10 秒先畫齊（T-150）
  */
 export const IDLE_STEP_FALLBACK_MS = 0;
 

@@ -1,5 +1,5 @@
 /*
- * 擬真唱臂（CR-019 D168；設計稿第 25 版 realistic.js `ARM_REAL`、`ARM_REAL_SCREWS`、`ARM_REAL_TUBE`、`ARM_REAL_LED`）。
+ * 擬真唱臂（CR-019 D173；設計稿第 25 版 realistic.js `ARM_REAL`、`ARM_REAL_SCREWS`、`ARM_REAL_TUBE`、`ARM_REAL_LED`）。
  * 全部係設計稿嘅「預覽 px」：元件喺外面包一層 transform 換算成設計單位（x 同闊度 × PREVIEW_TO_DESIGN；
  * y 以唱臂軸心做原點，用相對位移）。軸心喺設計單位嘅位置、泊位同播放角度喺幾何表 `arm`（phone.ts）。
  */
@@ -55,7 +55,7 @@ export const ARM_SKIN = {
     /** 唱頭（銀色）：位置同角度（喺唱臂自己嘅預覽座標） */
     head: { x: 301.48, y: 453.94, deg: 75.9 },
     /**
-     * 唱頭小燈（D168 保留；設計稿 ARM_REAL_LED）：喺唱頭座標，兩條長槽中間。半徑、播緊時光暈半徑同 blur、
+     * 唱頭小燈（D173 保留；設計稿 ARM_REAL_LED）：喺唱頭座標，兩條長槽中間。半徑、播緊時光暈半徑同 blur、
      * 停咗嘅深灰；凹位（黑圈大幾多、幾黑）；右上反光（位置同大細 × r、不透明度）
      */
     led: {

@@ -8,7 +8,7 @@ const parse = (markup: string) => {
 };
 
 /*
- * T-144（設計稿第 25 版 platterReal()）：唱盤兩層落影向左下（光源喺右上）：暖色好散一層、黑色細一層。
+ * T-146（設計稿第 25 版 platterReal()）：唱盤兩層落影向左下（光源喺右上）：暖色好散一層、黑色細一層。
  * 唱盤唔郁，所以砌一次做圖（同 T-131 碟嘅落影圖一樣），唔喺舞台即場模糊
  */
 describe('platterShadowRequest', () => {

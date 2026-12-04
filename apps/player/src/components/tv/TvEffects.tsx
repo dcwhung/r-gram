@@ -4,7 +4,7 @@ import { shadowX } from '../metal/light';
 import { ratio } from '../svgNumber';
 import { type InsetSpec, useBlurFilter, useInsetFilter } from '../textures/realFilters';
 
-/* 擬真電視（T-146）共用嘅效果：形狀當子元素傳入，唔寫 fill（跟外面嘅 <g>） */
+/* 擬真電視（T-148）共用嘅效果：形狀當子元素傳入，唔寫 fill（跟外面嘅 <g>） */
 
 interface ShadowOfProps {
     shadow: TvShadow;

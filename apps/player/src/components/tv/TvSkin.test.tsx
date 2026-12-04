@@ -51,7 +51,7 @@ const translateOf = (element: Element): [number, number] => {
     return [Number(x), Number(y)];
 };
 
-/* CR-019 D169（T-146）：擬真 MV 電視 */
+/* CR-019 D174（T-148）：擬真 MV 電視 */
 describe('Tv realistic skin', () => {
     it('should draw the TV in the preview px of the mockup, scaled by k', () => {
         const { one } = renderTv();
@@ -120,7 +120,7 @@ describe('Tv realistic skin', () => {
         expect(one('.tv-antenna')).not.toBeNull();
     });
 
-    // D175：灰色專輯著燈 = 預設綠；指示燈、著燈嗰粒掣嘅光圈同 icon 一律跟 view.glow
+    // D180：灰色專輯著燈 = 預設綠；指示燈、著燈嗰粒掣嘅光圈同 icon 一律跟 view.glow
     it.each(['#ff8a6a', GREY_ALBUM_GLOW])(
         'should light the LED and the active button in %s',
         (glow) => {

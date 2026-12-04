@@ -1,5 +1,5 @@
 /*
- * 擬真 MV 電視嘅零件（CR-019 D169；設計稿第 25 版 realistic.js `tvAntennaReal`、`tvLegArt`、`TV_LEGS_PX`、
+ * 擬真 MV 電視嘅零件（CR-019 D174；設計稿第 25 版 realistic.js `tvAntennaReal`、`tvLegArt`、`TV_LEGS_PX`、
  * `TV_PANEL_PX`、`tvKnobReal`、`tvButtonReal`）。預覽 px，規則同 `tv.ts`：
  * 落影 dx 寫正數（向右），畫嘅時候 `shadowX` 反轉；高光錯位、內陰影照設計稿方向。
  */

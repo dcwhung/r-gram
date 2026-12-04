@@ -1,7 +1,7 @@
 /*
- * 黑膠 + 圓標嘅擬真畫法（CR-019 D167；設計稿第 25 版 realistic.js `vinylLabelArtReal()`、`discShadeReal()`）。
+ * 黑膠 + 圓標嘅擬真畫法（CR-019 D172；設計稿第 25 版 realistic.js `vinylLabelArtReal()`、`discShadeReal()`）。
  * 數值係預覽 px，以黑膠半徑 `VINYL_PX.r`（254.7）量；畫嘅時候 × 碟面半徑 ART ／ 254.7 換成碟面單位。
- * 坑紋、分軌、反光、內圈光面喺 T-141 嘅 `vinyl` 紋理（一張靜止點陣），呢度只係紋理以外嘅線同影。
+ * 坑紋、分軌、反光、內圈光面喺 T-143 嘅 `vinyl` 紋理（一張靜止點陣），呢度只係紋理以外嘅線同影。
  */
 
 /** 一條圈：由某個半徑縮入幾多、線粗、不透明度 */
@@ -27,6 +27,6 @@ export const VINYL_REAL = {
 
 /**
  * 碟嘅落影（設計稿 `discShadeReal()`：預覽 `-1.2px 2.2px 3px`）：碟貼住唱盤，影細而實。
- * 位移喺 `components/disc/discArt`（T-142）；呢度係模糊（stdDeviation）同不透明度。三款碟一樣
+ * 位移喺 `components/disc/discArt`（T-144）；呢度係模糊（stdDeviation）同不透明度。三款碟一樣
  */
 export const DISC_SHADE = { blur: 1.5, opacity: 0.65 } as const;

@@ -11,7 +11,7 @@ interface ArmLedProps {
 }
 
 /**
- * 唱頭小燈（D168；設計稿 ledReal）：唱頭座標兩條長槽中間。播緊著專輯色加光暈，停咗係凹入嘅深灰；
+ * 唱頭小燈（D173；設計稿 ledReal）：唱頭座標兩條長槽中間。播緊著專輯色加光暈，停咗係凹入嘅深灰；
  * 右上一點反光
  */
 export const ArmLed = ({ lit, glow }: ArmLedProps) => {

@@ -38,7 +38,7 @@ describe('heldTracks.css', () => {
     });
 
     /*
-     * D174（設計稿第 25 版）：白邊喺歌名 <text> 上面，設計稿嘅 opacity 連白邊一齊淡（0.9；未有音檔 0.32）。
+     * D179（設計稿第 25 版）：白邊喺歌名 <text> 上面，設計稿嘅 opacity 連白邊一齊淡（0.9；未有音檔 0.32）。
      * 我哋用 fill-opacity（T-118），所以白邊要用同一個值嘅 stroke-opacity
      */
     it('should tint the title halo with the same opacity as the title', () => {

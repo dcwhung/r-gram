@@ -12,7 +12,7 @@ interface ShadowProps {
     large?: boolean;
 }
 
-/** 落影：一個模糊咗嘅黑圓。dx、dy 照設計稿（向右下寫），x 跟光源反轉：光喺右上，影落左下（T-142） */
+/** 落影：一個模糊咗嘅黑圓。dx、dy 照設計稿（向右下寫），x 跟光源反轉：光喺右上，影落左下（T-144） */
 export const Shadow = ({
     cx,
     cy,

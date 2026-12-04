@@ -85,9 +85,9 @@ export const SvgDefs = memo(() => (
         {/* 擬真材質（CR-019）：紋理圖 rt-…、幼紋、模糊／內陰影濾鏡；自己訂閱，畫好唔使成份 defs re-render */}
         <TextureDefs />
         <RealGradients />
-        {/* 擬真唱臂嘅漸層同 pattern（T-145） */}
+        {/* 擬真唱臂嘅漸層同 pattern（T-147） */}
         <ArmDefs />
-        {/* 擬真電視嘅漸層、pattern 同機腳 clipPath（T-146） */}
+        {/* 擬真電視嘅漸層、pattern 同機腳 clipPath（T-148） */}
         <TvSkinDefs />
     </defs>
 ));

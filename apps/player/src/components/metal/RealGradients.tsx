@@ -117,7 +117,7 @@ const Stops = ({ stops }: { stops: readonly GradientStop[] }) => (
     </>
 );
 
-/** 擬真金屬零件嘅漸層（CR-019 T-143；設計稿 REAL_DEFS）：放喺共用 SvgDefs */
+/** 擬真金屬零件嘅漸層（CR-019 T-145；設計稿 REAL_DEFS）：放喺共用 SvgDefs */
 export const RealGradients = () => (
     <>
         {LINEAR.map(({ id, at, stops }) => (

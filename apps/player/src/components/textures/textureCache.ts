@@ -9,7 +9,7 @@ import { type TextureKey, type TextureSpec, TEXTURE_SPECS } from './recipes';
 /** 畫一款紋理（size px 見方）→ 圖嘅網址；可以注入（jsdom 冇 canvas，測試用假嘅） */
 export type PaintTexture = (spec: TextureSpec, size: number) => Promise<string>;
 
-/** 設計稿嘅點陣大細係 dpr 3 嘅；再高唔再加（記憶體，R-044） */
+/** 設計稿嘅點陣大細係 dpr 3 嘅；再高唔再加（記憶體，R-045） */
 const MAX_TEXTURE_DPR = 3;
 const MIN_TEXTURE_DPR = 1;
 

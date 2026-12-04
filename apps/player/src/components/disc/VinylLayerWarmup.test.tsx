@@ -49,7 +49,7 @@ describe('VinylLayerWarmup', () => {
     });
 
     /*
-     * T-144（第 25 版）：黑膠 + 圓標改用 T-141 嘅 `vinyl` 紋理（TextureWarmup 預先畫），唔再砌靜止層；
+     * T-146（第 25 版）：黑膠 + 圓標改用 T-143 嘅 `vinyl` 紋理（TextureWarmup 預先畫），唔再砌靜止層；
      * 圖案黑膠嘅靜止層同兩款落影圖照舊；加唱盤落影圖
      */
     it('should prepare the picture-disc layer, both disc shadows and the platter shadow when the browser is idle, at the size the discs will use', () => {

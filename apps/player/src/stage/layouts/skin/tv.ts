@@ -1,5 +1,5 @@
 /*
- * 擬真 MV 電視（CR-019 D169；設計稿第 25 版 realistic.js `TV_PX`、`TV_SHAPES`、`TV_SCREEN`、`tvSetReal`、
+ * 擬真 MV 電視（CR-019 D174；設計稿第 25 版 realistic.js `TV_PX`、`TV_SHAPES`、`TV_SCREEN`、`tvSetReal`、
  * `tvGlassReal`）：機身、深凹面板、拱形邊框同玻璃、機身下面嗰條。
  *
  * 全部係設計稿嘅「預覽 px」，原點 = 機身左上。元件喺外面包 `scale(k)`（k = 幾何表 `tv.w` ÷ `TV_SKIN.w`），
