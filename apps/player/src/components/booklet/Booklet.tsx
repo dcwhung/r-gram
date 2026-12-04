@@ -29,6 +29,8 @@ interface BookletProps {
     durationSec?: number | null;
     /** 已播（秒；store 嘅，一秒一格）：暫停時變咗歌詞先行一格（W-086） */
     positionSec?: number;
+    /** 暫停緊：有時間標記嘅歌詞改做直排（T-141） */
+    paused?: boolean;
 }
 
 /**
@@ -70,6 +72,7 @@ export const Booklet = (props: BookletProps) => {
                 playing={props.playing}
                 durationSec={props.durationSec ?? null}
                 positionSec={props.positionSec ?? 0}
+                paused={props.paused ?? false}
             />
         </g>
     );

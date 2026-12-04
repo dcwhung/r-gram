@@ -24,13 +24,16 @@ import {
     type PlaybackState,
 } from './playbackState';
 import {
+    backInHistory,
     createQueue,
     firstTrack,
     nextTrack,
+    pickInRound,
     previousTrack,
     type Queue,
     refreshQueue,
     withMode,
+    withPlayed,
 } from './queue';
 import {
     createResumeWriter,
@@ -62,9 +65,17 @@ export interface PlaybackSource {
     readonly artwork: readonly MediaImage[];
 }
 
+/** 隨機播放嘅真正次序（T-141；預覽用）：播過嘅歌（舊 → 新）同之後會播嘅（隨機次序） */
+export interface PlaySequence {
+    readonly history: readonly string[];
+    readonly upcoming: readonly string[];
+}
+
 export interface PlayerSnapshot {
     readonly playback: PlaybackState;
     readonly mode: PlayMode;
+    /** 隨機先有；其他模式 = null */
+    readonly sequence: PlaySequence | null;
     /** 真係出緊聲（引擎 `playing` 之後，直到停、卡住、換碟）：碟只喺呢個時候轉 */
     readonly audible: boolean;
 }
@@ -186,7 +197,7 @@ class Controller implements PlaybackController {
         this.storage = deps.storage === undefined ? browserStorage() : deps.storage;
         this.resumeWriter = createResumeWriter(this.storage);
         const mode = readPlayMode(this.storage);
-        this.snapshot = { playback: IDLE_PLAYBACK, mode, audible: false };
+        this.snapshot = { playback: IDLE_PLAYBACK, mode, audible: false, sequence: null };
         this.queue = createQueue([], mode, null, this.random);
         this.engine.setNext((currentId) => this.resolveNext(currentId));
         this.engine.subscribe((event) => this.onEngine(event));
@@ -256,9 +267,15 @@ class Controller implements PlaybackController {
     private load(source: PlaybackSource, trackId: string): SourceTrack | null {
         const track = source.tracks.find((candidate) => candidate.id === trackId);
         if (!track) return null;
-        this.source = source;
         const ids = source.tracks.map((candidate) => candidate.id);
-        this.queue = createQueue(ids, this.snapshot.mode, trackId, this.random);
+        const { trackId: currentId } = this.playback;
+        const sameDisc = currentId !== null && this.source?.albumId === source.albumId;
+        this.source = source;
+        // 補一 A ⑤：隨機時喺同一隻碟揀歌 = 一首播過嘅歌（入歷史）；換碟 = 由零開始
+        this.queue =
+            sameDisc && this.queue.mode === 'shuffle'
+                ? pickInRound(refreshQueue(this.queue, ids, this.random), currentId, trackId)
+                : createQueue(ids, this.snapshot.mode, trackId, this.random);
         return track;
     }
 
@@ -280,8 +297,9 @@ class Controller implements PlaybackController {
     resume(): void {
         const { status, pauseReason, trackId, positionSec, durationSec } = this.playback;
         if (status === 'paused' && pauseReason === 'user') {
-            this.dispatch({ type: 'resumed' });
+            // T-142：鎖屏 handler 入面第一件事係 element.play()，先至通知畫面、寫記錄
             this.engine.play();
+            this.dispatch({ type: 'resumed' });
         } else if (status === 'paused' && pauseReason === 'mv') {
             // 熄咗電視之後再播：由泊位行開場，唱針放低先繼續（C8、FR-040）
             this.dispatch({ type: 'resumed' });
@@ -289,6 +307,10 @@ class Controller implements PlaybackController {
         } else if (status === 'paused') this.restart(trackId, { positionSec, durationSec });
         else if (status === 'error') this.restart(trackId);
         else if (status === 'ended') this.restart(firstTrack(this.queue));
+        else if (status === 'playing' && !this.snapshot.audible && !this.landing) {
+            // T-142：播緊但冇聲（卡住；鎖屏顯示暫停）再㩒播放：喺手勢入面叫引擎（卡住 = 即刻重載）
+            this.engine.play();
+        }
     }
 
     toggle(): void {
@@ -326,7 +348,7 @@ class Controller implements PlaybackController {
         const { trackId } = this.playback;
         if (!trackId || this.playback.status === 'idle') return;
         const move = nextTrack(this.queue, trackId, 'skip', this.random);
-        this.queue = move.queue;
+        this.queue = withPlayed(move.queue, trackId);
         this.skipTo(move.trackId);
     }
 
@@ -337,14 +359,32 @@ class Controller implements PlaybackController {
     previous(): void {
         const { trackId, status } = this.playback;
         if (!trackId || status === 'idle') return;
-        const previousId = previousTrack(this.queue, trackId);
         const loaded = status === 'playing' || status === 'paused';
+        if (this.queue.mode === 'shuffle') {
+            this.previousInHistory(trackId, loaded);
+            return;
+        }
+        const previousId = previousTrack(this.queue, trackId);
         // D166 ④（B-116）：重開 app 泊位時引擎讀 0，用記低嘅位置
         if (loaded && (this.positionSec > PREVIOUS_RESTART_S || !previousId)) {
             this.rewind();
             return;
         }
         this.skipTo(previousId);
+    }
+
+    /**
+     * 隨機嘅鎖屏上一首（T-141，同撥一樣跟歷史）：播咗 > 3 秒 = 由頭；冇歷史 = 由頭（鎖屏冇「無反應」，U-33 🅰️）
+     */
+    private previousInHistory(trackId: string, loaded: boolean): void {
+        const late = loaded && this.positionSec > PREVIOUS_RESTART_S;
+        const back = late ? null : backInHistory(this.queue, trackId);
+        if (!back?.trackId) {
+            if (loaded) this.rewind();
+            return;
+        }
+        this.queue = back.queue;
+        this.skipTo(back.trackId);
     }
 
     peekSkip(step: SkipStep): SkipTarget | null {
@@ -425,7 +465,7 @@ class Controller implements PlaybackController {
     /** 引擎 ended handler 入面同步叫：隊列純函數，冇 I/O */
     private resolveNext(currentId: string): EngineTrack | null {
         const move = nextTrack(this.queue, currentId, 'auto', this.random);
-        this.queue = move.queue;
+        this.queue = withPlayed(move.queue, currentId);
         return this.trackOf(move.trackId);
     }
 
@@ -526,7 +566,16 @@ class Controller implements PlaybackController {
         this.notify();
     }
 
+    /** 隨機嘅歷史同之後會播嘅（預覽用）；其他模式 = null */
+    private sequence(): PlaySequence | null {
+        const { history, order, mode } = this.queue;
+        if (mode !== 'shuffle') return null;
+        const at = order.indexOf(this.playback.trackId ?? '');
+        return { history, upcoming: order.slice(at + 1) };
+    }
+
     private notify(): void {
+        this.snapshot = { ...this.snapshot, sequence: this.sequence() };
         this.listeners.forEach((listener) => listener());
     }
 }

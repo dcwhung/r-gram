@@ -186,6 +186,8 @@ const BOOKLET_LYRICS = {
         fade: { near: 0.7, step: 0.2, min: 0.18 },
     },
     plain: { x: 230, top: 690, bottom: 1650, size: 30, pitch: 1.45, indentEm: 1, fade: 110 },
+    // 暫停時直排（T-141；設計稿第 24 版補一 PAUSE_COLUMN.other）：唱緊嗰句 1，其他 0.7；版面同 plain 一樣
+    paused: { other: 0.7 },
     /*
      * 連續捲動（T-135、T-138；設計稿第 23 版補三 ROLL = { maxTravelS: 6, hubGap: 40, visibleSteps: 6 }）：
      * 每列一格，沿弧線（arc.r、arc.stepDeg）；行闊去到唱片壓碟前面再留 hubGap

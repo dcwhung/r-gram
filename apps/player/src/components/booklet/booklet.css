@@ -73,11 +73,36 @@
 }
 
 /*
+ * 暫停時直排（T-141；設計稿第 24 版補一 B）：弧線收埋 = 每句兩份字嘅 fill-opacity 變 0（CSS 蓋過 useRoll 寫嘅屬性），
+ * 唔用 opacity（T-133）。直排嘅字：唱緊嗰句 700，其他 500（光暗由元件寫 fill-opacity）
+ */
+.lyrics-roll--hidden [data-roll-part] {
+    fill-opacity: 0;
+}
+
+.booklet-paused-text {
+    fill: var(--color-paper);
+    font-family: var(--font-mixed);
+    font-weight: 500;
+}
+
+.booklet-paused-text--now {
+    font-weight: 700;
+}
+
+/*
  * 過場（設計稿 book-in／book-out；Technical Spec「歌書過場」）：打開時暗層同左上白字淡入、曲詞編監逐行由左滑入；
  * 收返倒轉（第 23 版補四：冇框線）。元件一 mount 就係 booklet--in（動畫只喺 mount 行一次），
  * 收返嗰陣換做 booklet--out。淡入只寫 from、用 backwards：完咗行返自己嘅透明度（暗層 0.8）。減少動態效果：冇
  */
 @media (prefers-reduced-motion: no-preference) {
+    /* T-141：暫停 ↔ 再播：弧線同直排交叉淡入淡出（chromeFadeMs）；減少動態效果冇過場 = 即時 */
+    .lyrics-roll--hidden [data-roll-part],
+    .lyrics-roll--showing [data-roll-part],
+    .booklet-paused-text {
+        transition: fill-opacity var(--motion-scene-chrome-fade) ease;
+    }
+
     .booklet--in .booklet-veil,
     .booklet-info--in {
         animation: booklet-fade-in var(--motion-scene-booklet-veil-in) ease backwards;

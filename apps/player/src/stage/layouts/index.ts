@@ -7,6 +7,7 @@ export type {
     BookletLayout,
     BookletLyricsLayout,
     LyricFade,
+    PausedLyricsLayout,
     PlainLyricsLayout,
     RollLyricsLayout,
 } from './bookletTypes';

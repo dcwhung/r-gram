@@ -65,6 +65,7 @@ export const BookletLayer = ({ layout, view, measure, handlers, booklet }: Bookl
                     playing={view.playing}
                     durationSec={view.durationSec}
                     positionSec={view.positionSec}
+                    paused={view.paused}
                 />
             )}
             <g ref={buttons} transform={`translate(0 ${px(extraUnits)})`}>

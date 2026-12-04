@@ -61,4 +61,13 @@ describe('booklet.css', () => {
     it('should draw a dashed line around the focused veil', () => {
         expect(CSS).toMatch(/\.booklet-veil:focus-visible\s*\{[^}]*stroke-dasharray/);
     });
+
+    // T-141（設計稿第 24 版補一 B ⑤）：暫停 ↔ 再播：弧線同直排交叉淡入淡出（chromeFadeMs）；淨係改 fill-opacity（T-133）
+    it('should cross-fade the roll and the paused column with fill-opacity only', () => {
+        expect(CSS).toMatch(
+            /\.lyrics-roll--hidden \[data-roll-part\][^{]*\{[^}]*fill-opacity:\s*0/,
+        );
+        expect(motionBlock()).toMatch(/fill-opacity var\(--motion-scene-chrome-fade\)/);
+        expect(CSS).not.toMatch(/\.booklet-paused[^{]*\{[^}]*[^-]opacity:/);
+    });
 });

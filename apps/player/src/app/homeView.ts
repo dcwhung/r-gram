@@ -25,6 +25,7 @@ import { isHolding, isLoadedHere, loadedAlbumOf } from './holding';
 import { type ArcListView, listView } from './listView';
 import { loadedArmPose, type MiniView, miniView } from './miniView';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
+import type { PlaySequence } from '../playback/playbackController';
 import type { StageState } from './stageReducer';
 
 /**
@@ -85,6 +86,8 @@ export interface HomeView extends FavouriteParts {
     hasLyrics: boolean;
     hasMv: boolean;
     playing: boolean;
+    /** 暫停緊（用戶暫停、重開 app 泊位）：歌書有時間標記嘅歌詞改做直排（T-141，D168）；開場、播完嗰 3 秒唔係 */
+    paused: boolean;
     /** 左上音量條跳動（D129）：播緊而且字母盤冇開；暫停、未揀歌、電視開住靜止（減少動態效果由 CSS 靜止） */
     barsMoving: boolean;
     listOpen: boolean;
@@ -130,6 +133,8 @@ export interface SkipView {
     /** 而家嗰首喺 rows 第幾行 */
     index: number;
     accent: string;
+    /** 隨機（T-141）：真正嘅播放次序（播過嘅、之後會播嘅）；預覽唔畫專輯隔籬。其他模式冇 */
+    sequence?: PlaySequence;
 }
 
 /** 收藏（useFavourites）同擰緊旋鈕時留唔留 ♥ 格 */
@@ -224,6 +229,18 @@ const songFlags = (track: CatalogTrack | null, mode: PlayMode) => ({
     mode,
 });
 
+/** 有歌、歌詞、MV、模式；歌單、歌書、電視開住未；歌書嘅內容 */
+const overlayParts = (
+    document: CatalogDocument,
+    stage: StageState,
+    track: CatalogTrack | null,
+    mode: PlayMode,
+) => ({
+    ...songFlags(track, mode),
+    ...openFlags(stage),
+    booklet: bookletView(document, stage, track),
+});
+
 /** 歌單、歌書、電視開住未 */
 const openFlags = (stage: StageState) => ({
     listOpen: stage.scene === 'list',
@@ -251,23 +268,25 @@ const canSkipNow = (stage: StageState, playback: PlaybackState) =>
 /** 碟面上下撥（T-140）：幾時有，同預覽要嘅行 */
 const skipParts = (
     document: CatalogDocument,
-    stage: StageState,
-    playback: PlaybackState,
     album: CatalogAlbum | null,
+    state: { stage: StageState; playback: PlaybackState; sequence: PlaySequence | null },
 ) => {
+    const { stage, playback, sequence } = state;
     const accent = album?.accent ?? NEUTRAL_ACCENT;
     const canSkip = canSkipNow(stage, playback);
     if (!canSkip || !playback.albumId) return { canSkip, skip: null };
     const rows = albumTracks(document, playback.albumId).map(trackRow);
     const index = rows.findIndex((row) => row.id === playback.trackId);
-    return { canSkip, skip: { rows, index, accent } };
+    const skip: SkipView = { rows, index, accent, ...(sequence ? { sequence } : {}) };
+    return { canSkip, skip };
 };
 
 /** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause）；音量條播緊先跳，字母盤開住靜止（D129） */
 const spindleParts = (stage: StageState, playback: PlaybackState) => {
     const spindle = spindleMode(stage, playback);
     const playing = spindle === 'playing';
-    return { spindle, playing, barsMoving: playing && stage.scene !== 'discChange' };
+    const paused = playback.status === 'paused';
+    return { spindle, playing, paused, barsMoving: playing && stage.scene !== 'discChange' };
 };
 
 /**
@@ -277,12 +296,17 @@ const listAndFavourites = (
     document: CatalogDocument,
     album: CatalogAlbum | null,
     track: CatalogTrack | null,
-    state: { stage: StageState; playback: PlaybackState; ids: ReadonlySet<string> },
+    state: {
+        stage: StageState;
+        playback: PlaybackState;
+        ids: ReadonlySet<string>;
+        sequence: PlaySequence | null;
+    },
 ) => {
     const lists = listParts(document, album, state.stage);
     return {
         ...lists,
-        ...skipParts(document, state.stage, state.playback, album),
+        ...skipParts(document, album, state),
         ...favouriteParts(document, album, lists.listTrack ?? track, state.ids),
     };
 };
@@ -295,12 +319,14 @@ export const homeView = (
     mode: PlayMode = DEFAULT_PLAY_MODE,
     audible = true,
     favourites: HomeFavourites = NO_FAVOURITES,
+    sequence: PlaySequence | null = null,
 ): HomeView => {
     const album = stage.viewAlbumId ? findAlbum(document, stage.viewAlbumId) : null;
     const track = loadedTrack(album, stage, playback);
     const pose = armPose(stage, playback);
     const dial = dialView(document, stage, covers, loadedAlbumOf(playback), favourites.keepHeart);
     const choosing = choosingView(stage, playback, pose, audible);
+    const marks = { stage, playback, ids: favourites.ids };
     return {
         album,
         track,
@@ -308,12 +334,10 @@ export const homeView = (
         ...spindleParts(stage, playback),
         armPose: pose,
         ...timing(playback, track !== null && playback.status === 'error'),
-        ...songFlags(track, mode),
-        ...openFlags(stage),
-        booklet: bookletView(document, stage, track),
+        ...overlayParts(document, stage, track, mode),
         dial,
         ...choosing,
         ...heldParts(document, stage, playback, dial, choosing.holding),
-        ...listAndFavourites(document, album, track, { stage, playback, ids: favourites.ids }),
+        ...listAndFavourites(document, album, track, { ...marks, sequence }),
     };
 };

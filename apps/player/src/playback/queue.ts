@@ -4,6 +4,7 @@
  * 引擎嘅 `ended` handler 會同步叫 `nextTrack()`，所以呢度一定要同步、唔可以讀 React state。
  * 隨機（US-014）：喺而家隻碟入面，一輪之內唔重覆；播完一輪再洗牌（新一輪第一首唔會係啱啱播完嗰首）。
  * Favourites 碟（T-070）一樣用：佢只係另一串 `trackIds`（收藏有變就 `refreshQueue`）。
+ * 隨機嘅歷史（T-141；設計稿第 24 版補一 A）：呢次隨機播過嘅歌（舊 → 新），上一首跟佢；轉模式（`withMode`）、換碟由零開始。
  */
 import type { PlayMode } from './playModes';
 
@@ -13,6 +14,8 @@ export interface Queue {
     readonly trackIds: readonly string[];
     /** 今輪播嘅次序：順序同重覆 = `trackIds`；隨機 = 今輪洗牌結果 */
     readonly order: readonly string[];
+    /** 隨機：呢次播過嘅歌（舊 → 新）；其他模式 = 空 */
+    readonly history: readonly string[];
 }
 
 export type Random = () => number;
@@ -64,6 +67,7 @@ export const createQueue = (
     mode,
     trackIds,
     order: mode === 'shuffle' ? roundFrom(trackIds, currentId, random) : trackIds,
+    history: [],
 });
 
 /** 轉模式：轉去隨機 = 由而家嗰首開始新一輪；離開隨機 = 返碟嘅次序 */
@@ -82,7 +86,39 @@ export const refreshQueue = (queue: Queue, trackIds: readonly string[], random: 
     if (queue.mode !== 'shuffle') return { ...queue, trackIds, order: trackIds };
     const kept = queue.order.filter((id) => trackIds.includes(id));
     const added = trackIds.filter((id) => !queue.order.includes(id));
-    return { ...queue, trackIds, order: [...kept, ...shuffle(added, random)] };
+    const history = queue.history.filter((id) => trackIds.includes(id));
+    return { ...queue, trackIds, order: [...kept, ...shuffle(added, random)], history };
+};
+
+/** 隨機：播完（或者跳過）嗰首入歷史；其他模式唔記 */
+export const withPlayed = (queue: Queue, playedId: string): Queue =>
+    queue.mode === 'shuffle' ? { ...queue, history: [...queue.history, playedId] } : queue;
+
+/** 將 id 由次序拎走，再插喺 anchor 前面（after = true：後面）；anchor 唔喺度就放最前 */
+const placeBeside = (order: readonly string[], id: string, anchor: string, after: boolean) => {
+    const rest = order.filter((candidate) => candidate !== id);
+    const at = rest.indexOf(anchor);
+    if (at < 0) return [id, ...rest];
+    const index = after ? at + 1 : at;
+    return [...rest.slice(0, index), id, ...rest.slice(index)];
+};
+
+/**
+ * 隨機嘅上一首（設計稿第 24 版補一 A ②）：歷史最尾嗰首；佢排返而家嗰首前面，所以之後嘅下一首 = 而家嗰首。
+ * 冇歷史 = null
+ */
+export const backInHistory = (queue: Queue, currentId: string): QueueMove | null => {
+    const target = queue.history.at(-1);
+    if (queue.mode !== 'shuffle' || target === undefined) return null;
+    const order = placeBeside(queue.order, target, currentId, false);
+    return { queue: { ...queue, order, history: queue.history.slice(0, -1) }, trackId: target };
+};
+
+/** 隨機時喺弧線歌單揀歌（補一 A ⑤）：而家嗰首入歷史、揀中嗰首由隊列拎走（排喺而家嗰首後面，當佢開始播） */
+export const pickInRound = (queue: Queue, currentId: string, pickedId: string): Queue => {
+    if (queue.mode !== 'shuffle' || currentId === pickedId) return queue;
+    const order = placeBeside(queue.order, pickedId, currentId, true);
+    return { ...withPlayed(queue, currentId), order };
 };
 
 /** 已經係最後一首時嘅下一首：順序 = 冇；隨機 = 新一輪；重覆 = 返第一首 */
