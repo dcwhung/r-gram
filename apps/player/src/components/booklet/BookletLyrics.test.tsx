@@ -24,6 +24,14 @@ const TIMED: LyricsJson = {
         { t: 9000, text: `${PH(5)}三` },
     ],
 };
+/** 放唔晒一欄嘅有時間標記佔位歌詞（40 句、每 3 秒一句） */
+const LONG_TIMED: LyricsJson = {
+    synced: true,
+    lines: Array.from({ length: 40 }, (_, at) => ({
+        t: (5 + at * 3) * 1000,
+        text: `歌詞佔位第 ${at + 1} 句`,
+    })),
+};
 const PLAIN: LyricsJson = {
     synced: false,
     lines: Array.from({ length: 40 }, (_, i) => ({ text: i % 5 === 4 ? '' : `${PH(8)}${i}` })),
@@ -47,7 +55,13 @@ const serve = (body: unknown, status = 200) =>
         vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status }))),
     );
 
-const tree = (view: BookletView, clock = () => 0, playing = false, paused = false) => (
+const tree = (
+    view: BookletView,
+    clock = () => 0,
+    playing = false,
+    paused = false,
+    positionSec = 0,
+) => (
     <StageContext.Provider value={fitStage(0, 0)}>
         <PlaybackClock.Provider value={clock}>
             <svg>
@@ -57,6 +71,7 @@ const tree = (view: BookletView, clock = () => 0, playing = false, paused = fals
                     measure={estimateTextWidth}
                     playing={playing}
                     paused={paused}
+                    positionSec={positionSec}
                 />
             </svg>
         </PlaybackClock.Provider>
@@ -77,6 +92,13 @@ const focusText = () => {
         .map((text) => text.textContent)
         .join('');
 };
+/** 直排捲咗幾多（設計單位） */
+const scrolledOf = (container: HTMLElement) =>
+    -Number(
+        /translate\(0 (-?[\d.]+)\)/.exec(
+            container.querySelector('[data-part="paused-rows"]')?.getAttribute('transform') ?? '',
+        )?.[1] ?? 0,
+    ) || 0;
 const reduceMotion = () =>
     vi.stubGlobal(
         'matchMedia',
@@ -412,6 +434,36 @@ describe('BookletLyrics while paused', () => {
     });
 
     // PM（D168）：唱臂開場、播完嗰 3 秒（D99）唔係暫停：照舊弧線
+    // S-351（P7、P8）：再播後淡走緊嘅直排：唔收事件、讀屏唔讀、Tab 唔入
+    it('should leave the fading column out of reach on resume', async () => {
+        vi.useFakeTimers();
+        serve(TIMED);
+        const url = nextUrl();
+        const { container, rerender } = renderLyrics(booklet(url), () => 4.5, false, true);
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        expect(column(container)).toHaveAttribute('tabindex', '0');
+        rerender(tree(booklet(url), () => 4.5, true));
+        expect(column(container)).toHaveAttribute('aria-hidden', 'true');
+        expect(column(container)).toHaveAttribute('pointer-events', 'none');
+        expect(column(container)).toHaveAttribute('tabindex', '-1');
+    });
+
+    // S-351（P9）：暫停時拉時間（store 秒數變）= 重新對正到新嗰句
+    it('should centre the column again on a seek while paused', async () => {
+        serve(LONG_TIMED);
+        const url = nextUrl();
+        const at = (line: number) => 5 + line * 3 + 0.5;
+        const { container, rerender } = render(
+            tree(booklet(url), () => at(2), false, true, Math.floor(at(2))),
+        );
+        await settle();
+        expect(scrolledOf(container)).toBe(0);
+        expect(focusText()).toBe('歌詞佔位第 3 句');
+        rerender(tree(booklet(url), () => at(25), false, true, Math.floor(at(25))));
+        expect(focusText()).toBe('歌詞佔位第 26 句');
+        expect(scrolledOf(container)).toBeGreaterThan(0);
+    });
+
     it('should keep the roll when it is neither playing nor paused', async () => {
         serve(TIMED);
         const { container } = renderLyrics(booklet(nextUrl()), () => 4.5, false, false);

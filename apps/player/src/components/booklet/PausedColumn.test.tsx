@@ -17,9 +17,13 @@ const PITCH = plain.size * plain.pitch;
 const ROOM = plain.bottom - plain.top;
 const TRANSLATE = /translate\(0 (-?[\d.]+)\)/;
 
-const renderColumn = (t: number, shown = true, measure = estimateTextWidth) =>
+/** 設計基準舞台（1080 × 1920）；TALL = 393 × 852 手機（貼底組向下移 extraUnits） */
+const DESIGN = fitStage(0, 0);
+const TALL = fitStage(393, 852);
+
+const renderColumn = (t: number, shown = true, measure = estimateTextWidth, fit = DESIGN) =>
     render(
-        <StageContext.Provider value={fitStage(0, 0)}>
+        <StageContext.Provider value={fit}>
             <svg>
                 <PausedColumn
                     layout={PHONE_LAYOUT}
@@ -58,11 +62,22 @@ describe('PausedColumn', () => {
         });
     });
 
-    it('should open with the current line in the middle of the column', () => {
+    // 用戶 2026-12-04（review T-141 owner question，A）：「對正 play button 高度」= 唱緊嗰句對正碟心（弧線而家嗰句嘅高度）
+    it('should open with the current line level with the disc centre', () => {
         const { container } = renderColumn(5 + 21 * 3 + 0.5);
         const rows = [...container.querySelectorAll('[data-column-row]')];
         const first = rows.findIndex((row) => row.closest('[aria-current="true"]'));
-        expect(scrolled(container)).toBeCloseTo(PITCH * (first + 0.5) - ROOM / 2, 0);
+        expect(scrolled(container)).toBeCloseTo(
+            PITCH * (first + 0.5) - (PHONE_LAYOUT.disc.y - plain.top),
+            0,
+        );
+    });
+
+    it('should open with the current line level with the disc centre on a tall phone', () => {
+        const { container } = renderColumn(5 + 25 * 3 + 0.5, true, estimateTextWidth, TALL);
+        const now = container.querySelector('[aria-current="true"] text');
+        const centre = Number(now?.getAttribute('y')) - scrolled(container);
+        expect(Math.abs(centre - (PHONE_LAYOUT.disc.y + TALL.extraUnits))).toBeLessThanOrEqual(1);
     });
 
     it('should open at the top before the first line and stop at the bottom', () => {
@@ -84,6 +99,21 @@ describe('PausedColumn', () => {
         container.querySelectorAll('[data-part="lyrics-paused"] text').forEach((text) => {
             expect(style(text)?.fillOpacity).toBe('0');
         });
+    });
+
+    // S-351（P7、P8）：唔顯示（淡入前、淡走緊）= 唔收事件、讀屏唔讀、Tab 唔入
+    it('should take no events, stay unread and out of the tab order while it is not shown', () => {
+        const root = renderColumn(20, false).container.querySelector('[data-part="lyrics-paused"]');
+        expect(root).toHaveAttribute('aria-hidden', 'true');
+        expect(root).toHaveAttribute('pointer-events', 'none');
+        expect(root).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('should take events and be reachable while it is shown', () => {
+        const root = renderColumn(20).container.querySelector('[data-part="lyrics-paused"]');
+        expect(root).not.toHaveAttribute('aria-hidden');
+        expect(root).not.toHaveAttribute('pointer-events');
+        expect(root).toHaveAttribute('tabindex', '0');
     });
 
     // Plan T-141 A10：直排層 role="list"，每句一項（長句幾列都係一項），而家嗰句 aria-current；空行唔讀

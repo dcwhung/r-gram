@@ -99,6 +99,19 @@ describe('playbackController shuffle history', () => {
         expect(element.currentTime).toBe(0);
     });
 
+    // S-351（Q14）：鎖屏上一首（隨機）播咗 > 3 秒 = 重頭播起，有歷史都係（D110）
+    it('should restart from the lock screen after 3 seconds even with a history', () => {
+        const { controller, session, state, element } = shuffling();
+        controller.next();
+        const second = state().trackId;
+        vi.advanceTimersByTime(LEAD_IN_MS);
+        element.loadMetadata(200);
+        element.advance(PREVIOUS_RESTART_S + 1);
+        session.trigger('previoustrack');
+        expect(state().trackId).toBe(second);
+        expect(element.currentTime).toBe(0);
+    });
+
     it('should remember a track that ended and moved on by itself', () => {
         const { controller, element, state } = shuffling();
         element.finish();
