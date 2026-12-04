@@ -201,7 +201,12 @@ describe('tokens.css ivory stage and grey text', () => {
         expect(token('--color-glow')).toBe('hsl(146 95% 52%)');
     });
 
-    // MV 背景：模糊 30 + 象牙色薄紗 0.8（設計稿 fBackdropR、gStage veil）
+    // D182：MV 背景清少少、見到唱片機輪廓（用戶 2026-12-04 揀 C：模糊 14 + 薄紗 0.6；原本 30 + 0.8）
+    it('should soften the MV backdrop to the D182 blur and veil', () => {
+        expect(PAPER.veilBlur).toBe(14);
+        expect(PAPER.veil).toBe(0.6);
+    });
+
     it('should blur the MV backdrop by the paper veil blur', () => {
         expect(token('--tv-veil-blur')).toBe(String(PAPER.veilBlur));
     });
