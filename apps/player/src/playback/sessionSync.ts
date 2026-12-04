@@ -1,6 +1,6 @@
 /*
  * 將引擎事件同 controller 嘅換歌寫入 Media Session（T-011 報告 §2.6）：
- * - 狀態跟 element 事件（`playing` → playing；`paused`／`ended`／`error` → paused；放低隻碟 → none），唔跟 handler（③ H2）
+ * - 狀態跟 element 事件（`playing` → playing；`paused`／`ended`／`error`／`stalled`（T-142）→ paused；放低隻碟 → none），唔跟 handler（③ H2）
  * - metadata 換歌嗰下同步設（自動下一首喺引擎 ended handler 入面）
  * - 位置喺知道長度、出聲、停、seek、換歌時報（iOS 自己推算，唔使每個 timeupdate 報；903-player useMediaPosition）
  */
@@ -42,7 +42,13 @@ export class SessionSync {
 
     onEvent(event: EngineEvent, source: PlaybackSource | null): void {
         if (event.type === 'playing') this.port?.setState('playing');
-        else if (event.type === 'paused' || event.type === 'ended' || event.type === 'error') {
+        // T-142：卡住（連「報咗 playing 但時間唔郁」）= 冇出聲：鎖屏唔好當播緊、唔好自己推算時間
+        else if (
+            event.type === 'paused' ||
+            event.type === 'ended' ||
+            event.type === 'error' ||
+            event.type === 'stalled'
+        ) {
             this.port?.setState('paused');
         } else if (event.type === 'advanced') this.track(source, event.trackId);
         else if (event.type !== 'time' || event.durationSec === this.lastDuration) return;

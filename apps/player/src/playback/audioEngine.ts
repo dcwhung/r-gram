@@ -102,6 +102,8 @@ class Engine implements AudioEngine {
     private retries = 0;
     private lastTime = 0;
     private overdue = false;
+    /** 報咗 stalled 而未再出聲（T-142）：時間再郁 = 再報 playing；play() = 即刻重載 */
+    private noticed = false;
     /** 呢首歌（呢次載入）出過聲未：隱藏時網絡錯誤用嚟分「歌中途」定「未開始」（W-062、D109） */
     private heard = false;
     /** 暫停緊時網絡斷咗（W-064）：唔自己重載、唔報錯；下一次 play() 先喺同一個位置重載 */
@@ -165,7 +167,7 @@ class Engine implements AudioEngine {
 
     play(): void {
         if (this.phase === 'priming' || this.phase === 'primed') this.land();
-        else if (this.phase === 'live' && (this.overdue || this.reloadOnPlay)) {
+        else if (this.phase === 'live' && (this.overdue || this.reloadOnPlay || this.noticed)) {
             this.reloadOnPlay = false;
             this.retryOrFail();
         } else if (this.phase === 'live' && this.element.paused) {
@@ -273,9 +275,23 @@ class Engine implements AudioEngine {
             return;
         }
         if (this.phase !== 'live') return;
-        this.stopWatching();
         this.heard = true;
         this.emit({ type: 'playing', trackId });
+        this.watchProgress();
+    }
+
+    /**
+     * T-142：playing 唔等於出緊聲（iOS 暫停再由鎖屏播放試過報 playing 但時間唔郁、冇聲）：
+     * 睇住時間，郁咗先停睇（onTime）；唔郁就照卡住處理（stalled、重載）
+     */
+    private watchProgress(): void {
+        this.noticed = false;
+        if (!this.wantsSound) {
+            this.stopWatching();
+            return;
+        }
+        this.lastTime = this.element.currentTime;
+        this.watchStall();
     }
 
     /** 預備完：停喺開始位置、取消靜音（seek 喺開場入面做完，落針嗰下只係 play()） */
@@ -293,9 +309,9 @@ class Engine implements AudioEngine {
         this.element.muted = false;
         this.phase = 'live';
         this.landPending = false;
-        this.stopWatching();
         this.heard = true;
         this.emit({ type: 'playing', trackId });
+        this.watchProgress();
     }
 
     /** 播到尾嘅 pause（spec：先 pause 後 ended）、預備嘅 pause 唔報 */
@@ -317,9 +333,16 @@ class Engine implements AudioEngine {
         const trackId = this.track?.id;
         if (!trackId || this.phase !== 'live') return;
         const positionSec = this.element.currentTime;
-        if (positionSec > this.lastTime && this.wantsSound) this.stopWatching();
+        if (positionSec > this.lastTime && this.wantsSound) this.onMoving(trackId);
         this.lastTime = positionSec;
         this.emit({ type: 'time', trackId, positionSec, durationSec: this.durationSec });
+    }
+
+    /** 時間郁咗 = 出緊聲：停睇；之前報咗 stalled 就再報 playing（碟再轉、鎖屏再當播緊） */
+    private onMoving(trackId: string): void {
+        const recovered = this.noticed;
+        this.stopWatching();
+        if (recovered && !this.element.paused) this.emit({ type: 'playing', trackId });
     }
 
     private onMetadata(): void {
@@ -409,11 +432,14 @@ class Engine implements AudioEngine {
         this.timers.forEach(clearTimeout);
         this.timers = [];
         this.overdue = false;
+        this.noticed = false;
     }
 
     private onStallNotice(): void {
         const trackId = this.track?.id;
-        if (trackId && this.wantsSound) this.emit({ type: 'stalled', trackId });
+        if (!trackId || !this.wantsSound) return;
+        this.noticed = true;
+        this.emit({ type: 'stalled', trackId });
     }
 
     private onStallTimeout(): void {

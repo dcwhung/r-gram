@@ -306,6 +306,10 @@ class Controller implements PlaybackController {
         } else if (status === 'paused') this.restart(trackId, { positionSec, durationSec });
         else if (status === 'error') this.restart(trackId);
         else if (status === 'ended') this.restart(firstTrack(this.queue));
+        else if (status === 'playing' && !this.snapshot.audible && !this.landing) {
+            // T-142：播緊但冇聲（卡住；鎖屏顯示暫停）再㩒播放：喺手勢入面叫引擎（卡住 = 即刻重載）
+            this.engine.play();
+        }
     }
 
     toggle(): void {
