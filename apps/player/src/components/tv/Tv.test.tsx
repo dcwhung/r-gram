@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { act } from 'react';
 import type { TvView } from '../../app/tvView';
 import { fitStage } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
@@ -93,8 +94,21 @@ describe('Tv', () => {
         expect(on.onStop).not.toHaveBeenCalled();
     });
 
-    it('should rise when it opens', () => {
-        expect(renderTv().part('tv')).toHaveClass('tv--open');
+    // U-34 S8（效能報告 T-150 §2.2）：喺起點等兩格（raster 好）先升起
+    it('should rise when it opens, two frames after it is put up', () => {
+        const queue: FrameRequestCallback[] = [];
+        vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+            queue.push(callback),
+        );
+        vi.stubGlobal('cancelAnimationFrame', vi.fn());
+        const { part } = renderTv();
+        expect(part('tv')).toHaveClass('tv--waiting');
+        expect(part('tv')).not.toHaveClass('tv--open');
+        const next = () => act(() => queue.splice(0).forEach((callback) => callback(0)));
+        next();
+        next();
+        expect(part('tv')).toHaveClass('tv--open');
+        vi.unstubAllGlobals();
     });
 
     // US-007：機身下方顯示進度線（專輯色）、MV + 歌名、已播時間

@@ -61,3 +61,45 @@ describe('tv.css realistic skin', () => {
         expect(ruleOf('.tv-emboss text')).toContain('fill:var(--color-tv-emboss);');
     });
 });
+
+/** prefers-reduced-motion: no-preference 嗰段（有動畫先有） */
+const motionBlock = () => {
+    const at = TV_CSS.indexOf('@media (prefers-reduced-motion: no-preference)');
+    return at < 0 ? '' : TV_CSS.slice(at, TV_CSS.indexOf('\n}\n', at));
+};
+
+/** motionBlock 入面 selector 包含 `part` 嘅規則：[selector, 內容（冇空白）] */
+const motionRules = (part: string) =>
+    [...motionBlock().matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .map(([, selector = '', body = '']) => [selector.trim(), body.replace(/\s+/g, '')] as const)
+        .filter(([selector]) => selector.includes(part));
+
+/*
+ * U-34 S8（效能報告 T-150 §2.2）：電視喺起點（第 0 格）等兩格先升；等嘅時候用同一套動畫、暫停住，
+ * 所以模糊層、天線、開機同機身同一下開始；機身升起同收埋期間有自己嘅合成層
+ */
+describe('tv.css rise start', () => {
+    it.each(['.tv-veil', '.tv-motion', '.tv-antenna', '.tv-crt', '.tv-crt-flash'])(
+        'should hold %s at its first frame while waiting',
+        (part) => {
+            const bodies = motionRules(`.tv--waiting ${part}`).map(([, body]) => body);
+            expect(bodies.some((body) => body.includes('animation:'))).toBe(true);
+            expect(bodies.some((body) => body.includes('animation-play-state:paused;'))).toBe(true);
+        },
+    );
+
+    it('should keep the rising set on its own layer until it has risen, and while dropping', () => {
+        const layered = motionRules('.tv-motion')
+            .filter(([, body]) => body.includes('will-change:transform;'))
+            .map(([selector]) => selector)
+            .join(' ');
+        expect(layered).toContain('.tv--waiting .tv-motion');
+        expect(layered).toContain('.tv--open:not(.tv--risen) .tv-motion');
+        expect(layered).toContain('.tv--closing .tv-motion');
+    });
+
+    it('should not move or hold anything when motion is reduced', () => {
+        const outside = TV_CSS.replace(motionBlock(), '');
+        expect(outside).not.toMatch(/will-change|animation-play-state|tv--waiting/);
+    });
+});
