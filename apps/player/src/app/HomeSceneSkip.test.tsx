@@ -48,7 +48,10 @@ const viewOf = (playback: PlaybackState = playing, stage: Partial<StageState> = 
         playback,
     );
 
-const renderScene = (peek = peekBoth, playback?: PlaybackState) => {
+const renderScene = (
+    peek: (step: SkipStep) => SkipTarget | null = peekBoth,
+    playback?: PlaybackState,
+) => {
     const handlers = handlersOf(peek);
     const view = render(
         <HomeScene view={viewOf(playback)} handlers={handlers} measure={estimateTextWidth} />,
