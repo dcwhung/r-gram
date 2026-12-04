@@ -12,6 +12,7 @@ import { TvScreen } from './TvScreen';
 import { TvShell } from './TvShell';
 import { TvStrip } from './TvStrip';
 import { tvClassName, useTvRise } from './useTvRise';
+import { useVeilTap } from './useVeilTap';
 import './tv.css';
 
 export type { TvHandlers } from './TvButtons';
@@ -56,12 +57,14 @@ const TvSvg = ({ className, children }: { className: string; children: ReactNode
  * MV 電視（設計稿「MV 電視」tvSet()；Functional Spec US-007、§CR-002「MV 電視」、FR-038 過場）：
  * 背後一層模糊 + 薄紗（唱片機）→ 機身（升起／收埋）→ 螢幕（HTML `<video>`，開機／熄機）→ 片上面嘅玻璃（另一個 SVG）。
  * 貼底組：高身手機跟畫面底（FR-039）。熄機期間鎖住電視掣（Technical Spec「MV 電視過場」）。
+ * 㩒電視以外（薄紗）= ■（useVeilTap）。
  */
 export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProps) => {
     const { extraUnits } = useStageFitContext();
     const locked = tv.phase === 'closing';
     const { root, onKeyDown } = useTvKeys(locked, handlers.onStop);
     const { rise, onAnimationEnd } = useTvRise();
+    const veilTap = useVeilTap(locked, handlers.onStop);
     const set = layout.tv;
     const place = `translate(${set.x} ${set.y + extraUnits})`;
     return (
@@ -73,6 +76,7 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
             aria-label={t('mv.tv')}
             tabIndex={-1}
             onKeyDown={onKeyDown}
+            {...veilTap}
             style={{ '--tv-rise': set.rise } as CSSProperties}
         >
             <div className="tv-veil" data-part="tv-veil" />

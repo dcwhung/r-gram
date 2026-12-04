@@ -1,25 +1,43 @@
 import { type AnimationEvent, useEffect, useState } from 'react';
 import type { TvView } from '../../app/tvView';
 
-/** waiting：喺起點（第 0 格）等；rising：升緊；risen：升完（除合成層） */
-export type TvRise = 'waiting' | 'rising' | 'risen';
+/** veil：淨係模糊層（機身未畫）；waiting：喺起點（第 0 格）等；rising：升緊；risen：升完（除合成層） */
+export type TvRise = 'veil' | 'waiting' | 'rising' | 'risen';
 
 /** 機身升起嘅 keyframes 名（tv.css `@keyframes tv-rise`） */
 const RISE_ANIMATION = 'tv-rise';
 
+/** 自動行嘅階段：下一個階段同要等幾多格 */
+const AUTO_STEPS: Partial<Record<TvRise, { next: TvRise; frames: number }>> = {
+    veil: { next: 'waiting', frames: 1 },
+    waiting: { next: 'rising', frames: 2 },
+};
+
+/** 等 `count` 格先叫 `done`；回傳取消 */
+const afterFrames = (count: number, done: () => void): (() => void) => {
+    let left = count;
+    const tick = () => {
+        left -= 1;
+        if (left > 0) frame = requestAnimationFrame(tick);
+        else done();
+    };
+    let frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+};
+
 /**
- * 電視 mount 時喺起點等兩格先開始升（U-34 S8、效能報告 T-150 §2.2）：
- * 第一格瀏覽器畫出（raster）起點嘅電視，第二格先開始升，否則頭幾格要即場 raster 嘅濾鏡會跌格，
- * 加埋回彈 easing 睇落似「彈出嚟」。升完（機身自己嘅 animationend）就除合成層
+ * 電視 mount 時嘅次序（U-34 S8、U-34 重驗、效能報告 T-150 §2.2）：
+ * 1. veil：㩒觀看 MV 嗰格淨係畫模糊層（輕），模糊層即刻開始淡入，唔使等機身嘅濾鏡畫好先有反應；
+ * 2. waiting：下一格先畫機身，喺起點等兩格（畫好、raster 好），否則頭幾格要即場 raster 嘅濾鏡會跌格，
+ *    加埋回彈 easing 睇落似「彈出嚟」；
+ * 3. rising：開始升；升完（機身自己嘅 animationend）就 risen，除合成層
  */
 export const useTvRise = () => {
-    const [rise, setRise] = useState<TvRise>('waiting');
+    const [rise, setRise] = useState<TvRise>('veil');
     useEffect(() => {
-        let frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => setRise('rising'));
-        });
-        return () => cancelAnimationFrame(frame);
-    }, []);
+        const step = AUTO_STEPS[rise];
+        return step ? afterFrames(step.frames, () => setRise(step.next)) : undefined;
+    }, [rise]);
     // animationend 會由天線、螢幕冒上嚟：只認機身自己嘅升起
     const onAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
         if (event.target !== event.currentTarget || event.animationName !== RISE_ANIMATION) return;
@@ -28,9 +46,13 @@ export const useTvRise = () => {
     return { rise, onAnimationEnd };
 };
 
-/** 電視 root 嘅 class：熄機優先；開住就跟升起階段（tv.css 嘅 tv--waiting／tv--open／tv--risen） */
-export const tvClassName = (phase: TvView['phase'], rise: TvRise): string => {
-    if (phase === 'closing') return 'tv tv--closing';
-    if (rise === 'waiting') return 'tv tv--waiting';
-    return rise === 'risen' ? 'tv tv--open tv--risen' : 'tv tv--open';
+const OPEN_CLASS: Record<TvRise, string> = {
+    veil: 'tv tv--veil',
+    waiting: 'tv tv--waiting',
+    rising: 'tv tv--open',
+    risen: 'tv tv--open tv--risen',
 };
+
+/** 電視 root 嘅 class：熄機優先；開住就跟升起階段（tv.css 嘅 tv--veil／tv--waiting／tv--open／tv--risen） */
+export const tvClassName = (phase: TvView['phase'], rise: TvRise): string =>
+    phase === 'closing' ? 'tv tv--closing' : OPEN_CLASS[rise];

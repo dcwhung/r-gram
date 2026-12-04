@@ -94,18 +94,20 @@ describe('Tv', () => {
         expect(on.onStop).not.toHaveBeenCalled();
     });
 
-    // U-34 S8（效能報告 T-150 §2.2）：喺起點等兩格（raster 好）先升起
-    it('should rise when it opens, two frames after it is put up', () => {
+    // U-34 S8（效能報告 T-150 §2.2）：喺起點等兩格（raster 好）先升起；U-34 重驗：第一格淨係模糊層
+    it('should show the veil first, then rise two frames after the set is put up', () => {
         const queue: FrameRequestCallback[] = [];
         vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
             queue.push(callback),
         );
         vi.stubGlobal('cancelAnimationFrame', vi.fn());
         const { part } = renderTv();
-        expect(part('tv')).toHaveClass('tv--waiting');
-        expect(part('tv')).not.toHaveClass('tv--open');
+        expect(part('tv')).toHaveClass('tv--veil');
         const next = () => act(() => queue.splice(0).forEach((callback) => callback(0)));
         next();
+        expect(part('tv')).toHaveClass('tv--waiting');
+        next();
+        expect(part('tv')).not.toHaveClass('tv--open');
         next();
         expect(part('tv')).toHaveClass('tv--open');
         vi.unstubAllGlobals();

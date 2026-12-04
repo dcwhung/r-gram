@@ -37,16 +37,19 @@ const animationEnd = (animationName: string, own = true) => {
 
 /*
  * MV 升起（U-34 S8、效能報告 T-150 §2.2）：電視喺起點（向下移咗）mount，等兩格（畫好、raster 好）先開始升；
- * 模糊層、天線、開機同一下開始
+ * 天線、開機同機身同一下開始。
+ * U-34 重驗（㩒觀看 MV 之後半秒冇反應）：第一格淨係畫模糊層（即刻開始淡入），下一格先砌機身，再等兩格先升
  */
 describe('useTvRise', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
 
-    it('should wait at the start position for two frames before rising', () => {
+    it('should show only the veil for the first frame, then wait two frames before rising', () => {
         const clock = frames();
         const { result } = renderHook(() => useTvRise());
+        expect(result.current.rise).toBe('veil');
+        clock.next();
         expect(result.current.rise).toBe('waiting');
         clock.next();
         expect(result.current.rise).toBe('waiting');
@@ -55,17 +58,21 @@ describe('useTvRise', () => {
         expect(clock.pending()).toBe(0);
     });
 
-    it('should cancel the waiting frame when the TV goes away first', () => {
-        const clock = frames();
-        const { unmount } = renderHook(() => useTvRise());
-        clock.next();
-        unmount();
-        expect(clock.pending()).toBe(0);
-    });
+    it.each([0, 1, 2])(
+        'should cancel the pending frame when the TV goes away after %i frames',
+        (count) => {
+            const clock = frames();
+            const { unmount } = renderHook(() => useTvRise());
+            Array.from({ length: count }).forEach(() => clock.next());
+            unmount();
+            expect(clock.pending()).toBe(0);
+        },
+    );
 
     it('should settle only when its own rise animation ends', () => {
         const clock = frames();
         const { result } = renderHook(() => useTvRise());
+        clock.next();
         clock.next();
         clock.next();
         act(() => result.current.onAnimationEnd(animationEnd('tv-antenna-out')));
@@ -78,9 +85,11 @@ describe('useTvRise', () => {
 
 describe('tvClassName', () => {
     it.each([
+        ['open', 'veil', 'tv tv--veil'],
         ['open', 'waiting', 'tv tv--waiting'],
         ['open', 'rising', 'tv tv--open'],
         ['open', 'risen', 'tv tv--open tv--risen'],
+        ['closing', 'veil', 'tv tv--closing'],
         ['closing', 'waiting', 'tv tv--closing'],
         ['closing', 'risen', 'tv tv--closing'],
     ] as const)('should show %s while %s as "%s"', (phase, rise, expected) => {
