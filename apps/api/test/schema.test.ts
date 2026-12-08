@@ -158,6 +158,10 @@ describe('D1 schema (0001_init)', () => {
             'text_key TEXT',
             'created_at TEXT NOT NULL',
             'updated_at TEXT NOT NULL',
+            // CR-022（0004）：單曲嘅年份、序號、簡介
+            'year INTEGER',
+            'seq INTEGER',
+            'note TEXT',
         ]);
     });
 
@@ -203,6 +207,7 @@ describe('D1 schema (0001_init)', () => {
         expect(indexes).toEqual([
             'CREATE INDEX sessions_expires_at ON sessions (expires_at)',
             'CREATE UNIQUE INDEX tracks_album_no ON tracks (album_id, "no")',
+            'CREATE UNIQUE INDEX tracks_album_year_seq ON tracks (album_id, year, seq) WHERE year IS NOT NULL',
         ]);
     });
 });
@@ -436,5 +441,28 @@ describe('D1 constraints (0001_init)', () => {
         for (const column of ['hash', 'generated_at', 'album_count', 'track_count']) {
             await expect(insertCatalogState({ [column]: null }), column).rejects.toThrow();
         }
+    });
+});
+
+describe('D1 constraints (0004_single_track_fields)', () => {
+    // CR-022（Functional Spec D193、D195）：年份同 albums 一樣嘅範圍、序號 1–99；同一張碟嘅「年份 + 序號」唔可以重覆
+    it('should check the year and sequence and keep them unique per album', async () => {
+        await insertAlbum('singles');
+        for (const extra of [
+            { year: 1899, seq: 1 },
+            { year: 2009, seq: 0 },
+            { year: 2009, seq: 100 },
+        ])
+            await expect(
+                insertTrack('bad', 'singles', 9, extra),
+                JSON.stringify(extra),
+            ).rejects.toThrow(/CHECK/);
+        await insertTrack('singles-01', 'singles', 1, { year: 2009, seq: 1, note: '簡介' });
+        await insertTrack('singles-02', 'singles', 2);
+        await insertTrack('singles-03', 'singles', 3);
+        await expect(
+            insertTrack('singles-04', 'singles', 4, { year: 2009, seq: 1 }),
+        ).rejects.toThrow(/UNIQUE/);
+        expect(await count('tracks')).toBe(3);
     });
 });
