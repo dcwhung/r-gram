@@ -44,6 +44,7 @@
 | 2026-11-25 | [reviews/2026-11-25_15-48_review_T-026_re-review.md](reviews/2026-11-25_15-48_review_T-026_re-review.md) | pass 100 / 100 | 同上（修正後）。五項全部關閉，18 個 mutant 全部被捉到；剩低嘅空隙同新建議 S-098–S-100 入咗 backlog（B-060–B-062） |
 | 2026-11-25 | [reviews/2026-11-25_15-51_review_T-044_player-fixes.md](reviews/2026-11-25_15-51_review_T-044_player-fixes.md) | pass 90 / 100 | T-044 字體（內建 Rokkitt，OFL；可選 bucket 字體），連 W-017 同 S-072–S-075 嘅修正（全部確認已修）。冇 Critical；W-027（商業字體守衛只睇一個資料夾）已修：`.gitignore` + 全 repo 測試；W-026（唔會模擬粗體）等用戶決定；S-113 文件已改；其餘入咗 backlog（B-063、B-064） |
 | 2026-11-25 | [reviews/2026-11-25_16-27_review_T-098_T-097.md](reviews/2026-11-25_16-27_review_T-098_T-097.md) | pass 90 / 100 | T-098 專輯類別模型、T-097 重新生成內容資料（合併 `c7af11b`）。冇 Critical；W-028（內容檔 `category`、`categoryNo` 改為必填）、W-029、S-118、S-120、S-121 修緊；S-119（終於好天氣冇完整發行日期）等用戶（Implementation Plan U-17）；S-122 嘅 credit 數字已寫入 spec |
+| 2026-12-08 | [reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md](reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md) | pass 90 / 100（W-092、W-093） | CR-021 單一來源：T-152 `shared-source` 純函數、T-153 生成 catalog／`.plain.json`／API-063、T-154 管理端記錄（`1d8e092..0079a51`）。冇 Critical；W-092 Worker 冇升 version（B-104）、W-093 冇部署後 rebuild catalog 步驟；S-677–S-680 |
 
 ## QA
 
