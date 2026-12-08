@@ -98,11 +98,11 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-119 | CR-018（Functional Spec D166 ③） | 重覆一首喺最後一首：碟面向上撥 = 無反應（用戶 2026-12-04），但鎖屏「下一首」（`controller.next()` 嘅 `skip`）照兜去第一首。用戶話鎖屏同耳機唔喺 CR-018 範圍；要唔要對齊等用戶 | 用戶提出先做 |
 | B-120 | CR-018（Functional Spec R-36） | 碟面上下撥冇任何提示（冇掣、冇說明），新用戶未必知道。可以考慮第一次載入歌時碟面輕輕上下郁一下，或者喺弧線歌單加一句提示；要設計稿 | 用戶覺得要先做 |
 | B-121 | CR-018 補一（Functional Spec D169、Implementation Plan U-33） | 重開 app（續播，D135）唔記隨機播放嘅歷史同之後會播：重開之後第一次向下撥（3 秒內）= 無反應。要記就加入 `rgram.resume.v1`（歷史幾首 id），同 Favourites 收藏有變時一齊清走冇咗嘅歌 | 用戶覺得唔啱先做 |
-| B-122 | Review CR-021（S-677） | 錄音室歌有自己音檔但冇歌詞時，可能借到現場歌有時間標記嘅歌詞，佢會跟現場錄音嘅時間捲動，唔夾自己嘅錄音。建議：歌詞來源係現場歌、又唔係音檔來源 → 出 `.plain.json`。Spec 未講，等用戶決定 | ⏳ 等用戶 |
+| B-122 | Review CR-021（S-677） | ✅ 已做：用戶 2026-12-08「要」→ Functional Spec D189（test `a24c909` → feat `ac9c0cb`） | ✅ |
 
 ## CR-021（2026-12-08；下次整理可以刪走呢段）
 
-CR-021（Functional Spec v1.31、Technical Spec v1.27、Implementation Plan v1.26）：單一來源 → T-152 至 T-154。Review 90（`reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md`）：W-092（Worker 0.1.3）、S-678 已修；W-093 → Implementation Plan U-35；S-679、S-680 → Technical Spec 已寫；S-677 → B-122（等用戶）。
+CR-021（Functional Spec v1.31、Technical Spec v1.27、Implementation Plan v1.26）：單一來源 → T-152 至 T-154。Review 90（`reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md`）：W-092（Worker 0.1.3）、S-678 已修；W-093 → Implementation Plan U-35；S-679、S-680 → Technical Spec 已寫；S-677 → B-122 → D189（已做）。
 
 ## CR-018 補一（2026-12-04；下次整理可以刪走呢段）
 
