@@ -35,6 +35,7 @@ export const zhHant = {
         failedTrack: '{folder}：第 {no} 首未能同步（{code}）',
         checks: '{folder}：檢查結果 {count} 項（{codes}）',
         folderProblem: '{folder}：問題（{code}）',
+        infoRequired: '{folder}：單曲資料夾必須有 info.txt，未同步（{code}）',
         coverDone: '{folder}：{slot}已處理{notes}',
         coverUpscaled: '；原圖小於 {side} 像素，已放大',
         coverNotSquare: '；原圖不是正方形，已置中裁切',

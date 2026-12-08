@@ -11,6 +11,14 @@ type Of<K extends SyncEvent['type']> = Extract<SyncEvent, { type: K }>;
 
 const UNKNOWN_NO = '?';
 
+/** Worker 嘅錯誤碼有專用記錄行（T-157：single 資料夾冇可用嘅 info.txt） */
+const FOLDER_PROBLEM_KEYS: Readonly<Record<string, 'log.infoRequired'>> = {
+    INFO_REQUIRED: 'log.infoRequired',
+};
+
+const folderProblemLine = ({ folder, code }: Of<'folderProblem'>) =>
+    t(FOLDER_PROBLEM_KEYS[code] ?? 'log.folderProblem', { folder, code });
+
 /** NO_AUDIO × 2、TEXT_INVALID：同一個碼合埋 */
 const checkCodes = (checks: readonly CheckItem[]): string => {
     const counts = new Map<string, number>();
@@ -78,7 +86,7 @@ const LINES: { [K in SyncEvent['type']]: (event: Of<K>) => string[] } = {
         t('log.retry', { place: folder ?? t('log.overviewPlace'), attempt, code }),
     ],
     folderDone: folderLines,
-    folderProblem: ({ folder, code }) => [t('log.folderProblem', { folder, code })],
+    folderProblem: (event) => [folderProblemLine(event)],
     coverDone: (event) => [coverLine(event)],
     coverProblem: ({ folder, slot, code }) => [
         t('log.coverProblem', { folder, slot: t(`slots.${slot}`), code }),
