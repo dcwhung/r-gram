@@ -1,7 +1,8 @@
 /*
  * 單一來源（Functional Spec CR-021 D183、D185、D188；Technical Spec「CR-021 對技術設計的影響」）：
  * 冇自己音檔嘅歌引用其他碟同歌名、同類、有自己音檔嘅第一首歌（候選次序見 candidates.ts）；
- * 歌詞同曲詞編監自己冇就搵後備。生成 catalog 時由成個 D1 計，所以同步次序冇影響
+ * 歌詞同曲詞編監自己冇就搵後備；現場歌、或者借咗唔係音檔來源嘅現場歌歌詞 = 純文字（D186、D189）。
+ * 生成 catalog 時由成個 D1 計，所以同步次序冇影響
  */
 import { audioCandidates, groupByKey, songsOf, textSource, type Song } from './candidates';
 import type {
@@ -15,7 +16,7 @@ import type {
 
 export type { SourceAlbum, SourceTrack } from './types';
 
-const NO_SOURCES: TrackSources = { audio: null, lyrics: null, credits: null };
+const NO_SOURCES: TrackSources = { audio: null, lyrics: null, credits: null, plainLyrics: false };
 
 const refOf = ({ track }: Song): SourceRef => ({
     trackId: track.id,
@@ -24,11 +25,19 @@ const refOf = ({ track }: Song): SourceRef => ({
     title: track.title,
 });
 
-const sourcesOf = (song: Song, audio: Song, group: readonly Song[]): TrackSources => ({
-    audio: audio.track.id,
-    lyrics: textSource(song, audio, group, 'hasLyrics')?.track.id ?? null,
-    credits: textSource(song, audio, group, 'hasCredits')?.track.id ?? null,
-});
+/** D186：現場歌；D189：歌詞嚟自一首現場歌、又唔係音檔來源（時間對唔上） */
+const isPlain = (song: Song, audio: Song, lyrics: Song | null): boolean =>
+    song.live || (lyrics !== null && lyrics !== audio && lyrics.live);
+
+const sourcesOf = (song: Song, audio: Song, group: readonly Song[]): TrackSources => {
+    const lyrics = textSource(song, audio, group, 'hasLyrics');
+    return {
+        audio: audio.track.id,
+        lyrics: lyrics?.track.id ?? null,
+        credits: textSource(song, audio, group, 'hasCredits')?.track.id ?? null,
+        plainLyrics: isPlain(song, audio, lyrics),
+    };
+};
 
 /** 自己冇音檔：記入 report，回來源（冇 = null） */
 const borrowAudio = (song: Song, group: readonly Song[], report: SourceReport) => {

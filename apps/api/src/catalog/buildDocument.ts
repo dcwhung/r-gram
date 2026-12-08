@@ -8,13 +8,12 @@
  * - audio / mv 係媒體 bucket（rb-discography）嘅 key 原文，cover / thumb / lyrics 係檔名：播放端用 mediaUrl(base, key) 逐段 encode
  * - CR-005（D55）：第二張封面 cover2 / thumb2 一律出（冇 = null，同第一張一樣嘅寫法；validator 亦收冇呢兩個欄嘅舊 document）
  * - CR-021（D183、D185、D186）：音檔、歌詞、曲詞編監用 resolveSources() 揀嘅來源歌（自己有 = 自己）；MV 只用自己嘅；
- *   現場歌（isLiveSong）而歌詞有時間標記 → `<name>.plain.json`
+ *   歌詞要純文字（現場歌 D186；借咗唔係音檔來源嘅現場歌歌詞 D189）而有時間標記 → `<name>.plain.json`
  * 呢度唔驗證：rebuild.ts 寫入之前一定行 parseCatalogDocument()
  */
 import {
     CATALOG_VERSION,
     CREDIT_FIELDS,
-    isLiveSong,
     wheelKeyFor,
     type CatalogAlbum,
     type CatalogDocument,
@@ -58,30 +57,25 @@ const creditsOf = (track: TrackSnapshot | undefined): TrackCredits | null => {
     return CREDIT_FIELDS.some((field) => credits[field] !== null) ? credits : null;
 };
 
-/** 現場歌而歌詞有時間標記 → 純文字版（D186） */
-const lyricsOf = (track: TrackSnapshot | undefined, live: boolean): string | null => {
+/** 要純文字而歌詞有時間標記 → 純文字版（D186、D189） */
+const lyricsOf = (track: TrackSnapshot | undefined, plain: boolean): string | null => {
     const name = orNull(track?.json_name ?? null);
-    return name !== null && live && track?.synced === 1 ? plainLyricsName(name) : name;
+    return name !== null && plain && track?.synced === 1 ? plainLyricsName(name) : name;
 };
 
 const GREY_ROW = { credits: null, mv: null, lyrics: null } as const;
 
-const toTrack = (
-    track: TrackSnapshot,
-    album: AlbumSnapshot,
-    context: TrackContext,
-): CatalogTrack => {
+const toTrack = (track: TrackSnapshot, context: TrackContext): CatalogTrack => {
     const ids = { id: track.id, no: track.no, title: track.title };
     const sources = context.sources.get(track.id);
     const audioSource = sourceOf(context, sources?.audio);
     if (!sources || !audioSource) return { ...ids, ...GREY_ROW, audio: null };
-    const live = isLiveSong(album.category, track.title);
     return {
         ...ids,
         credits: creditsOf(sourceOf(context, sources.credits)),
         audio: orNull(audioSource.audio_key),
         mv: audioSource === track ? orNull(track.mv_key) : null,
-        lyrics: lyricsOf(sourceOf(context, sources.lyrics), live),
+        lyrics: lyricsOf(sourceOf(context, sources.lyrics), sources.plainLyrics),
     };
 };
 
@@ -101,7 +95,7 @@ const toAlbum = (
     thumb: orNull(album.thumb),
     cover2: orNull(album.cover2),
     thumb2: orNull(album.thumb2),
-    tracks: tracks.map((track) => toTrack(track, album, context)),
+    tracks: tracks.map((track) => toTrack(track, context)),
 });
 
 /** 歌按專輯分組（snapshot 已按歌號排好） */

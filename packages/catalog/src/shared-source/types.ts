@@ -23,6 +23,11 @@ export interface TrackSources {
     audio: string | null;
     lyrics: string | null;
     credits: string | null;
+    /**
+     * 歌詞唔用時間標記（純文字顯示）：自己係現場歌（D186），或者歌詞嚟自一首現場歌、又唔係音檔來源（D189）。
+     * 歌詞本身冇時間標記就冇分別
+     */
+    plainLyrics: boolean;
 }
 
 export interface SourceRef {
