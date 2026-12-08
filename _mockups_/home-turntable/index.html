@@ -336,6 +336,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 26 版（2026-12-08，等用戶確認）：冇封面嘅碟。</b>專輯資料夾冇 <code>cover.jpg</code>（例如單曲）唔再係一個灰色圓：一律用黑膠 + 白色圓標（唔理類別），黑色 RubberBand logo 喺壓碟上面（大細同 Favourites 碟一樣，位置上下倒轉）。圖案黑膠、CD 開關照舊用專輯色。示範見「碟款按類別」第四欄（單曲）。</p>
     <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D179），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
     <p class="lede"><b>第 24 版 補一（2026-12-04，已確認）：</b>你喺 iPhone 試咗隨機播放，話：「隨機模式下『上一首』，應該係跟歷史（即跟之前播過嘅個首），如果係第一首播而『上一首』咁就應該無反應，『下一首』就係隨機」；同埋「暫停時歌書歌詞：直排」。見下面「隨機播放嘅上一首／下一首」同「暫停時歌書歌詞」兩節。</p>
     <p class="lede"><b>第 24 版（2026-12-04，已確認）：上一首／重頭播起／下一首。</b>你揀咗：「揀 B2，『由頭再播』改成『重頭播起』，並加返 fast forward icon 係前面；scroll 到上一首歌或下一首歌都要出 fast forward / backward icon」。喺碟面上下撥，碟面出弧線歌單嘅幾行；目標嗰行前面有實心 icon（下一首向右雙三角；上一首同重頭播起向左雙三角）。你再覆：「icon 要用實心；最後一首向上撥應該係無反應，唔會任何嘢，包括已播完」——最後一首向上撥 = 無反應。見下面「上下首」一節。</p>
@@ -668,6 +669,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             <feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="shade" operator="in"/><feComposite in2="SourceAlpha" operator="in"/>
         </filter>
         <filter id="fShadowXL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="40"/></filter>
+        <filter id="fInkLogo"><feColorMatrix type="matrix" values="0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 1 0"/></filter>
         <filter id="fBokeh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
     </defs>
 </svg>
@@ -782,6 +784,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         'frank-ep': { title: '¿Frank?', sub: '2014', cover: 'plain', accent: '#8c7fc4', glow: 'hsl(250 80% 70%)', category: 'ep' },
         'we-are-rubberband': { title: 'We Are RubberBand', sub: '2015', cover: 'dots', accent: '#c98a5e', glow: 'hsl(22 90% 62%)', category: 'best' },
         'ni-dou': { title: '呢度', sub: '2016', cover: 'rings', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'ep' },
+        // 第 26 版（2026-12-08，等用戶確認）：冇封面嘅碟示範（單曲資料夾冇 cover.jpg）
+        singles: { title: '單曲', sub: '2009–2019', cover: 'none', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'single' },
         favourites: {
             title: T.favouritesTitle, sub: T.trackCount(8), cover: 'favourites', accent: '#d7263d', glow: 'hsl(352 96% 60%)', category: 'favourites',
         },
@@ -877,6 +881,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         { key: 'F', album: 'frank-ep', cover: 'plain', pos: 11 },
         { key: '呢', album: 'ni-dou', cover: 'rings', pos: 12 },
         { key: 'W', album: 'we-are-rubberband', cover: 'dots', pos: 15 }, // 示範：跳過咗 13、14 兩格
+        { key: '單', album: 'singles', cover: 'none', pos: 20 }, // 第 26 版：冇封面嘅碟
         { key: '♥', album: 'favourites', cover: 'favourites', pos: 21 },
     ];
     const ART = 500; // 每隻碟以原點為中心、半徑 500 畫一次，位置同大細由外層 transform 決定
@@ -1088,6 +1093,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
     /* ---------- 碟面（封面佔位），全部以原點為中心、半徑 r ---------- */
     const COVERS = {
+        // 冇封面（第 26 版之前嘅樣）：圖案黑膠、CD 開關時照舊係專輯色（中性灰）
+        none: (r) => `<circle r="${r}" fill="#77777a"/>`,
         komorebi: (r) => {
             const rand = seeded(20261127);
             const colors = ['#e9bb3c', '#f3d660', '#6cc06b', '#2f8f57', '#9ad17a', '#0e3f2b', '#d9a92d'];
@@ -1225,6 +1232,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const discStyleFor = (st, album) => {
         const pick = st.discStyle ?? ui.discStyle;
         if (pick !== 'by-category') return pick;
+        if (ALBUMS[album].cover === 'none') return 'vinyl-label'; // 第 26 版：冇封面一律白色圓標黑膠
         return DISC_RULE[ALBUMS[album].category] ?? DISC_RULE.other;
     };
     const isVinyl = (style) => style !== 'cd';
@@ -1263,7 +1271,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         `<g filter="url(#fSheen)">${VINYL.sheen.map(([angle, half], i) => `<path d="${sector(r * from, r, angle - half, angle + half)}" fill="#fff" opacity="${n(VINYL.sheenOpacity * strength * (i < 2 ? 1 : 1.6) * 100) / 100}"/>`).join('')}</g>`;
     /** Favourites 碟嘅圓標：紅色圓標 + 白色 logo（放喺唱片夾下面，唔會俾唱片夾遮住） */
     const FAV_LABEL = { fill: '#b3192f', width: 0.6, centreY: 0.63 };
+    /*
+     * 第 26 版（等用戶確認）：冇封面嘅碟 = 黑膠 + 白色圓標，黑色 logo 喺壓碟上面（同 Favourites 碟一樣大細，位置上下倒轉）。
+     * centreY = logo 中心喺圓標半徑嘅比例（負數 = 上面）；壓碟約佔圓標 0.33，logo 下緣留空位
+     */
+    const BLANK_LABEL = { fill: '#f4f1ea', width: 0.6, centreY: -0.63 };
+    const blankLabel = (r) => {
+        const width = r * BLANK_LABEL.width;
+        const height = width * LOGO.aspect;
+        return `<circle r="${n(r)}" fill="${BLANK_LABEL.fill}"/><image href="${LOGO.href}" filter="url(#fInkLogo)" x="${n(-width / 2)}" y="${n(r * BLANK_LABEL.centreY - height / 2)}" width="${n(width)}" height="${n(height)}"/>`;
+    };
     const labelArt = (kind, r) => {
+        if (kind === 'none') return blankLabel(r);
         if (kind !== 'favourites') return COVERS[kind](r);
         const width = r * FAV_LABEL.width;
         const height = width * LOGO.aspect;
@@ -2807,6 +2826,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         { album: 'komorebi', title: '錄音室專輯 → 黑膠 + 圓標', discStyle: 'by-category' },
         { album: 'frank-ep', title: '迷你專輯 → 圖案黑膠', discStyle: 'by-category' },
         { album: 'komorebi', title: 'CD（後備開關）', discStyle: 'cd' },
+        { album: 'singles', title: '第 26 版：冇封面 → 白色圓標黑膠', discStyle: 'by-category' },
     ];
     const DISC_COMPARE = [
         ['主頁（播緊）', { song: true, wheel: 0 }],
