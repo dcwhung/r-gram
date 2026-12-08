@@ -27,6 +27,8 @@ export interface TrackSnapshot extends Record<(typeof CREDIT_FIELDS)[number], st
     audio_key: string | null;
     mv_key: string | null;
     json_name: string | null;
+    /** CR-021：歌詞有時間標記 = 1（現場歌改出 `.plain.json`）；冇歌詞 = null */
+    synced: number | null;
 }
 
 export interface CatalogSnapshot {
@@ -41,7 +43,7 @@ const ALBUMS_SQL = `
 const TRACKS_SQL = `
     SELECT t.id, t.album_id, t."no", t.title,
         ${CREDIT_FIELDS.map((field) => `t.${field}`).join(', ')},
-        t.audio_key, t.mv_key, l.json_name
+        t.audio_key, t.mv_key, l.json_name, l.synced
     FROM tracks t
     LEFT JOIN lyrics l ON l.track_id = t.id
     ORDER BY t.album_id, t."no", t.id`;

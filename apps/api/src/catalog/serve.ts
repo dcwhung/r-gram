@@ -2,9 +2,11 @@
  * /catalog/v1/*：由 private bucket rb-discography-catalog 出公開內容（唔使 session）。
  * - API-070 catalog.json（T-026）：max-age=60；ETag = 內容 hash（生成時寫入 R2 customMetadata）；未生成過 → 404 NOT_READY
  * - API-071 img/<16 hex>.<webp|jpg|png>（T-024）、API-072 lyrics/<16 hex>.json（T-026）：內容 hash 檔名 → immutable
+ * - CR-021（D186）：lyrics/<16 hex>.plain.json = 同一個檔即時去咗時間標記；ETag 加 `-plain`，一樣 immutable
  * 檔名唔啱固定寫法就 404，唔會砌出其他 key（path traversal）；content type 由 route 決定，唔靠 R2 metadata。
  * If-None-Match 啱就 304；HEAD 用 head()，唔下載成個檔（backlog B-051）。CORS、CSP 等 header 見 routes.ts
  */
+import { plainLyricsJson, type LyricsJson } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import type { AppEnv } from '../app';
 import { assetError } from '../assets/errors';
@@ -15,11 +17,11 @@ import {
     HTTP_STATUS,
     IMMUTABLE_CACHE,
     JSON_CONTENT_TYPE,
-    LYRICS_HASH_HEX_CHARS,
 } from '../config';
 import { lyricsKey } from '../tracks/songText';
 import { matchesIfNoneMatch } from './conditional';
 import { catalogError } from './errors';
+import { parseLyricsName } from './lyricsName';
 
 interface ServedObject {
     key: string;
@@ -29,9 +31,11 @@ interface ServedObject {
     missing: (c: Context<AppEnv>) => Response;
     /** 預設用 R2 嘅 etag */
     etagOf?: (object: R2Object) => string;
+    /** 預設原樣出 R2 嘅 body */
+    transform?: (object: R2ObjectBody) => Promise<string>;
 }
 
-const LYRICS_NAME = new RegExp(`^[0-9a-f]{${LYRICS_HASH_HEX_CHARS}}\\.json$`);
+const PLAIN_ETAG_MARK = '-plain';
 
 const hasBody = (object: R2Object): object is R2ObjectBody => 'body' in object;
 
@@ -53,7 +57,9 @@ const serveObject = async (c: Context<AppEnv>, served: ServedObject): Promise<Re
         return c.body(null, HTTP_STATUS.notModified, headers);
     }
     // HEAD（head()）冇 body
-    return body ? c.body(body, HTTP_STATUS.ok, headers) : c.body(null, HTTP_STATUS.ok, headers);
+    if (!hasBody(object)) return c.body(null, HTTP_STATUS.ok, headers);
+    const payload = served.transform ? await served.transform(object) : object.body;
+    return c.body(payload, HTTP_STATUS.ok, headers);
 };
 
 /** ETag = 內容 hash（= catalog_state.hash）；冇記低就退返 R2 etag */
@@ -84,14 +90,23 @@ export const serveImage = async (c: Context<AppEnv>): Promise<Response> => {
     });
 };
 
+/** 純文字版：同一個 R2 檔，ETag 收尾加 `-plain`（同原檔分開 cache） */
+const plainEtag = (object: R2Object): string =>
+    object.httpEtag.replace(/"$/u, `${PLAIN_ETAG_MARK}"`);
+
+const toPlain = async (object: R2ObjectBody): Promise<string> =>
+    JSON.stringify(plainLyricsJson(await object.json<LyricsJson>()));
+
 export const serveLyrics = async (c: Context<AppEnv>): Promise<Response> => {
-    const name = c.req.param('name') ?? '';
+    const parsed = parseLyricsName(c.req.param('name') ?? '');
     const missing = (context: Context<AppEnv>) => catalogError(context, 'notFound');
-    if (!LYRICS_NAME.test(name)) return missing(c);
+    if (!parsed) return missing(c);
+    const plain = parsed.plain ? { etagOf: plainEtag, transform: toPlain } : {};
     return serveObject(c, {
-        key: lyricsKey(name),
+        key: lyricsKey(parsed.stored),
         contentType: JSON_CONTENT_TYPE,
         cacheControl: IMMUTABLE_CACHE,
         missing,
+        ...plain,
     });
 };

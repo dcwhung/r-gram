@@ -103,6 +103,10 @@ export const FORCE_CONFIRMED = '1';
 export const LYRICS_KEY_PREFIX = 'catalog/v1/lyrics/';
 /** 歌詞檔名：內容 sha256 嘅頭 16 個 hex + `.json`（同封面圖一樣用 hash 檔名） */
 export const LYRICS_HASH_HEX_CHARS = 16;
+/** 歌詞檔名嘅尾 */
+export const LYRICS_NAME_SUFFIX = '.json';
+/** CR-021（D186）：公開網址用呢個尾 = 同一個檔去咗時間標記（現場歌）；R2 冇另存 */
+export const LYRICS_PLAIN_SUFFIX = '.plain.json';
 export const JSON_CONTENT_TYPE = 'application/json';
 
 /** rb-discography-catalog 入面封面圖嘅 prefix（Technical Spec「R2 key layout」）；公開網址 /catalog/v1/img/<name> */
