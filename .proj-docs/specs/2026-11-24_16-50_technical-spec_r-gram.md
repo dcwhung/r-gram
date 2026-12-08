@@ -3159,7 +3159,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 
 ### 管理端（`apps/admin`；QA 鏈 `admin-sync`）
 
-`runSync` 讀完統計（API-010）再叫 API-063（失敗 = 略過，同統計一樣）；發 `sources` 事件；記錄加三種行（i18n）：「引用了 N 首歌的音檔」、「找不到音檔來源：<碟名> 第 N 首 <歌名>」、「<碟名> 第 N 首 <歌名> 有 K 個音檔來源，已用 <碟名> 第 M 首」。總結加 `unresolvedSources`。
+`runSync` 讀完統計（API-010）再叫 API-063（失敗 = 略過，同統計一樣）；發 `sources` 事件；記錄加三種行（i18n `log.sourcesLinked`／`sourceMissing`／`sourceMultiple`）：「引用其他專輯音檔的歌曲：N 首」、「找不到音檔來源：<碟名> 第 N 首「<歌名>」」、「<碟名> 第 N 首「<歌名>」有 K 個音檔來源，已用 <碟名> 第 M 首「<歌名>」」（QA S-681 對齊 code）。總結加「引用其他專輯音檔的歌曲」「找不到音檔來源的歌曲」兩個數（讀唔到 API-063 = 唔出）。
 
 ### 測試（TDD）
 

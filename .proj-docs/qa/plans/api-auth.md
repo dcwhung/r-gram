@@ -24,6 +24,7 @@
 - HTTP smoke（改到 route、middleware 或者 `wrangler.toml` 先做）：臨時 `.dev.vars`（由 `.dev.vars.example` 抄，用完刪）+ `wrangler d1 migrations apply r-gram --local` + `wrangler dev --local-protocol https`，`curl -k` 打 `/api/health`、`/api/me`、`/auth/google/start`、`/auth/logout`。唔好跟住 redirect 去 Google
 - 2026-11-26（T-116）：HTTP smoke 喺 repo 外 `git archive` 副本行（`.dev.vars` 臨時、`wrangler dev --local-protocol https --port 8797`、只限 local），`curl` 驗 route 歸屬、401、fail closed（ADMIN_EMAILS 空／冇／空白各重開一次）；`check-deploy-config.mjs` 對 17 個改過嘅 TOML 副本；證據 `/tmp/…/scratchpad/qa-t038-t116/``t116/`
 - 2026-11-27（song-text-credit-gap）：`npm run check:deploy -w apps/api`；本機 `wrangler d1 migrations apply r-gram --local --persist-to <scratch>` 套 0002 兩次（第二次冇嘢套）；`/api/health` = `0.1.1`
+- 2026-12-08（CR-021，W-092）：只改 `package.json` version `0.1.3`（B-104）同 `config.ts` 兩個歌詞檔名尾常數（`LYRICS_NAME_SUFFIX`、`LYRICS_PLAIN_SUFFIX`，用嘅地方由 `api-catalog` AC-11 驗）；`health.test` 對 `pkg.version`；`npm run check:deploy -w apps/api`；冇 migration
 - PWA gate: no。Performance gate: no（未有讀寫內容嘅 API）
 - Security / Data gate: yes（登入、session、redirect、輸入）；由上面嘅 test 覆蓋
 - Out of scope: 真 Google 來回（要用戶嘅 OAuth client：U-4、U-5）；部署（T-028；backlog B-016）；`/catalog/v1/*`（T-026）；專輯 API（`api-albums`）；歌曲 API（T-023 起）；`seed/*.json`

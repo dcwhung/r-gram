@@ -16,8 +16,10 @@
     - AC-8 公開路由（TS API-070、API-072、「安全設計」公開路由 / Header）：content type、`Cache-Control`（60 秒 / immutable）、ETag、`If-None-Match`（strong、weak、list、`*`）→ 304 冇 body、`HEAD`；CORS 只回 `PLAYER_ORIGINS`、`Vary: Origin`、expose `ETag`、preflight `GET,HEAD`；`nosniff`、CSP `default-src 'none'; sandbox`、冇 cookie；歌詞名唔合規 / traversal → 404
     - AC-9 訊息（CLAUDE.md 介面文字）：`catalog` 錯誤訊息係中文書面語，冇未填 `{…}`
     - AC-10（T-116）：只改註解（bucket 名 `rb-discography-catalog`）；冇行為改動（T0）
+    - AC-11 單一來源同現場歌純文字歌詞（CR-021，T-153；FS D183、D185、D186、D188；TS「CR-021 對技術設計的影響」Worker 表、API-063、API-072）：冇自己音檔嘅歌用 `resolveSources()` 來源歌嘅 `audio_key`、`json_name`、曲詞編監；MV 只用自己（引用音檔 = `null`）；冇來源 = 灰色行；現場歌（`isLiveSong(碟類別, 自己歌名)`）而來源歌詞 `synced = 1` → `<16 hex>.plain.json`；API-072 收 `.plain.json`（同一個 R2 object、`plainLyricsJson()`、`immutable`、ETag 加 `-plain`、304、HEAD 用 `head()`、唔啱名 404）；API-063 `GET /api/catalog/sources` 要 session（401），回 `{ linked, unresolved, multiple }` 帶碟名，唔寫嘢、唔生成 catalog
 - Scope files:
     - `apps/api/src/catalog/**`（`buildDocument`、`conditional`、`errors`、`issues`、`rebuild`、`rebuildRoute`、`routes`、`serve`、`snapshot`、`state`）
+    - CR-021 加：`src/catalog/{lyricsName,sharedSources,sources}.ts`、`test/catalogSources.test.ts`
     - `apps/api/test/{catalogRebuild,catalogRebuildRoute,catalogPublic,lyricsAfterCatalog}.test.ts`、`test/catalogFixtures.ts`
     - 1-hop 依賴（唔喺呢條鏈 freeze）：`src/api/afterWrite.ts`、`src/api/errors.ts`（屬 `api-albums`）；`src/tracks/{lyricsCleanup,songText}.ts`（屬 `api-tracks`）；`src/sync/**`（屬 `api-sync`，CR-007 之後主要寫入）；`src/assets/{errors,imageName}.ts`、`test/catalogImage.test.ts`（屬 `api-assets`）；`src/config.ts`、`src/app.ts`、`src/index.ts`、`src/api/routes.ts`、`src/lib/{securityHeaders,env,crypto}.ts`、`src/i18n/zh-Hant.ts`（屬 `api-auth`）；`@r-gram/catalog`（屬 `catalog-core`）；`apps/player/src/catalog/loader.ts`（屬 `player-catalog`，只做 consumer 檢查）
 - Commands:
@@ -28,5 +30,6 @@
 - HTTP smoke：唔使（冇改 middleware 次序；route 經 workerd 打 `src/index.ts`）。唔好 request `wrangler.toml` 嘅真 `MEDIA_BASE`
 - 2026-11-26（T-116）：T0（註解）；本機 Worker 嘅 `catalog.json` 同圖 header（CORS 只回播放端 origin、`max-age=60`／`immutable`、`nosniff`）喺 `/tmp/…/scratchpad/qa-t038-t116/``t116/`
 - 2026-12-03（T-130，CR-014）：`catalogRebuild.test` 期望改做 `¿`、`電`、`…`；本機 Worker：舊 code 生成嘅 catalog（F）→ 新 code 同步冇改 = 唔重新生成（仲係 F）→ 已登入同源頁 `POST /api/catalog/rebuild` = `unchanged: false`、`¿`；再叫 = `unchanged: true`
+- 2026-12-08（T-153，CR-021）：workerd probe（臨時 `test/zzQaProbeCr021.test.ts`，跑完刪）：現場標記歌（`阿波羅（LIVE）`）引用 live 1 而唔係 live 2、拎錄音室歌詞同曲詞、出 `.plain.json`、MV null；現場專輯自己嘅歌一樣 `.plain.json`；用 `mediaUrl(lyricsBase, name)` 經 Worker 攞 → 200、CORS、播放端 `parseLyricsJson()` 收；`W/` ETag、list、`*` → 304；HEAD 冇 body；6 個壞名 404；API-063 帶碟名、`multiple` 2、`Alive` 喺 `unresolved`、冇 session 401
 - PWA gate: no。Performance gate: no（每個寫入讀兩句 D1 + head / put 一個 R2 object；291 首歌估計 < 170 KB）。Security / Data gate: yes（AC-4、AC-5、AC-8）
 - Out of scope: 管理端提示同重試掣（T-051 起）；~~seed 之後生成~~（CR-007 取消 seed）；Worker 中途被中止嘅窄位（`rebuild.ts` 註解已記）；共用歌詞檔同時寫入嘅窄位（`lyricsCleanup.ts` 註解已記）
