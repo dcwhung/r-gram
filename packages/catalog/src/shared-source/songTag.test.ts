@@ -20,6 +20,14 @@ describe('songTagOf', () => {
         },
     );
 
+    // S-678：淨係標記、冇歌名 = 唔當標記（唔會令唔相關嘅歌 key 都係空字串）
+    it.each(['(Live)', '（Bonus Track）', ' (live) '])(
+        'should not read %j as a tag on its own',
+        (title) => {
+            expect(songTagOf(title)).toEqual({ tag: null, base: title.normalize('NFKC').trim() });
+        },
+    );
+
     it('should only read the last tag', () => {
         expect(songTagOf('歌 (Live) (Bonus Track)')).toEqual({ tag: 'bonus', base: '歌 (Live)' });
     });
