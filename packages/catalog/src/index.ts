@@ -70,6 +70,18 @@ export type {
     SeedDiscography,
     SeedTrack,
 } from './seed/types';
+export { plainLyricsJson } from './shared-source/plainLyrics';
+export { resolveSources } from './shared-source/resolveSources';
+export { isLiveSong, songTagOf, sourceKey, type SongTag } from './shared-source/songTag';
+export type {
+    LinkedSource,
+    SourceAlbum,
+    SourceRef,
+    SourceReport,
+    SourceResolution,
+    SourceTrack,
+    TrackSources,
+} from './shared-source/types';
 export { formatSongText } from './song-text/formatSongText';
 export {
     CREDIT_MAX_CHARS,
