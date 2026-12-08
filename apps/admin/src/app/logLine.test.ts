@@ -124,4 +124,32 @@ describe('logLines', () => {
         };
         expect(logLines({ type: 'finished', summary })).toEqual(['同步完成。']);
     });
+
+    // CR-021（D188）
+    it('should describe the shared-source report', () => {
+        const item = (albumTitle: string, no: number, title: string) => ({
+            albumId: 'x',
+            albumTitle,
+            no,
+            title,
+        });
+        const link = {
+            track: item('橡芽', 21, '發現號'),
+            from: item('Concert #1', 25, '發現號 (Bonus Track)'),
+        };
+        expect(
+            logLines({
+                type: 'sources',
+                report: {
+                    linked: [link, link],
+                    unresolved: [item('橡芽', 30, 'X')],
+                    multiple: [{ ...link, candidates: 3 }],
+                },
+            }),
+        ).toEqual([
+            '引用其他專輯音檔的歌曲：2 首',
+            '找不到音檔來源：橡芽 第 30 首「X」',
+            '橡芽 第 21 首「發現號」有 3 個音檔來源，已用 Concert #1 第 25 首「發現號 (Bonus Track)」',
+        ]);
+    });
 });

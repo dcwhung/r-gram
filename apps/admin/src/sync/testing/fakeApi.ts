@@ -1,7 +1,7 @@
 /* 同步 runner 測試用嘅假 API：資料夾回應按次序回；任何一步都可以換做 throw */
 import type { CoverJob } from '@r-gram/catalog';
 import type { AdminApi } from '../../api/adminApi';
-import type { FolderSyncResult, SiteStats, SyncOverview } from '../../api/types';
+import type { FolderSyncResult, SiteStats, SourcesReport, SyncOverview } from '../../api/types';
 import type { ProcessedCover } from '../../covers/processCover';
 import type { SyncDeps } from '../runSync';
 
@@ -13,6 +13,8 @@ export const STATS: SiteStats = {
     tracksWithMv: 1,
     albumsWithCover: 1,
 };
+
+export const NO_SOURCES: SourcesReport = { linked: [], unresolved: [], multiple: [] };
 
 export const overviewOf = (folders: string[], extra: Partial<SyncOverview> = {}): SyncOverview => ({
     folders: folders.map((folder) => ({
@@ -80,6 +82,7 @@ export interface FakeSetup {
     uploads?: Step<{ name: string }>[];
     putCover?: Step<unknown>[];
     stats?: Step<SiteStats>;
+    sources?: Step<SourcesReport>;
 }
 
 export const fakeDeps = (setup: FakeSetup) => {
@@ -95,6 +98,7 @@ export const fakeDeps = (setup: FakeSetup) => {
         uploadImage: vi.fn(() => settle(uploads.shift() ?? { name: `img-${++uploaded}.webp` })),
         putCover: vi.fn(() => settle(covers.shift() ?? {})),
         stats: vi.fn(() => settle(setup.stats ?? STATS)),
+        sources: vi.fn(() => settle(setup.sources ?? NO_SOURCES)),
     } satisfies Omit<AdminApi, 'me' | 'logout'>;
     const prepareCover = vi.fn((_base: string, job: CoverJob) =>
         setup.prepare ? setup.prepare(job) : Promise.resolve(processed()),

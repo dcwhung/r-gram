@@ -107,6 +107,7 @@ describe('runSync', () => {
             checks: 1,
             pendingRemovals: 2,
             stopped: null,
+            sources: { linked: 0, unresolved: 0 },
         });
     });
 
@@ -217,6 +218,7 @@ describe('runSync', () => {
         expect(types).toEqual(['retry', 'retry', 'stopped', 'finished']);
         expect(summary).toMatchObject({ stopped: 'INTERNAL', folders: 0 });
         expect(api.stats).not.toHaveBeenCalled();
+        expect(api.sources).not.toHaveBeenCalled();
     });
 
     it('should report a cover that cannot be processed and not store anything for it', async () => {
@@ -270,5 +272,51 @@ describe('runSync', () => {
         });
         expect(events).toContainEqual(expect.objectContaining({ type: 'folderDone', failed }));
         expect(summary.failedFolders).toBe(0);
+    });
+
+    // CR-021（D188）：讀完統計再讀單一來源總結（API-063）
+    describe('shared sources', () => {
+        const item = (albumTitle: string, no: number, title: string) => ({
+            albumId: albumTitle.toLowerCase(),
+            albumTitle,
+            no,
+            title,
+        });
+        const link = { track: item('Beaming', 7, 'Tears'), from: item('Apollo 18', 5, 'Tears') };
+        const report = {
+            linked: [link],
+            unresolved: [item('橡芽', 30, 'X')],
+            multiple: [{ ...link, candidates: 2 }],
+        };
+
+        it('should end with the shared-source report and count it in the summary', async () => {
+            const { events, summary, types } = await run({
+                overview: overviewOf([A]),
+                folders: { [A]: [folderResult(A)] },
+                sources: report,
+            });
+            expect(types.slice(-2)).toEqual(['sources', 'finished']);
+            expect(events.at(-2)).toEqual({ type: 'sources', report });
+            expect(summary.sources).toEqual({ linked: 1, unresolved: 1 });
+        });
+
+        it('should not log an empty report', async () => {
+            const { types, summary } = await run({
+                overview: overviewOf([A]),
+                folders: { [A]: [folderResult(A)] },
+            });
+            expect(types).not.toContain('sources');
+            expect(summary.sources).toEqual({ linked: 0, unresolved: 0 });
+        });
+
+        it('should still finish when the report cannot be read', async () => {
+            const { types, summary } = await run({
+                overview: overviewOf([A]),
+                folders: { [A]: [folderResult(A)] },
+                sources: serverDown(),
+            });
+            expect(types.at(-1)).toBe('finished');
+            expect(summary).toMatchObject({ sources: null, stopped: null, stats: STATS });
+        });
     });
 });

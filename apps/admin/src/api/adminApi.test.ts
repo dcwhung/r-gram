@@ -93,6 +93,12 @@ describe('createAdminApi', () => {
         await expect(api.stats()).resolves.toEqual(stats);
     });
 
+    it('should read the shared-source report (API-063)', async () => {
+        const report = { linked: [], unresolved: [], multiple: [] };
+        const { api } = fakeWorker({ 'GET /api/catalog/sources': [200, report] });
+        await expect(api.sources()).resolves.toEqual(report);
+    });
+
     // 移除要管理員逐項剔選、確認先做（Functional Spec D73、D76）：呢個同步頁冇確認畫面，所以 client 根本冇呢個 call
     it('should not offer the removals endpoint at all', () => {
         const { api } = fakeWorker({});
@@ -100,6 +106,7 @@ describe('createAdminApi', () => {
             'logout',
             'me',
             'putCover',
+            'sources',
             'stats',
             'syncFolder',
             'syncOverview',
