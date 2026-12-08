@@ -187,6 +187,19 @@ describe('runSync', () => {
         expect(types).toEqual(['started', 'folderProblem', 'folderDone', 'finished']);
     });
 
+    // T-157（CR-022 D194）：422 INFO_REQUIRED 唔再試、記錄、下一個照做、總結計失敗
+    it('should report a single folder without info.txt as failed and carry on', async () => {
+        const infoRequired = new ApiError(422, 'INFO_REQUIRED', 'x');
+        const { api, types, events, summary } = await run({
+            overview: overviewOf([A, B]),
+            folders: { [A]: [infoRequired], [B]: [folderResult(B)] },
+        });
+        expect(types).toEqual(['started', 'folderProblem', 'folderDone', 'finished']);
+        expect(api.syncFolder.mock.calls.filter(([folder]) => folder === A)).toHaveLength(1);
+        expect(events).toContainEqual({ type: 'folderProblem', folder: A, code: 'INFO_REQUIRED' });
+        expect(summary.failedFolders).toBe(1);
+    });
+
     it('should stop when the session has expired', async () => {
         const { api, events, summary } = await run({
             overview: overviewOf([A, B]),

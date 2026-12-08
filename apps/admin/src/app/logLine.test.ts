@@ -43,6 +43,13 @@ describe('logLines', () => {
         ]);
     });
 
+    // T-157（CR-022 D194）：single 資料夾冇可用嘅 info.txt → 一行講清楚，連錯誤碼
+    it('should explain a single folder that was not synced for want of info.txt', () => {
+        expect(logLines({ type: 'folderProblem', folder: A, code: 'INFO_REQUIRED' })).toEqual([
+            `${A}：單曲資料夾必須有 info.txt，未同步（INFO_REQUIRED）`,
+        ]);
+    });
+
     it('should name problems with the folder and the error code', () => {
         expect(logLines({ type: 'folderProblem', folder: A, code: 'DUPLICATE_ALBUM_ID' })).toEqual([
             `${A}：問題（DUPLICATE_ALBUM_ID）`,
