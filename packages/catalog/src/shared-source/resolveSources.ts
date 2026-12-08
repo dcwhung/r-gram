@@ -25,7 +25,10 @@ const refOf = ({ track }: Song): SourceRef => ({
     title: track.title,
 });
 
-/** D186：現場歌；D189：歌詞嚟自一首現場歌、又唔係音檔來源（時間對唔上） */
+/**
+ * D186：現場歌；D189：歌詞嚟自一首現場歌、又唔係音檔來源（時間對唔上）。
+ * `lyrics !== audio` 照 D189 原文寫：音檔來源一定同類（錄音室歌嘅音檔來源唔會係現場歌），所以而家冇影響（review S-682）
+ */
 const isPlain = (song: Song, audio: Song, lyrics: Song | null): boolean =>
     song.live || (lyrics !== null && lyrics !== audio && lyrics.live);
 
