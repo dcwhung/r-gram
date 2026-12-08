@@ -7,3 +7,8 @@ ALTER TABLE tracks ADD COLUMN note TEXT;
 
 -- 同一張碟嘅「年份 + 序號」唔可以重覆（冇年份嘅歌唔計）
 CREATE UNIQUE INDEX tracks_album_year_seq ON tracks (album_id, year, seq) WHERE year IS NOT NULL;
+
+-- review C-003：CR-022 之前同步過嘅 single 資料夾，舊 parser 唔識「年份 序號」曲目行，但 info_etag 已經記低
+-- （同 ETag = 唔再讀）。清走 single 專輯嘅 info_etag，下一次同步重讀 info.txt、按歌名認返舊歌（id 不變）、
+-- 補年份、序號、簡介。只改呢一欄：updated_at 唔郁；同步只讀媒體 bucket
+UPDATE albums SET info_etag = NULL WHERE category = 'single';

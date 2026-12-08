@@ -13,7 +13,13 @@ import { readJsonObject } from '../lib/http';
 import { guardItem } from '../media/applyGuard';
 import { dropLyricsLater } from '../tracks/lyricsCleanup';
 import { failedItem, syncNotAnObject, syncValidationError, type FailedItem } from './errors';
-import { hasFile, keepsTrackFile, removalContext, type RemovalContext } from './removalContext';
+import {
+    hasFile,
+    keepsTrackFile,
+    removalContext,
+    type ListedTrack,
+    type RemovalContext,
+} from './removalContext';
 import { readRemovals, type RemovalItem } from './removalShape';
 import {
     clearCover,
@@ -46,13 +52,17 @@ const trackOf = async (c: Context<AppEnv>, item: RemovalItem): Promise<RemovalTr
     return track && track.album_id === item.albumId ? track : null;
 };
 
+/** review W-094：有年份、序號嘅單曲按佢對曲目表（待移除時歌號已經係暫用歌號）；其他按歌號 */
+const isListed = (line: ListedTrack, { year, seq, no }: RemovalTrack): boolean =>
+    year !== null && seq !== null ? line.year === year && line.seq === seq : line.no === no;
+
 const removeTrack: Handler = async (c, context, item) => {
     const track = await trackOf(c, item);
     if (!track) return failedItem('NOT_FOUND');
     if ((await context.folder(track.folder)).truncated) return failedItem('STALE');
-    const listed = await context.listedNumbers(track.folder, track.info_used === 1, track.category);
+    const listed = await context.listedTracks(track.folder, track.info_used === 1, track.category);
     if (!listed) return failedItem('STALE');
-    if (listed.has(track.no)) return failedItem('STILL_PRESENT');
+    if (listed.some((line) => isListed(line, track))) return failedItem('STILL_PRESENT');
     await deleteTrack(c.env.DB, track.id);
     dropLyricsLater(c, [track.json_name]);
     return DONE;

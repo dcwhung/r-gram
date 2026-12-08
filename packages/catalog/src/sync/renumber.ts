@@ -21,7 +21,7 @@ const tempNumbers = (taken: ReadonlySet<number>, count: number): number[] => {
 
 /**
  * `matched` = 曲目表歌號 → 對到嘅 D1 歌；`targets` = 曲目表全部歌號（連新歌）。
- * 暫用歌號唔夠（單曲碟接近 999 首）= 搬唔晒嘅唔搬，Worker 寫歌時會撞，記入失敗
+ * 暫用歌號唔夠（單曲碟接近 999 首）= 搬唔晒嘅唔搬，Worker 改歌號嘅 batch 會撞 UNIQUE、成個 batch 唔寫（API-034 回 500）；要成 500 首先會發生
  */
 export const planRenumber = (
     stored: readonly Numbered[],

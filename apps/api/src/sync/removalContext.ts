@@ -8,15 +8,22 @@ import { listFolder, type FolderListing } from '../media/listing';
 import { listAlbumFolders, type BucketFolders } from './folders';
 import { infoFileOf, infoFormatOf, readInfoText } from './infoFile';
 
+/** 曲目表一行：歌號；single 連年份、序號（review W-094：確認移除按佢認歌） */
+export interface ListedTrack {
+    no: number;
+    year?: number | null;
+    seq?: number | null;
+}
+
 export interface RemovalContext {
     root: () => Promise<BucketFolders>;
     folder: (name: string) => Promise<FolderListing>;
-    /** 呢個資料夾而家嘅曲目表（歌號）；null = 唔知（S-164）。`hadInfo` = 專輯之前用過 `info.txt` */
-    listedNumbers: (
+    /** 呢個資料夾而家嘅曲目表；null = 唔知（S-164）。`hadInfo` = 專輯之前用過 `info.txt` */
+    listedTracks: (
         name: string,
         hadInfo: boolean,
         category: ReleaseCategory,
-    ) => Promise<Set<number> | null>;
+    ) => Promise<ListedTrack[] | null>;
 }
 
 /** 呢個資料夾有冇某類（音檔、MV、`.txt` 用歌號；封面用類別）嘅檔 */
@@ -56,19 +63,27 @@ const audioNumbers = (files: readonly ScanFile[]): Set<number> =>
  * 曲目表；null = 唔知（`info.txt` 有但用唔到，而呢張碟之前用過 `info.txt`：同步沿用 D1 嘅曲目，S-164）。
  * API-041 寫歌曲文字之前都用（S-183：歌號唔喺曲目表 = 待確認移除，唔寫）
  */
-export const listedNumbersOf = async (
+export const listedTracksOf = async (
     bucket: R2Bucket,
     files: readonly ScanFile[],
     hadInfo: boolean,
     category: ReleaseCategory = 'album',
-): Promise<Set<number> | null> => {
+): Promise<ListedTrack[] | null> => {
     const file = infoFileOf(files);
     const read = file ? await readInfoText(bucket, file, infoFormatOf(category)) : null;
     // CR-022（D194）：單曲冇用得嘅 `info.txt` 唔同步，D1 照舊 = 唔知
     if (category === 'single' && !read?.info.usable) return null;
     if (read && !read.info.usable && hadInfo) return null;
-    if (!read?.info.usable) return audioNumbers(files);
-    return new Set(read.info.tracks.map(({ no }) => no));
+    if (!read?.info.usable) return [...audioNumbers(files)].map((no) => ({ no }));
+    return read.info.tracks.map(({ no, year, seq }) => ({ no, year, seq }));
+};
+
+/** 曲目表嘅歌號（API-041 用） */
+export const listedNumbersOf = async (
+    ...args: Parameters<typeof listedTracksOf>
+): Promise<Set<number> | null> => {
+    const listed = await listedTracksOf(...args);
+    return listed && new Set(listed.map(({ no }) => no));
 };
 
 const cached = <T>(load: (name: string) => Promise<T>) => {
@@ -83,13 +98,13 @@ const cached = <T>(load: (name: string) => Promise<T>) => {
 export const removalContext = (env: Pick<Env, 'MEDIA'>): RemovalContext => {
     let root: Promise<BucketFolders> | undefined;
     const folder = cached((name) => listFolder(env.MEDIA, name));
-    const numbers = new Map<string, Promise<Set<number> | null>>();
-    const listedNumbers = (name: string, hadInfo: boolean, category: ReleaseCategory) => {
+    const lists = new Map<string, Promise<ListedTrack[] | null>>();
+    const listedTracks = (name: string, hadInfo: boolean, category: ReleaseCategory) => {
         const hit =
-            numbers.get(name) ??
-            folder(name).then((l) => listedNumbersOf(env.MEDIA, l.files, hadInfo, category));
-        numbers.set(name, hit);
+            lists.get(name) ??
+            folder(name).then((l) => listedTracksOf(env.MEDIA, l.files, hadInfo, category));
+        lists.set(name, hit);
         return hit;
     };
-    return { root: () => (root ??= listAlbumFolders(env.MEDIA)), folder, listedNumbers };
+    return { root: () => (root ??= listAlbumFolders(env.MEDIA)), folder, listedTracks };
 };

@@ -35,7 +35,7 @@ const storeLegacyImport = () =>
 const applyReread = async () => {
     const migration = env.TEST_MIGRATIONS.find(({ name }) => name === MIGRATION);
     if (!migration) throw new Error(`${MIGRATION} is missing`);
-    const updates = migration.queries.filter((query) => /^\s*UPDATE/i.test(query));
+    const updates = migration.queries.filter((query) => /\bUPDATE\s+albums\b/i.test(query));
     if (updates.length === 0) throw new Error(`${MIGRATION} clears no info_etag`);
     await env.DB.batch(updates.map((query) => env.DB.prepare(query)));
 };
