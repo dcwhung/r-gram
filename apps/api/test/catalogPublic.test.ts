@@ -1,7 +1,7 @@
 /*
  * 公開路由（T-026；Technical Spec API-070、API-072、「安全設計 → 公開路由」）：
  * - catalog.json：max-age=60、ETag = 內容 hash、If-None-Match 啱就 304；未生成過 → 404 NOT_READY
- * - 歌詞 JSON：`<16 hex>.json`、immutable
+ * - 歌詞 JSON：`<16 hex>.json`、immutable；CR-021（D186）：`<16 hex>.plain.json` = 同一份去咗時間標記
  * - CORS 只回 PLAYER_ORIGINS，一律 Vary: Origin，公開 ETag（backlog B-035）；HEAD 用 head()、CSP（backlog B-051）；冇 cookie
  */
 import { env } from 'cloudflare:test';
@@ -170,5 +170,74 @@ describe('GET /catalog/v1/lyrics/:name', () => {
         const text = await response.text();
         expect(text).not.toContain('secret');
         expect(text).not.toContain('albums');
+    });
+});
+
+describe('GET /catalog/v1/lyrics/:name.plain.json (CR-021, D186)', () => {
+    const PLAIN = '/catalog/v1/lyrics/0123456789abcdef.plain.json';
+    const TIMED_JSON = JSON.stringify({
+        synced: true,
+        lines: [
+            { t: 1000, text: '一' },
+            { t: 2000, text: '' },
+            { t: 3000, text: '二' },
+        ],
+    });
+
+    const putTimed = () => env.CATALOG.put(`catalog/v1/lyrics/${LYRICS_NAME}`, TIMED_JSON);
+
+    it('should serve the same lyrics without time marks as immutable JSON', async () => {
+        await putTimed();
+        const response = await get(PLAIN, { origin: PLAYER });
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({
+            synced: false,
+            lines: [{ text: '一' }, { text: '' }, { text: '二' }],
+        });
+        expect(response.headers.get('content-type')).toBe('application/json');
+        expect(response.headers.get('cache-control')).toBe(IMMUTABLE);
+        expect(response.headers.get('access-control-allow-origin')).toBe(PLAYER);
+        expectPublicHeaders(response);
+    });
+
+    it('should give the plain lyrics their own ETag and answer 304 for it', async () => {
+        await putTimed();
+        const timedEtag = (await get(LYRICS)).headers.get('etag');
+        const etag = (await get(PLAIN)).headers.get('etag') ?? '';
+        expect(etag).toMatch(/^".+-plain"$/);
+        expect(etag).not.toBe(timedEtag);
+        const response = await get(PLAIN, { 'if-none-match': etag });
+        expect(response.status).toBe(304);
+        expect(response.headers.get('cache-control')).toBe(IMMUTABLE);
+    });
+
+    it('should serve plain lyrics as they are', async () => {
+        await putLyrics();
+        expect(await (await get(PLAIN)).text()).toBe(LYRICS_JSON);
+    });
+
+    it('should answer HEAD from head()', async () => {
+        await putTimed();
+        const { bucket, calls } = bucketWith();
+        const response = await get(PLAIN, {}, 'HEAD', { ...env, CATALOG: bucket });
+        expect(response.status).toBe(200);
+        expect(response.headers.get('etag')).toMatch(/-plain"$/);
+        expect(calls.get).toBeUndefined();
+    });
+
+    it('should answer 404 NOT_FOUND when the lyrics are not stored', async () => {
+        const response = await get(PLAIN);
+        expect(response.status).toBe(404);
+        const body = await response.json<{ error: { code: string } }>();
+        expect(body.error.code).toBe('NOT_FOUND');
+    });
+
+    it.each([
+        '0123456789abcdef.plain.json.html',
+        '0123456789abcdef.plain.plain.json',
+        'x.plain.json',
+    ])('should answer 404 for a name that is not <hash>.plain.json: %s', async (name) => {
+        await putTimed();
+        expect((await get(`/catalog/v1/lyrics/${name}`)).status).toBe(404);
     });
 });
