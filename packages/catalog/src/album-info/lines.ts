@@ -38,7 +38,7 @@ const LEADING_YEAR = new RegExp(`^(${DIGIT}{4})(?!${DIGIT})`, 'u');
 
 /** 全形數字（U+FF10–FF19）同半形差 0xFEE0 */
 const FULL_WIDTH_OFFSET = 0xfee0;
-const toAsciiDigits = (digits: string): string =>
+export const toAsciiDigits = (digits: string): string =>
     digits.replace(/[０-９]/gu, (d) => String.fromCharCode(d.charCodeAt(0) - FULL_WIDTH_OFFSET));
 
 /** 標籤行；`曲目` 之外冇冒號唔算。值 = 第一個冒號之後成段（trim） */

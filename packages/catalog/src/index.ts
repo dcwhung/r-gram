@@ -3,9 +3,9 @@
  * 唔掂 DOM、唔用 Vite / Worker API；播放端、管理端、Backend 共用，保證「管理端驗得過 = 播放端讀得到」。
  */
 export { formatAlbumInfo } from './album-info/formatAlbumInfo';
-export { INFO_TEXT_MAX_BYTES, INFO_TEXT_MAX_LINES } from './album-info/limits';
+export { INFO_TEXT_MAX_BYTES, INFO_TEXT_MAX_LINES, NOTE_MAX_CHARS } from './album-info/limits';
 export { infoTooLarge, parseAlbumInfo } from './album-info/parseAlbumInfo';
-export type { AlbumInfo, AlbumInfoFields, AlbumInfoTrack } from './album-info/types';
+export type { AlbumInfo, AlbumInfoFields, AlbumInfoTrack, InfoFormat } from './album-info/types';
 export { dominantColor, glowColor, NEUTRAL_ACCENT, NEUTRAL_GLOW } from './color/color';
 export {
     parseLrc,
@@ -27,6 +27,13 @@ export {
     type UnmatchedReason,
 } from './scan/classifyFile';
 export type { ScanFile } from './scan/scanFiles';
+export {
+    singleCodeOf,
+    singleKeyOf,
+    singleLabelOf,
+    titleFromSingleFileName,
+    type SingleCode,
+} from './scan/singleCode';
 export { titleFromFileName } from './scan/titleFromFileName';
 export {
     FAVOURITES_ALBUM_ID,
@@ -130,11 +137,13 @@ export type {
     FolderPlan,
     PendingRemoval,
     PlannedTrack,
+    RenumberPlan,
     RemovalKind,
     SyncAlbumState,
     SyncInfo,
     SyncInput,
     SyncTrackState,
+    TrackMove,
     TextSource as SyncTextSource,
 } from './sync/types';
 export { WHEEL_KEY_FALLBACK, wheelKeyFor } from './wheel/wheelKeyFor';

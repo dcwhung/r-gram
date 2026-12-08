@@ -4,7 +4,14 @@ import type { Check } from '../sync/checks';
 export interface AlbumInfoTrack {
     no: number;
     title: string;
+    /** CR-022（D191）：單曲先有；其他類別冇呢三個欄 */
+    year?: number | null;
+    seq?: number | null;
+    note?: string | null;
 }
+
+/** numbered = `歌號 + 歌名`（預設）；single = `年份 序號 歌名｜簡介`（CR-022，只限 `single` 類別） */
+export type InfoFormat = 'numbered' | 'single';
 
 /** `formatAlbumInfo()` 嘅輸入（D1 而家嘅資料；冇 `info.txt` 時文字框嘅範本） */
 export interface AlbumInfoFields {

@@ -4,6 +4,7 @@
  */
 import type { AlbumInfo } from '../album-info/types';
 import type { CoverKind } from '../scan/classifyFile';
+import type { ReleaseCategory } from '../schema/releaseCategory';
 import type { ScanFile } from '../scan/scanFiles';
 import type { Check } from './checks';
 
@@ -18,6 +19,10 @@ export interface SyncTrackState {
     textKey: string | null;
     /** 上次成功匯入嘅 `.txt` 版本；NULL = 未匯入過 */
     textSourceEtag: string | null;
+    /** CR-022（D193、D195）：單曲嘅年份、序號（認歌用）同簡介；其他類別 = null（冇畀 = null） */
+    year?: number | null;
+    seq?: number | null;
+    note?: string | null;
 }
 
 /** D1 入面嘅專輯（新專輯 = null） */
@@ -48,6 +53,8 @@ export type SyncInfo =
 
 export interface SyncInput {
     albumId: string;
+    /** 資料夾嘅類別；`single` 走 CR-022 嘅「年份 序號」（冇畀 = 其他類別） */
+    category?: ReleaseCategory;
     /** 資料夾第一層嘅檔（list 結果） */
     files: readonly ScanFile[];
     info: SyncInfo;
@@ -81,8 +88,27 @@ export interface PlannedTrack {
     read: TextSource | null;
     /** 比較 `.txt` 第一行嘅歌名：info 模式 = `info.txt` 歌名；冇 `info.txt` = 音檔檔名 */
     compareTitle: string | null;
+    /** CR-022：單曲嘅年份、序號、簡介；其他類別 = null */
+    year: number | null;
+    seq: number | null;
+    note: string | null;
     /** 同 D1 比有冇欄位要改（新歌 = true；`.txt` 內容由讀檔決定） */
     changed: boolean;
+}
+
+/** 一首歌搬去另一個歌號 */
+export interface TrackMove {
+    trackId: string;
+    no: number;
+}
+
+/**
+ * CR-022（D193）：單曲改歌號，避開 `tracks_album_no`：先將要搬嘅歌（同佔住新歌號、對唔上嘅歌）搬去暫用歌號（temp），
+ * 再搬去新歌號（final）；Worker 一個 batch 行晒，之後先寫歌
+ */
+export interface RenumberPlan {
+    temp: TrackMove[];
+    final: TrackMove[];
 }
 
 export type RemovalKind = 'album' | 'track' | 'audio' | 'mv' | 'text' | 'cover';
@@ -125,4 +151,8 @@ export interface FolderPlan {
      * 冇 `info.txt`，或者用唔到而從來冇用過 = false。同專輯一齊寫，唔等成個同步完成
      */
     infoUsed: boolean;
+    /** CR-022：單曲改歌號（其他類別一定係空） */
+    renumber: RenumberPlan;
+    /** CR-022（D194）：單曲冇用得嘅 `info.txt` = 唔同步呢個資料夾（Worker 回 422，唔寫任何嘢）；否則 null */
+    blocked: 'INFO_REQUIRED' | null;
 }

@@ -4,6 +4,7 @@
  * info 模式：`info.txt` 嘅歌名同音檔檔名唔吻合 = TITLE_MISMATCH（只係提示，唔擋）
  */
 import type { NumberedFile } from '../scan/scanFiles';
+import { titleFromSingleFileName } from '../scan/singleCode';
 import { titleFromFileName } from '../scan/titleFromFileName';
 import { checkOf, type Check } from './checks';
 import { titleKey } from './titleKey';
@@ -13,9 +14,10 @@ import {
     noAudioChecks,
     removalOf,
     slotOf,
+    type Slot,
     type TrackContext,
 } from './trackFiles';
-import type { TrackList } from './trackList';
+import type { TrackEntry, TrackList } from './trackList';
 import type { PendingRemoval, PlannedTrack, SyncTrackState } from './types';
 
 export interface ResolvedTrack {
@@ -65,34 +67,60 @@ const compareSourceChanged = (
 const needsRead = (text: NumberedFile, stored: SyncTrackState | undefined, changed: boolean) =>
     !stored || text.etag !== stored.textSourceEtag || text.key !== stored.textKey || changed;
 
+/** CR-022：單曲嘅年份、序號、簡介（其他類別兩邊都係 null） */
+const extrasChanged = (track: Omit<PlannedTrack, 'changed'>, stored: SyncTrackState) =>
+    track.year !== (stored.year ?? null) ||
+    track.seq !== (stored.seq ?? null) ||
+    track.note !== (stored.note ?? null);
+
 const isChanged = (track: Omit<PlannedTrack, 'changed'>, stored: SyncTrackState | undefined) =>
     !stored ||
     track.title !== stored.title ||
     track.audioKey !== stored.audioKey ||
     track.mvKey !== stored.mvKey ||
-    track.textKey !== stored.textKey;
+    track.textKey !== stored.textKey ||
+    extrasChanged(track, stored);
 
-const audioMismatch = (no: number, title: string, audio: NumberedFile | null): Check[] => {
-    const other = audio ? titleFromFileName(audio.key) : null;
+const fileTitleOf = (list: TrackList, key: string): string =>
+    list.single ? titleFromSingleFileName(key) : titleFromFileName(key);
+
+const audioMismatch = (
+    list: TrackList,
+    no: number,
+    title: string,
+    audio: NumberedFile | null,
+): Check[] => {
+    const other = audio ? fileTitleOf(list, audio.key) : null;
     if (!audio || other === null || titleKey(other) === titleKey(title)) return [];
     return [checkOf('TITLE_MISMATCH', { key: audio.key, no }, { no, title, other })];
 };
 
 const titleChecks = (list: TrackList, no: number, title: string, audio: NumberedFile | null) =>
-    list.mode === 'info' ? audioMismatch(no, title, audio) : [];
+    list.mode === 'info' ? audioMismatch(list, no, title, audio) : [];
 
 const compareTitleOf = (list: TrackList, title: string, audio: NumberedFile | null) => {
     if (list.mode === 'info') return title;
     return audio ? titleFromFileName(audio.key) : null;
 };
 
-export const planTrack = (list: TrackList, title: string, context: TrackContext): ResolvedTrack => {
+const extrasOf = ({ year, seq, note }: TrackEntry) => ({
+    year: year ?? null,
+    seq: seq ?? null,
+    note: note ?? null,
+});
+
+interface Anchors {
+    audio: Slot;
+    linked: Linked;
+}
+
+const baseOf = (list: TrackList, entry: TrackEntry, context: TrackContext, anchors: Anchors) => {
     const { no, stored } = context;
-    const audio = slotOf(context, 'audio');
-    const linked = audio.none ? unanchored(context) : anchored(context);
+    const { title } = entry;
+    const { audio, linked } = anchors;
     const audioKey = linkOf(context, 'audio', audio);
     const moved = stored ? compareSourceChanged(list, title, audioKey, stored) : true;
-    const base = {
+    return {
         no,
         trackId: stored?.id ?? null,
         title,
@@ -102,14 +130,25 @@ export const planTrack = (list: TrackList, title: string, context: TrackContext)
         textKey: linked.textKey,
         read: linked.text && needsRead(linked.text, stored, moved) ? textSource(linked.text) : null,
         compareTitle: compareTitleOf(list, title, audio.file),
+        ...extrasOf(entry),
     };
+};
+
+export const planTrack = (
+    list: TrackList,
+    entry: TrackEntry,
+    context: TrackContext,
+): ResolvedTrack => {
+    const audio = slotOf(context, 'audio');
+    const linked = audio.none ? unanchored(context) : anchored(context);
+    const base = baseOf(list, entry, context, { audio, linked });
     return {
-        track: { ...base, changed: isChanged(base, stored) },
+        track: { ...base, changed: isChanged(base, context.stored) },
         removals: [...removalOf(context, 'audio', audio), ...linked.removals],
         checks: [
             ...conflictChecks(context, 'audio'),
             ...linked.checks,
-            ...titleChecks(list, no, title, audio.file),
+            ...titleChecks(list, context.no, entry.title, audio.file),
         ],
     };
 };

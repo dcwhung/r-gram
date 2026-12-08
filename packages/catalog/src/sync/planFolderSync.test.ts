@@ -97,6 +97,10 @@ describe('planFolderSync', () => {
                 textKey: key('01 下一位參賽者.txt'),
                 read: { key: key('01 下一位參賽者.txt'), etag: '"t1"', bytes: 99 },
                 compareTitle: '下一位參賽者',
+                // CR-022：只有單曲先有年份、序號、簡介
+                year: null,
+                seq: null,
+                note: null,
                 changed: true,
             });
             expect(second).toMatchObject({

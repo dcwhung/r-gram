@@ -32,6 +32,12 @@ export interface CatalogTrack {
     mv: string | null;
     /** 歌詞 JSON 檔名（相對 `lyricsBase`） */
     lyrics: string | null;
+    /**
+     * CR-022（D195）：單曲嘅年份同簡介（`info.txt`「年份 序號 歌名｜簡介」）。其他類別冇呢兩個欄；
+     * 播放端暫時唔顯示（之後另開 CR）
+     */
+    year?: number | null;
+    note?: string | null;
 }
 
 export interface CatalogAlbum {

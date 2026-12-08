@@ -4,15 +4,18 @@
  *   標籤行 `唱片名稱：…`（亦收 `專輯名稱`）、`發行年份：…`（亦收 `年份`、`發行日期`），冒號全形半形都得；同一個標籤用第一個
  *   `曲目：` 一行可有可冇；曲目行 = 歌號（1–999，`1`、`01`、`001` 一樣）+ 分隔 + 歌名；按歌號排、可以跳號；同一個歌號用第一個
  *   空行唔理；其他行 = INFO_UNKNOWN_LINE。CRLF、CR、BOM 都得（同歌曲文字一樣拆行）
+ *   CR-022：`format = 'single'` 嘅曲目行 = `年份 序號 歌名｜簡介`，歌號 = 收錄次序（singleTracks.ts）
  */
 import { byteLength, charCount, TITLE_MAX_CHARS } from '../song-text/limits';
 import { songLines } from '../song-text/lines';
 import { checkOf, type Check } from '../sync/checks';
 import { cleanTitle, readInfoLabel, readTrackLine, readYear, type InfoField } from './lines';
 import { INFO_TEXT_MAX_BYTES, INFO_TEXT_MAX_LINES } from './limits';
-import type { AlbumInfo } from './types';
+import { applySingleLine, type SingleState } from './singleTracks';
+import type { AlbumInfo, InfoFormat } from './types';
 
-interface ReadState {
+interface ReadState extends SingleState {
+    format: InfoFormat;
     seen: Set<InfoField>;
     title: string | null;
     /** 碟名有寫但太長：已經出咗 INFO_TOO_LONG，唔再出 INFO_NO_TITLE */
@@ -102,6 +105,7 @@ const readLine = (raw: string, line: number, state: ReadState): void => {
     if (text === '') return;
     const label = readInfoLabel(text);
     if (label) return applyLabel(label.field, label.value, line, state);
+    if (state.format === 'single') return applySingleLine(text, line, state);
     const track = readTrackLine(text);
     if (track) return applyTrack(track.no, track.title, line, state);
     state.checks.push(checkOf('INFO_UNKNOWN_LINE', { line }));
@@ -111,11 +115,13 @@ const readLine = (raw: string, line: number, state: ReadState): void => {
 const byLine = (a: Check, b: Check): number =>
     (a.line ?? Number.MAX_SAFE_INTEGER) - (b.line ?? Number.MAX_SAFE_INTEGER);
 
-export const parseAlbumInfo = (text: string): AlbumInfo => {
+export const parseAlbumInfo = (text: string, format: InfoFormat = 'numbered'): AlbumInfo => {
     if (isTooManyBytes(text)) return infoTooLarge();
     const lines = songLines(text);
     if (contentLineCount(text, lines) > INFO_TEXT_MAX_LINES) return infoTooLarge();
     const state: ReadState = {
+        format,
+        codes: new Set(),
         seen: new Set(),
         title: null,
         titleTooLong: false,

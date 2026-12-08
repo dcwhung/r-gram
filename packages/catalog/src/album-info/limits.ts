@@ -8,3 +8,6 @@ const INFO_TEXT_MAX_KIB = 16;
 export const INFO_TEXT_MAX_BYTES = INFO_TEXT_MAX_KIB * BYTES_PER_KIB;
 /** 有內容嘅行，包括中間嘅空行（檔尾換行之後唔計，S-160）；一張碟幾十首歌，1000 行已經好鬆 */
 export const INFO_TEXT_MAX_LINES = 1000;
+
+/** CR-022（D191）：單曲曲目行「｜」之後嘅簡介，上限同歌名一樣 */
+export const NOTE_MAX_CHARS = 200;

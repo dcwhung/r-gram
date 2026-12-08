@@ -51,13 +51,16 @@ export const trackNoOf = (name: string): number | undefined => {
     return digits !== undefined && isTrackNo(no) ? no : undefined;
 };
 
-export const classifyFile = (key: string): FileClass => {
+/** 由檔名攞歌號；預設 = 開頭歌號（single 由同步傳入「年份 + 序號 → 曲目次序」，CR-022） */
+export type NumberOf = (name: string) => number | undefined;
+
+export const classifyFile = (key: string, numberOf: NumberOf = trackNoOf): FileClass => {
     const name = fileNameOf(key);
     if (name.toLowerCase() === INFO_FILE_NAME) return { kind: 'info' };
     const cover = COVER_BY_NAME.get(name.toLowerCase());
     if (cover) return { kind: cover };
     const kind = KIND_BY_EXTENSION.get(extensionOf(name));
     if (!kind) return { kind: 'unmatched', reason: 'UNKNOWN_EXTENSION' };
-    const no = trackNoOf(name);
+    const no = numberOf(name);
     return no === undefined ? { kind: 'unmatched', reason: 'NO_TRACK_NUMBER' } : { kind, no };
 };

@@ -12,10 +12,21 @@ import { checkOf, type Check } from './checks';
 import { carriedChecks } from './textChecks';
 import type { SyncInput } from './types';
 
+/** 曲目表一行；`year`、`seq`、`note` 只有單曲先有（CR-022） */
+export interface TrackEntry {
+    no: number;
+    title: string;
+    year?: number | null;
+    seq?: number | null;
+    note?: string | null;
+}
+
 export interface TrackList {
     /** info = 曲目由 `info.txt`（或者上次嘅 `info.txt`）；file = 由音檔歌號 */
     mode: 'info' | 'file';
-    entries: { no: number; title: string }[];
+    /** CR-022：單曲（檔名歌名要去走年份序號先比較） */
+    single?: boolean;
+    entries: TrackEntry[];
     album: { title: string; year: number | null };
     checks: Check[];
     /** `info.txt` 讀到或者冇變，而且用得 */

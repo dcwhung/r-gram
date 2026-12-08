@@ -5,6 +5,7 @@
 import {
     classifyFile,
     type CoverKind,
+    type NumberOf,
     type NumberedKind,
     type UnmatchedReason,
 } from './classifyFile';
@@ -38,8 +39,8 @@ const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
     map.set(key, [...(map.get(key) ?? []), value]);
 };
 
-/** 資料夾標記（`/` 結尾嘅 key）唔計 */
-export const groupFiles = (files: readonly ScanFile[]): FileGroups => {
+/** 資料夾標記（`/` 結尾嘅 key）唔計；`numberOf` 見 classifyFile() */
+export const groupFiles = (files: readonly ScanFile[], numberOf?: NumberOf): FileGroups => {
     const groups: FileGroups = {
         numbered: new Map(),
         covers: new Map(),
@@ -48,7 +49,7 @@ export const groupFiles = (files: readonly ScanFile[]): FileGroups => {
         keys: new Set(files.map(({ key }) => key)),
     };
     for (const file of files.filter(({ key }) => !key.endsWith('/'))) {
-        const found = classifyFile(file.key);
+        const found = classifyFile(file.key, numberOf);
         if (found.kind === 'unmatched')
             groups.unmatched.push({ key: file.key, reason: found.reason });
         else if (found.kind === 'info') groups.info.push(file);

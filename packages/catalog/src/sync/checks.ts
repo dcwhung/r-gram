@@ -17,12 +17,16 @@ export const CHECK_LEVELS = {
     INFO_UNKNOWN_LINE: 'warning',
     INFO_DUPLICATE_LABEL: 'warning',
     INFO_DUPLICATE_NUMBER: 'warning',
+    /** CR-022：單曲同一個「年份 + 序號」 */
+    INFO_DUPLICATE_CODE: 'warning',
     INFO_BAD_YEAR: 'warning',
     INFO_NO_TITLE: 'warning',
     INFO_TOO_LONG: 'warning',
     /** 資料夾有兩個 `info.txt`（唔分大細楷，例如 `Info.txt` 同 `info.txt`）：用 list 排第一嗰個（D68） */
     INFO_CONFLICT: 'warning',
     AUDIO_NOT_LISTED: 'error',
+    /** CR-022：單曲檔嘅「年份 + 序號」唔喺 `info.txt` */
+    SINGLE_NOT_LISTED: 'error',
     FILE_WITHOUT_TRACK: 'warning',
     NO_AUDIO: 'warning',
     TITLE_MISMATCH: 'warning',

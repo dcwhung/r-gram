@@ -15,6 +15,8 @@ const PARAMS = {
     id: 'x',
     folders: 'album-01-x、ep-01-x',
     folder: 'Album-01-X',
+    // CR-022：單曲嘅「年份 序號」
+    code: '2009 01',
 };
 
 describe('sync check messages', () => {

@@ -52,6 +52,15 @@ const checkCredits = (issues: Issues, value: unknown, path: string): void => {
     );
 };
 
+/** CR-022（D195）：可選；有就要啱（年份範圍、非空文字） */
+const checkSingleFields = (issues: Issues, track: Fields, path: string): void => {
+    if ('year' in track) {
+        const valid = track.year === null || isAlbumYear(track.year);
+        issues.check(valid, `${path}.year`, 'INVALID_NUMBER');
+    }
+    if ('note' in track) issues.text(track.note, `${path}.note`, { nullable: true });
+};
+
 const checkTrack = (
     issues: Issues,
     value: unknown,
@@ -73,6 +82,7 @@ const checkTrack = (
     (['audio', 'mv', 'lyrics'] as const).forEach((field) =>
         issues.text(track[field], `${path}.${field}`, { nullable: true }),
     );
+    checkSingleFields(issues, track, path);
 };
 
 /** 類別同序號：兩個都必填（API-072） */

@@ -54,6 +54,7 @@ const CONTENT_CODES: ReadonlySet<CheckCode> = new Set<CheckCode>([
     'INFO_UNKNOWN_LINE',
     'INFO_DUPLICATE_LABEL',
     'INFO_DUPLICATE_NUMBER',
+    'INFO_DUPLICATE_CODE',
     'INFO_BAD_YEAR',
     'INFO_NO_TITLE',
     'INFO_TOO_LONG',
