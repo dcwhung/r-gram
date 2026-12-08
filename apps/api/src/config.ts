@@ -72,6 +72,8 @@ export const ERROR_CODE = {
     catalogWriteFailed: 'CATALOG_WRITE_FAILED',
     /** 同步：媒體 bucket 冇呢個資料夾，或者入面冇檔（API-034） */
     folderEmpty: 'FOLDER_EMPTY',
+    /** 同步：單曲資料夾冇用得嘅 `info.txt`，唔同步（CR-022 D194；API-034） */
+    infoRequired: 'INFO_REQUIRED',
     /** 同步：資料夾名唔啱 `<類別>-<NN>-<id>`，或者係 `_` 開頭嘅保留資料夾（API-034） */
     invalidFolder: 'INVALID_FOLDER',
     /** 同步：另一個資料夾都用緊呢個專輯 id（Functional Spec D67；API-034） */

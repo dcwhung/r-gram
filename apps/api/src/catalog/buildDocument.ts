@@ -43,6 +43,8 @@ export const catalogBases = (env: Pick<Env, 'MEDIA_BASE' | 'WORKER_ORIGIN'>): Ba
 interface TrackContext {
     byId: Map<string, TrackSnapshot>;
     sources: Map<string, TrackSources>;
+    /** CR-022：類別 `single` 嘅專輯 id */
+    singles: ReadonlySet<string>;
 }
 
 const sourceOf = (context: TrackContext, id: string | null | undefined) =>
@@ -65,8 +67,17 @@ const lyricsOf = (track: TrackSnapshot | undefined, plain: boolean): string | nu
 
 const GREY_ROW = { credits: null, mv: null, lyrics: null } as const;
 
+/** CR-022（D195）：單曲先出年份同簡介（冇 = null）；其他類別唔出呢兩個欄 */
+const singleFieldsOf = (track: TrackSnapshot, single: boolean) =>
+    single ? { year: track.year, note: orNull(track.note) } : {};
+
 const toTrack = (track: TrackSnapshot, context: TrackContext): CatalogTrack => {
-    const ids = { id: track.id, no: track.no, title: track.title };
+    const ids = {
+        id: track.id,
+        no: track.no,
+        title: track.title,
+        ...singleFieldsOf(track, context.singles.has(track.album_id)),
+    };
     const sources = context.sources.get(track.id);
     const audioSource = sourceOf(context, sources?.audio);
     if (!sources || !audioSource) return { ...ids, ...GREY_ROW, audio: null };
@@ -112,6 +123,9 @@ export const buildContent = (snapshot: CatalogSnapshot, bases: Bases): CatalogCo
     const context: TrackContext = {
         byId: new Map(snapshot.tracks.map((track) => [track.id, track])),
         sources: resolveSnapshot(snapshot).sources,
+        singles: new Set(
+            snapshot.albums.filter(({ category }) => category === 'single').map(({ id }) => id),
+        ),
     };
     return {
         version: CATALOG_VERSION,

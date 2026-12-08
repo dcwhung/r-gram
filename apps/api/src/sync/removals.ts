@@ -5,6 +5,7 @@
  * 一項出 exception = 嗰項 INTERNAL，其他照做。有刪到嘢先經 api/afterWrite.ts 生成 catalog；
  * 冇人用嘅歌詞檔等生成成功先刪（W-021、backlog B-048）。永遠唔刪媒體 bucket 嘅檔
  */
+import { singleNumberOf } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import { findAlbum } from '../albums/store';
 import type { AppEnv } from '../app';
@@ -49,13 +50,19 @@ const removeTrack: Handler = async (c, context, item) => {
     const track = await trackOf(c, item);
     if (!track) return failedItem('NOT_FOUND');
     if ((await context.folder(track.folder)).truncated) return failedItem('STALE');
-    const listed = await context.listedNumbers(track.folder, track.info_used === 1);
+    const listed = await context.listedNumbers(track.folder, track.info_used === 1, track.category);
     if (!listed) return failedItem('STALE');
     if (listed.has(track.no)) return failedItem('STILL_PRESENT');
     await deleteTrack(c.env.DB, track.id);
     dropLyricsLater(c, [track.json_name]);
     return DONE;
 };
+
+/** CR-022：單曲以「年份 + 序號」認檔（其他類別用檔名開頭歌號） */
+const trackNumberOf = ({ category, year, seq, no }: RemovalTrack) =>
+    category === 'single' && year !== null && seq !== null
+        ? singleNumberOf({ year, seq }, no)
+        : undefined;
 
 const LINK: Readonly<Record<TrackFileKind, keyof RemovalTrack>> = {
     audio: 'audio_key',
@@ -71,7 +78,8 @@ const clearFile =
         if (track[LINK[kind]] !== item.key) return failedItem('STALE');
         const listing = await context.folder(track.folder);
         if (listing.truncated) return failedItem('STALE');
-        if (keepsTrackFile(listing.files, kind, track.no, item.key ?? ''))
+        const numberOf = trackNumberOf(track);
+        if (keepsTrackFile(listing.files, { kind, no: track.no, key: item.key ?? '', numberOf }))
             return failedItem('STILL_PRESENT');
         if (!(await clearTrackFile(c.env.DB, track, kind, item.key ?? '')))
             return failedItem('STALE');

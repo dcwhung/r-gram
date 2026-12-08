@@ -29,6 +29,9 @@ export interface TrackSnapshot extends Record<(typeof CREDIT_FIELDS)[number], st
     json_name: string | null;
     /** CR-021：歌詞有時間標記 = 1（現場歌改出 `.plain.json`）；冇歌詞 = null */
     synced: number | null;
+    /** CR-022（D195）：單曲嘅年份同簡介（其他類別 = null，唔出喺 catalog） */
+    year: number | null;
+    note: string | null;
 }
 
 export interface CatalogSnapshot {
@@ -43,7 +46,7 @@ const ALBUMS_SQL = `
 const TRACKS_SQL = `
     SELECT t.id, t.album_id, t."no", t.title,
         ${CREDIT_FIELDS.map((field) => `t.${field}`).join(', ')},
-        t.audio_key, t.mv_key, l.json_name, l.synced
+        t.audio_key, t.mv_key, l.json_name, l.synced, t.year, t.note
     FROM tracks t
     LEFT JOIN lyrics l ON l.track_id = t.id
     ORDER BY t.album_id, t."no", t.id`;

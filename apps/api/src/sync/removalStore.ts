@@ -4,7 +4,7 @@
  * 清第一張封面 = 第二張都清、專輯色返中性灰（D1 CHECK：冇第一張唔可以有第二張）。刪專輯、刪歌連歌詞一齊刪
  * （明寫，唔靠 foreign key cascade）。歌詞 JSON 檔名回畀 route，等 catalog 生成成功先刪（W-021）
  */
-import { NEUTRAL_ACCENT, type CoverKind } from '@r-gram/catalog';
+import { NEUTRAL_ACCENT, type CoverKind, type ReleaseCategory } from '@r-gram/catalog';
 import { nextUpdatedAt } from '../lib/updatedAt';
 
 export interface RemovalTrack {
@@ -19,13 +19,17 @@ export interface RemovalTrack {
     /** 專輯嘅 info_used：1 = 曲目表由 `info.txt` 嚟（S-164、W-046） */
     info_used: number;
     json_name: string | null;
+    /** CR-022：專輯類別；單曲嘅年份、序號（以佢認檔） */
+    category: ReleaseCategory;
+    year: number | null;
+    seq: number | null;
 }
 
 export const findRemovalTrack = (db: D1Database, id: string) =>
     db
         .prepare(
             `SELECT t.id, t.album_id, t."no", t.audio_key, t.mv_key, t.text_key, t.updated_at,
-                 a.folder, a.info_used, l.json_name
+                 a.folder, a.info_used, l.json_name, a.category, t.year, t.seq
              FROM tracks t JOIN albums a ON a.id = t.album_id
              LEFT JOIN lyrics l ON l.track_id = t.id
              WHERE t.id = ?`,

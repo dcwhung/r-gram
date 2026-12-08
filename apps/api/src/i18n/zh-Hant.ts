@@ -162,6 +162,8 @@ export const zhHant = {
             invalidFolder: '資料夾名稱不符合「類別-序號-id」的格式，或屬於保留的資料夾。',
             /** 404 FOLDER_EMPTY */
             folderEmpty: '媒體庫中找不到此資料夾，或資料夾內沒有檔案。',
+            /** 422 INFO_REQUIRED（CR-022 D194） */
+            infoRequired: '單曲資料夾必須有可用的 info.txt，此資料夾未有同步。',
             /** 409 DUPLICATE_ALBUM_ID */
             duplicateAlbumId: '另一個資料夾亦使用相同的專輯 id，請只保留一個資料夾後再掃描。',
             /** 409 FOLDER_MISMATCH（API-019、041；review S-184）：D1 記錄的資料夾屬於另一個專輯 id */

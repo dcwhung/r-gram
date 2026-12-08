@@ -12,6 +12,10 @@ export interface TrackLinks {
     audioKey: string | null;
     mvKey: string | null;
     textKey: string | null;
+    /** CR-022：單曲嘅年份、序號、簡介（其他類別 = null） */
+    year: number | null;
+    seq: number | null;
+    note: string | null;
 }
 
 /** `.txt` 嘅新內容（有效、ETag 同上次匯入唔同） */
@@ -21,14 +25,18 @@ export interface TextContent {
     etag: string;
 }
 
-const LINKS_SQL = `title = ?1, audio_key = ?2, mv_key = ?3, text_key = ?4, updated_at = ?5`;
-const CONTENT_SQL = `composer = ?8, lyricist = ?9, arranger = ?10, producer = ?11, text_source_etag = ?12`;
+const LINKS_SQL = `title = ?1, audio_key = ?2, mv_key = ?3, text_key = ?4, year = ?5, seq = ?6,
+    note = ?7, updated_at = ?8`;
+const CONTENT_SQL = `composer = ?11, lyricist = ?12, arranger = ?13, producer = ?14, text_source_etag = ?15`;
 
-const linkValues = ({ title, audioKey, mvKey, textKey }: TrackLinks) => [
+const linkValues = ({ title, audioKey, mvKey, textKey, year, seq, note }: TrackLinks) => [
     title,
     audioKey,
     mvKey,
     textKey,
+    year,
+    seq,
+    note,
 ];
 
 const contentValues = ({ credits, etag }: TextContent) => [
@@ -46,7 +54,7 @@ export const updateSyncedTrack = async (
     const updatedAt = nextUpdatedAt(current.updatedAt);
     const set = content ? `${LINKS_SQL}, ${CONTENT_SQL}` : LINKS_SQL;
     const update = db
-        .prepare(`UPDATE tracks SET ${set} WHERE id = ?6 AND updated_at = ?7 RETURNING updated_at`)
+        .prepare(`UPDATE tracks SET ${set} WHERE id = ?9 AND updated_at = ?10 RETURNING updated_at`)
         .bind(
             ...linkValues(links),
             updatedAt,

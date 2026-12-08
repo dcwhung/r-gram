@@ -20,6 +20,29 @@ const text = (key: string, no = 5, folder = FOLDER): MediaTextTarget => ({
     no,
 });
 
+const SINGLES = 'single-01-singles';
+const single = (key: string): MediaTextTarget => ({
+    kind: 'text',
+    folder: SINGLES,
+    key: `${SINGLES}/${key}`,
+    no: 3,
+    single: { year: 2014, seq: 1 },
+});
+
+describe('isWritableTextKey: single folders (CR-022)', () => {
+    it('should allow the song text of the same year and sequence', () => {
+        expect(isWritableTextKey(single('2014 01 心照一生.txt'))).toBe(true);
+        expect(isWritableTextKey(single('2014 01心照一生.txt'))).toBe(true);
+    });
+
+    it.each(['2014 02 誓要入刀山.txt', '03 心照一生.txt', '2014 01 心照一生.m4a'])(
+        'should refuse %s',
+        (key) => {
+            expect(isWritableTextKey(single(key))).toBe(false);
+        },
+    );
+});
+
 describe('isWritableTextKey', () => {
     it.each([
         info(`${FOLDER}/info.txt`),

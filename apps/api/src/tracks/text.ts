@@ -38,6 +38,10 @@ import { findTrackText, type TrackTextRow } from './store';
 
 const isConfirmed = (c: Context) => c.req.query('force') === FORCE_CONFIRMED;
 
+/** CR-022：單曲（有年份同序號）以「年份 + 序號」認檔 */
+const singleOf = ({ category, year, seq }: TrackTextRow) =>
+    category === 'single' && year !== null && seq !== null ? { year, seq } : undefined;
+
 const targetOf = (row: TrackTextRow, files: readonly ScanFile[]): SongTextTarget =>
     songTextTarget({
         folder: row.folder,
@@ -45,6 +49,7 @@ const targetOf = (row: TrackTextRow, files: readonly ScanFile[]): SongTextTarget
         title: row.title,
         files,
         stored: { audioKey: row.audio_key, textKey: row.text_key },
+        single: singleOf(row),
     });
 
 const templateOf = (row: TrackTextRow) => ({
@@ -130,7 +135,7 @@ const syncedResponse = async (
     written: { key: string; etag: string; body: SongBody; skippedBefore: boolean },
 ) => {
     const result = await runFolderSync(c, folder, row.no);
-    if (result === 'folderEmpty') return syncError(c, result);
+    if (typeof result === 'string') return syncError(c, result);
     const { key, etag, body, skippedBefore } = written;
     const track = await trackOf(c.env.DB, row.id);
     const checks = result.checks.filter(({ no }) => no === row.no);
@@ -150,7 +155,8 @@ const locate = async (c: Context<AppEnv>, row: TrackTextRow): Promise<Located | 
     const folder = await resolveAlbumFolder(c.env, row.folder, row.album_id);
     if (typeof folder === 'string') return syncError(c, folder);
     const listing = await listFolder(c.env.MEDIA, folder.folder);
-    const listed = await listedNumbersOf(c.env.MEDIA, listing.files, row.info_used === 1);
+    const hadInfo = row.info_used === 1;
+    const listed = await listedNumbersOf(c.env.MEDIA, listing.files, hadInfo, row.category);
     return { folder, listing, target: targetOf(row, listing.files), listed };
 };
 
@@ -163,7 +169,13 @@ const writeAndSync = async (c: Context<AppEnv>, row: TrackTextRow, body: SongBod
         listRefusal(c, row, listed) ??
         lyricsRefusal(c, row, body);
     if (refused) return refused;
-    const media = { kind: 'text' as const, folder: folder.folder, key: target.key, no: row.no };
+    const media = {
+        kind: 'text' as const,
+        folder: folder.folder,
+        key: target.key,
+        no: row.no,
+        single: singleOf(row),
+    };
     const etag = await putMediaText(c.env.MEDIA, media, body.text, body.etag);
     if (etag === null) return trackError(c, 'stale');
     const skippedBefore = skipsEarlier(row.no, listed);

@@ -17,6 +17,7 @@ const SITUATIONS: Record<SyncSituation, ErrorKind> = {
     invalid: { status: HTTP_STATUS.badRequest, code: ERROR_CODE.validation },
     invalidFolder: { status: HTTP_STATUS.badRequest, code: ERROR_CODE.invalidFolder },
     folderEmpty: { status: HTTP_STATUS.notFound, code: ERROR_CODE.folderEmpty },
+    infoRequired: { status: HTTP_STATUS.unprocessable, code: ERROR_CODE.infoRequired },
     duplicateAlbumId: { status: HTTP_STATUS.conflict, code: ERROR_CODE.duplicateAlbumId },
     folderMismatch: { status: HTTP_STATUS.conflict, code: ERROR_CODE.folderMismatch },
 };

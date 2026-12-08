@@ -185,9 +185,10 @@ describe('POST /api/sync/folders/:folder: first scan', () => {
     });
 
     it('should create several albums from an empty database', async () => {
-        await putMedia('01 Hello.m4a', 'a', 'single-01-hello');
+        // CR-022：single 資料夾冇 `info.txt` 唔同步，所以用 ep
+        await putMedia('01 Hello.m4a', 'a', 'ep-01-hello');
         await syncFolder();
-        await syncFolder('single-01-hello');
+        await syncFolder('ep-01-hello');
         expect(await countOf('albums')).toBe(2);
         expect((await liveDocument())?.albums.map(({ id }) => id)).toEqual(['komorebi', 'hello']);
     });

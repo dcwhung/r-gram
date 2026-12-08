@@ -26,11 +26,14 @@ interface TrackStateRow {
     text_source_etag: string | null;
     updated_at: string;
     json_name: string | null;
+    year: number | null;
+    seq: number | null;
+    note: string | null;
 }
 
 const TRACKS_SQL = `
     SELECT t.id, t."no", t.title, t.audio_key, t.mv_key, t.text_key, t.text_source_etag,
-        t.updated_at, l.json_name
+        t.updated_at, l.json_name, t.year, t.seq, t.note
     FROM tracks t LEFT JOIN lyrics l ON l.track_id = t.id
     WHERE t.album_id = ?
     ORDER BY t."no", t.id`;
@@ -45,6 +48,9 @@ const toStoredTrack = (row: TrackStateRow): StoredTrack => ({
     textSourceEtag: row.text_source_etag,
     updatedAt: row.updated_at,
     jsonName: row.json_name,
+    year: row.year,
+    seq: row.seq,
+    note: row.note,
 });
 
 export const readFolderState = async (db: D1Database, albumId: string): Promise<FolderState> => {

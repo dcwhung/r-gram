@@ -35,6 +35,14 @@ export const singleCodeOf = (key: string): SingleCode | undefined => {
 /** 比較用：`1`、`01` 一樣 */
 export const singleKeyOf = ({ year, seq }: SingleCode): string => `${year}-${seq}`;
 
+/** 一首單曲嘅檔：同一個「年份 + 序號」= 佢嘅歌號 `no`，其他 = 冇歌號（groupFiles、classifyFile 嘅 numberOf） */
+export const singleNumberOf =
+    (code: SingleCode, no: number) =>
+    (name: string): number | undefined => {
+        const found = singleCodeOf(name);
+        return found && singleKeyOf(found) === singleKeyOf(code) ? no : undefined;
+    };
+
 /** 顯示用（檢查結果）：`2009 01` */
 export const singleLabelOf = ({ year, seq }: SingleCode): string =>
     `${year} ${String(seq).padStart(SEQ_DIGITS, '0')}`;

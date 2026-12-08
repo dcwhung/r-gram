@@ -42,10 +42,10 @@ const prepare = (job: TrackJob): Prepared => {
     const { planned, stored, read } = job;
     const song = read?.song ?? null;
     const title = titleOf(job);
-    const { audioKey, mvKey, textKey } = planned;
+    const { audioKey, mvKey, textKey, year, seq, note } = planned;
     const fresh = song !== null && read?.etag && read.etag !== stored?.textSourceEtag;
     return {
-        links: { title, audioKey, mvKey, textKey },
+        links: { title, audioKey, mvKey, textKey, year, seq, note },
         song: fresh ? { ...song, title } : null,
         etag: fresh ? (read?.etag ?? null) : null,
     };
@@ -55,7 +55,10 @@ const sameLinks = (links: TrackLinks, stored: StoredTrack): boolean =>
     links.title === stored.title &&
     links.audioKey === stored.audioKey &&
     links.mvKey === stored.mvKey &&
-    links.textKey === stored.textKey;
+    links.textKey === stored.textKey &&
+    links.year === (stored.year ?? null) &&
+    links.seq === (stored.seq ?? null) &&
+    links.note === (stored.note ?? null);
 
 const insertNew = async (
     c: Context<AppEnv>,
@@ -69,6 +72,9 @@ const insertNew = async (
         mvKey: links.mvKey,
         textKey: links.textKey,
         textSourceEtag: etag,
+        year: links.year,
+        seq: links.seq,
+        note: links.note,
     };
     const track = {
         db: c.env.DB,

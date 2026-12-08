@@ -2,16 +2,17 @@
  * 寫媒體 bucket（rb-discography）嘅唯一入口（T-106；Technical Spec「寫返媒體 bucket」、「安全設計 → 寫媒體 bucket」；
  * Functional Spec D75）。只有 API-019（`info.txt`）同 API-041（歌曲文字）經呢度寫；code 入面冇其他 MEDIA.put，冇 MEDIA.delete。
  * - key 只可以係兩種：專輯資料夾（過 parseAlbumFolder()：冇 `/`、`..`、`_` 開頭）第一層嘅 `info.txt`（唔分大細楷），
- *   或者同一首歌歌號嘅 `NN ….txt`；唔係就 throw（route 已經由 server 砌 key，呢度係最後一道）
+ *   或者同一首歌歌號嘅 `NN ….txt`（CR-022：單曲 = 同一個「年份 序號」嘅 `.txt`）；唔係就 throw（route 已經由 server 砌 key，呢度係最後一道）
  * - 條件寫入：改舊檔 = `etagMatches`（讀入時嘅 ETag）；新檔 = `If-None-Match: *`。前提唔成立 → null（route 回 409 STALE）
  * - 內容：UTF-8（R2 put 字串 = UTF-8）、冇 BOM、換行統一 LF，其他唔郁
  */
-import { classifyFile, parseAlbumFolder } from '@r-gram/catalog';
+import { classifyFile, parseAlbumFolder, singleNumberOf, type SingleCode } from '@r-gram/catalog';
 import { isDirectChild } from './listing';
 
 export type MediaTextTarget =
     | { kind: 'info'; folder: string; key: string }
-    | { kind: 'text'; folder: string; key: string; no: number };
+    /** CR-022：單曲（`single`）嘅檔以「年份 + 序號」認，唔係檔名開頭歌號 */
+    | { kind: 'text'; folder: string; key: string; no: number; single?: SingleCode };
 
 /** R2 嘅 httpEtag：引號入面係 hex（multipart 加 `-N`）；唔收 `*`、weak（`W/`）同其他字 */
 export const MEDIA_ETAG = /^"[0-9A-Za-z-]{1,128}"$/;
@@ -21,9 +22,10 @@ const BOM = '\uFEFF';
 const LINE_BREAKS = /\r\n?/g;
 
 const matchesKind = (target: MediaTextTarget): boolean => {
-    const found = classifyFile(target.key);
-    if (target.kind === 'info') return found.kind === 'info';
-    return found.kind === 'text' && found.no === target.no;
+    if (target.kind === 'info') return classifyFile(target.key).kind === 'info';
+    const { single, no } = target;
+    const found = classifyFile(target.key, single ? singleNumberOf(single, no) : undefined);
+    return found.kind === 'text' && found.no === no;
 };
 
 export const isWritableTextKey = (target: MediaTextTarget): boolean =>

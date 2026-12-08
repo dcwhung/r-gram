@@ -20,6 +20,7 @@ export {
 export {
     classifyFile,
     fileNameOf,
+    type NumberOf,
     trackNoOf,
     type CoverKind,
     type FileClass,
@@ -31,6 +32,7 @@ export {
     singleCodeOf,
     singleKeyOf,
     singleLabelOf,
+    singleNumberOf,
     titleFromSingleFileName,
     type SingleCode,
 } from './scan/singleCode';

@@ -257,7 +257,8 @@ describe('D1 constraints (0001_init)', () => {
             ).rejects.toThrow(/no column/);
         }
         await insertAlbum('apollo-18');
-        const removed = ['subtitle', 'audio_manual', 'mv_manual', 'lyrics_source_url', 'note'];
+        // CR-022（0004）：`note` 再加返，但係單曲嘅簡介（唔係 CR-007 拎走嘅備註），所以唔喺呢度
+        const removed = ['subtitle', 'audio_manual', 'mv_manual', 'lyrics_source_url'];
         for (const column of [...removed, 'youtube_id', 'video_kind']) {
             await expect(
                 insertTrack('apollo-18-01', 'apollo-18', 1, { [column]: 'x' }),

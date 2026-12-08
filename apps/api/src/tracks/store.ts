@@ -6,7 +6,7 @@
  * CR-007（D71）：冇副題、手動指定、參考欄；人手新增、改、刪歌（API-020、021、022）拎走；
  * T-106：歌曲文字（API-041）寫返媒體 bucket，內容由同步寫（sync/trackStore.ts）
  */
-import { CREDIT_FIELDS, type SongText } from '@r-gram/catalog';
+import { CREDIT_FIELDS, type ReleaseCategory, type SongText } from '@r-gram/catalog';
 import { TRACK_RETURNING, type TrackRow } from './rows';
 import type { StoredLyrics } from './songText';
 
@@ -23,13 +23,17 @@ export interface TrackTextRow {
     info_used: number;
     json_name: string | null;
     line_count: number | null;
+    /** CR-022：專輯類別；單曲嘅年份、序號（認歌曲文字檔、新檔名） */
+    category: ReleaseCategory;
+    year: number | null;
+    seq: number | null;
 }
 
 export const findTrackText = (db: D1Database, id: string) =>
     db
         .prepare(
             `SELECT t.id, t.album_id, t."no", t.title, t.audio_key, t.text_key, a.folder,
-                 a.info_used, l.json_name, l.line_count
+                 a.info_used, l.json_name, l.line_count, a.category, t.year, t.seq
              FROM tracks t JOIN albums a ON a.id = t.album_id
              LEFT JOIN lyrics l ON l.track_id = t.id
              WHERE t.id = ?`,
@@ -107,6 +111,10 @@ export interface TrackFiles {
     textKey: string | null;
     /** 匯入咗嘅 `.txt` 嘅 ETag（Technical Spec「tracks.text_source_etag」） */
     textSourceEtag: string | null;
+    /** CR-022：單曲嘅年份、序號、簡介（冇 = null） */
+    year?: number | null;
+    seq?: number | null;
+    note?: string | null;
 }
 
 export const NO_FILES: TrackFiles = {
@@ -118,8 +126,9 @@ export const NO_FILES: TrackFiles = {
 
 const INSERT_SQL = `
     INSERT INTO tracks (id, album_id, "no", title, composer, lyricist, arranger,
-        producer, audio_key, mv_key, text_source_etag, text_key, created_at, updated_at)
-    SELECT ?1, a.id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13
+        producer, audio_key, mv_key, text_source_etag, text_key, created_at, updated_at,
+        year, seq, note)
+    SELECT ?1, a.id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13, ?14, ?15, ?16
     FROM albums a WHERE a.id = ?2
     RETURNING ${TRACK_RETURNING}`;
 
@@ -142,7 +151,10 @@ export const insertTrack = async (
     const { id, albumId, no } = ids;
     const songValues = [song.title, ...creditValues(song)];
     const fileValues = [audioKey, mvKey, textSourceEtag, textKey];
-    const insert = db.prepare(INSERT_SQL).bind(id, albumId, no, ...songValues, ...fileValues, now);
+    const extras = [files.year ?? null, files.seq ?? null, files.note ?? null];
+    const insert = db
+        .prepare(INSERT_SQL)
+        .bind(id, albumId, no, ...songValues, ...fileValues, now, ...extras);
     const statements = lyrics ? [insert, lyricsWrite(db, id, lyrics, now)] : [insert];
     const [inserted] = await db.batch<TrackRow>(statements);
     const row = inserted?.results[0];

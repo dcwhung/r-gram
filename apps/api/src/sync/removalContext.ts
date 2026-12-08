@@ -2,23 +2,32 @@
  * API-035 逐項再對一次媒體 bucket（Technical Spec API-035）：同一個請求入面 bucket 第一層同每個資料夾只 list 一次，
  * 每張碟嘅曲目表（`info.txt` 用得 = 佢嘅歌號；否則音檔歌號，同 planFolderSync 一樣）只讀一次
  */
-import { classifyFile, type ScanFile } from '@r-gram/catalog';
+import { classifyFile, type NumberOf, type ReleaseCategory, type ScanFile } from '@r-gram/catalog';
 import type { Env } from '../env';
 import { listFolder, type FolderListing } from '../media/listing';
 import { listAlbumFolders, type BucketFolders } from './folders';
-import { infoFileOf, readInfoText } from './infoFile';
+import { infoFileOf, infoFormatOf, readInfoText } from './infoFile';
 
 export interface RemovalContext {
     root: () => Promise<BucketFolders>;
     folder: (name: string) => Promise<FolderListing>;
     /** 呢個資料夾而家嘅曲目表（歌號）；null = 唔知（S-164）。`hadInfo` = 專輯之前用過 `info.txt` */
-    listedNumbers: (name: string, hadInfo: boolean) => Promise<Set<number> | null>;
+    listedNumbers: (
+        name: string,
+        hadInfo: boolean,
+        category: ReleaseCategory,
+    ) => Promise<Set<number> | null>;
 }
 
 /** 呢個資料夾有冇某類（音檔、MV、`.txt` 用歌號；封面用類別）嘅檔 */
-export const hasFile = (files: readonly ScanFile[], kind: string, no?: number): boolean =>
+export const hasFile = (
+    files: readonly ScanFile[],
+    kind: string,
+    no?: number,
+    numberOf?: NumberOf,
+): boolean =>
     files.some(({ key }) => {
-        const found = classifyFile(key);
+        const found = classifyFile(key, numberOf);
         return found.kind === kind && (no === undefined || ('no' in found && found.no === no));
     });
 
@@ -28,11 +37,10 @@ export const hasFile = (files: readonly ScanFile[], kind: string, no?: number): 
  */
 export const keepsTrackFile = (
     files: readonly ScanFile[],
-    kind: string,
-    no: number,
-    key: string,
+    track: { kind: string; no: number; key: string; numberOf?: NumberOf },
 ): boolean => {
-    const same = files.filter((file) => hasFile([file], kind, no));
+    const { kind, no, key, numberOf } = track;
+    const same = files.filter((file) => hasFile([file], kind, no, numberOf));
     return same.length === 1 || same.some((file) => file.key === key);
 };
 
@@ -52,9 +60,12 @@ export const listedNumbersOf = async (
     bucket: R2Bucket,
     files: readonly ScanFile[],
     hadInfo: boolean,
+    category: ReleaseCategory = 'album',
 ): Promise<Set<number> | null> => {
     const file = infoFileOf(files);
-    const read = file ? await readInfoText(bucket, file) : null;
+    const read = file ? await readInfoText(bucket, file, infoFormatOf(category)) : null;
+    // CR-022（D194）：單曲冇用得嘅 `info.txt` 唔同步，D1 照舊 = 唔知
+    if (category === 'single' && !read?.info.usable) return null;
     if (read && !read.info.usable && hadInfo) return null;
     if (!read?.info.usable) return audioNumbers(files);
     return new Set(read.info.tracks.map(({ no }) => no));
@@ -73,10 +84,10 @@ export const removalContext = (env: Pick<Env, 'MEDIA'>): RemovalContext => {
     let root: Promise<BucketFolders> | undefined;
     const folder = cached((name) => listFolder(env.MEDIA, name));
     const numbers = new Map<string, Promise<Set<number> | null>>();
-    const listedNumbers = (name: string, hadInfo: boolean) => {
+    const listedNumbers = (name: string, hadInfo: boolean, category: ReleaseCategory) => {
         const hit =
             numbers.get(name) ??
-            folder(name).then((l) => listedNumbersOf(env.MEDIA, l.files, hadInfo));
+            folder(name).then((l) => listedNumbersOf(env.MEDIA, l.files, hadInfo, category));
         numbers.set(name, hit);
         return hit;
     };

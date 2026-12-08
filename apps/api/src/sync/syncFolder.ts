@@ -3,6 +3,8 @@
  * 次序：資料夾名（400 INVALID_FOLDER）→ bucket 第一層（同 id 409、冇呢個資料夾 404）→ list 資料夾 → D1 狀態 →
  * `info.txt`（ETag 同上次一樣唔讀）→ planFolderSync() → 專輯（冇就建立）→ 一批歌（syncTracks.ts，分批）→
  * 檢查結果同 info_etag → 回應。移除只係列出（API-035 確認先做）。
+ * CR-022：單曲資料夾 → `info.txt` 用 single 格式；冇用得嘅 `info.txt` = 422 INFO_REQUIRED（乜都唔寫）；
+ * 寫歌之前先改歌號（renumber.ts）
  * 冇寫到專輯或者歌 = 唔生成 catalog（skipPostWrite）；寫咗就經 api/afterWrite.ts 生成一次，回應加 `catalog`。
  * `info.txt` 嘅 ETag 只喺曲目表完整套用咗先記低（冇待確認移除嘅歌、冇失敗、冇下一批、前面幾批冇漏）：唔記 = 下次再讀
  */
@@ -24,7 +26,8 @@ import { withCheckMessages } from './checkMessages';
 import { syncError, syncValidationError } from './errors';
 import { readFolderState, syncAlbumStateOf, type FolderState } from './folderState';
 import { resolveFolder, type FolderTarget } from './folderTarget';
-import { readSyncInfo } from './infoFile';
+import { infoFormatOf, readSyncInfo } from './infoFile';
+import { applyRenumber } from './renumber';
 import { syncTracks, type TracksOutcome } from './syncTracks';
 
 const FROM_QUERY = 'from';
@@ -120,9 +123,12 @@ const planTarget = async (
     const listing = await listFolder(bucket, target.folder);
     if (listing.files.length === 0) return 'folderEmpty';
     const state = await readFolderState(db, target.id);
-    const info = await readSyncInfo(bucket, listing.files, state.album?.info_etag ?? null);
+    const storedEtag = state.album?.info_etag ?? null;
+    const format = infoFormatOf(target.category);
+    const info = await readSyncInfo(bucket, listing.files, storedEtag, format);
     const album = syncAlbumStateOf(state.album);
-    const input = { albumId: target.id, files: listing.files, info, album, tracks: state.tracks };
+    const { id: albumId, category } = target;
+    const input = { albumId, category, files: listing.files, info, album, tracks: state.tracks };
     const plan = planFolderSync({ ...input, truncated: listing.truncated });
     return { state, info, plan, truncated: listing.truncated };
 };
@@ -137,13 +143,16 @@ export const runFolderSync = async (
     c: Context<AppEnv>,
     target: FolderTarget,
     from: number,
-): Promise<FolderSyncResult | 'folderEmpty'> => {
+): Promise<FolderSyncResult | 'folderEmpty' | 'infoRequired'> => {
     const planned = await planTarget(c, target);
     if (planned === 'folderEmpty') return planned;
     const { state, info, plan, truncated } = planned;
+    // CR-022（D194）：單曲冇用得嘅 `info.txt` = 乜都唔寫
+    if (plan.blocked) return 'infoRequired';
     const db = c.env.DB;
     const fields = { ...plan.album, infoUsed: plan.infoUsed };
     const albumWritten = await ensureAlbum(db, state.album, target, fields);
+    const renumbered = await applyRenumber(db, target.id, plan.renumber);
     const tracks = { planned: plan.tracks, stored: state.tracks };
     const outcome = await syncTracks(c, target.id, tracks, from);
     const checks = checksOf(target, plan, state, outcome);
@@ -152,7 +161,8 @@ export const runFolderSync = async (
     // S-170：歌已經寫咗，檢查結果寫唔到都照回成功、照生成 catalog；info_etag 冇記 = 下次再讀
     const next = { checks: JSON.stringify(checks), infoEtag };
     await guardItem(() => finishAlbum(db, target.id, stored, next), undefined);
-    const wrote = albumWritten || outcome.added.length > 0 || outcome.updated.length > 0;
+    const wrote =
+        albumWritten || renumbered || outcome.added.length > 0 || outcome.updated.length > 0;
     if (!wrote) c.set('skipPostWrite', true);
     const synced = { target, plan, created: state.album === null, outcome, checks };
     return responseOf({ ...synced, truncated });
@@ -165,5 +175,5 @@ export const syncFolderRoute = async (c: Context<AppEnv>) => {
     const target = await resolveFolder(c.env, c.req.param('folder') ?? '');
     if (typeof target === 'string') return syncError(c, target);
     const result = await runFolderSync(c, target, from);
-    return result === 'folderEmpty' ? syncError(c, result) : c.json(result);
+    return typeof result === 'string' ? syncError(c, result) : c.json(result);
 };

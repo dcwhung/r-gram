@@ -4,8 +4,10 @@
  *   幾個而冇 D1 嗰個 = 衝突（唔寫，唔知寫邊個）。D1 嘅 text_key 只會喺佢真係呢個資料夾、呢個歌號嘅檔先用
  * - 冇：新檔 `<folder>/<兩位歌號> <歌名>.txt`（歌名去走檔名唔可以有嘅字同控制字元，最長 SONG_TEXT_NAME_MAX_CHARS 個字）
  * - `audio`：同步會唔會匯入呢個檔（音檔做錨，D54；衝突而冇 D1 嗰個 = 冇音檔，S-165）
+ * - CR-022：單曲（`single`）以「年份 + 序號」認檔，新檔 `<folder>/<年份> <兩位序號> <歌名>.txt`
  */
 import { filesOf, groupFiles, type NumberedFile, type ScanFile } from '../scan/scanFiles';
+import { singleLabelOf, singleNumberOf, type SingleCode } from '../scan/singleCode';
 import { slotOf, type TrackContext } from './trackFiles';
 
 /** 新檔名入面歌名最多幾多個字（Technical Spec「寫返媒體 bucket → 邊啲 key」） */
@@ -24,6 +26,8 @@ export interface SongTextTargetInput {
     /** 資料夾第一層嘅檔（list 結果） */
     files: readonly ScanFile[];
     stored: { audioKey: string | null; textKey: string | null };
+    /** CR-022：單曲嘅年份同序號（檔以佢認，新檔名以佢開頭）；其他類別冇 */
+    single?: SingleCode;
 }
 
 export interface SongTextTarget {
@@ -35,19 +39,27 @@ export interface SongTextTarget {
     key: string;
 }
 
-export const songTextFileName = (no: number, title: string): string => {
+const fileNameWith = (head: string, title: string): string => {
     const name = [...title.replace(NOT_IN_NEW_NAMES, '').trim()]
         .slice(0, SONG_TEXT_NAME_MAX_CHARS)
         .join('')
         .trim();
-    const number = String(no).padStart(NUMBER_DIGITS, '0');
-    return name === '' ? `${number}${TEXT_EXTENSION}` : `${number} ${name}${TEXT_EXTENSION}`;
+    return name === '' ? `${head}${TEXT_EXTENSION}` : `${head} ${name}${TEXT_EXTENSION}`;
 };
+
+export const songTextFileName = (no: number, title: string): string =>
+    fileNameWith(String(no).padStart(NUMBER_DIGITS, '0'), title);
+
+const newFileName = ({ no, title, single }: SongTextTargetInput): string =>
+    single ? fileNameWith(singleLabelOf(single), title) : songTextFileName(no, title);
 
 const contextOf = (input: SongTextTargetInput): TrackContext => ({
     albumId: '',
     no: input.no,
-    groups: groupFiles(input.files),
+    groups: groupFiles(
+        input.files,
+        input.single ? singleNumberOf(input.single, input.no) : undefined,
+    ),
     stored: {
         id: '',
         no: input.no,
@@ -63,6 +75,6 @@ export const songTextTarget = (input: SongTextTargetInput): SongTextTarget => {
     const text = slotOf(context, 'text');
     const audio = !slotOf(context, 'audio').none;
     const conflict = text.none && filesOf(context.groups, 'text', input.no).length > 1;
-    const key = text.file?.key ?? `${input.folder}/${songTextFileName(input.no, input.title)}`;
+    const key = text.file?.key ?? `${input.folder}/${newFileName(input)}`;
     return { audio, conflict, file: text.file, key };
 };

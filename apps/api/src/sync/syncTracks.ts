@@ -103,6 +103,17 @@ const runOne = async (c: Context<AppEnv>, job: Job, read: ReadOutcome, outcome: 
     record(outcome, written.result, item, planned);
 };
 
+/** CR-022：單曲改咗歌號之後，按 id 對返 D1 嘅歌（歌號可能已經唔同） */
+const jobOf = (
+    albumId: string,
+    planned: PlannedTrack,
+    stored: ReadonlyMap<string, StoredTrack>,
+): Job => ({
+    albumId,
+    planned,
+    stored: planned.trackId === null ? undefined : stored.get(planned.trackId),
+});
+
 export const syncTracks = async (
     c: Context<AppEnv>,
     albumId: string,
@@ -110,7 +121,7 @@ export const syncTracks = async (
     from: number,
 ): Promise<TracksOutcome> => {
     const { batch, more, nextFrom } = batchOf(tracks.planned, from);
-    const stored = new Map(tracks.stored.map((track) => [track.no, track]));
+    const stored = new Map(tracks.stored.map((track) => [track.id, track]));
     const idle = tracks.planned.filter((track) => !hasWork(track)).length;
     const outcome: TracksOutcome = {
         added: [],
@@ -124,11 +135,6 @@ export const syncTracks = async (
     };
     const reads = await readAll(c.env.MEDIA, batch);
     for (const [index, planned] of batch.entries())
-        await runOne(
-            c,
-            { albumId, planned, stored: stored.get(planned.no) },
-            reads[index] ?? null,
-            outcome,
-        );
+        await runOne(c, jobOf(albumId, planned, stored), reads[index] ?? null, outcome);
     return outcome;
 };

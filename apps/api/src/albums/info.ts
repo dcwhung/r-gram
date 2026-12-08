@@ -15,6 +15,7 @@ import {
     parseAlbumFolder,
     parseAlbumInfo,
     TRACK_NO_MIN,
+    type AlbumInfoTrack,
 } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import type { AppEnv } from '../app';
@@ -24,9 +25,8 @@ import { readTextRequest } from '../media/textBody';
 import { normalizeText, putMediaText } from '../media/writeText';
 import { syncError } from '../sync/errors';
 import { resolveAlbumFolder } from '../sync/folderTarget';
-import { infoFileOf } from '../sync/infoFile';
+import { infoFileOf, infoFormatOf } from '../sync/infoFile';
 import { runFolderSync } from '../sync/syncFolder';
-import { tracksOf } from '../tracks/rows';
 import { albumError, albumValidationError } from './errors';
 import type { AlbumRow } from './rows';
 import { findAlbum } from './store';
@@ -35,10 +35,24 @@ const INFO_FILE_NAME = 'info.txt';
 
 const newInfoKey = (folder: string) => `${folder}/${INFO_FILE_NAME}`;
 
+/** 範本嘅曲目（CR-022：單曲連年份、序號、簡介） */
+const infoTracksOf = async (db: D1Database, albumId: string) =>
+    (
+        await db
+            .prepare(
+                'SELECT "no", title, year, seq, note FROM tracks WHERE album_id = ? ORDER BY "no"',
+            )
+            .bind(albumId)
+            .all<AlbumInfoTrack>()
+    ).results;
+
 const templateOf = async (db: D1Database, album: AlbumRow) => ({
     key: newInfoKey(album.folder),
     etag: null,
-    text: formatAlbumInfo({ ...album, tracks: await tracksOf(db, album.id) }),
+    text: formatAlbumInfo(
+        { ...album, tracks: await infoTracksOf(db, album.id) },
+        infoFormatOf(album.category),
+    ),
     problem: null,
 });
 
@@ -82,7 +96,7 @@ const writeAndSync = async (
     );
     if (written === null) return albumError(c, 'stale');
     const result = await runFolderSync(c, target, TRACK_NO_MIN);
-    if (result === 'folderEmpty') return syncError(c, result);
+    if (typeof result === 'string') return syncError(c, result);
     return c.json({ key, etag: written, ...result });
 };
 
