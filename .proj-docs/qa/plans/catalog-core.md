@@ -18,6 +18,7 @@
     - AC-15 封面尺寸同上載上限（T-116）：`schema/coverSize.ts` 嘅 `COVER_SIDE_PX = 1200`、`THUMB_SIDE_PX = 320`、`IMAGE_MAX_BYTES = 2 MB`，由 `index.ts` export；管理端同 Worker 共用
     - AC-16 字母盤標記 = 第一個字（CR-014，T-130；FS v1.17 D146；Plan v1.14 T-130 A1–A3）：跳過開頭空白（`\s`，同 `trim()`）、隱藏字元（`hiddenCharacters.ts`）同單獨附加符號，NFC 之後第一個 code point，字母、數字、中文字、符號照用；拉丁字母大楷、只取第一個 code point（`ß` → `S`）；冇字 = `?`；結果永遠過 validator（1 個 code point、冇頭尾空白）；seed 21 個標記寫死（`seed.node.test.ts`：`A … K ¿ 呢 在 橡 W R R 電 終 讓`，同之前比淨係 `¿Frank?` F → ¿）
     - AC-18 單一來源（CR-021，T-152；FS §CR-021 D183–D186；TS「CR-021 對技術設計的影響」`packages/catalog/src/shared-source/`）：`songTagOf()` 只認歌名尾「(Live)」「(Bonus Track)」（半形全形括號、大細楷、括號內外空格；淨係標記 = 冇標記，S-678；「Alive」唔算）；`isLiveSong()`：live 標記 → 係、bonus → 唔係、否則類別 `live`；`sourceKey()` = `titleKey(base)`；`resolveSources()`：音檔候選 = 其他碟、同 key、同類、自己有音檔，按 `albumOrder()` 再歌號揀第一個（≥ 2 個 → `report.multiple`，冇 → `unresolved`，三項 null）；歌詞／曲詞編監：自己 → 音檔來源 → 同 key 其他歌（同碟都得），錄音室先；`plainLyricsJson()`：`synced: true` → `{ synced: false, lines: [{ text }] }`，空白行同 spacer 併做一個分段、頭尾拎走（S-680），`synced: false` 原樣；`index.ts` export
+    - AC-19 純文字歌詞旗標（B-122；FS v1.32 D186、D189）：`TrackSources.plainLyrics` = 自己係現場歌，或者歌詞來源係現場歌而且唔係音檔來源；灰色行 `false`；Bonus Track（自己或者跟音檔一齊借）`false`；錄音室歌嘅歌詞嚟自另一首錄音室歌 `false`；錄音室歌嘅音檔來源永遠唔係現場歌（S-682）
 - Scope files:
     - `packages/catalog/`：`src/**`（`src/song-text/**` 除外，屬 `catalog-song-text`；`src/{sync,album-info,text,scan}/**` 除外，屬 `api-sync`，CR-007）、`package.json`、`tsconfig.json`、`tsconfig.src.json`、`tsconfig.node.json`、`vitest.config.ts`
     - `apps/api/seed/discography.json`、`apps/api/seed/credits.json`（`seed.node.test.ts` 讀真資料；由 `seed-tools` 鏈嘅 script 生成）
@@ -30,6 +31,7 @@
 - 2026-12-03（T-130）：probe 23 條（A1 例子、空白／隱藏字元／附加符號、emoji、`ﬃ`、`ǅ`、`ŉ`、`İ`）+ 每個結果過 `parseCatalogDocument()`；同 `seed-tools` 嘅 `wheel_key()` 23 / 23 一樣
 - 2026-12-03（T-136）：`parity.mjs`：`parseLrc` 對設計稿 `rollParse`（原文抄入）2,001 份按時間排好嘅檔（連 `ROLL_FILE`）結果一樣
 - 2026-12-08（T-152）：`probe1.ts`（esbuild bundle，scratchpad `qa-cr021/`）：songTag 14 條 + `plainLyricsJson` 2 條 + seed 21 張碟套 FS CR-021 例子（Beaming 7–17、橡芽 2–21、We Are RubberBand 冇音檔；Concert #1 第 25 首改 `發現號 (Bonus Track)`）全部同 FS 例子一樣 + 類別／序號次序、歌詞錄音室先
+- 2026-12-08（B-122）：`qa-b122/probe2.ts`（esbuild bundle）：seed 21 張碟兩個情景：A（FS 例子，淨係錄音室有歌詞）現場歌 62 首全 `true`、錄音室 229 首全 `false`；B（淨係 live 碟有歌詞）291 首對 D186 + D189 公式全中、48 首自己有音檔嘅錄音室歌拎現場歌詞 = `true`、發現號跟 Bonus Track 音檔 = `false`、錄音室歌音檔來源冇一首係現場歌
 - PWA gate: no。Performance gate: no
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）
