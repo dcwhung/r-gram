@@ -18,6 +18,7 @@
     - AC-10（T-116）：只改註解（bucket 名 `rb-discography-catalog`）；冇行為改動（T0）
     - AC-11 單一來源同現場歌純文字歌詞（CR-021，T-153；FS D183、D185、D186、D188；TS「CR-021 對技術設計的影響」Worker 表、API-063、API-072）：冇自己音檔嘅歌用 `resolveSources()` 來源歌嘅 `audio_key`、`json_name`、曲詞編監；MV 只用自己（引用音檔 = `null`）；冇來源 = 灰色行；現場歌（`isLiveSong(碟類別, 自己歌名)`）而來源歌詞 `synced = 1` → `<16 hex>.plain.json`；API-072 收 `.plain.json`（同一個 R2 object、`plainLyricsJson()`、`immutable`、ETag 加 `-plain`、304、HEAD 用 `head()`、唔啱名 404）；API-063 `GET /api/catalog/sources` 要 session（401），回 `{ linked, unresolved, multiple }` 帶碟名，唔寫嘢、唔生成 catalog
     - AC-12 錄音室歌借現場歌詞（B-122；FS v1.32 D189）：`buildDocument` 用 `TrackSources.plainLyrics`（唔再自己計 `isLiveSong`）：錄音室歌自己有音檔、歌詞嚟自現場歌而 `synced = 1` → `<name>.plain.json`；`synced = 0` 永遠用原名；歌詞同音檔一齊借（Bonus Track）照 `.json`；API-063 回應形狀不變（唔出 `plainLyrics`）
+    - AC-13 單曲年份同簡介（CR-022，T-156；FS D195；TS v1.30 Worker 表 `snapshot`、`buildDocument`）：`single` 嘅歌出 `year`、`note`（冇 = `null`）；其他類別嘅歌冇呢兩個 key；播放端唔改
 - Scope files:
     - `apps/api/src/catalog/**`（`buildDocument`、`conditional`、`errors`、`issues`、`rebuild`、`rebuildRoute`、`routes`、`serve`、`snapshot`、`state`）
     - CR-021 加：`src/catalog/{lyricsName,sharedSources,sources}.ts`、`test/catalogSources.test.ts`
@@ -33,5 +34,6 @@
 - 2026-12-03（T-130，CR-014）：`catalogRebuild.test` 期望改做 `¿`、`電`、`…`；本機 Worker：舊 code 生成嘅 catalog（F）→ 新 code 同步冇改 = 唔重新生成（仲係 F）→ 已登入同源頁 `POST /api/catalog/rebuild` = `unchanged: false`、`¿`；再叫 = `unchanged: true`
 - 2026-12-08（T-153，CR-021）：workerd probe（臨時 `test/zzQaProbeCr021.test.ts`，跑完刪）：現場標記歌（`阿波羅（LIVE）`）引用 live 1 而唔係 live 2、拎錄音室歌詞同曲詞、出 `.plain.json`、MV null；現場專輯自己嘅歌一樣 `.plain.json`；用 `mediaUrl(lyricsBase, name)` 經 Worker 攞 → 200、CORS、播放端 `parseLyricsJson()` 收；`W/` ETag、list、`*` → 304；HEAD 冇 body；6 個壞名 404；API-063 帶碟名、`multiple` 2、`Alive` 喺 `unresolved`、冇 session 401
 - 2026-12-08（B-122，D189）：workerd probe（臨時 `test/zzQaProbeB122.test.ts`，跑完搬去 scratchpad `qa-b122/`）：錄音室歌自己音檔 + MV、淨係 `Tears (Live)` 有時間歌詞 → `.plain.json`（MV 照出）；冇音檔嘅錄音室歌借錄音室音檔、歌詞仍然嚟自現場歌 → `.plain.json`；現場歌詞 `synced = 0` → 三首都 `.json`；錄音室有歌詞 → 錄音室兩首 `.json`、現場歌 `.plain.json`；API-063 key 只有 `linked`／`multiple`／`unresolved`、冇 `plainLyrics`
+- 2026-12-08（T-155–T-157，CR-022）：`syncSingle.test`（屬 `api-sync`）+ workerd probe P2、P6、P7（scratchpad `qa-cr022/`）：輪換後 catalog 次序跟歌號；簡介改／刪 → `note` 新值／`null`；ep、album 歌冇 `year`／`note`
 - PWA gate: no。Performance gate: no（每個寫入讀兩句 D1 + head / put 一個 R2 object；291 首歌估計 < 170 KB）。Security / Data gate: yes（AC-4、AC-5、AC-8）
 - Out of scope: 管理端提示同重試掣（T-051 起）；~~seed 之後生成~~（CR-007 取消 seed）；Worker 中途被中止嘅窄位（`rebuild.ts` 註解已記）；共用歌詞檔同時寫入嘅窄位（`lyricsCleanup.ts` 註解已記）

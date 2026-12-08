@@ -10,6 +10,7 @@
     - AC-6 記錄同總結：新專輯、新增／更新／沒有改動、檢查結果、封面結果、待確認移除、同步完成；第二次同步全部「沒有改動」、唔重做封面
     - AC-7 由 Worker 出頁（Worker 一邊屬 `api-auth`）：CSP 喺頁面、唔擋自己；console 冇錯
     - AC-8 單一來源總結（CR-021，T-154；FS D188；TS「CR-021 對技術設計的影響」管理端）：讀完統計叫 API-063；有嘢先發 `sources` 事件；記錄：引用總數一行、搵唔到來源每首一行、多個來源每首一行（連候選數同用咗邊首）；總結加「引用其他專輯音檔的歌曲」「找不到音檔來源的歌曲」；API-063 失敗 = 略過（`sources: null`），同步照完成；介面文字經 `zh-Hant.ts`
+    - AC-9 冇 `info.txt` 嘅單曲（CR-022，T-157；FS D194；TS v1.30 管理端）：422 `INFO_REQUIRED` = 記錄「<資料夾>：單曲資料夾必須有 info.txt，未同步（INFO_REQUIRED）」、唔再試、下一個資料夾照做、總結計失敗
 - Scope files:
     - `apps/admin/**`：`index.html`、`package.json`、`public/_headers`、`tsconfig{,.app,.node}.json`、`vite.config.ts`、`tests/setup.ts`、`src/main.tsx`、`src/vite-env.d.ts`、`src/styles/base.css`、`src/api/**`、`src/app/**`、`src/covers/**`、`src/i18n/**`、`src/sync/**`（連 `testing/fakeApi.ts`）同全部 `*.test.ts(x)`
     - 1-hop（屬其他鏈）：`packages/catalog/src/schema/coverSize.ts`（`catalog-core`）；Worker route（`api-auth`、`api-sync`、`api-assets`、`api-albums`）
@@ -17,5 +18,6 @@
     - `npx vitest run --project @r-gram/admin`；`npm run build -w apps/admin`（lint／typecheck／coverage 引用同一個 SHA 嘅 gate）
     - 本機 Worker（只限 local；照 `/tmp/…/scratchpad/t116/COMMANDS.txt`，喺 repo 外 `git archive` 副本行，唔整污 tree）：`npm run migrate:local -w apps/api`、本機 R2 假媒體資料夾、`wrangler d1 execute --local` 開 session、`wrangler dev --local-protocol https`；Playwright `/tmp/…/scratchpad/qa-t038-t116/t116/admin.cjs`（signedout、sync1–3、pages、expired、covers；桌面 + 393 × 852）+ `player.cjs`（播放端 build 指本機 Worker，播到同步咗嘅歌）；`curl` 驗 route 歸屬、401、fail closed、catalog／圖嘅 header；Pillow 驗輸出 WebP
     - 2026-12-08（T-154）：`npx vitest run --project @r-gram/admin`（經 `npm run coverage` 一次跑）+ `npm run build -w apps/admin`；Worker 一邊嘅 API-063 由 `api-catalog` AC-11 驗
+    - 2026-12-08（T-155–T-157，CR-022）：同上（`logLine.test`、`runSync.test`）+ `npm run build -w apps/admin`
 - PWA gate: no。Security / Data gate: yes（AC-2、AC-5、CSP）。Performance gate: no（操作數見 review）
 - Out of scope：真 Google 來回、真 R2／真媒體 bucket、`wrangler deploy`（用戶部署，A7）；Safari 嘅 wasm WebP 路徑（真機）；有設計嘅管理端（T-051、T-055）；S-229、S-233（已接受）

@@ -14,10 +14,11 @@
     - AC-10 守門同上限（TS「安全設計」、操作上限表）：三條 route 冇 session 401、寫入跨站 403；100 首嘅碟 API-034 操作數 < 1000
     - AC-12 重新讀取（migration `0002_reread_song_texts.sql`，擁有人決定 2026-11-27；review W-076、S-288）：套用 0002 之後下一次同步逐首重新讀、用新規則重新解析（credit、歌詞、歌詞 JSON），`updated_at` 唔郁、其他欄唔變；同步唔寫唔刪媒體 bucket；舊歌詞 JSON 等 catalog 生成成功先刪（仲有歌用就留）；再同步唔再讀（ETag 冇變）；新規則出錯（例如 `DUPLICATE_LABEL`）= `TEXT_INVALID`、保留上次內容
     - AC-11 API-033 回 `mediaBase`（T-116；TS「CR-010 → 冇設計嘅同步頁」）：只喺已登入回應、值 = `MEDIA_BASE`
+    - AC-13 單曲格式（CR-022，T-155、T-156；FS v1.33 D190–D195；TS v1.30「CR-022 對技術設計的影響」）：只限 `single`：檔名同曲目行「年份 序號 歌名｜簡介」（全形／半形「｜」、簡介 ≤ 200 字，超過 = `INFO_TOO_LONG` 略過該行；重複年份序號 = `INFO_DUPLICATE_CODE`，用第一個）；歌號 = `info.txt` 次序；以年份 + 序號認歌（插行、互換、輪換 id 不變，`renumber` 一個 batch）；年份或序號改 = 舊歌待確認移除 + 新歌，API-035 按年份 + 序號再對（W-094）；冇可用 `info.txt` = 422 `INFO_REQUIRED`、D1 同 catalog 乜都唔寫；其他類別結果不變（冇 `info.txt` 照同步、三欄 NULL）
 - Scope files:
     - `apps/api/src/sync/**`、`apps/api/src/media/{applyGuard,errors,listing,songTextFile}.ts`
     - `packages/catalog/src/{sync,album-info,text,scan}/**`（連 `*.test.ts`）
-    - `apps/api/test/{syncFolder,syncLimits,syncMessages,syncOverview,syncRemovals,songTextFile,lyricsCleanupBatch,rereadSongTexts,rereadSongTextsForSpacers}.test.ts`、`test/syncFixtures.ts`（`rereadSongTexts` 2026-11-27 加，S-288；`rereadSongTextsForSpacers` 2026-12-03 加，T-136）
+    - `apps/api/test/{syncFolder,syncLimits,syncMessages,syncOverview,syncRemovals,songTextFile,lyricsCleanupBatch,rereadSongTexts,rereadSongTextsForSpacers,syncSingle,singleReread}.test.ts`（`syncSingle`、`singleReread` CR-022 加；`syncSingle` 連寫返 bucket 同 catalog 嘅 single 個案）、`test/syncFixtures.ts`（`rereadSongTexts` 2026-11-27 加，S-288；`rereadSongTextsForSpacers` 2026-12-03 加，T-136）
     - 1-hop（唔喺呢條鏈 freeze）：`tracks/{insertNumbered,store,songText,lyricsCleanup}.ts`（`api-tracks`）；`albums/{store,rows}.ts`（`api-albums`）；`api/routes.ts`、`config.ts`、`i18n/zh-Hant.ts`、`migrations/{0001_init,0002_reread_song_texts,0003_reread_song_texts_for_spacers}.sql`（`api-auth`）；`song-text`（`catalog-song-text`）；`schema/{ids,releaseCategory}.ts`（`catalog-core`）
 - Commands:
     - `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）
@@ -25,5 +26,6 @@
 - 2026-11-26（T-116）：`syncOverview.test.ts` + 本機 Worker 真同步（`/tmp/…/scratchpad/qa-t038-t116/``t116/admin.cjs`）
 - 2026-11-27（song-text-credit-gap）：本機 S2：舊 code（`4bde20b`）同步擁有人格式佔位檔 → `wrangler d1 migrations apply --local` 套 0002 → 新 code 同步 → 再同步；共用 `--persist-to` state（scratchpad `qa-songtext/`）
 - 2026-12-03（T-136）：AC-12 同樣適用 migration 0003；本機 S2：舊 code（`d7aa9c1`）同步 → `migrate:local` 套 0003 → 新 code 同步 → 再同步；媒體 bucket 前後 object／blob 一樣（scratchpad `qa-t136/`）
+- 2026-12-08（T-155–T-157，CR-022）：`npm run coverage` + workerd probe（臨時 `test/zzQaProbeCr022.test.ts`，跑完搬去 scratchpad `qa-cr022/`）P1–P7：已同步單曲冇咗／壞 `info.txt` → 422、D1 行同 catalog ETag 不變；`2009 1-`、`2010_01` 配對；三首輪換；刪中間一行 → 改號 + 移除 + 確認成功；年份改 → 確認成功；半形「\|」、重複、200／201 字；ep 冇 `info.txt` 照同步、album 冇 `year`／`note`
 - PWA gate: no。Performance gate: yes（操作數，AC-10）。Security / Data gate: yes（AC-6、AC-7、AC-10）
 - Out of scope: 寫返 bucket（`api-writeback`）；API-017 封面結果（`api-albums`）；管理端畫面同瀏覽器封面處理（T-055）；`COVER_FAILED` 儲存（S-185 未建）；真 R2 行為（B-060 ②、T-028）

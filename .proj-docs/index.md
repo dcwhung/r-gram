@@ -45,6 +45,7 @@
 | 2026-11-25 | [reviews/2026-11-25_15-51_review_T-044_player-fixes.md](reviews/2026-11-25_15-51_review_T-044_player-fixes.md) | pass 90 / 100 | T-044 字體（內建 Rokkitt，OFL；可選 bucket 字體），連 W-017 同 S-072–S-075 嘅修正（全部確認已修）。冇 Critical；W-027（商業字體守衛只睇一個資料夾）已修：`.gitignore` + 全 repo 測試；W-026（唔會模擬粗體）等用戶決定；S-113 文件已改；其餘入咗 backlog（B-063、B-064） |
 | 2026-11-25 | [reviews/2026-11-25_16-27_review_T-098_T-097.md](reviews/2026-11-25_16-27_review_T-098_T-097.md) | pass 90 / 100 | T-098 專輯類別模型、T-097 重新生成內容資料（合併 `c7af11b`）。冇 Critical；W-028（內容檔 `category`、`categoryNo` 改為必填）、W-029、S-118、S-120、S-121 修緊；S-119（終於好天氣冇完整發行日期）等用戶（Implementation Plan U-17）；S-122 嘅 credit 數字已寫入 spec |
 | 2026-12-08 | [reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md](reviews/2026-12-08_15-16_review_T-152_T-153_T-154_batch.md) | pass 90 / 100（W-092、W-093） | CR-021 單一來源：T-152 `shared-source` 純函數、T-153 生成 catalog／`.plain.json`／API-063、T-154 管理端記錄（`1d8e092..0079a51`）。冇 Critical；W-092 Worker 冇升 version（B-104）、W-093 冇部署後 rebuild catalog 步驟；S-677–S-680 |
+| 2026-12-08 | [reviews/2026-12-08_16-35_review_T-155_T-156_T-157_batch.md](reviews/2026-12-08_16-35_review_T-155_T-156_T-157_batch.md)、[re-review](reviews/2026-12-08_16-42_review_T-155_T-156_T-157_re-review.md) | fail 80 → re-review pass 100（C-003、W-094 已修；S-684–S-686 入 backlog） | CR-022 single「年份 序號」：T-155、T-156、T-157 |
 | 2026-12-08 | [reviews/2026-12-08_15-46_review_B-122_re-review.md](reviews/2026-12-08_15-46_review_B-122_re-review.md) | pass 100 / 100 | Re-review B-122／D189（借現場歌歌詞 = 純文字，`TrackSources.plainLyrics`，`59d576c..3c69a03`）＋ W-092、S-678 修正確認。冇 Critical／Warning；S-682（`lyrics !== audio` 多餘） |
 
 ## QA
@@ -79,6 +80,7 @@
 | 2026-11-26 | [qa/2026-11-26_22-09_qa_T-114_T-070.md](qa/2026-11-26_22-09_qa_T-114_T-070.md) | S1 pass（冇阻擋性問題） | T-114（Preload 旗幟用 WebGL）、T-070（收藏）連 review 修正（W-067、S-252 至 S-257）；review：[reviews/2026-11-26_21-25_review_T-114_T-070.md](reviews/2026-11-26_21-25_review_T-114_T-070.md)（T-114 100；T-070 95 → 複審 100）；瀏覽器檢查 收藏 58 / 58、隨機 8 / 8、旗幟 25 / 25；新鏈 `player-favourites`；25 條鏈全部 FROZEN；backlog B-093 |
 | 2026-12-08 | [qa/2026-12-08_15-25_qa_T-152_T-153_T-154.md](qa/2026-12-08_15-25_qa_T-152_T-153_T-154.md) | S1 pass（冇阻擋性問題） | CR-021 單一來源：T-152 `shared-source` 純函數、T-153 生成 catalog／`.plain.json`／API-063、T-154 管理端記錄（`1d8e092..7d5b862`）；seed probe 重現 FS 全部例子（44 / 44）、workerd probe；`catalog-core`、`api-catalog`、`admin-sync`、`api-auth`、`repo-scaffold` FROZEN；S-681（TS 記錄字眼）入 backlog |
 | 2026-12-08 | [qa/2026-12-08_15-50_qa_B-122.md](qa/2026-12-08_15-50_qa_B-122.md) | S1 pass（冇阻擋性問題） | B-122／D189 錄音室歌借現場歌詞 = 純文字（`59d576c..2965985`）；seed probe（D186 不變、D189 公式 291 / 291）、workerd probe（`.plain.json`、冇時間標記照 `.json`、API-063 形狀不變）；`catalog-core`、`api-catalog` FROZEN |
+| 2026-12-08 | [qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md](qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md) | S1 pass（冇阻擋性問題） | CR-022 single 同步（`666fa3b..383b98c`）；8 條鏈凍結 |
 
 Backlog：[backlog.md](backlog.md)
 

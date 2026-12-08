@@ -10,6 +10,7 @@
     - AC-6 寫完同步（TS「之後」；S-182）：API-019 同步成張碟；API-041 由呢首歌起同步，前面有歌未同步 → `sync.skippedBefore: true`；回應 `checks` 只有呢首歌；`catalog.json` 跟 D1
     - AC-7 路徑穿越同守門：`..`、`%2F`、`_fonts` 嘅 id → 4xx、乜都唔寫；四條 route 冇 session 401、寫入跨站 403
     - AC-8 操作上限（TS「每個請求嘅操作上限」假設 1000；S-188）：100 首嘅碟 API-019、API-041 一般同最差（100 個 `.txt` 全部改過）都 < 1000
+    - AC-9 單曲（CR-022；TS v1.30 API-018、API-041）：API-018 範本用 single 格式（`年份 序號 歌名｜簡介`）；API-041 按年份 + 序號搵檔，新檔名 `2010 01 歌名.txt`
 - Scope files:
     - `apps/api/src/media/{readText,textBody,writeText}.ts`、`apps/api/src/albums/info.ts`、`apps/api/src/tracks/text.ts`
     - `apps/api/test/{mediaWrite,mediaWritesLocked,albumInfo,tracksText}.test.ts`
@@ -17,5 +18,6 @@
 - Commands:
     - `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）
 - Probe（repo 外 clone，唔入 repo）：workerd vitest；寫入前後成個媒體 bucket 逐個 key 做 SHA-256 snapshot 比較；`Promise.all` 做新檔 race；人手改 D1 `folder` 做 S-184；D1 / R2 計數 proxy；Sanity mutant（W-048 嘅 N13、N15、N32、N33）
+- 2026-12-08（T-155–T-157，CR-022）：`syncSingle.test`「writing back」三個（屬 `api-sync`）+ `mediaWrite.test`（經 `npm run coverage`）
 - PWA gate: no。Performance gate: yes（AC-8）。Security / Data gate: yes（AC-1、AC-2、AC-4、AC-7）
 - Out of scope: 真 R2 嘅 `If-None-Match: *` 同覆蓋 metadata（S-191、B-060 ②、T-028）；管理端文字框 UI（T-053、T-055）；同步本身（`api-sync`）
