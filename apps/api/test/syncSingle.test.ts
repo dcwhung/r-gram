@@ -6,7 +6,7 @@
 import { env } from 'cloudflare:test';
 import { api, countOf, json } from './albumFixtures';
 import { liveDocument } from './catalogFixtures';
-import { mediaKey, putMedia, syncFolder, type Loose } from './syncFixtures';
+import { confirmRemovals, mediaKey, putMedia, syncFolder, type Loose } from './syncFixtures';
 import { saveSongText } from './trackFixtures';
 
 const FOLDER = 'single-01-singles';
@@ -124,6 +124,20 @@ describe('POST /api/sync/folders/:folder: single folders (CR-022)', () => {
         const [first] = await rows();
         expect(first).toMatchObject({ no: 1, year: 2008 });
         expect(first?.id).not.toBe('singles-01');
+    });
+
+    // review W-094：確認移除時按「年份 + 序號」再對 info.txt（待移除嘅歌已經搬咗去暫用歌號）
+    it('should keep a song whose line came back before the removal was confirmed', async () => {
+        await putSingles();
+        await sync();
+        await put('info.txt', infoOf(['2008 01 幪面超人Climax Jump', ...LINES.slice(1)]));
+        const { body } = await sync();
+        await put('info.txt', infoOf(LINES));
+        const confirmed = await confirmRemovals(body.pendingRemovals);
+        expect(confirmed.body.results).toEqual([
+            expect.objectContaining({ ok: false, code: 'STILL_PRESENT' }),
+        ]);
+        expect((await rows()).map(({ id }) => id)).toContain('singles-01');
     });
 
     it('should put year and note on single tracks in the catalog only', async () => {
