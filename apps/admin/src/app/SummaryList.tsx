@@ -1,4 +1,4 @@
-/* 同步完嘅總結：全站統計（API-010）+ 今次處理咗嘅封面、檢查結果、待確認移除 */
+/* 同步完嘅總結：全站統計（API-010）+ 今次處理咗嘅封面、檢查結果、待確認移除 + 單一來源（API-063，CR-021） */
 import type { SiteStats } from '../api/types';
 import { t } from '../i18n/t';
 import type { zhHant } from '../i18n/zh-Hant';
@@ -23,8 +23,17 @@ const runRows = (summary: SyncSummary): Row[] => [
     ['failedFolders', summary.failedFolders],
 ];
 
+const sourceRows = (sources: SyncSummary['sources']): Row[] =>
+    sources
+        ? [
+              ['linkedSources', sources.linked],
+              ['unresolvedSources', sources.unresolved],
+          ]
+        : [];
+
 export const SummaryList = ({ summary }: { summary: SyncSummary }) => {
-    const rows = [...(summary.stats ? statRows(summary.stats) : []), ...runRows(summary)];
+    const stats = summary.stats ? statRows(summary.stats) : [];
+    const rows = [...stats, ...runRows(summary), ...sourceRows(summary.sources)];
     return (
         <section aria-labelledby="summary-heading">
             <h2 id="summary-heading">{t('sync.summaryHeading')}</h2>

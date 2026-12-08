@@ -1,5 +1,6 @@
 /*
- * 同步頁用到嘅管理 API（全部同源）：登入狀態、登出、API-033、API-034、API-050、API-017、API-010 統計。
+ * 同步頁用到嘅管理 API（全部同源）：登入狀態、登出、API-033、API-034、API-050、API-017、API-010 統計、
+ * API-063 單一來源總結（CR-021）。
  * 刻意冇 API-035（確認移除）：移除要管理員逐項剔選、確認先做（Functional Spec D73、D76），
  * 呢個暫用頁冇確認畫面，只喺記錄列出（設計好嘅掃描畫面 T-055 先加）
  */
@@ -8,6 +9,7 @@ import type {
     CoverResultBody,
     FolderSyncResult,
     SiteStats,
+    SourcesReport,
     SyncOverview,
     UploadedImage,
 } from './types';
@@ -23,6 +25,7 @@ export interface AdminApi {
     uploadImage: (image: Blob) => Promise<UploadedImage>;
     putCover: (albumId: string, body: CoverResultBody) => Promise<unknown>;
     stats: () => Promise<SiteStats>;
+    sources: () => Promise<SourcesReport>;
 }
 
 const readMe = async (request: ReturnType<typeof createClient>['request']) => {
@@ -55,5 +58,6 @@ export const createAdminApi = (fetchImpl?: Fetch): AdminApi => {
                 json: body,
             }),
         stats: async () => (await request<{ stats: SiteStats }>('/api/albums')).stats,
+        sources: () => request<SourcesReport>('/api/catalog/sources'),
     };
 };

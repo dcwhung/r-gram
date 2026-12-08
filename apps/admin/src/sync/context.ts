@@ -9,7 +9,7 @@ import { realWait, type Wait } from './retry';
 /** runner 用到嘅 API（刻意冇 API-035 確認移除） */
 export type SyncApi = Pick<
     AdminApi,
-    'syncOverview' | 'syncFolder' | 'uploadImage' | 'putCover' | 'stats'
+    'syncOverview' | 'syncFolder' | 'uploadImage' | 'putCover' | 'stats' | 'sources'
 >;
 
 export interface SyncDeps {

@@ -121,6 +121,7 @@ describe('logLines', () => {
             checks: 0,
             pendingRemovals: 0,
             stopped: null,
+            sources: null,
         };
         expect(logLines({ type: 'finished', summary })).toEqual(['同步完成。']);
     });

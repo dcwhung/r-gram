@@ -89,3 +89,23 @@ export interface SiteStats {
     tracksWithMv: number;
     albumsWithCover: number;
 }
+
+/** CR-021：API-063 嘅一首歌 */
+export interface SourceItem {
+    albumId: string;
+    albumTitle: string;
+    no: number;
+    title: string;
+}
+
+export interface SourceLink {
+    track: SourceItem;
+    from: SourceItem;
+}
+
+/** API-063 GET /api/catalog/sources（D188） */
+export interface SourcesReport {
+    linked: SourceLink[];
+    unresolved: SourceItem[];
+    multiple: (SourceLink & { candidates: number })[];
+}
