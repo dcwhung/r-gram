@@ -45,6 +45,7 @@ describe('resolveSources: audio (D183)', () => {
             audio: 'apollo-18-5',
             lyrics: 'apollo-18-5',
             credits: 'apollo-18-5',
+            plainLyrics: false,
         });
     });
 
@@ -63,6 +64,7 @@ describe('resolveSources: audio (D183)', () => {
             audio: null,
             lyrics: null,
             credits: null,
+            plainLyrics: false,
         });
     });
 
@@ -124,6 +126,7 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'apollo-18-5',
             lyrics: 'apollo-18-5',
             credits: 'apollo-18-5',
+            plainLyrics: false,
         });
     });
 
@@ -137,6 +140,7 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'concert-23',
             lyrics: 'apollo-18-6',
             credits: 'apollo-18-6',
+            plainLyrics: true,
         });
     });
 
@@ -168,7 +172,49 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'ciao-1',
             lyrics: null,
             credits: null,
+            plainLyrics: true,
         });
+    });
+});
+
+describe('resolveSources: plain lyrics (D186, D189)', () => {
+    const plainOf = (tracks: SourceTrack[], id: string) => sourcesOf(tracks, id)?.plainLyrics;
+
+    it('should show a live song’s lyrics without time marks', () => {
+        const tracks = [track('concert', 19, 'Tears', { audio: true, lyrics: true })];
+        expect(plainOf(tracks, 'concert-19')).toBe(true);
+    });
+
+    it('should keep the time marks of a (Bonus Track) on a live album', () => {
+        const tracks = [track('concert', 25, '發現號 (Bonus Track)', full)];
+        expect(plainOf(tracks, 'concert-25')).toBe(false);
+    });
+
+    it('should drop the time marks when a studio song takes a live song’s lyrics (D189)', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', { audio: true }),
+            track('concert', 19, 'Tears', { audio: true, lyrics: true }),
+        ];
+        expect(sourcesOf(tracks, 'apollo-18-5')).toMatchObject({
+            lyrics: 'concert-19',
+            plainLyrics: true,
+        });
+    });
+
+    it('should keep the time marks of lyrics that come with the borrowed audio', () => {
+        const tracks = [
+            track('concert', 25, '發現號 (Bonus Track)', full),
+            track('zoeng-ngaa', 21, '發現號'),
+        ];
+        expect(plainOf(tracks, 'zoeng-ngaa-21')).toBe(false);
+    });
+
+    it('should keep the time marks of another studio song’s lyrics', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', full),
+            track('beaming', 7, 'Tears', { audio: true }),
+        ];
+        expect(plainOf(tracks, 'beaming-7')).toBe(false);
     });
 });
 

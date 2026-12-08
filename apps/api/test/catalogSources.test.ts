@@ -116,6 +116,24 @@ describe('rebuildCatalog: live songs show plain lyrics (D186)', () => {
     });
 });
 
+describe('rebuildCatalog: a studio song with live lyrics (D189)', () => {
+    it('should show the live lyrics without time marks', async () => {
+        await insertAlbum('apollo-18', 0, { title: 'Apollo 18' });
+        await insertAlbum('concert', 0, { title: 'Concert #1', category: 'live' });
+        await insertTrack('apollo-18-05', 'apollo-18', 5, {
+            title: 'Tears',
+            audio_key: 'album-01-apollo-18/05 Tears.m4a',
+        });
+        await insertTrack('concert-19', 'concert', 19, {
+            title: 'Tears',
+            audio_key: 'live-01-concert/19 Tears.m4a',
+        });
+        await insertLyrics('concert-19');
+        await rebuild();
+        expect((await trackOf('apollo-18', 'apollo-18-05'))?.lyrics).toBe('concert-19.plain.json');
+    });
+});
+
 describe('GET /api/catalog/sources (API-063, D188)', () => {
     const ref = (albumId: string, albumTitle: string, no: number, title: string) => ({
         albumId,
