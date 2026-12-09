@@ -144,6 +144,34 @@ describe('spindleTarget', () => {
         });
     });
 
+    // W-097：播完之後再㩒 = 由隻碟第一首播得嘅重新播（controller resume → firstTrack），唔係啱啱播完嗰首
+    it('should name the first playable track of the loaded disc after it has ended', () => {
+        const ended = playback({ status: 'ended', trackId: 'apollo-18-03' });
+        expect(target(home(), ended)).toEqual({
+            album: 'APOLLO-18',
+            no: 1,
+            title: 'apollo-18 1',
+        });
+    });
+
+    it('should name the first favourite after the Favourites disc has ended', () => {
+        const document = withFavourites(sampleDocument(), [
+            { trackId: 'room-01', addedAt: 1 },
+            { trackId: 'apollo-18-03', addedAt: 2 },
+        ]);
+        const stage = home({ viewAlbumId: FAVOURITES_ALBUM_ID });
+        const ended = playback({
+            status: 'ended',
+            albumId: FAVOURITES_ALBUM_ID,
+            trackId: 'apollo-18-03',
+        });
+        expect(homeView(document, stage, ended).spindleTarget).toEqual({
+            album: '我的收藏',
+            no: 1,
+            title: 'room 1',
+        });
+    });
+
     it('should name nothing while playing (the spindle pauses)', () => {
         expect(target(home(), playback())).toBeNull();
     });
