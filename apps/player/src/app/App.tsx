@@ -4,6 +4,7 @@ import { PreloadScreen } from '../components/flag/PreloadScreen';
 import type { MvController } from '../mv/mvController';
 import type { PlaybackController } from '../playback/playbackController';
 import { RotateNotice } from '../components/rotate-notice/RotateNotice';
+import { rotateView } from '../components/rotate-notice/rotateView';
 import { UpdateNotice } from '../components/update-button/UpdateNotice';
 import { NO_UPDATES, type UpdatePort, useLaunchEnd, useUpdateStatus } from '../pwa/useUpdates';
 import { Stage } from '../stage/Stage';
@@ -71,7 +72,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
             {/* 打橫時舞台蓋住，唔通知（唔好打斷「請打直」） */}
             <UpdateNotice waiting={waiting && !landscape} />
             <PlaybackNotice failedTitle={view?.failed ? (view.track?.title ?? null) : null} />
-            {landscape ? <RotateNotice /> : null}
+            {landscape ? <RotateNotice view={rotateView(home.view)} /> : null}
         </LabelMeasureContext.Provider>
     );
 };

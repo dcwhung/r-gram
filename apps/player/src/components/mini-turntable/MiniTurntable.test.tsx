@@ -8,7 +8,11 @@ import { MiniTurntable } from './MiniTurntable';
 
 const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
     shown: true,
+    trackId: 'track-1',
     title: '我永遠記得',
+    trackNo: 1,
+    albumTitle: '碟名',
+    albumYear: 2004,
     paused: false,
     ended: false,
     failed: false,

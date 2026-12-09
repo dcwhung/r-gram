@@ -51,3 +51,4 @@
 - 2026-12-09（B-088 ③／W-097、B-092 ②，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：唱片夾讀屏名「播放《{album}》第 {no} 首：{title}」（`Spindle`、`spindleMode` 型別）；播緊 = 「暫停」；`App` 傳 controller。驗：`npm run coverage`；瀏覽器（dev + preview × normal／reduce）：主頁、歌單框住第 2 首、播緊、拎住另一隻碟、播完（3 秒內同之後）讀屏名都同 `pressSpindle` 一致；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
 - PWA gate: no（`vite.config.ts`、`index.html`、manifest、`package.json` 冇改；T-034 嘅 PWA 驗收喺 `player-catalog`）。Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已接受）：所有零件係同一個 SVG 畫布入面嘅 React 元件（Technical Spec 由 CR-003 同步）；`TurntableShell` 係暫時外殼（封面未接、左上係 App 名、冇旋鈕；T-035 取代）；設計稿第 16 版嘅暫停（唱針升起、唱臂留喺碟上）、歌書暫停時唔收、固定刻度弧（T-035／T-038）；backlog S-035、S-039 – S-042；高身手機多出嘅高度點對位（B-009）
+- 2026-12-09（T-160，CR-025）：`App.tsx` 傳 `rotateView(home.view)` 俾 `RotateNotice`（其餘冇變）。驗：`AppPwa.test.tsx`（`player-pwa`）、全 workspace `npm test`

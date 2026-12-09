@@ -135,9 +135,12 @@ export const zhHant = {
         one: '單曲重複',
         shuffle: '隨機播放',
     },
-    /** 手機打橫時嘅畫面（T-039；Functional Spec US-015「請打直」） */
+    /** 手機打橫時嘅畫面（T-039、T-160；Functional Spec US-015、CR-025「請打直」） */
     rotate: {
-        notice: '請將裝置轉為直向',
+        reason: '本應用程式不支援橫向操作',
+        action: '請將裝置轉回直向，繼續使用',
+        /** 狀態字 + 歌號時間：「播放中：第 07 首 · 0:43 / 4:31」 */
+        statusLine: '{status}：{track}',
     },
     /**
      * 用緊 app 時有新版（T-039、T-109；Functional Spec D14：下次開 app 會自動更新）：右上版本號變成掣。

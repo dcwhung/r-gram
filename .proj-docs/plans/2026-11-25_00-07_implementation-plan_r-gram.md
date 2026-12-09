@@ -592,6 +592,7 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | T-157 | **管理端：`INFO_REQUIRED` 記錄**（CR-022）：記錄一行、繼續下一個資料夾、總結計失敗 | feature | Frontend | none-required（冇設計嘅同步頁） | 0.25 | T-156 | P2 | QA 鏈：`admin-sync` |
 | T-158 | **冇封面與封面載入失敗的碟面**（CR-023；Functional Spec D196–D200、D202；Technical Spec「CR-023 對技術設計的影響」碟面）：共用封面失敗記錄 `coverFailures`（`CoverImage` 的 `onError` 記低，幾處同時換）；純函數 `discFaceOf`、`faceStyleFor`（單曲冇封面或失敗 → 黑膠 + 米白圓標）、`inkOn`（WCAG 黑白）、`labelWordLines`（縮細 → 空格分兩行）；`BrandLabel`（logo 壓碟上面、字壓碟下面、Lubalin、純黑或純白；黑色 logo 實心，碟疊不逐格用濾鏡）；`DiscCover`、`Disc`、`VinylLabelArt`、`PictureDiscArt` 接上五款碟面；版面表 `brandLabel`；語言檔 `disc.singleWord` | feature | Frontend | mockup: HT 第 26 版第 5 稿（`template.html` `BLANK_LABEL`、`LABEL_WORD`、`LABEL_WRAP`、`inkOn`、`coverlessFace`、`failedFace`；`#noCoverGrid`） | 1.25 | — | P1 | **新（CR-023）**；可以開工。QA 鏈：`player-core`、`player-dial`、`player-holding`、`player-foundation`（版面表）。驗收：`#noCoverGrid` 九格逐格對照（主頁 + 成隻碟）；冇 `cover` 的單曲、錄音室專輯、迷你專輯；封面網址 404 的錄音室專輯（深色、淺色專輯色）、迷你專輯、長碟名精選；碟疊、細唱片機同一張封面一齊換；只改播放端 |
 | T-159 | **單曲簡介顯示**（CR-023；Functional Spec D201、D202；Technical Spec「CR-023 對技術設計的影響」單曲簡介）：版面表 `info.note`（y 368、字高 24、`soft`、行距 38）、`heldTracks.note`（22、0.55、間距 16）；純函數 `fitNote`（「…」截斷）；`SongLines`（主頁左上 + 歌書暗底：簡介在歌名下面，「第 NN 首」下移一行）、`ListSongLines`（弧線歌單揀中的歌；Favourites 在原本的碟下面）、`HeldTrackRow`（歌名後面同一行，剩位不夠不出）；`CatalogTrack.note` 註解更新；淨空測試 | feature | Frontend | mockup: HT 第 26 版補一（`template.html` `NOTE`、`COLUMN_NOTE`、`fitNote`、`noteLine`；`#noteGrid`） | 0.75 | — | P1 | **新（CR-023）**；可以開工，同 T-158 並行（兩個都改 `stage/layouts/phone.ts`、`types.ts`，合併時留意）。QA 鏈：`player-home`、`player-holding`、`player-list`、`player-booklet`、`player-favourites`、`catalog-core`（只有註解）。驗收：`#noteGrid` 四格逐格對照；冇簡介的歌畫面同而家一模一樣；長簡介截斷不過唱臂泊位 |
+| T-160 | **橫向提示頁**（CR-025；Functional Spec D205–D210；Technical Spec「CR-025 對技術設計的影響」）：`MiniView` 加 `trackId`、`trackNo`、`albumTitle`、`albumYear`；`rotateView`、`rotateFit`、`useRotateBox`、`rotateChoreo`、`useRotateChoreo`；`RotateNotice` 改成左邊細唱機（主畫面零件、唱臂 J 位反向、三粒螺絲）、右邊專輯圖 + 資訊三行 + 進度線、冇歌載入 app icon、兩行提示；版面表 `stage/layouts/rotateNotice.ts`；語言檔 | feature | Frontend | mockup: `_mockups_/rotate-notice/index.html`（用戶 2026-12-09 確認） | 1.5 | — | P1 | **新（CR-025）**；可以開工。QA 鏈：`player-pwa`（`rotate-notice`）、`player-holding`（`miniView`）。驗收：播放、暫停、播完、載入失敗、冇歌載入逐個狀態對照 mockup；轉歌動畫次序；窄機縮放；螢幕閱讀器讀兩行；減少動態效果即時 |
 
 **T-108 驗收標準**（Functional Spec §CR-008 決定 1–8）
 
@@ -1181,6 +1182,7 @@ CR-017：T-135（✅）→ T-138（連補四拿走歌書框）→ U-24 ⑯
         CR-020：T-148（✅）→ T-151（✅ 合併）→ review + QA → U-34 覆檢
         T-149（獨立，可以即刻做）
         CR-023：T-158 ∥ T-159（互不依賴；都改 `stage/layouts/phone.ts`、`types.ts`）→ review + QA → 播放端部署 → U-37
+        CR-025：T-160（獨立）→ review + QA → 播放端部署 → U-38
         T-029、T-105（✅）→ T-136（✅）→ push（部署 Worker、套用 0003）→ U-30
         T-114、T-122（✅）→ T-137（✅）→ U-24 ⑮
         管理端：第 5 版登入揀款（U-8）→ 另開 CR 改管理端 spec → T-051…
@@ -1229,6 +1231,7 @@ CR-017：T-135（✅）→ T-138（連補四拿走歌書框）→ U-24 ⑯
 | U-35 | **v1.26（CR-021）：T-152 至 T-154 上線步驟**（review W-093）。⚠️ 同步冇寫入 D1 就**唔會**重新生成 `catalog.json`（例子入面嘅歌本身已經冇自己音檔）。步驟：① 合併入部署 branch、push 之後等 Cloudflare Workers Build 成功；② 開 `/api/health`，版本要係 **0.1.3**（W-092）；③ 將 Concert #1 嘅 `info.txt` 第 25 行改做 `25 發現號 (Bonus Track)`；④ 喺登入咗嘅同步頁開 console 行 `fetch('/api/catalog/rebuild', { method: 'POST' }).then((r) => r.json())` → `ok: true`；⑤ 㩒「同步媒體資料夾」，睇記錄嘅「引用其他專輯音檔的歌曲」同「找不到音檔來源」；⑥ iPhone：Beaming 7、橡芽 4 播到聲，Concert #1 嘅歌詞係直身一欄 | ⏳ |
 | U-36 | **v1.27（CR-022）：T-155 至 T-157 上線步驟**：① 喺 `single-01-singles/` 放新格式 `info.txt`（曲目行 `年份 序號 歌名｜簡介`）；② 合併入部署 branch、push 之後等 Workers Build 成功（log 見到 `0004_single_track_fields.sql` ✅）；③ 同步頁同步 single；④ 檢查記錄冇 `INFO_REQUIRED`、歌號 1–13；⑤ 有待確認移除（舊單曲歌對唔上）就睇清楚先確認 | T-156、T-157 | 上線先做 |
 | U-37 | ✅ **2026-12-09 完成**：用戶喺 iPhone 試過冇封面與封面載入失敗嘅碟面（手動刪 R2 封面、經 API-035 確認移除）、四個位嘅單曲簡介、歌書 Favourites 曲詞編監下移（D203）同歌單欄直線修正（`402466d`），全部冇問題；B-131 接受。以下係原本內容：**v1.28（CR-023）：iPhone 覆檢 T-158、T-159**（播放端部署之後；唔阻其他任務）：主畫面 App ① 單曲碟（`single-01-singles`）：冇 `cover.jpg` 時係黑膠 + 米白圓標、黑 logo、「Single」；logo 係實心純黑 ② 有封面的專輯暫時令封面載入不到（例如離線而未 cache，或者用一張不存在的封面網址的測試 catalog），睇錄音室專輯（專輯色圓標，字同 logo 黑或白清楚）同其他類別（專輯色碟 + 黑圓標）③ 長碟名（We Are RubberBand）分兩行、兩邊有位 ④ 碟疊、細唱片機、拎住的碟同一隻碟一齊換、轉碟順 ⑤ 單曲有簡介的歌：主頁左上歌名下面一行、「第 NN 首」下移；歌單欄歌名後面淡字；弧線歌單揀中的歌；歌書左上 ⑥ 冇簡介的歌同而家一樣；長簡介截斷唔撞唱臂。有問題就開 backlog | T-158、T-159 | ⏳ 上線之後 |
+| U-38 | **v1.30（CR-025）：iPhone 覆檢 T-160 橫向提示頁**（播放端部署之後；唔阻其他任務）：主畫面 App ① 播緊時打橫：碟切邊喺左下、唱臂喺碟右上落喺碟面右上；右邊專輯圖、碟名 · 年份、歌名、「播放中：第 NN 首 · 已播 / 全長」、進度線；兩行提示 ② 暫停時打橫（唱針升起、進度線照常）③ 打橫時自動轉歌或者用鎖屏轉歌：唱針升起、唱臂返泊位、舊碟滑走、新碟滑入、唱臂轉入放針、碟轉 ④ 冇歌載入打橫：空轉盤 + app icon +「R Gram」⑤ 窄機（SE）縮放同安全區（瀏海）⑥ 三粒螺絲大細同主畫面一樣。有問題就開 backlog | T-160 | ⏳ 上線之後 |
 
 ---
 
@@ -1405,7 +1408,9 @@ CR-023 嘅增減（v1.28）：
 | T-158 冇封面與封面載入失敗的碟面（連 review、QA） | +1.25 |
 | T-159 單曲簡介顯示（連 review、QA） | +0.75 |
 | **淨增（CR-023）** | **+2.0** |
-| **合共（77 → 180）** | **+103** |
+| T-160 橫向提示頁（連 review、QA） | +1.5 |
+| **淨增（CR-025）** | **+1.5** |
+| **合共（77 → 181.5）** | **+104.5** |
 
 CR-022 嘅增減（v1.27）：
 
@@ -1774,3 +1779,4 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | v1.27 | 2026-12-08 | **CR-022**（Functional Spec v1.33、Technical Spec v1.29；用戶 2026-12-08）：加 T-155（single 純函數）、T-156（Worker、migration 0004、catalog）、T-157（管理端記錄）、U-36；+1.75 人日（178） |
 | v1.28 | 2026-12-09 | **CR-023**（Functional Spec v1.34、Technical Spec v1.31；用戶 2026-12-09 確認播放端設計稿第 26 版第 5 稿與補一）：加 T-158（冇封面與封面載入失敗的碟面）、T-159（單曲簡介顯示）、U-37（iPhone 覆檢）；依賴、開始順序加 CR-023；+2.0 人日（180）。只改播放端，冇 migration |
 | v1.29 | 2026-12-09 | backlog 整理（Technical Spec v1.32 實作對齊）：U-22 ✅（用戶照現狀接受 S-157、S-161、S-164、S-166、S-181、S-183）；U-37 仍待覆檢；播放端與後端 backlog 批次已合併，Worker 0.1.5（`/api/health`）；CI 加跑內容資料 script 的 Python 測試。冇新任務、人日不變 |
+| v1.30 | 2026-12-09 | **CR-025**（Functional Spec v1.37、Technical Spec v1.33；用戶 2026-12-09 確認橫向提示頁設計稿 `_mockups_/rotate-notice/index.html`）：加 T-160（橫向提示頁：左邊細唱機、右邊播放資訊、跟住轉歌、冇歌載入 app icon、兩行提示）；加 U-38（iPhone 覆檢）；+1.5 人日；只改播放端，冇 migration |

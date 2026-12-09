@@ -84,6 +84,7 @@
     --motion-feedback-swap: 120ms;
     /* 場景類（Functional Spec D1 已接受超過 300ms） */
     --motion-scene-disc-change: 500ms;
+    --motion-scene-rotate-slot-frame: 50ms;
     --motion-scene-dial-key: 260ms;
     --motion-scene-dial-key-fade: 180ms;
     --motion-scene-dial-plate-fade: 220ms;
@@ -134,6 +135,7 @@
     --motion-scene-preload-bar-in: 300ms;
     /* 不停重覆嘅提示（T-109；設計稿第 20 版 versionGlow） */
     --motion-loop-update-blink: 1400ms;
+    --motion-loop-rotate-hint: 3200ms;
     /* 左上音量條（D129；設計稿第 21 版 eqBarMs、EQ.phase）：三條各自嘅一上一落同錯開 */
     --motion-loop-eq-bar-1: 430ms;
     --motion-loop-eq-bar-2: 360ms;

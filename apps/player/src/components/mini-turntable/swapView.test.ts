@@ -5,7 +5,11 @@ import { type MachineSwap, SWAP_PHASE } from './useMachineSwap';
 
 const MINI: MiniView = {
     shown: true,
+    trackId: 'track-1',
     title: '下一位參賽者',
+    trackNo: 1,
+    albumTitle: '碟名',
+    albumYear: 2004,
     paused: false,
     ended: false,
     failed: false,

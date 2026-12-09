@@ -25,6 +25,8 @@ export const MOTION = {
     scene: {
         /** 轉碟：字母盤底盤、其他碟滑入、指針轉動 */
         discChangeMs: 500,
+        /** 橫向提示頁：新碟擺到右邊之後等一格先滑入，令瀏覽器先畫出起點（T-160、W-102） */
+        rotateSlotFrameMs: 50,
         /** 字母盤每個字母彈出 */
         dialKeyMs: 260,
         /** 打開時每個字母遲幾耐（順時針逐個出） */
@@ -148,6 +150,8 @@ export const MOTION = {
     loop: {
         /** 有新版本：成粒版本掣一明一暗一個來回（設計稿第 20 版 versionGlow，T-109） */
         updateBlinkMs: 1400,
+        /** 橫向提示頁：手機圖示由打橫轉返直一個來回（設計稿 tilt 3.2s，T-160） */
+        rotateHintMs: 3200,
         /**
          * 左上歌名前面嘅音量條（D129；設計稿第 21 版 MOTION.eqBarMs、EQ.phase）：播緊時三條各自一上一落
          * 嘅時間（唔同步），同開始時錯開幾多（CSS 用負 delay）。純 CSS 假動畫，唔接 Web Audio（D103）
