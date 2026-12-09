@@ -189,7 +189,7 @@ const App = () => {
             <div className="scale"><div className="frame" style={{ width: FRAME.w, height: FRAME.h }}>
                 <Machine t={t} pose={pose} slot={slot} />
                 <div className={`right ${textOut ? 'out' : ''}`}>{coverOn && mode !== 'idle' ? <Cover t={t} /> : null}<Info t={t} mode={shown} pos={pos} /></div>
-                <div className="hint"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M14 52A30 30 0 0 1 26 26" /><path d="M18 26H26V34" /><g className="ph"><rect x="48" y="14" width="28" height="52" rx="5" /><path d="M58 21H66" /></g></svg><span>請將裝置轉回直向，才可操作</span></div>
+                <div className="hint"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M14 52A30 30 0 0 1 26 26" /><path d="M18 26H26V34" /><g className="ph"><rect x="48" y="14" width="28" height="52" rx="5" /><path d="M58 21H66" /></g></svg><span className="hint-text"><small>本應用程式不支援橫向操作</small><b>請將裝置轉回直向，繼續使用</b></span></div>
             </div></div>
         </>
     );
