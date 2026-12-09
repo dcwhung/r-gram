@@ -1,5 +1,5 @@
 /*
- * 橫向提示頁（T-039、T-160、CR-024；設計稿 _mockups_/rotate-notice）：紙底 SVG 鋪滿畫面，上面一個 844 × 390 嘅
+ * 橫向提示頁（T-039、T-160、CR-025；設計稿 _mockups_/rotate-notice）：紙底 SVG 鋪滿畫面，上面一個 844 × 390 嘅
  * 設計畫面（HTML 資訊 + 提示），按安全區 contain 縮放置中。減少動態效果時冇過場、冇跳動。
  */
 .rotate-notice {
@@ -22,7 +22,7 @@
     display: block;
 }
 
-/* 安全區量度用（唔畫出嚟）：inset = 安全區，量佢嘅框就知可用範圍（W-098） */
+/* 安全區量度用（唔畫出嚟）：inset = 安全區，量佢嘅框就知可用範圍（W-099） */
 .rotate-notice__safe {
     position: absolute;
     inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)

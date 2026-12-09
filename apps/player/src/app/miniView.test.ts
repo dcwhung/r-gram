@@ -77,7 +77,7 @@ describe('miniView state icon', () => {
     });
 });
 
-/* T-160（CR-024；D205）：橫向提示頁要顯示載入嘅歌嘅歌號、碟名同年份 */
+/* T-160（CR-025；D206）：橫向提示頁要顯示載入嘅歌嘅歌號、碟名同年份 */
 describe('miniView loaded song info', () => {
     it('should carry the track id, number, album title and year of the loaded song', () => {
         const found = findTrack(sampleDocument(), 'apollo-18-01');

@@ -29,7 +29,7 @@ const apply = (state: ChoreoState, step: ChoreoStep, last: boolean, latest: Rota
 });
 
 /**
- * 橫向提示頁嘅轉歌編排（CR-024）：載入嘅歌變咗（key 唔同）就行一次編排；同一首歌嘅時間、狀態、
+ * 橫向提示頁嘅轉歌編排（CR-025）：載入嘅歌變咗（key 唔同）就行一次編排；同一首歌嘅時間、狀態、
  * 暫停升針照跟最新資料，唔重行。冇歌 = 空盤（碟移走、唱臂泊位）。
  */
 export const useRotateChoreo = (target: RotateView | null) => {

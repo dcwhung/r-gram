@@ -3286,9 +3286,9 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | D201 | `info.note`、`heldTracks.note`、`fitNote`、`SongLines`、`ListSongLines`、`HeldTrackRow` |
 | D202 | 載入中照舊、兩張都失敗才算、共用失敗記錄、Favourites 位置 |
 
-## CR-024 對技術設計的影響（橫向提示頁；T-160）
+## CR-025 對技術設計的影響（橫向提示頁；T-160）
 
-> 對應 Functional Spec §CR-024（D204–D209）。只改播放端 `apps/player`；冇 Worker、冇 migration、冇 catalog 改動。
+> 對應 Functional Spec §CR-025（D205–D210）。只改播放端 `apps/player`；冇 Worker、冇 migration、冇 catalog 改動。
 
 **資料**：`MiniView`（`app/miniView.ts`，載入嘅碟）加四個欄：`trackId`、`trackNo`、`albumTitle`、`albumYear`（`findTrack()` 搵到嘅真專輯同歌；搵唔到 = `null` / 碟名）。`HomeView` 已有 `progress`、`durationSec`、`positionSec`、`timeText`，唔加。純函數 `rotateView(view: HomeView | null): RotateView | null`（`components/rotate-notice/rotateView.ts`）：冇 `mini`（冇歌載入）= `null`；其餘攞碟面（`discStyle`、`identity`、`coverUrl`、`thumbUrl`、`accent`、`glow`）、唱臂姿勢（`mini.armPose`）、狀態字（`captionKeys(mini).label`）、`第 NN 首 · 已播 / 全長`（載入失敗只出「未能播放」，冇時間）。
 
@@ -3427,4 +3427,4 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | v1.29 | 2026-12-08 | 跟 Functional Spec v1.33（**CR-022**）：加「CR-022 對技術設計的影響」：single 檔名與 `info.txt` 解析、以年份 + 序號認歌、改歌號兩步寫、migration 0004、內容檔可選 `year`、`note`、422 `INFO_REQUIRED` |
 | v1.31 | 2026-12-09 | 跟 Functional Spec v1.34（**CR-023**）：加「CR-023 對技術設計的影響」：碟面（`coverFailures`、`discFaceOf`、`faceStyleFor`、`inkOn`、`labelWordLines`、`BrandLabel`、版面表 `brandLabel`、黑色 logo 不在碟疊用濾鏡）同單曲簡介（`info.note`、`heldTracks.note`、`fitNote`、`SongLines`、`ListSongLines`、`HeldTrackRow`）；QA 鏈；冇 API、D1 改動 |
 | v1.32 | 2026-12-09 | 實作對齊（backlog B-037、B-041、B-044、B-056 ⑥、B-058、B-060 ④；review S-699、S-701）：加「2026-12-09 實作對齊」：`parseSongText()` 細節與錯誤碼、API-012 回應形狀、`/catalog/v1/*` header／HEAD／304／ETag、hash 不計 `generatedAt`、`NOT_READY` 不即場生成、並發演算法、502 範圍、`CatalogStatus`、不生成的寫入、歌詞檔何時刪；`readBoundedJsonObject` 的 `Content-Length` 前置檢查、API-035 413（約 801 KiB）；管理端 build 時收窄 `connect-src`、封面來源 20 MB／8000 px 先驗；`CATALOG_FETCH_TIMEOUT_MS` 8 秒；左上碟名／歌名上限；部署次序風險。API-035、「安全設計 → Header」、API-070 加註。Worker 0.1.5。今次冇改 code |
-| v1.33 | 2026-12-09 | **CR-024**（Functional Spec v1.36）：加「CR-024 對技術設計的影響」（橫向提示頁、`MiniView` 加欄、版面表 `rotateNotice`、`rotateFit`、`rotateChoreo`、語言檔；T-160） |
+| v1.33 | 2026-12-09 | **CR-025**（Functional Spec v1.37）：加「CR-025 對技術設計的影響」（橫向提示頁、`MiniView` 加欄、版面表 `rotateNotice`、`rotateFit`、`rotateChoreo`、語言檔；T-160） |

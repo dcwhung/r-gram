@@ -27,7 +27,7 @@ export interface MiniView {
     trackId: string;
     /** 載入嘅歌嘅歌名；catalog 搵唔到 = '' */
     title: string;
-    /** 載入嘅歌喺碟入面嘅歌號、碟名同年份（橫向提示頁，CR-024；Favourites 碟嘅歌係原本嗰隻碟）；搵唔到 = null／'' */
+    /** 載入嘅歌喺碟入面嘅歌號、碟名同年份（橫向提示頁，CR-025；Favourites 碟嘅歌係原本嗰隻碟）；搵唔到 = null／'' */
     trackNo: number | null;
     albumTitle: string;
     albumYear: number | null;

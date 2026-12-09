@@ -16,7 +16,7 @@ describe('useRotateBox', () => {
         });
     });
 
-    // W-098：打橫左右對調時 ResizeObserver 唔會觸發，要聽 resize／orientationchange
+    // W-099：打橫左右對調時 ResizeObserver 唔會觸發，要聽 resize／orientationchange
     it.each(['resize', 'orientationchange'])('should measure again on %s', (type) => {
         const { result } = renderHook(() => useRotateBox());
         const before = result.current.box;

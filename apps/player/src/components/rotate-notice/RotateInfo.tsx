@@ -48,7 +48,7 @@ const statusLine = (view: RotateView): string => {
     return track ? t('rotate.statusLine', { status, track }) : status;
 };
 
-/** 右邊資訊（CR-024）：碟名 · 年份、歌名、狀態行、進度線。唔係 live region：每秒更新唔好讀出 */
+/** 右邊資訊（CR-025）：碟名 · 年份、歌名、狀態行、進度線。唔係 live region：每秒更新唔好讀出 */
 export const RotateInfo = ({ view }: { view: RotateView }) => (
     <div className="rotate-notice__info" style={{ '--rotate-glow': view.glow } as CSSProperties}>
         <AlbumLine view={view} />

@@ -1,5 +1,5 @@
 /*
- * 橫向提示頁嘅版面數字（CR-024；設計稿 _mockups_/rotate-notice）：唱片機放大擺左下，碟被左邊同下邊切走一部分。
+ * 橫向提示頁嘅版面數字（CR-025；設計稿 _mockups_/rotate-notice）：唱片機放大擺左下，碟被左邊同下邊切走一部分。
  * 全部係資料，元件只讀呢張表；數值以設計稿 preview-entry.tsx 嘅常數做準。
  */
 const SCREEN_HEIGHT_PT = 390;

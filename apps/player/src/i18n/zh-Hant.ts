@@ -135,7 +135,7 @@ export const zhHant = {
         one: '單曲重複',
         shuffle: '隨機播放',
     },
-    /** 手機打橫時嘅畫面（T-039、T-160；Functional Spec US-015、CR-024「請打直」） */
+    /** 手機打橫時嘅畫面（T-039、T-160；Functional Spec US-015、CR-025「請打直」） */
     rotate: {
         reason: '本應用程式不支援橫向操作',
         action: '請將裝置轉回直向，繼續使用',

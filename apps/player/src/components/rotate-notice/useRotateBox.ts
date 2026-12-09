@@ -32,7 +32,7 @@ export const useRotateBox = () => {
     useLayoutEffect(() => {
         const update = () => setBox(measure(outer.current, inner.current));
         update();
-        // 打橫左右對調（安全區換邊）尺寸唔變，ResizeObserver 唔會觸發：另外聽 resize／orientationchange（W-098）
+        // 打橫左右對調（安全區換邊）尺寸唔變，ResizeObserver 唔會觸發：另外聽 resize／orientationchange（W-099）
         RESIZE_EVENTS.forEach((type) => window.addEventListener(type, update));
         const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
         if (outer.current) observer?.observe(outer.current);
