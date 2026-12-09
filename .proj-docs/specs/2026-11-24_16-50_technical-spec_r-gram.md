@@ -3152,7 +3152,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | 位置 | 改動 |
 | --- | --- |
 | `catalog/snapshot.ts` | `TRACKS_SQL` 加 `l.synced` |
-| `catalog/buildDocument.ts` | `buildContent` 先 `resolveSources()`，`toTrack` 用來源歌嘅 `audio_key`、`json_name`、曲詞編監；`mv` 只用自己嘅（引用音檔 = null）。歌詞名：`plainLyrics`（D186、D189）而來源歌詞 `synced = 1` → `<16 hex>.plain.json` |
+| `catalog/buildDocument.ts` | `buildContent` 先 `resolveSources()`，`toTrack` 用來源歌嘅 `audio_key`、`json_name`、曲詞編監；`mv` 用 `sources.mv`（CR-024：自己有用自己；引用音檔嘅非現場歌跟音檔來源；現場歌唔跟）。歌詞名：`plainLyrics`（D186、D189）而來源歌詞 `synced = 1` → `<16 hex>.plain.json` |
 | `catalog/serve.ts`（API-072） | 收 `<16 hex>.json` 同 `<16 hex>.plain.json`；後者讀同一個 R2 object，`plainLyricsJson()` 之後出（`immutable` 照舊；ETag = R2 etag 加 `-plain`；HEAD 照用 `head()`）；檔名唔啱 → 404。⚠️ review S-679：`.plain.json` 係 immutable，名只跟原檔 hash；**將來改純文字規則要同時改尾（例如 `.plain2.json`）**，舊 cache 先會更新 |
 | `catalog/sources.ts`（新，**API-063** `GET /api/catalog/sources`，session） | 讀同一個 snapshot，回 `{ linked, unresolved, multiple }`（D188），每項加碟名；唔寫任何嘢 |
 
