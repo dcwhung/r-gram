@@ -284,19 +284,32 @@ const skipParts = (
 };
 
 /**
- * 㩒唱片夾會播邊首（B-088 ③；同 useHome pressSpindle 一致）：歌單 = 框入面嗰首；未揀歌 = 第一首播得嘅；
- * 暫停 = 載入嗰首（即係打開歌單會揀中嗰首，listFocusTrackId）。要播得先講
+ * 㩒唱片夾會播邊首嘅 id（同 useHome pressSpindle 一致）：歌單 = 框入面嗰首；播完（W-097）= 隻碟第一首播得嘅
+ *（controller resume → firstTrack：隊列 = 碟嘅播得嘅歌，按碟嘅次序；Favourites 碟 = 收藏次序）；
+ * 其他 = 打開歌單會揀中嗰首（未揀歌 = 第一首播得嘅；暫停 = 載入嗰首；listFocusTrackId）
  */
+const spindleTrackId = (
+    document: CatalogDocument,
+    album: CatalogAlbum,
+    stage: StageState,
+    playback: PlaybackState,
+): string | null => {
+    if (stage.scene === 'list') return stage.selectedTrackId;
+    if (isLoadedHere(stage, playback) && playback.status === 'ended') {
+        return albumTracks(document, album.id).find(isPlayable)?.id ?? null;
+    }
+    return listFocusTrackId(document, stage, playback);
+};
+
+/** 㩒唱片夾會播邊首（B-088 ③；讀屏名）：播緊（㩒 = 暫停）唔講；要播得先講 */
 const spindleTarget = (
     document: CatalogDocument,
     album: CatalogAlbum | null,
     stage: StageState,
     playback: PlaybackState,
 ): SpindleTarget | null => {
-    const mode = spindleMode(stage, playback);
-    if (!album || mode === 'playing') return null;
-    const id =
-        mode === 'list' ? stage.selectedTrackId : listFocusTrackId(document, stage, playback);
+    if (!album || spindleMode(stage, playback) === 'playing') return null;
+    const id = spindleTrackId(document, album, stage, playback);
     const track = albumTracks(document, album.id).find((candidate) => candidate.id === id);
     if (!track || !isPlayable(track)) return null;
     return { album: album.title, no: track.no, title: track.title };
