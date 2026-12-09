@@ -296,6 +296,19 @@ describe('PHONE_LAYOUT', () => {
         });
     });
 
+    // T-158：設計稿第 26 版 BLANK_LABEL、LABEL_WORD、LABEL_WRAP、coverlessFace() 嘅黑色圓標 #141414
+    it('should carry the brand label of mockup version 26', () => {
+        expect(PHONE_LAYOUT.brandLabel).toEqual({
+            paper: '#f4f1ea',
+            dark: '#141414',
+            inkBlack: '#000000',
+            inkWhite: '#ffffff',
+            logo: { width: 0.6, centreY: -0.63, aspect: 0.8203 },
+            word: { y: 0.66, size: 0.2, spacing: 0, maxWidth: 1.05, charWidth: 0.66 },
+            wrap: { minScale: 0.7, lineGap: 1.1, secondWidth: 0.85 },
+        });
+    });
+
     // T-072：設計稿第 18 版 CREDITS = { x: 74, y: 446, pitch: 48, label: 24, value: 26 }（名喺 x + 44）、dimLayer() 0.8；
     // 第 23 版補四（用戶 2026-12-03）：冇 highlight 框（ARC.frame、focusFrame() 拎走）
     it('should carry the booklet of the mockup', () => {

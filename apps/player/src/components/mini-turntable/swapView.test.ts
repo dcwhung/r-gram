@@ -17,6 +17,7 @@ const MINI: MiniView = {
     thumbUrl: null,
     face: 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
+    identity: null,
     icon: MINI_ICON.PLAYING,
     iconColour: '#2f8f57',
 };

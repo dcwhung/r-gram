@@ -70,12 +70,16 @@ describe('HomeScene', () => {
         );
     });
 
-    it('should fill the disc with the album colour when there is no cover', () => {
+    // CR-023（D197，取代以前嘅「淨係專輯色」）：錄音室專輯冇封面 = 米白圓標 + logo + 碟名
+    it('should press the coverless label with the title when there is no cover', () => {
         const { container } = render(scene(viewOf('room')));
-        expect(container.querySelector('[data-part="cover-fill"]')).toHaveAttribute(
+        const current = container.querySelector('[data-current="true"] [data-part="disc-art"]');
+        expect(current).toHaveAttribute('data-face', 'coverless');
+        expect(current?.querySelector('[data-part="brand-label"] circle')).toHaveAttribute(
             'fill',
-            '#c8442b',
+            '#f4f1ea',
         );
+        expect(current?.querySelector('[data-part="brand-word"]')).toHaveTextContent('ROOM');
     });
 
     // B-033：以專輯 id 做 key，換碟時新封面由 0° 開始（唔會停喺上一隻碟嘅角度）

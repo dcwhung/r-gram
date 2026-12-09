@@ -20,6 +20,7 @@ const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
     thumbUrl: 'https://api.example/img/komorebi-thumb.webp',
     face: 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
+    identity: null,
     icon: MINI_ICON.PLAYING,
     iconColour: '#2f8f57',
     ...overrides,

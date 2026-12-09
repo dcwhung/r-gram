@@ -16,6 +16,7 @@ const entry = (albumId: string): DialEntry => ({
     thumbUrl: `https://img.example/${albumId}-thumb.webp`,
     face: albumId === 'j' ? 'favourites' : 'cover',
     discStyle: albumId === 'e' ? DISC_STYLE.PICTURE_DISC : DISC_STYLE.VINYL_LABEL,
+    identity: null,
 });
 const ENTRIES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(entry);
 

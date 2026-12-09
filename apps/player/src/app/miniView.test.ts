@@ -19,6 +19,7 @@ const entry = (albumId: string, accent: string): DialEntry => ({
     thumbUrl: null,
     face: albumId === FAVOURITES_ALBUM_ID ? 'favourites' : 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
+    identity: null,
 });
 
 const ENTRIES = [entry('apollo-18', ALBUM_ACCENT), entry(FAVOURITES_ALBUM_ID, FAVOURITES_ACCENT)];

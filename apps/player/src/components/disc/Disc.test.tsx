@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { resetCoverFailures } from './coverFailures';
 import { Disc } from './Disc';
 import { DISC_ART_RADIUS } from './discArt';
 import { DISC_STYLE } from './discStyle';
@@ -24,6 +25,9 @@ const renderDisc = (props: Partial<DiscProps> = {}) => render(discIn(props)).con
 
 /* 碟面共用嘅部分同 CD 開關（第 20 版外觀，T-119 之後只做後備）；黑膠兩款見 VinylDisc.test.tsx */
 describe('Disc', () => {
+    // 封面失敗記錄係成個 app 共用（D202）：每個測試由空白開始
+    afterEach(resetCoverFailures);
+
     it('should show the cover image when there is one', () => {
         const container = renderDisc({ coverUrl: 'https://api.example/img/abc.webp' });
         expect(container.querySelector('image')).toHaveAttribute(

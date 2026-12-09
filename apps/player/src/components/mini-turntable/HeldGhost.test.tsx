@@ -14,6 +14,7 @@ const JUNTOS: DialEntry = {
     thumbUrl: null,
     face: 'cover',
     discStyle: DISC_STYLE.VINYL_LABEL,
+    identity: null,
 };
 
 const { orbit } = PHONE_LAYOUT;

@@ -22,6 +22,7 @@ const MINI: MiniView = {
     thumbUrl: 'https://api.example/img/komorebi-thumb.webp',
     face: 'cover',
     discStyle: DISC_STYLE.PICTURE_DISC,
+    identity: null,
     icon: MINI_ICON.PLAYING,
     iconColour: '#2f8f57',
 };

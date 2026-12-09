@@ -96,6 +96,23 @@ describe('dialView', () => {
         ]);
     });
 
+    // T-158（D196–D199、D202）：揀冇封面／失敗碟面要嘅嘢：類別、碟名、有冇封面；♥ 碟冇（唔受影響）
+    it('should tell each real disc its category, title and whether it has a cover', () => {
+        const document = favouritesDocument();
+        const room = document.albums.find((album) => album.id === 'room');
+        if (room) {
+            room.category = 'single';
+            room.cover = 'room.webp';
+            room.thumb = null;
+        }
+        const identities = dialView(document, stage()).entries.map((entry) => entry.identity);
+        expect(identities).toEqual([
+            { category: 'album', title: 'APOLLO-18', hasCover: false },
+            { category: 'single', title: 'ROOM', hasCover: true },
+            null,
+        ]);
+    });
+
     it('should keep a single heart position when the document carries the Favourites disc', () => {
         const keys = dialView(favouritesDocument(), stage()).entries.map((entry) => entry.key);
         expect(keys).toEqual(['A', 'R', HEART_KEY]);
