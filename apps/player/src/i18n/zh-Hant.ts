@@ -59,6 +59,8 @@ export const zhHant = {
     disc: {
         change: '選擇唱片',
         changeDone: '完成選擇',
+        /** 單曲冇封面或者封面載入失敗時圓標上嘅字（D196、D200；固定字，各語言都係「Single」） */
+        singleWord: 'Single',
     },
     /** 拎住另一隻碟時右上角嘅細唱片機（T-048；設計稿第 18 版 T.nowPlaying、loadedPaused、backToPlaying） */
     miniTurntable: {

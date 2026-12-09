@@ -4,6 +4,7 @@ import { orbitPose, orbitTransform } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { Disc, discHole } from '../disc/Disc';
 import { ringPath } from '../disc/ringPath';
+import { useDiscLook } from '../disc/useDiscLook';
 
 const TRANSFORM = 'transform';
 
@@ -42,6 +43,9 @@ export const StackDisc = (props: StackDiscProps) => {
         opacity: absent ? 0 : pose.opacity,
     };
     const reachable = current && !absent;
+    const coverUrl = current ? entry.coverUrl : null;
+    // 白紗嘅碟孔跟碟面而家嘅碟款（單曲封面失敗會由圖案黑膠變黑膠，D196）
+    const look = useDiscLook({ ...entry, coverUrl });
     return (
         <g
             data-part="stack-disc"
@@ -59,7 +63,8 @@ export const StackDisc = (props: StackDiscProps) => {
                 r={disc.r}
                 layout={layout}
                 discStyle={entry.discStyle}
-                coverUrl={current ? entry.coverUrl : null}
+                identity={entry.identity}
+                coverUrl={coverUrl}
                 thumbUrl={entry.thumbUrl}
                 accent={entry.accent}
                 favourites={entry.face === 'favourites'}
@@ -69,7 +74,7 @@ export const StackDisc = (props: StackDiscProps) => {
             <path
                 className="stack-veil"
                 fillRule="evenodd"
-                d={ringPath(disc.r, disc.r * discHole(layout, entry.discStyle))}
+                d={ringPath(disc.r, disc.r * discHole(layout, look.style))}
                 fill="#fff"
                 style={{ opacity: pose.veil }}
             />

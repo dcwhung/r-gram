@@ -41,6 +41,7 @@ export const HeldGhost = ({ layout, entry }: HeldGhostProps) => {
                 r={disc.r}
                 layout={layout}
                 discStyle={entry.discStyle}
+                identity={entry.identity}
                 coverUrl={entry.coverUrl}
                 thumbUrl={entry.thumbUrl}
                 accent={entry.accent}

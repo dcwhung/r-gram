@@ -4,7 +4,10 @@ import { Disc } from '../disc/Disc';
 import { Platter } from '../platter/Platter';
 import { HubCap } from '../spindle/HubCap';
 
-export type MachineLook = Pick<MiniView, 'discStyle' | 'coverUrl' | 'thumbUrl' | 'accent' | 'face'>;
+export type MachineLook = Pick<
+    MiniView,
+    'discStyle' | 'identity' | 'coverUrl' | 'thumbUrl' | 'accent' | 'face'
+>;
 
 interface MachineBodyProps {
     layout: StageLayout;
@@ -25,6 +28,7 @@ export const MachineBody = ({ layout, look, spinning }: MachineBodyProps) => (
                 r={layout.disc.r}
                 layout={layout}
                 discStyle={look.discStyle}
+                identity={look.identity}
                 coverUrl={look.coverUrl}
                 thumbUrl={look.thumbUrl}
                 accent={look.accent}

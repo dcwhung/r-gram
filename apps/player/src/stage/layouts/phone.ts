@@ -279,6 +279,16 @@ export const PHONE_LAYOUT: StageLayout = {
     favouritesLogo: { width: 0.36, centreY: 0.46, aspect: 0.8203 },
     // 設計稿第 21 版補一 FAV_LABEL（同一個 logo）
     favouritesLabel: { width: 0.6, centreY: 0.63, aspect: 0.8203 },
+    // 設計稿第 26 版 BLANK_LABEL、LABEL_WORD、LABEL_WRAP（T-158）：logo 同 Favourites 圓標一樣大、位置上下倒轉
+    brandLabel: {
+        paper: '#f4f1ea',
+        dark: '#141414',
+        inkBlack: '#000000',
+        inkWhite: '#ffffff',
+        logo: { width: 0.6, centreY: -0.63, aspect: 0.8203 },
+        word: { y: 0.66, size: 0.2, spacing: 0, maxWidth: 1.05, charWidth: 0.66 },
+        wrap: { minScale: 0.7, lineGap: 1.1, secondWidth: 0.85 },
+    },
     arm: ARM,
     /*
      * 設計稿第 22 版補二、補三 ORBIT：碟疊每隻碟同而家隻碟一樣大（scale 1）、每隻隔 56°（全大鄰碟中心離而家隻碟

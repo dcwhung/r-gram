@@ -5,6 +5,7 @@
 import type { CatalogDocument } from '@r-gram/catalog';
 import { findTrack } from '../catalog/selectors';
 import { discGlow } from '../favourites/favouritesAlbum';
+import type { DiscIdentity } from '../components/disc/discFace';
 import type { DiscStyle } from '../components/disc/discStyle';
 import type { ArmPose } from '../components/tonearm/armPose';
 import type { DialEntry, DiscFaceKind } from './dialView';
@@ -41,6 +42,8 @@ export interface MiniView {
     face: DiscFaceKind;
     /** 碟款，同轉盤嗰格一樣（D123） */
     discStyle: DiscStyle;
+    /** 冇封面／失敗碟面（T-158），同轉盤嗰格一樣 */
+    identity: DiscIdentity | null;
     /** 字前面嘅 icon；「未能播放」冇（U-28 🅰️：設計稿只畫三種） */
     icon: MiniIcon | null;
     /** icon 嘅顏色：同左上音量條（D139；W-080）：碟嘅專輯色，Favourites 碟 = FAVOURITES_ACCENT */
@@ -88,6 +91,7 @@ export const miniView = (
         thumbUrl: disc.thumbUrl,
         face: disc.face,
         discStyle: disc.discStyle,
+        identity: disc.identity,
         icon: iconOf(playback),
         iconColour: disc.accent,
     };

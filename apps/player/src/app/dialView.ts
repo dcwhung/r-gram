@@ -11,6 +11,7 @@ import {
 } from '@r-gram/catalog';
 import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
 import { albumArt, albumTracks, dialAlbums } from '../catalog/selectors';
+import type { DiscIdentity } from '../components/disc/discFace';
 import { type DiscStyle, discStyleFor, FAVOURITES_DISC } from '../components/disc/discStyle';
 import {
     FAVOURITES_ACCENT,
@@ -39,6 +40,8 @@ export interface DialEntry {
     face: DiscFaceKind;
     /** 碟款（D123）：按類別；♥ 係紅色圓標黑膠 */
     discStyle: DiscStyle;
+    /** 冇封面／封面載入失敗時揀碟面要嘅嘢（T-158；D196–D199）；♥ 碟 = null（D202：唔受影響） */
+    identity: DiscIdentity | null;
     /**
      * 唔喺刻度上面（冇收藏嘅 ♥ 碟，D141）：只喺碟疊入面淡出（W-078；設計稿 discs() 嘅 absent）；
      * 旋鈕、字母盤、刻度唔計佢
@@ -74,6 +77,11 @@ const albumEntry = (
         thumbUrl: url(art.thumb),
         face: 'cover',
         discStyle: discStyleFor(album.category),
+        identity: {
+            category: album.category,
+            title: album.title,
+            hasCover: art.cover !== null || art.thumb !== null,
+        },
     };
 };
 
@@ -87,6 +95,7 @@ const heartEntry = (): DialEntry => ({
     thumbUrl: null,
     face: 'favourites',
     discStyle: discStyleFor(FAVOURITES_DISC),
+    identity: null,
 });
 
 /**

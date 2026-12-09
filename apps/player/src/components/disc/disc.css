@@ -23,3 +23,8 @@
         transform: rotate(360deg);
     }
 }
+
+/* 冇封面／封面載入失敗嘅圓標字（T-158；設計稿第 26 版 labelWord()：Lubalin） */
+.brand-word {
+    font-family: var(--font-slab);
+}

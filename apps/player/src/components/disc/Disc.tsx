@@ -6,17 +6,21 @@ import './disc.css';
 import { DISC_ART, DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
 import type { DiscArtProps, DiscLayout } from './discArtTypes';
 import type { DiscCoverProps } from './DiscCover';
+import { brandFaceFor, type DiscIdentity } from './discFace';
 import { DiscShadow } from './DiscShadow';
 import { DISC_STYLE, type DiscStyle } from './discStyle';
 import { PictureDiscArt } from './PictureDiscArt';
 import { ringPath } from './ringPath';
+import { useDiscLook } from './useDiscLook';
 import { VinylLabelArt } from './VinylLabelArt';
 
-interface DiscProps extends Omit<DiscCoverProps, 'favourites'> {
+interface DiscProps extends Omit<DiscCoverProps, 'favourites' | 'brand'> {
     r: number;
     layout: DiscLayout;
-    /** 碟款（D123；`discStyleFor()`） */
+    /** 碟款（D123；`discStyleFor()`）；單曲冇封面或者失敗會改用黑膠 + 圓標（D196） */
     discStyle: DiscStyle;
+    /** 真碟揀冇封面／失敗碟面要嘅嘢（T-158）；Favourites 碟、冇畀 = 淨係封面 */
+    identity?: DiscIdentity | null;
     /** Favourites 碟（♥）：自己嘅碟面，唔用封面 */
     favourites?: boolean;
     /** 落影用每款共用嘅靜止圖（碟疊入面嘅碟，T-131）：冇模糊濾鏡。CD 開關唔用 */
@@ -57,16 +61,46 @@ const VectorShadow = ({ layout, discStyle }: Pick<DiscProps, 'layout' | 'discSty
  * 碟疊入面嘅碟（`stillShadow`，T-131）：落影係每款共用嘅靜止圖，冇模糊濾鏡（碟郁嗰陣唔使每格重新模糊）
  */
 export const Disc = (props: DiscProps) => {
-    const { r, layout, discStyle, favourites = false, stillShadow = false, ...cover } = props;
-    const Art = ART_FOR[discStyle];
+    const {
+        r,
+        layout,
+        discStyle,
+        identity = null,
+        favourites = false,
+        stillShadow = false,
+        ...cover
+    } = props;
+    const look = useDiscLook({
+        identity,
+        discStyle,
+        coverUrl: cover.coverUrl,
+        thumbUrl: cover.thumbUrl ?? null,
+    });
+    const brand = brandFaceFor({
+        look,
+        identity,
+        accent: cover.accent,
+        brand: layout.brandLabel,
+        discStyles: layout.discStyles,
+    });
+    const Art = ART_FOR[look.style];
     return (
-        <g data-part="disc-art" data-style={discStyle} transform={`scale(${ratio(r / ART)})`}>
-            {stillShadow && discStyle !== DISC_STYLE.CD ? (
-                <DiscShadow layout={layout} style={discStyle} />
+        <g
+            data-part="disc-art"
+            data-style={look.style}
+            data-face={look.face}
+            transform={`scale(${ratio(r / ART)})`}
+        >
+            {stillShadow && look.style !== DISC_STYLE.CD ? (
+                <DiscShadow layout={layout} style={look.style} />
             ) : (
-                <VectorShadow layout={layout} discStyle={discStyle} />
+                <VectorShadow layout={layout} discStyle={look.style} />
             )}
-            <Art layout={layout} cover={cover} favourites={favourites} />
+            <Art
+                layout={layout}
+                cover={{ ...cover, brand: brand && { ...brand, layout: layout.brandLabel } }}
+                favourites={favourites}
+            />
         </g>
     );
 };

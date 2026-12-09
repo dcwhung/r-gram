@@ -263,6 +263,24 @@ export interface DiscStylesLayout {
 }
 
 /**
+ * 冇封面同封面載入失敗嘅圓標（設計稿第 26 版 BLANK_LABEL、LABEL_WORD、LABEL_WRAP；Functional Spec D196–D200）：
+ * 底色 + logo（壓碟上面）+ 一至兩行字（壓碟下面，Lubalin）；logo 同字只會係純黑或者純白。
+ * 顏色：`paper` = 米白圓標／米白碟，`dark` = 其他類別嘅黑色圓標，`inkBlack`／`inkWhite` = logo 同字。
+ * 以下以圓標半徑做 1：`logo` = 闊、中心 y（負數 = 上面）、圖嘅高 ÷ 闊；`word` = 字底線 y、最大字高、字距、
+ * 闊度上限、冇量度時每個字（非中日韓）估幾多個字高；`wrap` = 一行要縮細過 `minScale` 倍就喺最近中間嘅空格
+ * 分兩行：行距 = 字高 × `lineGap`，第二行闊度上限 `secondWidth`
+ */
+export interface BrandLabelLayout {
+    paper: string;
+    dark: string;
+    inkBlack: string;
+    inkWhite: string;
+    logo: FavouritesLogoLayout;
+    word: { y: number; size: number; spacing: number; maxWidth: number; charWidth: number };
+    wrap: { minScale: number; lineGap: number; secondWidth: number };
+}
+
+/**
  * 唱片壓碟（設計稿第 21 版補一 WEIGHT；T-119、D124）：`radius` = 壓碟半徑（以碟半徑做 1）；
  * `dimGap` = 歌單／歌書暗層個窿比壓碟大幾多（設計單位）；以下以壓碟半徑做 1：`top` = 車床面、
  * `ring` = 進度圈半徑、`ringWidth` = 進度圈線粗、`inlay` = 放 icon 嘅黑色嵌片、`turned` = 車紋幾圈
@@ -328,6 +346,8 @@ export interface StageLayout {
     favouritesLogo: FavouritesLogoLayout;
     /** Favourites 碟紅色圓標上嘅 logo（以圓標半徑做 1；設計稿第 21 版補一 FAV_LABEL；T-119） */
     favouritesLabel: FavouritesLogoLayout;
+    /** 冇封面同封面載入失敗嘅圓標（T-158；設計稿第 26 版） */
+    brandLabel: BrandLabelLayout;
     /**
      * 唱臂：軸心、底座半徑、泊位同落針角度（CR-019 D173：J 位唱臂嘅形狀係預覽座標，喺 `skin/tonearm.ts`；
      * 泊位 = 同一隻唱臂轉去泊位角度）

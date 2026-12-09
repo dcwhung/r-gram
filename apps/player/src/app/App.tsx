@@ -1,3 +1,4 @@
+import { LabelMeasureContext } from '../components/disc/labelMeasure';
 import { VinylLayerWarmup } from '../components/disc/VinylLayerWarmup';
 import { PreloadScreen } from '../components/flag/PreloadScreen';
 import type { MvController } from '../mv/mvController';
@@ -33,7 +34,7 @@ interface AppProps {
  */
 export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) => {
     const { home, preload } = useBoot(startup, playback, mv);
-    // 字體載入完會換新嘅量字函數，左上資訊用真字體重新 fit（W-017）
+    // 字體載入完會換新嘅量字函數，左上資訊同碟面圓標嘅字用真字體重新 fit（W-017、T-158）
     const measure = useTextMeasure();
     // 旗未完全淡走之前，安全區外面都保持旗嘅黑底
     useStageBackdrop(
@@ -47,7 +48,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
     // D95：Preload 期間（連旗淡出中）唔出版本掣、唔通知；旗完全淡走先出
     const waiting = useUpdateStatus(updates) === 'waiting' && preload.exit === 'gone';
     return (
-        <>
+        <LabelMeasureContext.Provider value={measure}>
             <Stage covered={landscape}>
                 {/*
                  * S-313：預先砌兩款黑膠嘅靜止層，第一次轉碟唔會頓。旗淡走先開始（瀏覽器有空先做）：
@@ -71,6 +72,6 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
             <UpdateNotice waiting={waiting && !landscape} />
             <PlaybackNotice failedTitle={view?.failed ? (view.track?.title ?? null) : null} />
             {landscape ? <RotateNotice /> : null}
-        </>
+        </LabelMeasureContext.Provider>
     );
 };

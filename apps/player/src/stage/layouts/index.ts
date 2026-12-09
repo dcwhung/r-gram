@@ -14,6 +14,7 @@ export type {
 
 export type {
     ArcListLayout,
+    BrandLabelLayout,
     ButtonId,
     DiscStylesLayout,
     FavouritesLogoLayout,

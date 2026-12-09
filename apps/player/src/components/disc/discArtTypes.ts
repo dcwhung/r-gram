@@ -6,7 +6,7 @@ import type { DiscCoverProps } from './DiscCover';
  */
 export type DiscLayout = Pick<
     StageLayout,
-    'disc' | 'hub' | 'discStyles' | 'favouritesLogo' | 'favouritesLabel'
+    'disc' | 'hub' | 'discStyles' | 'favouritesLogo' | 'favouritesLabel' | 'brandLabel'
 >;
 
 /** 每款碟面（以原點為中心、半徑 ART）共用嘅 props */
