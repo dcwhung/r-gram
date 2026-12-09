@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import type { HeldTrackRow, TrackColumnView } from '../../app/heldTracksView';
+import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { HeldTrackList } from './HeldTrackList';
@@ -84,5 +85,33 @@ describe('HeldTrackList single note', () => {
 
     it('should draw no note for songs without one', () => {
         expect(renderNotes([row('我永遠記得', null)])).toHaveLength(0);
+    });
+});
+
+/*
+ * U-37（2026-12-09）：單曲播緊、轉碟返去單曲碟（碟喺下面轉）時，iPhone 見到行感應範圍右邊（right + rowReach）
+ * 一條直線。每行入面加一個透明、唔接受 pointer 嘅長方形撐到舞台邊（同 U-34 嘅 ColumnSpan 一樣），範圍邊就去咗畫面外
+ */
+describe('HeldTrackList row span', () => {
+    it('should stretch every row to the stage edge without taking pointer events', () => {
+        const { container } = render(
+            <svg>
+                <HeldTrackList
+                    layout={PHONE_LAYOUT}
+                    held={held([row('心照一生', '電影主題曲'), row('天光了', null)])}
+                    albumTitle="單曲"
+                    measure={estimateTextWidth}
+                />
+            </svg>,
+        );
+        const rows = [...container.querySelectorAll('.held-row')];
+        expect(rows).toHaveLength(2);
+        rows.forEach((rowElement) => {
+            const span = rowElement.querySelector('[data-part="held-row-span"]');
+            expect(span).toHaveAttribute('x', '0');
+            expect(span).toHaveAttribute('width', String(DESIGN_WIDTH));
+            expect(span).toHaveAttribute('pointer-events', 'none');
+            expect(span).toHaveAttribute('fill', 'transparent');
+        });
     });
 });

@@ -58,4 +58,14 @@ describe('heldTracks.css', () => {
     it('should have no focus style for rows', () => {
         expect(CSS).not.toContain('held-button');
     });
+
+    /*
+     * U-37（2026-12-09）：飄落播完之後唔可以保留動畫效果（fill-mode both／forwards），
+     * 否則 iPhone（WebKit）一直將每行當獨立圖層，喺轉緊嘅碟上面見到行範圍右邊嘅直線
+     */
+    it('should keep no row animation effect after the row lands', () => {
+        const rule = declarationsOf('.held-row-in {');
+        expect(rule).toContain('backwards');
+        expect(rule).not.toMatch(/\b(both|forwards)\b/);
+    });
 });
