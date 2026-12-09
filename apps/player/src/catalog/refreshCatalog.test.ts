@@ -17,11 +17,18 @@ describe('createCatalogRefresh', () => {
         expect(load).toHaveBeenCalledOnce();
     });
 
-    it('should swallow a failed load', async () => {
+    /*
+     * B-141 ①：要證明 refresh 自己接住失敗，唔可以喺測試入面 await 同一個 promise（咁樣測試本身就接咗，
+     * 拎走 `.catch` 都照過）。改為睇 refresh 有冇向失敗嘅 promise 掛 rejection handler：
+     * `.catch(fn)`、`.then(_, fn)`、`await` 都係經 `then` 掛第二個參數。冇掛嘅話呢度 fail，
+     * vitest 亦會報 unhandled rejection。
+     */
+    it('should swallow a failed load by attaching a rejection handler', () => {
         const failure = Promise.reject(new Error('offline'));
-        const load = vi.fn(() => failure);
-        expect(() => createCatalogRefresh(load)()).not.toThrow();
-        await expect(failure).rejects.toThrow();
+        const then = vi.spyOn(failure, 'then');
+        expect(() => createCatalogRefresh(() => failure)()).not.toThrow();
+        const handlers = then.mock.calls.map(([, onRejected]) => onRejected);
+        expect(handlers).toContainEqual(expect.any(Function));
     });
 });
 
