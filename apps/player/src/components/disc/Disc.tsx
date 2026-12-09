@@ -6,12 +6,12 @@ import './disc.css';
 import { DISC_ART, DISC_ART_RADIUS as ART, DISC_SHADOW_TRANSFORM } from './discArt';
 import type { DiscArtProps, DiscLayout } from './discArtTypes';
 import type { DiscCoverProps } from './DiscCover';
-import { brandFaceFor, type DiscIdentity } from './discFace';
+import type { DiscIdentity } from './discFace';
 import { DiscShadow } from './DiscShadow';
 import { DISC_STYLE, type DiscStyle } from './discStyle';
 import { PictureDiscArt } from './PictureDiscArt';
 import { ringPath } from './ringPath';
-import { useDiscLook } from './useDiscLook';
+import { useBrandFace } from './useBrandFace';
 import { VinylLabelArt } from './VinylLabelArt';
 
 interface DiscProps extends Omit<DiscCoverProps, 'favourites' | 'brand'> {
@@ -73,18 +73,15 @@ export const Disc = (props: DiscProps) => {
         failureUrls,
         ...cover
     } = props;
-    const look = useDiscLook({
-        identity,
-        discStyle,
-        failureUrls: failureUrls ?? [cover.thumbUrl ?? null, cover.coverUrl],
-    });
-    const brand = brandFaceFor({
-        look,
-        identity,
-        accent: cover.accent,
-        brand: layout.brandLabel,
-        discStyles: layout.discStyles,
-    });
+    const { look, brand } = useBrandFace(
+        {
+            identity,
+            discStyle,
+            accent: cover.accent,
+            failureUrls: failureUrls ?? [cover.thumbUrl ?? null, cover.coverUrl],
+        },
+        layout,
+    );
     const Art = ART_FOR[look.style];
     return (
         <g
