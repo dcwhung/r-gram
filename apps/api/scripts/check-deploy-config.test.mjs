@@ -73,6 +73,14 @@ describe('deployConfigProblems', () => {
         ],
         ['an empty player list', '"https://rgram.vercel.app"', '""', 'PLAYER_ORIGINS'],
         ['a media base without a slash', 'r2.dev/"', 'r2.dev"', 'MEDIA_BASE'],
+        // B-016：公開網址唔應該帶帳號密碼（會寫入公開嘅 catalog.json）
+        [
+            'a media base with a user and password',
+            'https://pub',
+            'https://user:pw@pub',
+            'MEDIA_BASE',
+        ],
+        ['a media base with a user only', 'https://pub', 'https://user@pub', 'MEDIA_BASE'],
     ])('should refuse %s', (_name, from, to, setting) => {
         const problems = deployConfigProblems(swap(from, to));
         expect(problems).toHaveLength(1);

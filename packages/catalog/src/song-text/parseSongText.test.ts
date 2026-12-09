@@ -1,4 +1,5 @@
 import {
+    byteLength,
     CREDIT_MAX_CHARS,
     LYRIC_LINE_MAX_CHARS,
     SONG_TEXT_MAX_BYTES,
@@ -7,6 +8,8 @@ import {
 } from './limits';
 import { parseSongText } from './parseSongText';
 
+/** 填滿大小用嘅一行（短過每行歌詞上限） */
+const ROW_CHARS = 99;
 const NO_CREDITS = { composer: null, lyricist: null, arranger: null, producer: null };
 const codes = (text: string) =>
     parseSongText(text).errors.map(({ line, code }) => ({ line, code }));
@@ -159,6 +162,15 @@ describe('parseSongText', () => {
 
         it('should trim the title, including a byte order mark', () => {
             expect(parseSongText('﻿  歌名  \t').title).toBe('歌名');
+        });
+
+        // B-039：BOM 喺拆行之前去走；唔係死 code：冇歌名時第一行會入歌詞原文（`source`）
+        it('should keep a byte order mark out of the lyrics source when the first line is timed', () => {
+            const result = parseSongText('\uFEFF[00:01.00]一');
+            expect(result.lyrics?.source).toBe('[00:01.00]一');
+            expect(result.errors).toEqual([
+                { line: 1, code: 'TITLE_REQUIRED', text: '[00:01.00]一' },
+            ]);
         });
     });
 
@@ -330,6 +342,26 @@ describe('parseSongText', () => {
             const result = parseSongText('歌名甲\n\n​‪曲：作曲者甲\n\n第一句');
             expect(result.credits).toEqual({ ...NO_CREDITS, composer: '作曲者甲' });
             expect(result.lyrics?.source).toBe('第一句');
+        });
+
+        // B-098 ④（S-289）：隱藏字元夾住空格嘅行都係空行（去走隱藏字元之後要 trim）
+        it('should take a line of hidden characters around a space in the label block as blank', () => {
+            const result = parseSongText('歌名甲\n​ ​\n曲：作曲者甲\n\n第一句');
+            expect(result.credits).toEqual({ ...NO_CREDITS, composer: '作曲者甲' });
+            expect(result.lyrics?.source).toBe('第一句');
+        });
+
+        // B-098 ④（S-289）：隱藏字元之後有空格先到標籤，一樣認到
+        it('should read a label line with a space between hidden characters and the label', () => {
+            const result = parseSongText('歌名甲\n\n​ 曲：作曲者甲\n\n第一句');
+            expect(result.credits).toEqual({ ...NO_CREDITS, composer: '作曲者甲' });
+            expect(result.lyrics?.source).toBe('第一句');
+        });
+
+        // B-098 ④（S-289）：照原文已經係標籤嘅行，值照原文（唔去走值入面嘅隱藏字元）
+        it('should keep the value as written when the line is a label without the cleanup', () => {
+            const result = parseSongText('歌名甲\n\n曲：作曲​者甲\n\n第一句');
+            expect(result.credits).toEqual({ ...NO_CREDITS, composer: '作曲​者甲' });
         });
 
         // review S-287：擁有人嘅檔可能有縮排（全形空格、半形空格、tab）；錯誤嘅原文係 trim 之後嘅
@@ -511,6 +543,33 @@ describe('parseSongText', () => {
             const long = '歌'.repeat(LYRIC_LINE_MAX_CHARS);
             expect(codes(`歌名\n\n${long}`)).toEqual([]);
             expect(codes(`歌名\n\n${long}字\n短`)).toEqual([{ line: 3, code: 'LINE_TOO_LONG' }]);
+        });
+
+        // B-039：剛好 64 KiB 收得，多一個 byte 先拒絕
+        it('should accept a text of exactly the byte limit and reject one byte more', () => {
+            const head = '歌名\n\n';
+            const row = `${'a'.repeat(ROW_CHARS)}\n`;
+            const rows = Math.floor((SONG_TEXT_MAX_BYTES - byteLength(head)) / row.length);
+            const body = `${head}${row.repeat(rows)}`;
+            const exact = `${body}${'a'.repeat(SONG_TEXT_MAX_BYTES - byteLength(body))}`;
+            expect(byteLength(exact)).toBe(SONG_TEXT_MAX_BYTES);
+            expect(codes(exact)).toEqual([]);
+            expect(codes(`${exact}a`)).toEqual([{ line: 0, code: 'TOO_LARGE' }]);
+        });
+
+        // B-039：長度按 trim 之後計，行頭行尾嘅空白唔計
+        it('should not count spaces around a lyric line towards its limit', () => {
+            const long = '歌'.repeat(LYRIC_LINE_MAX_CHARS);
+            expect(codes(`歌名\n\n   ${long}\t  `)).toEqual([]);
+        });
+
+        // B-039：歌詞嘅錯先報（逐行），太長嘅行之後先報；輸入次序同結果次序唔同，先鎖到排序
+        it('should sort errors that are found out of line order', () => {
+            const long = '歌'.repeat(LYRIC_LINE_MAX_CHARS + 1);
+            expect(codes(`歌名\n\n[00:01.00]${long}\n未有時間`)).toEqual([
+                { line: 3, code: 'LINE_TOO_LONG' },
+                { line: 4, code: 'MIXED_TIMESTAMPS' },
+            ]);
         });
 
         it('should list errors in line order', () => {

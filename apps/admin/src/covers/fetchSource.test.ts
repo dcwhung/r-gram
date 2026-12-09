@@ -24,6 +24,15 @@ describe('fetchCoverSource', () => {
         expect(fetchImpl).not.toHaveBeenCalled();
     });
 
+    // B-092 ④（S-229）：唔只信 listing 嘅大細，下載咗嘅檔太大都唔交去 decode
+    it('should refuse a download larger than the limit even when the listing said less', async () => {
+        const blob = async () => ({ size: SOURCE_MAX_BYTES + 1 }) as Blob;
+        const fetchImpl = async () => ({ ok: true, status: 200, blob }) as unknown as Response;
+        await expect(fetchCoverSource(fetchImpl, BASE, JOB)).rejects.toMatchObject({
+            code: 'COVER_SOURCE_TOO_LARGE',
+        });
+    });
+
     it('should report an HTTP failure with its status', async () => {
         const fetchImpl = async () => new Response('', { status: 403 });
         await expect(fetchCoverSource(fetchImpl, BASE, JOB)).rejects.toMatchObject({

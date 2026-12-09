@@ -20,6 +20,7 @@ const SITUATIONS: Record<SyncSituation, ErrorKind> = {
     infoRequired: { status: HTTP_STATUS.unprocessable, code: ERROR_CODE.infoRequired },
     duplicateAlbumId: { status: HTTP_STATUS.conflict, code: ERROR_CODE.duplicateAlbumId },
     folderMismatch: { status: HTTP_STATUS.conflict, code: ERROR_CODE.folderMismatch },
+    bodyTooLarge: { status: HTTP_STATUS.payloadTooLarge, code: ERROR_CODE.tooLarge },
 };
 
 const REASON_PARAMS: Partial<Record<SyncReason, MessageParams>> = {

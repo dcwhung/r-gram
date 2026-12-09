@@ -308,6 +308,23 @@ describe('parseLrc: blank lines between sung lines', () => {
         ]);
     });
 
+    // B-117 ①：metadata 喺空行之後、下一句之前，唔會中斷嗰段空行
+    it('should keep the spacer when metadata follows the blank lines', () => {
+        expect(parseLrc('[00:01.00]一\n\n[ar:x]\n[00:05.00]二').lines).toEqual([
+            { t: 1_000, text: '一' },
+            spacer(5_000),
+            { t: 5_000, text: '二' },
+        ]);
+    });
+
+    // B-117 ②：開頭嘅空行唔出 spacer，排序之後第一句唔喺最前都一樣
+    it('should give no spacer for leading blank lines when the lines are out of order', () => {
+        expect(parseLrc('\n[00:05.00]一\n[00:01.00]二').lines).toEqual([
+            { t: 1_000, text: '二' },
+            { t: 5_000, text: '一' },
+        ]);
+    });
+
     it('should move the spacer with its line when an offset applies', () => {
         expect(parseLrc('[offset:500]\n[00:01.00]一\n\n[00:05.00]二').lines).toEqual([
             { t: 500, text: '一' },

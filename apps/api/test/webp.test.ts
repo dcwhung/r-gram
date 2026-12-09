@@ -1,5 +1,5 @@
 /* WebP 檔頭 parser（移植自 903-player，S-795 嘅結構檢查照留） */
-import { InvalidImageError } from '../src/assets/invalidImage';
+import { InvalidImageError } from '@r-gram/catalog';
 import { parseWebp, readWebpSize } from '../src/assets/webp';
 import {
     chunk,

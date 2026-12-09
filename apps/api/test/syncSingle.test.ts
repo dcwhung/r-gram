@@ -18,9 +18,12 @@ const LINES = [
     '2014 01 心照一生｜電影《掃毒》主題曲',
 ];
 
+/** Big5 嘅「單曲」：唔係有效 UTF-8 */
+const NOT_UTF8 = new Uint8Array([0xb3, 0xe6, 0xa6, 0xb1, 0x0a]);
+
 const infoOf = (lines: readonly string[]) => ['唱片名稱：單曲', '曲目：', ...lines].join('\n');
 
-const put = (name: string, body = 'media') => putMedia(name, body, FOLDER);
+const put = (name: string, body: string | Uint8Array = 'media') => putMedia(name, body, FOLDER);
 
 const putSingles = async () => {
     await put('info.txt', infoOf(LINES));
@@ -82,6 +85,17 @@ describe('POST /api/sync/folders/:folder: single folders (CR-022)', () => {
         expect(await countOf('tracks')).toBe(0);
     });
 
+    // B-126：QA probe（CR-022）：唔係 UTF-8 嘅 info.txt = 用唔到 = 422，乜都唔寫
+    it('should refuse a single folder whose info.txt is not UTF-8 with 422 and write nothing', async () => {
+        await put('2009 01 幪面超人Climax Jump.m4a');
+        await put('info.txt', NOT_UTF8);
+        const { status, body } = await sync();
+        expect(status).toBe(422);
+        expect(body.error).toMatchObject({ code: 'INFO_REQUIRED' });
+        expect(await countOf('albums')).toBe(0);
+        expect(await countOf('tracks')).toBe(0);
+    });
+
     it('should keep the ids when a line is inserted and move the numbers', async () => {
         await putSingles();
         await sync();
@@ -108,6 +122,39 @@ describe('POST /api/sync/folders/:folder: single folders (CR-022)', () => {
             ['singles-02', 1],
             ['singles-01', 2],
             ['singles-03', 3],
+        ]);
+    });
+
+    // B-126：QA probe：三行輪換（每首都要搬），id 不變
+    it('should keep the ids when three lines rotate', async () => {
+        await putSingles();
+        await sync();
+        await put('info.txt', infoOf([LINES[2]!, LINES[0]!, LINES[1]!]));
+        const { body } = await sync();
+        expect(body.failed).toEqual([]);
+        expect(body.pendingRemovals).toEqual([]);
+        expect((await rows()).map(({ id, no }) => [id, no])).toEqual([
+            ['singles-03', 1],
+            ['singles-01', 2],
+            ['singles-02', 3],
+        ]);
+    });
+
+    // B-126：QA probe：刪中間一行（連音檔）→ 列為待移除 → 確認移除成功，其餘歌號跟 info.txt
+    it('should remove a song once its middle line and file are gone and the removal is confirmed', async () => {
+        await putSingles();
+        await sync();
+        await put('info.txt', infoOf([LINES[0]!, LINES[2]!]));
+        await env.MEDIA.delete(mediaKey('2010 01 Color My World.m4a', FOLDER));
+        const { body } = await sync();
+        expect(body.pendingRemovals).toEqual([
+            expect.objectContaining({ kind: 'track', trackId: 'singles-02' }),
+        ]);
+        const confirmed = await confirmRemovals(body.pendingRemovals);
+        expect(confirmed.body.results).toEqual([expect.objectContaining({ ok: true })]);
+        expect((await rows()).map(({ id, no }) => [id, no])).toEqual([
+            ['singles-01', 1],
+            ['singles-03', 2],
         ]);
     });
 

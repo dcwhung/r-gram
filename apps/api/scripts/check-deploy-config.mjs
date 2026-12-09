@@ -35,10 +35,12 @@ const isRealOrigin = (value) => {
     return !PLACEHOLDER_HOST.test(url.hostname);
 };
 
+/** https、/ 結尾、唔係 placeholder 網域；唔可以帶帳號密碼（會寫入公開嘅 catalog.json，backlog B-016） */
 const isRealBase = (value) => {
     const url = parseUrl(value);
     if (!url || url.protocol !== 'https:' || url.href !== value || !value.endsWith('/'))
         return false;
+    if (url.username !== '' || url.password !== '') return false;
     return !PLACEHOLDER_HOST.test(url.hostname);
 };
 

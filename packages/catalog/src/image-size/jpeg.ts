@@ -1,6 +1,6 @@
 /*
  * JPEG 檔頭 parser（pure）：由 SOI（FF D8）之後逐個 marker segment 行，第一個 SOF（frame header）讀闊高。
- * 唔 decode 圖像：上載 API 用嚟擋假檔同驗尺寸。SOS / EOI 之前都搵唔到 SOF = 唔合規；
+ * 唔 decode 圖像：上載 API 用嚟擋假檔同驗尺寸，管理端 decode 封面來源之前用嚟睇尺寸（B-092 ④）。SOS / EOI 之前都搵唔到 SOF = 唔合規；
  * 高度 0（要等 DNL 先知）都當唔合規（封面尺寸固定，一定要喺檔頭寫明）。
  * 格式見 ITU-T T.81 附錄 B（B.1.1.3 marker、B.2.2 frame header）
  */

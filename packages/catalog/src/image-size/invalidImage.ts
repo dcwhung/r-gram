@@ -1,4 +1,7 @@
-/* 圖檔頭 parser（webp.ts、png.ts、jpeg.ts）共用：讀到嘅闊高 + 「唔係合規圖檔」嘅錯誤 */
+/*
+ * 圖檔頭 parser（呢度嘅 png.ts、jpeg.ts，同 Worker 嘅 webp.ts）共用：讀到嘅闊高 + 「唔係合規圖檔」嘅錯誤。
+ * 由 Worker（apps/api/src/assets）搬嚟（backlog B-092 ④）：管理端 decode 封面之前都要讀檔頭
+ */
 
 export interface ImageSize {
     width: number;

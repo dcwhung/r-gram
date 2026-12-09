@@ -184,3 +184,11 @@ export const SCAN_LIST_PAGES_MAX = 5;
  * 生成 catalog 約 405；50 張大碟（每張 999 首有歌詞）時清歌詞每 100 個名一句 D1，加埋約 710，都喺假設嘅 1000 之內
  */
 export const SYNC_REMOVALS_MAX = 50;
+/**
+ * API-035 body 每項最多幾多字元（未 parse 就擋，backlog B-082 ②）：key（R2 最長 1024 byte）、資料夾、
+ * 顯示用嘅歌名（TITLE_MAX_CHARS）加 id，就算每個字都寫成 `\uXXXX` 都夠
+ */
+const SYNC_REMOVAL_ITEM_MAX_CHARS = 16 * 1024;
+const SYNC_REMOVALS_ENVELOPE_CHARS = 1024;
+export const SYNC_REMOVALS_BODY_MAX_CHARS =
+    SYNC_REMOVALS_MAX * SYNC_REMOVAL_ITEM_MAX_CHARS + SYNC_REMOVALS_ENVELOPE_CHARS;

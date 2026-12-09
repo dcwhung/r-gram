@@ -1,6 +1,7 @@
 /*
  * PNG 檔頭 parser（pure，移植自 903-player）：驗 8 bytes signature + 第一個 chunk 一定係 IHDR（長度 13），
- * 讀闊高（big-endian，1 至 2^31 - 1）。唔 decode 圖像、唔驗 CRC：上載 API 用嚟擋假檔同驗尺寸。
+ * 讀闊高（big-endian，1 至 2^31 - 1）。唔 decode 圖像、唔驗 CRC：上載 API 用嚟擋假檔同驗尺寸，
+ * 管理端 decode 封面來源之前用嚟睇尺寸（B-092 ④）。
  * 格式見 https://www.w3.org/TR/png-3/#5PNG-file-signature
  */
 import { InvalidImageError, type ImageSize } from './invalidImage';

@@ -23,17 +23,30 @@ export interface PlanParts {
 
 export const NO_RENUMBER: RenumberPlan = { temp: [], final: [] };
 
-/** 對唔上曲目表嘅 D1 歌 = 待確認移除 */
-const removedTracks = (input: SyncInput, kept: ReadonlySet<string>): PendingRemoval[] =>
-    input.tracks
+/** 改歌號之後每首搬過嘅歌嘅歌號（最後一步為準） */
+const movedNumbers = ({ temp, final }: RenumberPlan): ReadonlyMap<string, number> =>
+    new Map([...temp, ...final].map(({ trackId, no }) => [trackId, no]));
+
+/**
+ * 對唔上曲目表嘅 D1 歌 = 待確認移除。歌號 = 改歌號之後嘅（單曲佔住曲目表歌號嘅歌搬咗去暫用歌號，
+ * backlog B-123：唔報舊歌號，唔會同新歌撞，同下次同步報嘅一樣）
+ */
+const removedTracks = (
+    input: SyncInput,
+    kept: ReadonlySet<string>,
+    renumber: RenumberPlan,
+): PendingRemoval[] => {
+    const moved = movedNumbers(renumber);
+    return input.tracks
         .filter(({ id }) => !kept.has(id))
         .map(({ id, no, title }) => ({
             kind: 'track',
             albumId: input.albumId,
             trackId: id,
-            no,
+            no: moved.get(id) ?? no,
             title,
         }));
+};
 
 const resolveTracks = (input: SyncInput, parts: PlanParts): ResolvedTrack[] =>
     parts.list.entries.map((entry) =>
@@ -50,7 +63,8 @@ export const assemblePlan = (input: SyncInput, parts: PlanParts): FolderPlan => 
     const resolved = resolveTracks(input, parts);
     const listed = new Set(list.entries.map(({ no }) => no));
     const covers = planCovers(groups, input.album, input.albumId);
-    const gone = removedTracks(input, new Set([...parts.stored.values()].map(({ id }) => id)));
+    const kept = new Set([...parts.stored.values()].map(({ id }) => id));
+    const gone = removedTracks(input, kept, parts.renumber);
     const removals = [...resolved.flatMap(({ removals }) => removals), ...gone, ...covers.removals];
     const checks = [
         ...list.checks,

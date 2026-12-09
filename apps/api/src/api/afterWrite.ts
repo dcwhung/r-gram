@@ -33,10 +33,6 @@ const jsonBodyOf = async (response: Response): Promise<JsonObject | undefined> =
     return isJsonObject(body) ? body : undefined;
 };
 
-/**
- * hook throw 都唔可以令已儲存嘅寫入變 500：D1 已儲存但 catalog.json 未更新（API-061、D30），寫入照回成功，
- * `catalog.ok = false`（error INTERNAL，保留上一份成功嘅值，S-094）。log 只寫錯誤名：message / stack 可能帶 R2 key 或內部細節
- */
 /** 上一份成功嘅值（S-094）；catalog_state 讀唔到 → null */
 const lastKnownStatus = async (c: Context<AppEnv>): Promise<CatalogStatus | null> => {
     try {
@@ -46,6 +42,10 @@ const lastKnownStatus = async (c: Context<AppEnv>): Promise<CatalogStatus | null
     }
 };
 
+/**
+ * hook throw 都唔可以令已儲存嘅寫入變 500：D1 已儲存但 catalog.json 未更新（API-061、D30），寫入照回成功，
+ * `catalog.ok = false`（error INTERNAL，保留上一份成功嘅值，S-094）。log 只寫錯誤名：message / stack 可能帶 R2 key 或內部細節
+ */
 const runHook = async (
     hook: PostWriteHook,
     c: Context<AppEnv>,
