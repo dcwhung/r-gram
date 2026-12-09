@@ -12,7 +12,6 @@ import type { RotateView } from './rotateView';
 
 const { disc } = PHONE_LAYOUT;
 const CLIP_ID = 'rotate-machine-clip';
-const CLIP_REACH = 4000;
 /** 機嘅設計座標原點（碟心對準 L.centre） */
 const ORIGIN = { x: L.centre.x - disc.x * L.machineScale, y: L.centre.y - disc.y * L.machineScale };
 /** 碟滑入滑出喺機嘅右邊界裁走（設計單位；唱臂唔裁） */
@@ -59,10 +58,10 @@ export const RotateMachine = ({ view, pose, slot }: RotateMachineProps) => {
             <defs>
                 <clipPath id={CLIP_ID} clipPathUnits="userSpaceOnUse">
                     <rect
-                        x={-CLIP_REACH}
-                        y={-CLIP_REACH}
-                        width={CLIP_REACH + CLIP_RIGHT}
-                        height={2 * CLIP_REACH}
+                        x={-L.clipReach}
+                        y={-L.clipReach}
+                        width={L.clipReach + CLIP_RIGHT}
+                        height={2 * L.clipReach}
                     />
                 </clipPath>
             </defs>

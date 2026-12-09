@@ -6,7 +6,6 @@ import { ROTATE_NOTICE_LAYOUT as L } from '../../stage/layouts/rotateNotice';
 import { RotateMachine, type RotateMachineProps } from './RotateMachine';
 
 const PAPER_ID = 'rotate-paper';
-const PAPER_VERTICAL_STRETCH = 2.1;
 
 /** 紙底（同主畫面同一套色標；橫向屏幕比較扁，縱向拉長令光暈夠高） */
 const Paper = () => (
@@ -15,7 +14,7 @@ const Paper = () => (
         cx={PAPER.at.x}
         cy={PAPER.at.y}
         r="1"
-        gradientTransform={`translate(${PAPER.at.x} ${PAPER.at.y}) scale(${PAPER.size.x} ${PAPER.size.y * PAPER_VERTICAL_STRETCH}) translate(${-PAPER.at.x} ${-PAPER.at.y})`}
+        gradientTransform={`translate(${PAPER.at.x} ${PAPER.at.y}) scale(${PAPER.size.x} ${PAPER.size.y * L.paperVerticalStretch}) translate(${-PAPER.at.x} ${-PAPER.at.y})`}
     >
         {PAPER.stops.map(([colour, offset]) => (
             <stop key={offset} offset={offset} stopColor={colour} />

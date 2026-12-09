@@ -20,6 +20,16 @@ export const ROTATE_NOTICE_LAYOUT = {
     machineRight: 310,
     /** 唱臂軸心（設計單位，碟嘅右上、碟外面）；成隻臂左右反轉，再轉 turnDeg */
     arm: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
+    /**
+     * 碟滑入滑出嘅裁剪框向左、上、下伸幾遠（設計單位）：遠過碟同轉盤，淨係右邊（machineRight）真係裁。
+     * 設計稿 preview-entry.tsx `rn-clip` 嘅 ±4000
+     */
+    clipReach: 4000,
+    /**
+     * 紙底光暈縱向拉長（橫向屏幕比較扁，拉長令光暈夠高）。
+     * 設計稿 preview-entry.tsx `rn-paper` 嘅 `PAPER.size.y * 2.1`
+     */
+    paperVerticalStretch: 2.1,
     /** 碟滑走嘅距離（設計單位）：夠碟出晒轉盤 */
     slideUnits: 1700,
     cover: 150,

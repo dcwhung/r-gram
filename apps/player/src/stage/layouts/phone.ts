@@ -310,6 +310,8 @@ export const PHONE_LAYOUT: StageLayout = {
         r: 44,
         ringGap: 9,
         ringWidth: 3.5,
+        // 設計稿 realistic.js buttonReal()（template.html buttonClassic() 一樣）著燈柔光圈 `stroke-width="9"`（fGlow 嗰圈）
+        glowHaloWidth: 9,
         iconSize: 52,
         items: [
             { id: 'booklet', x: BUTTON_COLUMN_X, y: 1380 },

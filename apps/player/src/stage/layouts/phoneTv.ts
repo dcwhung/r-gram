@@ -27,6 +27,8 @@ export const PHONE_TV: TvLayout = {
         rim: 7,
         ticks: 24,
         glyphGap: 26,
+        // 設計稿 template.html tvSetClassic() 嘅 glyph()：旋鈕下面嘅 icon `fill="#fff" opacity=".78"`
+        glyphOpacity: 0.78,
         sweepDeg: 270,
         seekStepDeg: 30,
         seekRestDeg: -63,
