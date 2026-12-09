@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
+import { testMv } from '../mv/testing/testMv';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { App } from './App';
 import type { StartupDeps } from './startup/startupDeps';
@@ -60,7 +61,7 @@ describe('App booklet lyrics following the song', () => {
 
     it('should move to the next line while playing and stay on it once paused', async () => {
         const { element, controller } = createTestPlayback();
-        render(<App playback={controller} startup={startup()} />);
+        render(<App playback={controller} mv={testMv()} startup={startup()} />);
         await screen.findByRole('button', { name: '開啟歌單' });
         await userEvent.click(button('開啟歌單'));
         await userEvent.click(button('播放'));
@@ -77,7 +78,7 @@ describe('App booklet lyrics following the song', () => {
     // W-086：暫停時冇每格睇；鎖屏跳位（timeupdate 令 store 嘅位置變）先行一格
     it('should follow a seek while paused', async () => {
         const { element, controller } = createTestPlayback();
-        render(<App playback={controller} startup={startup()} />);
+        render(<App playback={controller} mv={testMv()} startup={startup()} />);
         await screen.findByRole('button', { name: '開啟歌單' });
         await userEvent.click(button('開啟歌單'));
         await userEvent.click(button('播放'));

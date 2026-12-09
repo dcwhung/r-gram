@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
+import { testMv } from '../mv/testing/testMv';
 import { testPlayback } from '../playback/testing/testPlayback';
 import { installFakeFonts, removeFakeFonts } from '../utils/testing/fakeFonts';
 import { App } from './App';
@@ -42,14 +43,14 @@ describe('App groove warm-up', () => {
     });
 
     it('should not prepare the groove layers while the preload flag is up', async () => {
-        render(<App playback={testPlayback()} startup={pendingStartup()} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={pendingStartup()} />);
         await act(async () => {});
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
         expect(screen.queryByTestId('groove-warmup')).toBeNull();
     });
 
     it('should prepare the groove layers once the preload flag has gone', async () => {
-        render(<App playback={testPlayback()} startup={readyStartup()} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={readyStartup()} />);
         await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
         expect(screen.getByTestId('groove-warmup')).toBeInTheDocument();
     });
@@ -57,7 +58,13 @@ describe('App groove warm-up', () => {
     // U-34：主頁紋理喺 Preload 期間開始畫（唔係等旗淡走）
     it('should start painting the home textures while the preload flag is up', async () => {
         const warmTextures = vi.fn(() => new Promise<void>(() => {}));
-        render(<App playback={testPlayback()} startup={{ ...pendingStartup(), warmTextures }} />);
+        render(
+            <App
+                playback={testPlayback()}
+                mv={testMv()}
+                startup={{ ...pendingStartup(), warmTextures }}
+            />,
+        );
         await act(async () => {});
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
         expect(warmTextures).toHaveBeenCalledTimes(1);

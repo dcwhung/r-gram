@@ -9,7 +9,7 @@ import { installFakeFonts, removeFakeFonts } from '../utils/testing/fakeFonts';
 import { App } from './App';
 import { testPlayback } from '../playback/testing/testPlayback';
 import type { MvController } from '../mv/mvController';
-import { createTestMv } from '../mv/testing/testMv';
+import { createTestMv, testMv } from '../mv/testing/testMv';
 import type { StartupDeps } from './startup/startupDeps';
 
 const stubReducedMotion = (reduce: boolean) =>
@@ -52,7 +52,10 @@ const { preloadStepMs, preloadHoldMs, flagFadeMs } = MOTION.scene;
 const PRELOAD_STEPS = [preloadStepMs + preloadHoldMs, flagFadeMs];
 
 /** 開 app，等 Preload 行完（減少動態效果：冇停留、冇淡出；fake timers：行晒 Preload 嘅時間線） */
-const renderHome = async (catalog: CatalogDocument = sampleDocument(), mv?: MvController) => {
+const renderHome = async (
+    catalog: CatalogDocument = sampleDocument(),
+    mv: MvController = testMv(),
+) => {
     const { container } = render(
         <App playback={testPlayback()} startup={instantStartup(catalog)} mv={mv} />,
     );
@@ -103,7 +106,7 @@ describe('App start-up', () => {
 
     it('should open on Preload with the app name, the unofficial notice and the version', async () => {
         const { deps } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         expect(screen.getByText('R Gram')).toBeInTheDocument();
         expect(
             screen.getByText(new RegExp(`非官方\\s·\\sv${packageJson.version}$`)),
@@ -118,7 +121,7 @@ describe('App start-up', () => {
     // S-078：catalog 最遲先到都要入到主頁
     it('should open the home scene when the catalog arrives last', async () => {
         const { deps, arrive } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         await screen.findByRole('progressbar');
         await act(async () =>
             arrive({ status: 'ready', source: 'network', document: sampleDocument() }),
@@ -133,7 +136,7 @@ describe('App start-up', () => {
 
     it('should offer a retry when there is no catalog at all', async () => {
         const { deps, arrive } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         await act(async () => arrive({ status: 'unavailable', failure: 'network' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('未能載入唱片資料');
         await userEvent.click(screen.getByRole('button', { name: '重試' }));

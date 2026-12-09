@@ -1,19 +1,16 @@
 import { type Dispatch, useEffect, useState, useSyncExternalStore } from 'react';
-import { createMvController, type MvController, type MvSnapshot } from '../mv/mvController';
-import { createVideoEngine } from '../mv/videoEngine';
+import type { MvController, MvSnapshot } from '../mv/mvController';
 import type { TvHandlers } from '../components/tv/TvButtons';
 import type { HomeView } from './homeView';
 import type { StageAction, StageState } from './stageReducer';
 import { tvView, type TvView } from './tvView';
 
 /**
- * 電視 controller 成個 app 一個：第一次 render 嗰個一直用。冇畀（測試）就自己建一個
- *（唔接鎖屏）；app 一律由 main.tsx 畀（同唱片共用 Media Session 嘅目標）
+ * 電視 controller 成個 app 一個：第一次 render 嗰個一直用。一定要畀（app 由 main.tsx 建，
+ * 同唱片共用 Media Session 嘅目標；測試用 createTestMv），唔會自己多開一個 `<video>`（B-096 ④）
  */
-export const useMvController = (controller: MvController | undefined) => {
-    const [mv] = useState(
-        () => controller ?? createMvController({ engine: createVideoEngine(), sessions: null }),
-    );
+export const useMvController = (controller: MvController) => {
+    const [mv] = useState(() => controller);
     const snapshot = useSyncExternalStore(mv.subscribe, mv.getSnapshot);
     return { mv, snapshot };
 };

@@ -37,3 +37,6 @@ export const createTestMv = ({
     });
     return { element, mv };
 };
+
+/** 只要 controller（唔理電視嘅測試；useHome、App 一定要有電視 controller） */
+export const testMv = (): MvController => createTestMv().mv;

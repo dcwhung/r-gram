@@ -30,10 +30,10 @@ export interface Boot {
 export const useBoot = (
     deps: StartupDeps,
     playback: PlaybackController,
-    mv?: MvController,
+    mv: MvController,
 ): Boot => {
     const startup = useStartup(deps);
-    const home = useHome(startup.catalog, playback, deps.random, undefined, mv);
+    const home = useHome(startup.catalog, playback, mv, deps.random);
     useCoverPreload(startup.catalog, home.covers, deps, startup.coverSettled);
     const [barMoving, onBarMoving] = useState(false);
     // U-34：主頁紋理未畫好當進度線未行完：畫好先停一停、淡出（唔使再等最後一步）

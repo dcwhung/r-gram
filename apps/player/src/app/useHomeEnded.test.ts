@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { makeAlbum, makeDocument } from '../catalog/testing/catalogFixtures';
 import { MOTION } from '../config/motion';
+import { testMv } from '../mv/testing/testMv';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { useHome } from './useHome';
 
@@ -18,7 +19,7 @@ const document = () =>
 /** 播 apollo 最後一首，播完 */
 const endLastTrack = () => {
     const playback = createTestPlayback({ reduceMotion: true });
-    const { result } = renderHook(() => useHome(document(), playback.controller));
+    const { result } = renderHook(() => useHome(document(), playback.controller, testMv()));
     act(() => result.current.handlers?.onOpenList());
     act(() => result.current.handlers?.onPlayListTrack('apollo-02'));
     act(() => playback.element.finish());
@@ -99,7 +100,7 @@ describe('useHome end of the last track (D99)', () => {
 
     it('should wait for the booklet to close before counting (E4 ②)', () => {
         const playback = createTestPlayback({ reduceMotion: true });
-        const { result } = renderHook(() => useHome(document(), playback.controller));
+        const { result } = renderHook(() => useHome(document(), playback.controller, testMv()));
         act(() => result.current.handlers?.onOpenList());
         act(() => result.current.handlers?.onPlayListTrack('apollo-02'));
         act(() => result.current.handlers?.onBooklet());
@@ -115,7 +116,7 @@ describe('useHome end of the last track (D99)', () => {
 
     it('should keep 「已播完」 while holding another disc and release on the way back (E5, D88)', () => {
         const playback = createTestPlayback({ reduceMotion: true });
-        const { result } = renderHook(() => useHome(document(), playback.controller));
+        const { result } = renderHook(() => useHome(document(), playback.controller, testMv()));
         act(() => result.current.handlers?.onOpenList());
         act(() => result.current.handlers?.onPlayListTrack('apollo-02'));
         act(() => result.current.handlers?.onTurnStart());
@@ -133,7 +134,7 @@ describe('useHome end of the last track (D99)', () => {
 
     it('should put the held disc on from the clamp while the loaded one has ended', () => {
         const playback = createTestPlayback({ reduceMotion: true });
-        const { result } = renderHook(() => useHome(document(), playback.controller));
+        const { result } = renderHook(() => useHome(document(), playback.controller, testMv()));
         act(() => result.current.handlers?.onSpindle());
         act(() => result.current.handlers?.onTurnStart());
         act(() => result.current.handlers?.onTurn(1));

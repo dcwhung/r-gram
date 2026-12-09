@@ -6,8 +6,7 @@ import { useCoverVariants } from '../catalog/useCoverVariants';
 import { usePrefetchOtherArt } from '../catalog/usePrefetchOtherArt';
 import type { FavouritesStore } from '../favourites/store';
 import type { MvController } from '../mv/mvController';
-import { createAudioEngine } from '../playback/audioEngine';
-import { createPlaybackController, type PlaybackController } from '../playback/playbackController';
+import type { PlaybackController } from '../playback/playbackController';
 import { playbackSource } from '../playback/playbackSource';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import type { SkipStep, SkipTarget } from '../playback/skipTarget';
@@ -268,13 +267,10 @@ export interface Home extends TvParts {
 
 /**
  * 播放 controller 成個 app 一個：第一次 render 嗰個一直用（唔會因為 re-render 換）。
- * 冇畀（測試）就自己建一個（唔接 Media Session）；app 一律由 main.tsx 畀
+ * 一定要畀（app 由 main.tsx 建；測試用 createTestPlayback），唔會自己多開一個 `<audio>`（B-092 ②）
  */
-const usePlayer = (controller: PlaybackController | undefined) => {
-    const [player] = useState(
-        () =>
-            controller ?? createPlaybackController({ engine: createAudioEngine(), session: null }),
-    );
+const usePlayer = (controller: PlaybackController) => {
+    const [player] = useState(() => controller);
     const snapshot = useSyncExternalStore(player.subscribe, player.getSnapshot);
     const { playback, mode, audible, sequence } = snapshot;
     return { player, playback, mode, audible, sequence };
@@ -301,10 +297,10 @@ const useLaunch = (
  */
 export const useHome = (
     catalog: CatalogDocument | null,
-    controller?: PlaybackController,
+    controller: PlaybackController,
+    mvController: MvController,
     random?: () => number,
     favouritesStore?: FavouritesStore,
-    mvController?: MvController,
 ): Home => {
     const [stage, dispatch] = useReducer(stageReducer, catalog, initialStage);
     const { player, playback, mode, audible, sequence } = usePlayer(controller);
