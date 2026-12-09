@@ -1,9 +1,9 @@
 import { type RefObject, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { isButtonNow } from '../components/focusTrap';
 import { MOTION } from '../config/motion';
 import { useDelayedAction } from '../hooks/useDelayedAction';
 import { useLatest } from '../hooks/useLatest';
-import { isButtonNow } from './useSpindleFocus';
 
 interface ListOpening {
     /** 碟名下面有歌單欄（未揀歌、拎住另一隻碟；heldTracksView） */

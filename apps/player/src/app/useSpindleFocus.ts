@@ -1,9 +1,6 @@
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
-
-/** 讀屏睇得到（唔喺 aria-hidden / inert 入面）：淡出咗嘅掣（例如細唱片機）唔好 focus 落去 */
-export const isButtonNow = (element: Element): boolean =>
-    element.closest('[aria-hidden="true"], [inert]') === null;
+import { isButtonNow } from '../components/focusTrap';
 
 /**
  * 做完一個會令 focus 緊嘅掣冇咗（或者淡出、離開 Tab 次序）嘅動作之後，將 focus 交畀唱片夾，唔好跌去 body：

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { Booklet } from '../components/booklet/Booklet';
 import { ChromeFade } from '../components/chrome-fade/ChromeFade';
+import { useFocusReturn } from '../components/focusTrap';
 import { SmallButtons } from '../components/small-buttons/SmallButtons';
 import { px } from '../components/svgNumber';
 import type { StageLayout } from '../stage/layouts';
@@ -14,23 +14,6 @@ import type { BookletClosing } from './useBookletClosing';
 
 /** i 掣（三粒細掣入面 icon = info 嗰粒） */
 const INFO_BUTTON = '[data-icon="info"]';
-
-/**
- * 歌書收埋之後 focus 交返 i 掣（同電視收埋交返 MV 掣一樣，useTvFocusReturn）；開 MV 取代歌書就唔郁（focus 喺電視）。
- * 回傳三粒細掣嗰層嘅 ref（喺佢入面搵掣）
- */
-const useInfoFocusReturn = (open: boolean, mvOpen: boolean) => {
-    const buttons = useRef<SVGGElement>(null);
-    const wasOpen = useRef(open);
-    useEffect(() => {
-        const closed = wasOpen.current && !open;
-        wasOpen.current = open;
-        if (closed && !mvOpen) {
-            buttons.current?.querySelector<SVGElement>(INFO_BUTTON)?.focus({ preventScroll: true });
-        }
-    }, [open, mvOpen]);
-    return buttons;
-};
 
 interface BookletLayerProps {
     layout: StageLayout;
@@ -47,7 +30,8 @@ interface BookletLayerProps {
  */
 export const BookletLayer = ({ layout, view, measure, handlers, booklet }: BookletLayerProps) => {
     const { extraUnits } = useStageFitContext();
-    const buttons = useInfoFocusReturn(view.bookletOpen, view.mvOpen);
+    // 歌書收埋之後 focus 交返 i 掣（同電視收埋交返 MV 掣一樣）；開 MV 取代歌書就唔郁（focus 喺電視）
+    const buttons = useFocusReturn<SVGGElement>(view.bookletOpen, INFO_BUTTON, view.mvOpen);
     return (
         <>
             {view.booklet && (
