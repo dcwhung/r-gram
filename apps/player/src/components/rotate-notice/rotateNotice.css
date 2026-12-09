@@ -148,10 +148,40 @@
     line-height: 1.12;
 }
 
-.rotate-notice__song span:last-child {
+.rotate-notice__title {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* 跑馬燈時左右兩邊淡出，唔係硬切 */
+.rotate-notice__title:has([data-marquee]) {
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 var(--rotate-marquee-fade),
+        #000 calc(100% - var(--rotate-marquee-fade)),
+        transparent
+    );
+}
+
+.rotate-notice__title-track {
+    display: inline-flex;
+    gap: var(--rotate-marquee-gap);
+}
+
+/* 減少動態效果：唔跑，用「…」截短；第二份歌名唔顯示 */
+@media (prefers-reduced-motion: reduce) {
+    .rotate-notice__title-track[data-marquee] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .rotate-notice__title-track[data-marquee] > [aria-hidden] {
+        display: none;
+    }
 }
 
 .rotate-notice__bars {
@@ -272,6 +302,11 @@
         --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-3));
     }
 
+    .rotate-notice__title-track[data-marquee] {
+        animation: rotate-notice-marquee var(--marquee-ms) linear
+            var(--motion-loop-rotate-marquee-pause) infinite;
+    }
+
     .rotate-notice__phone {
         transform-origin: 62px 40px;
         animation: rotate-notice-tilt var(--motion-loop-rotate-hint) ease-in-out infinite;
@@ -285,6 +320,12 @@
 
     to {
         transform: scaleY(var(--eq-hi));
+    }
+}
+
+@keyframes rotate-notice-marquee {
+    to {
+        transform: translateX(var(--marquee-shift));
     }
 }
 

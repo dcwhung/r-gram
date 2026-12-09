@@ -152,6 +152,9 @@ export const MOTION = {
         updateBlinkMs: 1400,
         /** 橫向提示頁：手機圖示由打橫轉返直一個來回（設計稿 tilt 3.2s，T-160） */
         rotateHintMs: 3200,
+        /** 橫向提示頁：歌名放唔落就跑馬燈（用戶 2026-12-09）：每秒行幾多 px，同開始前停幾耐 */
+        rotateMarqueePxPerSec: 40,
+        rotateMarqueePauseMs: 1500,
         /**
          * 左上歌名前面嘅音量條（D129；設計稿第 21 版 MOTION.eqBarMs、EQ.phase）：播緊時三條各自一上一落
          * 嘅時間（唔同步），同開始時錯開幾多（CSS 用負 delay）。純 CSS 假動畫，唔接 Web Audio（D103）

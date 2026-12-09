@@ -21,6 +21,10 @@ export const ROTATE_NOTICE_LAYOUT = {
     /** 碟滑走嘅距離（設計單位）：夠碟出晒轉盤 */
     slideUnits: 1700,
     cover: 150,
+    /** 歌名跑馬燈：兩份歌名之間嘅空位（px，設計框座標） */
+    titleMarqueeGap: 48,
+    /** 跑馬燈時歌名框左右兩邊淡出嘅闊度（px） */
+    titleMarqueeFade: 16,
     screws: { inset: SCREW_INSET_UNITS * UNIT, scale: UNIT },
     /** 右邊資訊欄：左界、右邊距（跟機嘅右邊界），底部提示離底 */
     info: { left: 372, right: 44, hintBottom: 22 },
