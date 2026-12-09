@@ -13,9 +13,9 @@ export const ROTATE_NOTICE_LAYOUT = {
     /** 整部唱片機縮放（設計稿 K） */
     machineScale: 0.321,
     /** 碟心喺畫面嘅位置 */
-    centre: { x: 38, y: 306 },
-    /** 機嘅右邊界：碟滑入滑出喺呢度裁走，右邊訊息由呢度起 */
-    machineRight: 392,
+    centre: { x: 68, y: 306 },
+    /** 機嘅右邊界：碟滑入滑出喺呢度裁走（要喺碟邊之外、封面之前） */
+    machineRight: 310,
     /** 唱臂軸心（設計單位，碟嘅右上、碟外面）；成隻臂左右反轉，再轉 turnDeg */
     arm: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
     /** 碟滑走嘅距離（設計單位）：夠碟出晒轉盤 */

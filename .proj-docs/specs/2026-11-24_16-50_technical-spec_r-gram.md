@@ -3293,7 +3293,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 
 **資料**：`MiniView`（`app/miniView.ts`，載入嘅碟）加四個欄：`trackId`、`trackNo`、`albumTitle`、`albumYear`（`findTrack()` 搵到嘅真專輯同歌；搵唔到 = `null` / 碟名）。`HomeView` 已有 `progress`、`durationSec`、`positionSec`、`timeText`，唔加。純函數 `rotateView(view: HomeView | null): RotateView | null`（`components/rotate-notice/rotateView.ts`）：冇 `mini`（冇歌載入）= `null`；其餘攞碟面（`discStyle`、`identity`、`coverUrl`、`thumbUrl`、`accent`、`glow`）、唱臂姿勢（`mini.armPose`）、狀態字（`captionKeys(mini).label`）、`第 NN 首 · 已播 / 全長`（載入失敗只出「未能播放」，冇時間）。
 
-**版面表**：`stage/layouts/rotateNotice.ts`（`ROTATE_NOTICE_LAYOUT`）：設計框 844 × 390、機身縮放 0.321、碟心 (38, 306)、唱臂軸心 (1608, 512)、反轉後再轉 40°、泊位 154°、碟滑走距離 1700、機身右邊界 392、專輯圖 150、螺絲離邊 62（單位）同換算 `390 / 1080`。元件只讀表。
+**版面表**：`stage/layouts/rotateNotice.ts`（`ROTATE_NOTICE_LAYOUT`）：設計框 844 × 390、機身縮放 0.321、碟心 (68, 306)、唱臂軸心 (1608, 512)、反轉後再轉 40°、泊位 154°、碟滑走距離 1700、機身右邊界 310（碟邊之外、封面之前）、專輯圖 150、螺絲離邊 62（單位）同換算 `390 / 1080`。元件只讀表。
 
 **縮放**：`rotateFit(box, frame)`（純函數）等比例縮放置中；`useRotateBox` 用 `ResizeObserver` 量安全區入面嘅框（冇 `ResizeObserver` 就用 `window.innerWidth/innerHeight`）。SVG 以螢幕做畫布，底色同碟畫到螢幕邊；只有資訊（HTML）縮放置中。螢幕邊離開設計框之外嘅位唔裁碟。
 
