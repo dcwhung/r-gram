@@ -1,0 +1,32 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "headers": [
+        {
+            "source": "/(.*)",
+            "headers": [
+                { "key": "X-Content-Type-Options", "value": "nosniff" },
+                { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+                { "key": "X-Frame-Options", "value": "DENY" },
+                {
+                    "key": "Permissions-Policy",
+                    "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), midi=()"
+                },
+                {
+                    "key": "Content-Security-Policy-Report-Only",
+                    "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://r-gram-api.dcwhung.workers.dev; media-src 'self' https://pub-fd99bea8c79a485b8a7eb3847cea696c.r2.dev; connect-src 'self' https://r-gram-api.dcwhung.workers.dev https://pub-fd99bea8c79a485b8a7eb3847cea696c.r2.dev; font-src 'self' https://pub-fd99bea8c79a485b8a7eb3847cea696c.r2.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+                }
+            ]
+        },
+        {
+            "source": "/assets/(.*)",
+            "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+        },
+        { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+        { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+        { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+        {
+            "source": "/manifest.webmanifest",
+            "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        }
+    ]
+}

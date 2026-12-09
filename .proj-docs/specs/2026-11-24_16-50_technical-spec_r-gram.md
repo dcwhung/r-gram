@@ -88,6 +88,7 @@
 r-gram/
 ├── apps/
 │   ├── player/                 播放端 PWA（version SSoT：apps/player/package.json）
+│   │   └── vercel.json         ⚠️ A-004：Vercel Root Directory = apps/player，所以喺呢度（唔係 repo 根）；安全同 cache header
 │   ├── admin/                  管理端 SPA
 │   └── api/                    Worker（version：apps/api/package.json；admin 顯示呢個版本）
 │       ├── migrations/         D1 migration（0001_init.sql…）
@@ -100,8 +101,7 @@ r-gram/
 ├── .proj-docs/                 spec / plan / review / QA
 ├── .github/workflows/          ci.yml（⚠️ CR-011：唔再有 deploy-api.yml）
 ├── package.json                workspaces + root scripts（dev / build / test / lint / e2e）
-├── vitest.config.ts            projects：player、admin、catalog、api
-└── vercel.json                 build apps/player；feature branch 唔部署；cache header
+└── vitest.config.ts            projects：player、admin、catalog、api
 ```
 
 `data/discography.json`、`data/credits.json` 喺 scaffold 時搬去 `apps/api/seed/`（「app / script 會讀嘅檔放 app 自己 folder」）；`data/rubberband-discography.html` 搬去 `_design_/`（`_design_/rubberband-credits.html` 同轉檔 script `_design_/tools/parse_credits.py` 已經喺度）。⚠️ CR-004：兩個來源檔有新版（2026-11-25）；`discography.json` 而家冇生成佢嘅 script，T-097 要補，之後兩個 seed 檔都由 `_design_/tools/` 生成，唔人手改。
