@@ -1,6 +1,7 @@
 import { type CSSProperties, memo } from 'react';
 import type { HeldTrackRow as Row } from '../../app/heldTracksView';
 import { t } from '../../i18n/t';
+import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
@@ -62,6 +63,16 @@ export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) =>
     const column = layout.heldTracks;
     return (
         <>
+            {/* U-37：撐到舞台邊，iPhone 就冇行範圍右邊嘅直線；唔接受 pointer，㩒右邊照舊到下面嘅碟 */}
+            <rect
+                data-part="held-row-span"
+                x={0}
+                y={px(y - column.pitch / 2)}
+                width={DESIGN_WIDTH}
+                height={column.pitch}
+                fill="transparent"
+                pointerEvents="none"
+            />
             <rect
                 data-part="held-hit"
                 x={0}
