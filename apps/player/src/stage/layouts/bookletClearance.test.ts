@@ -74,6 +74,22 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             expect(track.y + note.pitch).toBeLessThan(firstTop);
         });
 
+        // D203（B-129）：Favourites 單曲有簡介：原本嗰隻碟行（第 nn 首行下面）喺移低咗嘅第一行曲詞編監上面
+        it('should keep the original-album line above the lowered first credit line', () => {
+            const { track, note, origin } = layout.info;
+            const first = creditRows(FOUR_CREDITS, layout, perChar, true)[0];
+            const { label, value } = layout.booklet.credits;
+            const firstTop = (first?.y ?? 0) - Math.max(label, value);
+            expect(first?.y).toBe(layout.booklet.credits.y + layout.booklet.credits.pitch);
+            expect(track.y + note.pitch + origin.belowTrack).toBeLessThan(firstTop);
+        });
+
+        it('should start the plain column below the lowered last credit line', () => {
+            const last = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1);
+            expect(last).toBeDefined();
+            expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
+        });
+
         it('should start the plain column below the last credit line', () => {
             const rows = creditRows(FOUR_CREDITS, layout, perChar);
             const last = rows.at(-1);
@@ -81,13 +97,13 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
         });
 
-        // T-138（CR-017 D155、A5）：見到嘅每一列（離框 ≤ visibleSteps 格），用最大嘅樣（44 粗、成個行闊）計
+        // T-138（CR-017 D155、A5）；D203（B-129）：曲詞編監用移低咗嗰個（最緊）。見到嘅每一列（離框 ≤ visibleSteps 格），用最大嘅樣（44 粗、成個行闊）計
         it('should keep every visible row on the stage, off the record weight, below the credits and above the knob', () => {
             const { disc, booklet } = layout;
             const width = rollTextWidth(layout);
             const half = booklet.lyrics.arc.now / 2;
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar).at(-1)?.y ?? 0;
+            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0;
             const steps = booklet.lyrics.roll.visibleSteps;
             for (let k = -steps; k <= steps; k += 1) {
                 const point = rollRowPoint(k, layout);
@@ -114,7 +130,7 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             const measure = (text: string, size: number) => perChar(text, size);
             const items = rollItems(LONG_LINES, layout, measure);
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar).at(-1)?.y ?? 0;
+            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0;
             const slots = (items.at(-1)?.slot0 ?? 0) + (items.at(-1)?.rows.length ?? 0);
             expect(items.some((item) => item.rows.length >= 3)).toBe(true);
             for (let p = -1; p <= slots; p += SWEEP_STEP) {

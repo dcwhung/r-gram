@@ -25,7 +25,7 @@ const booklet = (overrides: Partial<BookletView> = {}): BookletView => ({
 const TALL = fitStage(393, 852, { top: 59, bottom: 34 });
 
 const renderBooklet = (
-    props: { view?: BookletView; closing?: boolean; fit?: typeof TALL } = {},
+    props: { view?: BookletView; closing?: boolean; fit?: typeof TALL; lowered?: boolean } = {},
 ) => {
     const onClose = vi.fn();
     const { container } = render(
@@ -40,6 +40,7 @@ const renderBooklet = (
                     closing={props.closing ?? false}
                     onClose={onClose}
                     playing={false}
+                    creditsLowered={props.lowered}
                 />
             </svg>
         </StageContext.Provider>,
@@ -75,6 +76,16 @@ describe('Booklet', () => {
         expect(values[1]).toHaveAttribute('x', '118');
         expect(values[1]).toHaveTextContent('Tim Lui');
         expect(screen.getByRole('listitem', { name: '詞：Tim Lui' })).toBeInTheDocument();
+    });
+
+    // D203（B-129）：Favourites 單曲有簡介（左上多咗簡介同原本嗰隻碟兩行）：曲詞編監成組向下移一行（446 → 494）
+    it('should move the whole credits group down one pitch when lowered', () => {
+        const { container } = renderBooklet({ lowered: true });
+        const labels = [...container.querySelectorAll('.booklet-credit-label')];
+        expect(labels.map((label) => label.getAttribute('y'))).toEqual(['494', '542', '590', '638']);
+        const values = [...container.querySelectorAll('.booklet-credit-value')];
+        expect(values[0]).toHaveAttribute('y', '494');
+        expect(labels[0]?.closest('.booklet-credit')).toHaveStyle({ '--i': '0' });
     });
 
     it('should leave out the missing credits', () => {

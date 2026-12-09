@@ -30,6 +30,13 @@ describe('creditRows', () => {
         expect(rows[1]?.text).toBe('Tim Lui');
     });
 
+    // D203（B-129）：Favourites 單曲有簡介：成組向下移一行（行距），其他照舊
+    it('should start one pitch lower when lowered', () => {
+        const rows = creditRows(credits(), PHONE_LAYOUT, measure, true);
+        expect(rows.map(({ y }) => y)).toEqual([494, 542, 590, 638]);
+        expect(rows.at(-1)?.size).toBe(26);
+    });
+
     // Functional Spec CR-002「歌書」：冇資料嘅項目唔顯示（下面嘅行補位，唔留空行）
     it('should skip the missing credits and close the gaps', () => {
         const rows = creditRows(credits({ lyricist: null, arranger: null }), PHONE_LAYOUT, measure);
