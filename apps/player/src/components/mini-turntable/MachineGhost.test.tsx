@@ -29,6 +29,13 @@ const MINI: MiniView = {
     identity: null,
     icon: MINI_ICON.PLAYING,
     iconColour: '#2f8f57',
+    origin: {
+        accent: '#2f8f57',
+        coverUrl: null,
+        thumbUrl: null,
+        discStyle: DISC_STYLE.VINYL_LABEL,
+        identity: null,
+    },
 };
 
 type Phase = typeof SWAP_PHASE.SHRINKING | typeof SWAP_PHASE.GROWING;

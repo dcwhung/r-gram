@@ -23,6 +23,13 @@ const VIEW: RotateView = {
     discStyle: DISC_STYLE.VINYL_LABEL,
     identity: null,
     face: 'cover',
+    cover: {
+        accent: '#2f8f57',
+        coverUrl: null,
+        thumbUrl: null,
+        discStyle: DISC_STYLE.VINYL_LABEL,
+        identity: null,
+    },
 };
 
 const renderView = (view: RotateView | null) => render(<RotateNotice view={view} />);

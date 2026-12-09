@@ -27,6 +27,13 @@ const mini = (overrides: Partial<MiniView> = {}): MiniView => ({
     identity: null,
     icon: MINI_ICON.PLAYING,
     iconColour: '#2f8f57',
+    origin: {
+        accent: '#2f8f57',
+        coverUrl: null,
+        thumbUrl: null,
+        discStyle: DISC_STYLE.VINYL_LABEL,
+        identity: null,
+    },
     ...overrides,
 });
 
