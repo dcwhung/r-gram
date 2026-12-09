@@ -3,6 +3,7 @@
  * id_token 係 Worker 直接經 TLS 由 Google token endpoint 攞（OIDC Core 3.1.3.7），所以唔使驗 JWT 簽名，
  * 但照驗 iss / aud，防止攞錯 client 嘅 token
  */
+import { isRecord } from '@r-gram/catalog';
 import {
     GOOGLE_AUTH_URL,
     GOOGLE_ISSUERS,
@@ -82,9 +83,6 @@ const requestTokens = (env: Env, code: string, verifier: string): Promise<unknow
             grant_type: 'authorization_code',
         }),
     );
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null;
 
 const parseClaims = (payload: string): unknown => {
     try {
