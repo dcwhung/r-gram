@@ -9,9 +9,9 @@ describe('readCatalogUrl', () => {
         expect(readCatalogUrl({ VITE_CATALOG_URL: FIXTURE_CATALOG_URL })).toBe(FIXTURE_CATALOG_URL);
     });
 
-    // T-113：同一個部署入面嘅檔（public/test-catalog）用根相對路徑，fetch 按頁面 origin 解析
+    // 同一個部署入面嘅檔用根相對路徑，fetch 按頁面 origin 解析
     it('should accept a root-relative URL', () => {
-        const url = '/test-catalog/catalog.json';
+        const url = '/catalog/v1/catalog.json';
         expect(readCatalogUrl({ VITE_CATALOG_URL: url })).toBe(url);
     });
 
