@@ -791,6 +791,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         'ep-none': { title: '¿Frank?', sub: '2014', cover: 'none', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'ep' },
         'komorebi-failed': { title: 'KOMOREBI', sub: '2026', cover: 'failed-komorebi', accent: '#2f8f57', glow: 'hsl(146 95% 52%)', category: 'album' },
         'frank-failed': { title: '¿Frank?', sub: '2014', cover: 'failed-frank', accent: '#8c7fc4', glow: 'hsl(250 80% 70%)', category: 'ep' },
+        'apollo-failed': { title: 'Apollo 18', sub: '2008', cover: 'failed-apollo', accent: '#e9bb3c', glow: 'hsl(44 80% 60%)', category: 'album' },
+        'warb-failed': { title: 'We Are RubberBand', sub: '2015', cover: 'failed-warb', accent: '#c98a5e', glow: 'hsl(22 90% 62%)', category: 'best' },
+        'singles-failed': { title: '單曲', sub: '2009–2019', cover: 'none-word', accent: '#77777a', glow: 'hsl(0 0% 72%)', category: 'single' },
         favourites: {
             title: T.favouritesTitle, sub: T.trackCount(8), cover: 'favourites', accent: '#d7263d', glow: 'hsl(352 96% 60%)', category: 'favourites',
         },
@@ -1103,8 +1106,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         none: (r) => `<circle r="${r}" fill="#77777a"/>`,
         'none-word': (r) => `<circle r="${r}" fill="#77777a"/>`,
         // 第 26 版示範：有封面但載入唔到（404、離線未 cache）= 照舊淨係專輯色
-        'failed-komorebi': (r) => `<circle r="${r}" fill="#2f8f57"/>`,
-        'failed-frank': (r) => `<circle r="${r}" fill="#8c7fc4"/>`,
+        'failed-komorebi': (r) => failedFace('komorebi-failed', r),
+        'failed-frank': (r) => failedFace('frank-failed', r),
+        'failed-apollo': (r) => failedFace('apollo-failed', r),
+        'failed-warb': (r) => failedFace('warb-failed', r),
         komorebi: (r) => {
             const rand = seeded(20261127);
             const colors = ['#e9bb3c', '#f3d660', '#6cc06b', '#2f8f57', '#9ad17a', '#0e3f2b', '#d9a92d'];
@@ -1286,15 +1291,44 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 第 26 版（等用戶確認）：冇封面嘅碟 = 黑膠 + 白色圓標，黑色 logo 喺壓碟上面（同 Favourites 碟一樣大細，位置上下倒轉）。
      * centreY = logo 中心喺圓標半徑嘅比例（負數 = 上面）；壓碟約佔圓標 0.33，logo 下緣留空位
      */
-    const BLANK_LABEL = { fill: '#f4f1ea', ink: '#121212', width: 0.6, centreY: -0.63 };
-    /** 第 26 版 B（等用戶揀）：壓碟下面加「Single」（Lubalin，同 logo 一樣黑色）；y = 字底線喺圓標半徑嘅比例 */
-    const BLANK_WORD = { text: 'Single', y: 0.66, size: 0.2, spacing: 0.02 };
-    const blankWord = (r) =>
-        `<text y="${n(r * BLANK_WORD.y)}" text-anchor="middle" font-family="${SLAB}" font-size="${n(r * BLANK_WORD.size)}" letter-spacing="${n(r * BLANK_WORD.spacing)}" fill="${BLANK_LABEL.ink}">${BLANK_WORD.text}</text>`;
-    const blankLabel = (r, word) => {
+    const BLANK_LABEL = { fill: '#f4f1ea', ink: '#121212', paper: '#ffffff', width: 0.6, centreY: -0.63 };
+    /*
+     * 第 26 版（用戶 2026-12-09 揀 B）：壓碟下面一行字（Lubalin）。單曲 = 「Single」；封面載入唔到 = 碟名。
+     * y = 字底線喺圓標半徑嘅比例；size = 最大字高；碟名太長就縮細，闊度唔超過 maxWidth（圓標半徑嘅比例）
+     */
+    const LABEL_WORD = { y: 0.66, size: 0.2, spacing: 0.02, maxWidth: 1.3, charWidth: 0.62 };
+    const SINGLE_WORD = 'Single';
+    const labelWord = (r, text, ink) => {
+        const size = Math.min(r * LABEL_WORD.size, (r * LABEL_WORD.maxWidth) / (text.length * LABEL_WORD.charWidth));
+        return `<text y="${n(r * LABEL_WORD.y)}" text-anchor="middle" font-family="${SLAB}" font-size="${n(size)}" letter-spacing="${n(size * LABEL_WORD.spacing / LABEL_WORD.size)}" fill="${ink}">${esc(text)}</text>`;
+    };
+    /** 圓標：底色 + logo（壓碟上面）+ 一行字（壓碟下面）；字同 logo 一樣色，只分黑白 */
+    const brandLabel = (r, fill, ink, word) => {
         const width = r * BLANK_LABEL.width;
         const height = width * LOGO.aspect;
-        return `<circle r="${n(r)}" fill="${BLANK_LABEL.fill}"/><image href="${LOGO.href}" filter="url(#fInkLogo)" x="${n(-width / 2)}" y="${n(r * BLANK_LABEL.centreY - height / 2)}" width="${n(width)}" height="${n(height)}"/>${word ? blankWord(r) : ''}`;
+        const logoFilter = ink === BLANK_LABEL.ink ? ' filter="url(#fInkLogo)"' : '';
+        return `<circle r="${n(r)}" fill="${fill}"/><image href="${LOGO.href}"${logoFilter} x="${n(-width / 2)}" y="${n(r * BLANK_LABEL.centreY - height / 2)}" width="${n(width)}" height="${n(height)}"/>${word ? labelWord(r, word, ink) : ''}`;
+    };
+    const blankLabel = (r, word) => brandLabel(r, BLANK_LABEL.fill, BLANK_LABEL.ink, word ? SINGLE_WORD : null);
+    /** 黑定白：同底色對比度（WCAG 相對亮度）大啲嗰個 */
+    const luminance = (hex) => {
+        const [R, G, B] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    };
+    const inkOn = (hex) => {
+        const L = luminance(hex);
+        return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? BLANK_LABEL.ink : BLANK_LABEL.paper;
+    };
+    /*
+     * 第 26 版（用戶 2026-12-09）：有封面但載入唔到。錄音室專輯（圓標黑膠）：圓標 = 專輯色，logo、碟名按對比揀黑或白；
+     * 其他類別（圖案黑膠）：成隻碟 = 專輯色，中間一個黑色圓標（同圓標黑膠一樣大），白色 logo、碟名
+     */
+    const failedFace = (album, r) => {
+        const { accent, title } = ALBUMS[album];
+        if (discStyleFor({}, album) === 'vinyl-label') return brandLabel(r, accent, inkOn(accent), title);
+        const labelR = r * DISC_STYLES['vinyl-label'].label;
+        return `<circle r="${r}" fill="${accent}"/>${brandLabel(labelR, '#141414', BLANK_LABEL.paper, title)}`;
     };
     const labelArt = (kind, r) => {
         if (kind === 'none' || kind === 'none-word') return blankLabel(r, kind === 'none-word');
@@ -2856,8 +2890,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         { album: 'singles', title: 'A：單曲冇封面', tag: '白色圓標 + 黑色 logo' },
         { album: 'singles-word', title: 'B：單曲冇封面 + Single', tag: '壓碟下面加「Single」（Lubalin）' },
         { album: 'ep-none', title: '其他類別冇封面', tag: '照舊：圖案黑膠、中性灰' },
-        { album: 'komorebi-failed', title: '錄音室專輯：封面載入唔到', tag: '照舊：圓標 = 專輯色' },
-        { album: 'frank-failed', title: '迷你專輯：封面載入唔到', tag: '照舊：成隻碟 = 專輯色' },
+        { album: 'singles-failed', title: '單曲：封面載入唔到', tag: '同 B（用戶 2026-12-09）' },
+        { album: 'komorebi-failed', title: '錄音室專輯：封面載入唔到', tag: '黑膠 + 專輯色圓標，字同 logo 按對比揀黑或白' },
+        { album: 'apollo-failed', title: '錄音室專輯：封面載入唔到（淺色）', tag: '淺色專輯色 → 黑字黑 logo' },
+        { album: 'frank-failed', title: '迷你專輯：封面載入唔到', tag: '專輯色碟 + 黑色圓標、白字' },
+        { album: 'warb-failed', title: '精選：封面載入唔到（長碟名）', tag: '碟名太長自動縮細' },
     ];
     const noCoverGrid = () => {
         let out = '';
