@@ -80,7 +80,6 @@
     --font-mixed: 'RB Slab Light', Rockwell, var(--font-cjk);
 
     /* 回饋類（≤ 300ms） */
-    --motion-feedback-toggle: 160ms;
     --motion-feedback-fade: 200ms;
     --motion-feedback-swap: 120ms;
     /* 場景類（Functional Spec D1 已接受超過 300ms） */
