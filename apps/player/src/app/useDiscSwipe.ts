@@ -1,6 +1,7 @@
 import { type PointerEvent, useState } from 'react';
 import type { SkipStep, SkipTarget } from '../playback/skipTarget';
 import type { SkipLayout } from '../stage/layouts';
+import { MAIN_BUTTON } from '../utils/pointer';
 import { swipePassed, swipeProgress, swipeStarted, swipeStep } from './discSwipe';
 
 export interface SwipeCallbacks {
@@ -49,7 +50,7 @@ type GestureRef = { current: Gesture };
 
 const press = (gesture: GestureRef, enabled: boolean) => (event: PointerEvent) => {
     gesture.current = { ...IDLE };
-    if (!enabled || event.button !== 0) return;
+    if (!enabled || event.button !== MAIN_BUTTON) return;
     gesture.current = { ...IDLE, id: event.pointerId, y: event.clientY, at: performance.now() };
 };
 

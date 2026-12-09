@@ -4,8 +4,7 @@
  * 順時針（螢幕角度增加，y 向下）= 後面嘅碟。到第一隻碟（刻度頭）同最後一格（刻度尾：♥，冇收藏時最後一隻真碟）就停：轉過咗頭嘅角度唔儲起，
  * 一反方向擰指針即刻跟返。碟疊同左上碟名跟最近嗰隻碟（nearestIndex），鬆手吸附去佢。
  */
-const HALF_TURN_DEG = 180;
-const FULL_TURN_DEG = 360;
+import { turnDelta } from '../../utils/pointer';
 
 export interface KnobTurn {
     /** 指針而家嘅角度（刻度範圍入面） */
@@ -24,12 +23,6 @@ const clamp = (value: number, low: number, high: number): number =>
     Math.min(high, Math.max(low, value));
 
 export const startTurn = (pointerDeg: number): KnobTurn => ({ pointerDeg, lastDeg: null });
-
-/** 由 from 轉去 to 嘅最短角度（−180 至 180） */
-export const turnDelta = (fromDeg: number, toDeg: number): number => {
-    const delta = (((toDeg - fromDeg) % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG;
-    return delta > HALF_TURN_DEG ? delta - FULL_TURN_DEG : delta;
-};
 
 /** pointer 去咗 pointDeg（null = 去咗旋鈕中心嘅死區）：指針跟住轉，夾喺刻度頭尾之間 */
 export const moveTurn = (turn: KnobTurn, pointDeg: number | null, range: TurnRange): KnobTurn => {

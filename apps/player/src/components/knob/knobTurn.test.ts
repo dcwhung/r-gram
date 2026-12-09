@@ -1,4 +1,4 @@
-import { keyTarget, moveTurn, nearestIndex, startTurn, turnDelta } from './knobTurn';
+import { keyTarget, moveTurn, nearestIndex, startTurn } from './knobTurn';
 
 /** 22 格：每格 (376.25 − 185) ÷ 21 ≈ 9.107° */
 const POSITIONS = 22;
@@ -12,18 +12,6 @@ const angleOf = (pos: number) => FROM_DEG + pos * STEP;
 /** 指針由 startDeg 開始，pointer 依次經過呢啲角度（null = 喺旋鈕中心），回傳指針嘅角度 */
 const turnThrough = (startDeg: number, angles: readonly (number | null)[]) =>
     angles.reduce((turn, deg) => moveTurn(turn, deg, RANGE), startTurn(startDeg)).pointerDeg;
-
-describe('turnDelta', () => {
-    it.each([
-        [10, 30, 20],
-        [30, 10, -20],
-        [170, -170, 20],
-        [-170, 170, -20],
-        [0, 180, 180],
-    ])('should turn from %d° to %d° by the short way (%d°)', (from, to, delta) => {
-        expect(turnDelta(from, to)).toBeCloseTo(delta);
-    });
-});
 
 /* CR-012 D131（設計稿第 21 版補二 knobDrag）：指針連續跟手指轉咗嘅角度，夾喺刻度頭尾之間 */
 describe('knob turn', () => {
