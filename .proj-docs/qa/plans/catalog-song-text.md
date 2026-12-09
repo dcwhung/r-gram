@@ -24,5 +24,6 @@
 - 2026-12-03（T-136）：AC-3 同步歌詞入面嘅空行跟 `catalog-core` AC-17（spacer）；`source` 原文照留（`parseSongText.test`）
 - 2026-12-09（後端 backlog 批次 B-117、B-098 ④，`3ceb60a`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：淨加 `parseSongText.test` 邊界，parser 冇改。驗：`npm run coverage`
 - 2026-12-09（B-098 ①，`71c9e42` test → `31f35dc` feat；review `reviews/2026-12-09_review_b098-b141.md` 100）：加 `rulesVersion.ts`（連 test），parser 冇改。驗：`npx vitest run --project @r-gram/catalog`（連 coverage，`rulesVersion.ts` 100%）；QA `2026-12-09_14-35_qa_B-098_B-141.md`
+- 2026-12-09（B-144 ② S-720，`48c33d6`；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：加 `rulesVersion.golden.node.test.ts`（固定樣本嘅 `parseSongText()`／`songOf()`／歌詞 JSON 輸出 hash 同 `SONG_TEXT_RULES_VERSION` 綁埋）；S-722 註解 `d496fd7`；parser 冇改。驗：`npx vitest run --project @r-gram/catalog`；probe：版本臨時改 4 → golden fail，還原；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate: no。Performance gate: no（冇 API）。Security / Data gate: yes（外來文字輸入：AC-4、AC-5）
 - Out of scope: `parseLrc()` 本身（`catalog-core` AC-4）；API-041 儲存流程同 400 回應（T-022 起）；管理端即時檢查 UI 同錯誤文字（T-023）；S-049 – S-052（backlog）

@@ -18,5 +18,6 @@
 - 2026-11-27（song-text-credit-gap）：本機 Worker API-041 儲存擁有人格式 = `hints: []`、credit 四項；有 `副題：` = 只有 `SUBTITLE_IGNORED`
 - 2026-12-08（T-155–T-157，CR-022）：`store.ts` 讀 `category`、`year`、`seq`（API-041 single 檔名用）；經 `syncSingle.test` writing back + `npm run coverage`
 - 2026-12-09（後端 backlog 批次 B-082 ①，`73022fc`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：淨加 `test/insertNumbered.test.ts`（隨機後備歌 id），`src/tracks` 冇改。驗：`npm run coverage`
+- 2026-12-09（B-144 ③ S-721，`b029080`；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：`store.ts` `textSourceEtag` 註解改寫（淨註解）。驗：`npx vitest run --project @r-gram/api`；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate: no。Performance gate: no。Security / Data gate: yes（AC-3、AC-4）
 - Out of scope: `ids.ts` 隨機後備 id 而家冇 test 行到（同步唔會撞 `<albumId>-<NN>`；backlog S-195）；`/catalog/v1/lyrics/*` 公開讀取（`api-catalog`）；管理端 UI
