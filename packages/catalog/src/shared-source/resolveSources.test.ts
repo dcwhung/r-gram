@@ -21,6 +21,7 @@ interface TrackSpec {
     audio?: boolean;
     lyrics?: boolean;
     credits?: boolean;
+    mv?: boolean;
 }
 
 const track = (albumId: string, no: number, title: string, spec: TrackSpec = {}): SourceTrack => ({
@@ -31,6 +32,7 @@ const track = (albumId: string, no: number, title: string, spec: TrackSpec = {})
     hasAudio: spec.audio ?? false,
     hasLyrics: spec.lyrics ?? false,
     hasCredits: spec.credits ?? false,
+    hasMv: spec.mv ?? false,
 });
 
 const full = { audio: true, lyrics: true, credits: true };
@@ -45,6 +47,7 @@ describe('resolveSources: audio (D183)', () => {
             audio: 'apollo-18-5',
             lyrics: 'apollo-18-5',
             credits: 'apollo-18-5',
+            mv: null,
             plainLyrics: false,
         });
     });
@@ -64,6 +67,7 @@ describe('resolveSources: audio (D183)', () => {
             audio: null,
             lyrics: null,
             credits: null,
+            mv: null,
             plainLyrics: false,
         });
     });
@@ -126,6 +130,7 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'apollo-18-5',
             lyrics: 'apollo-18-5',
             credits: 'apollo-18-5',
+            mv: null,
             plainLyrics: false,
         });
     });
@@ -140,6 +145,7 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'concert-23',
             lyrics: 'apollo-18-6',
             credits: 'apollo-18-6',
+            mv: null,
             plainLyrics: true,
         });
     });
@@ -172,6 +178,7 @@ describe('resolveSources: lyrics and credits (D185)', () => {
             audio: 'ciao-1',
             lyrics: null,
             credits: null,
+            mv: null,
             plainLyrics: true,
         });
     });
@@ -197,6 +204,7 @@ describe('resolveSources: plain lyrics (D186, D189)', () => {
         ];
         expect(sourcesOf(tracks, 'apollo-18-5')).toMatchObject({
             lyrics: 'concert-19',
+            mv: null,
             plainLyrics: true,
         });
     });
@@ -269,5 +277,76 @@ describe('resolveSources: report (D188)', () => {
         const result = resolveSources(ALBUMS, stray);
         expect(result.sources.has('nowhere-1')).toBe(false);
         expect(result.report.unresolved).toEqual([]);
+    });
+});
+
+describe('resolveSources: MV follows the audio source (CR-023)', () => {
+    const mvOf = (tracks: SourceTrack[], id: string) => sourcesOf(tracks, id)?.mv;
+
+    it('should take the MV of the song whose audio it borrows', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', { audio: true, mv: true }),
+            track('beaming', 7, 'Tears'),
+        ];
+        expect(mvOf(tracks, 'beaming-7')).toBe('apollo-18-5');
+    });
+
+    it('should leave the MV empty when the audio source has none', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', { audio: true }),
+            track('beaming', 7, 'Tears'),
+        ];
+        expect(mvOf(tracks, 'beaming-7')).toBeNull();
+    });
+
+    it('should keep a song’s own MV instead of following the source', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', { audio: true, mv: true }),
+            track('beaming', 7, 'Tears', { mv: true }),
+        ];
+        expect(mvOf(tracks, 'beaming-7')).toBe('beaming-7');
+    });
+
+    it('should not give a song with its own audio the MV of another song', () => {
+        const tracks = [
+            track('apollo-18', 5, 'Tears', { audio: true, mv: true }),
+            track('beaming', 7, 'Tears', { audio: true }),
+        ];
+        expect(mvOf(tracks, 'beaming-7')).toBeNull();
+    });
+
+    it('should keep a song’s own audio and MV together', () => {
+        const tracks = [track('apollo-18', 5, 'Tears', { audio: true, mv: true })];
+        expect(mvOf(tracks, 'apollo-18-5')).toBe('apollo-18-5');
+    });
+
+    it('should not follow the MV for a live album', () => {
+        const tracks = [
+            track('ciao', 20, '夥伙', { audio: true, mv: true }),
+            track('concert', 3, '夥伙'),
+        ];
+        expect(mvOf(tracks, 'concert-3')).toBeNull();
+    });
+
+    it('should not follow the MV for a (Live) song on a studio album', () => {
+        const tracks = [
+            track('concert', 24, '阿波羅', { audio: true, mv: true }),
+            track('we-are', 23, '阿波羅 (Live)'),
+        ];
+        expect(sourcesOf(tracks, 'we-are-23')?.audio).toBe('concert-24');
+        expect(mvOf(tracks, 'we-are-23')).toBeNull();
+    });
+
+    it('should follow the MV of a (Bonus Track) on a live album for a studio song', () => {
+        const tracks = [
+            track('concert', 25, '發現號 (Bonus Track)', { audio: true, mv: true }),
+            track('zoeng-ngaa', 21, '發現號'),
+        ];
+        expect(mvOf(tracks, 'zoeng-ngaa-21')).toBe('concert-25');
+    });
+
+    it('should leave the MV empty for a song with no source', () => {
+        const tracks = [track('we-are', 11, '夥伙', { mv: true })];
+        expect(mvOf(tracks, 'we-are-11')).toBeNull();
     });
 });
