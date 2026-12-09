@@ -81,6 +81,13 @@ const insertLyrics = (trackId: string, synced: unknown = 1) =>
         ...[trackId, '[00:01.00]a', synced, '0123456789abcdef.json', 1, NOW],
     );
 
+/**
+ * 成功生成時嘅專輯數、歌數：任意值（schema 只要求 status = 'ok' 時唔係 NULL），唔跟真內容，
+ * 舊 fixture 嘅 17 / 262 似真數字但早已唔啱（backlog B-066 ⑤）
+ */
+const ANY_ALBUM_COUNT = 2;
+const ANY_TRACK_COUNT = 5;
+
 /** catalog_state 一行；`extra` 蓋過預設（一次成功嘅生成） */
 const insertCatalogState = (extra: Record<string, unknown> = {}) => {
     const row = {
@@ -88,8 +95,8 @@ const insertCatalogState = (extra: Record<string, unknown> = {}) => {
         status: 'ok',
         hash: 'a'.repeat(64),
         generated_at: NOW,
-        album_count: 17,
-        track_count: 262,
+        album_count: ANY_ALBUM_COUNT,
+        track_count: ANY_TRACK_COUNT,
         updated_at: NOW,
         updated_by: 'admin@example.com',
         error: null,

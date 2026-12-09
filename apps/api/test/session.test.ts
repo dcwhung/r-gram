@@ -3,6 +3,7 @@ import { env } from 'cloudflare:test';
 import { createSession, deleteSession, findSession } from '../src/auth/session';
 import { SESSION_TTL_MS } from '../src/config';
 import {
+    base64UrlDecode,
     constantTimeEqual,
     hmacSign,
     hmacVerify,
@@ -24,10 +25,22 @@ const rows = async () =>
     ).results;
 
 describe('crypto helpers', () => {
-    it('should make unpredictable base64url tokens of the requested size', () => {
+    it('should make unpredictable base64url tokens', () => {
         const tokens = new Set(Array.from({ length: 50 }, () => randomBase64Url(32)));
         expect(tokens.size).toBe(50);
         for (const token of tokens) expect(token).toMatch(/^[\w-]{43}$/);
+    });
+
+    // B-018：唔只 32：每 3 byte = 4 個字，冇 `=` 補位
+    it.each([
+        [1, 2],
+        [16, 22],
+        [32, 43],
+        [48, 64],
+    ])('should encode %i random bytes as %i base64url characters', (bytes, chars) => {
+        const token = randomBase64Url(bytes);
+        expect(token).toMatch(new RegExp(`^[\\w-]{${chars}}$`));
+        expect(base64UrlDecode(token)).toHaveLength(bytes);
     });
 
     it('should verify only the signature made with the same secret and payload', async () => {

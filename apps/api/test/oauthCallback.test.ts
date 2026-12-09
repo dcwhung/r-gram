@@ -74,7 +74,8 @@ describe('GET /auth/google/callback: successful login', () => {
         expect(rows.results).toEqual([{ token_hash: await sha256Hex(token), email: ADMIN }]);
     });
 
-    it('should use the state cookie once: every callback clears it', async () => {
+    // B-018：state cookie 係簽名、唔記喺伺服器：防重用靠成功之後即刻清走（同 Google 拒絕用過嘅 code，見 replay 測試）
+    it('should clear the state cookie after a successful login', async () => {
         const { response } = await login(googleClaims(ADMIN));
         const line = setCookieLine(response, OAUTH_COOKIE_NAME) ?? '';
         expect(line).toMatch(/^__Host-oauth=;/);
@@ -148,12 +149,16 @@ describe('GET /auth/google/callback: state and PKCE checks', () => {
         expect(setCookieLine(response, OAUTH_COOKIE_NAME)).toMatch(/^__Host-oauth=;/);
     });
 
-    it('should not open a session when a used code is replayed and Google refuses it', async () => {
-        const { cookie, state } = await login(googleClaims(ADMIN));
+    // B-018：同「Google rejects the code」唔同：呢度係登入成功之後再送同一個 state cookie 同 code。
+    // Worker 認唔出用過嘅簽名 cookie，照將 code 送去 Google；擋 replay 靠 Google 拒絕用過嘅 code
+    it('should pass a replayed login to Google and open no session when Google refuses the used code', async () => {
+        const { response, cookie, state } = await login(googleClaims(ADMIN));
+        expect(response.status).toBe(302);
         await env.DB.prepare('DELETE FROM sessions').run();
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        mockGoogle({}, 400);
+        const bodies = mockGoogle({}, 400);
         const replay = await callback(state, cookie);
+        expect(bodies.map((body) => body.get('code'))).toEqual(['auth-code']);
         expect(replay.status).toBe(502);
         await expectNoSession(replay);
     });
