@@ -10,6 +10,8 @@
         "noUnusedParameters": true,
         "noUncheckedIndexedAccess": true,
         "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "erasableSyntaxOnly": true,
         "skipLibCheck": true,
         "noEmit": true,
         "types": ["node", "vitest/globals"]

@@ -4,10 +4,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { zhHant } from './src/i18n/zh-Hant';
-import { catalogCaching, catalogWorkerOrigin } from './src/pwa/catalogCaching';
-import { appManifest, iconLinks, NAVIGATE_FALLBACK_DENYLIST } from './src/pwa/manifest';
-import { remoteFontCaching, remoteFontUrl, withRemoteFont } from './src/styles/fontSource';
+import { zhHant } from './src/i18n/zh-Hant.ts';
+import { catalogCaching, catalogWorkerOrigin } from './src/pwa/catalogCaching.ts';
+import { appManifest, iconLinks, NAVIGATE_FALLBACK_DENYLIST } from './src/pwa/manifest.ts';
+import { remoteFontCaching, remoteFontUrl, withRemoteFont } from './src/styles/fontSource.ts';
 
 // package.json 係版本嘅唯一來源；build 時注入，唔使 runtime fetch
 const PACKAGE_JSON = new URL('./package.json', import.meta.url);
