@@ -1,6 +1,7 @@
 import type { TrackColumnView } from '../../app/heldTracksView';
 import type { StageLayout } from '../../stage/layouts';
 import { RowBody } from './HeldTrackRow';
+import type { ShownRow } from './useShownTitles';
 import { TitleHalo } from './TitleHalo';
 import type { ColumnMotion } from './useColumnMotion';
 
@@ -11,7 +12,7 @@ interface ColumnGhostsProps {
     rows: readonly number[];
     /** 鬆手嗰陣嘅捲動 */
     scroll: number;
-    shown: readonly string[];
+    shown: readonly ShownRow[];
     /** 歌名白邊漸層（同欄共用） */
     haloId: string;
 }
@@ -38,7 +39,7 @@ export const ColumnGhosts = ({ layout, held, rows, scroll, shown, haloId }: Colu
                             row={row}
                             y={top + pitch * (index + 0.5) - scroll}
                             accent={held.accent}
-                            shown={shown[index] ?? row.title}
+                            shown={shown[index] ?? { title: row.title, note: null }}
                             haloId={haloId}
                         />
                     </g>
@@ -53,7 +54,7 @@ interface ColumnBackProps {
     id: string;
     layout: StageLayout;
     held: TrackColumnView;
-    shown: readonly string[];
+    shown: readonly ShownRow[];
     ghosts: ColumnMotion['ghosts'];
 }
 

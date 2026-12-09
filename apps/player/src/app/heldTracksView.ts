@@ -10,6 +10,7 @@ import {
     NEUTRAL_ACCENT,
 } from '@r-gram/catalog';
 import { albumTracks, findAlbum, isPlayable } from '../catalog/selectors';
+import { noteOf } from '../components/info-block/noteLine';
 import { t } from '../i18n/t';
 import { showsColumn } from './holding';
 import type { PlaybackState } from '../playback/playbackState';
@@ -28,6 +29,8 @@ export interface TrackRow {
     title: string;
     /** 有音檔先播得；冇 = 灰色 */
     playable: boolean;
+    /** 單曲簡介（D201；`noteOf()`）：歌單欄跟喺歌名後面；冇 = null */
+    note: string | null;
 }
 
 /** 歌單欄嘅行（同弧線歌單嘅行一樣） */
@@ -50,6 +53,7 @@ export const trackRow = (track: CatalogTrack): TrackRow => ({
     number: String(track.no).padStart(NUMBER_DIGITS, '0'),
     title: track.title,
     playable: isPlayable(track),
+    note: noteOf(track),
 });
 
 /** Favourites 碟（T-070）同其他碟一樣：`document` 係 `withFavourites()` 嗰份，歌號 = 收藏次序 */

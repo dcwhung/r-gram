@@ -14,7 +14,7 @@ import './heldTracks.css';
 import { ScrollBar } from './ScrollBar';
 import { useColumnMotion } from './useColumnMotion';
 import { useHeldScroll } from './useHeldScroll';
-import { useShownTitles } from './useShownTitles';
+import { type ShownRow, useShownTitles } from './useShownTitles';
 
 interface HeldTrackListProps {
     layout: StageLayout;
@@ -27,7 +27,7 @@ interface HeldTrackListProps {
 }
 
 type RowsProps = Pick<HeldTrackListProps, 'layout' | 'held'> & {
-    shown: readonly string[];
+    shown: readonly ShownRow[];
     haloId: string;
     enterDelays: readonly (number | null)[] | null;
 };
@@ -45,7 +45,7 @@ const Rows = memo(function Rows({ layout, held, shown, haloId, enterDelays }: Ro
             row={row}
             y={top + rowCentre(index, pitch, 0)}
             accent={held.accent}
-            shown={shown[index] ?? row.title}
+            shown={shown[index] ?? { title: row.title, note: null }}
             haloId={haloId}
             enterDelayMs={enterDelays?.[index] ?? null}
         />

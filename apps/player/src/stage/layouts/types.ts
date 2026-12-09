@@ -72,6 +72,11 @@ export interface InfoLayout {
     /** 「第 nn 首 · m:ss」 */
     track: TextLine;
     /**
+     * 單曲簡介（T-159；設計稿第 26 版補一 NOTE；D201）：有簡介就喺歌名下面（`y`），「第 nn 首」行向下移 `pitch`；
+     * 弧線歌單 Favourites 碟喺原本嗰隻碟下面 `pitch`（D202）。太長截斷，唔過歌名右界（唱臂泊位）
+     */
+    note: TextLine & { pitch: number };
+    /**
      * Favourites 碟嘅歌原本嗰隻碟（D19；設計稿 infoParts() 嘅 `from`）：歌單開住喺 `y`（「第 nn 首」行嘅位置）；
      * 播緊時喺「第 nn 首」行下面 `belowTrack`
      */
@@ -200,6 +205,11 @@ export interface HeldTracksLayout {
     dragThresholdPx: number;
     entrance: { dx: number; dy: number };
     halo: { width: number; colour: string; opacity: number };
+    /**
+     * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
+     * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出
+     */
+    note: { size: number; gap: number; opacity: number; minChars: number };
 }
 
 /**

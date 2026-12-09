@@ -28,6 +28,12 @@
     stroke: var(--color-info-faint);
 }
 
+/* 單曲簡介（T-159；設計稿第 26 版補一：soft 色、MIXED） */
+.info-note {
+    fill: var(--color-info-soft);
+    font-family: var(--font-mixed);
+}
+
 .info-track,
 .info-origin {
     fill: var(--color-info-faint);
@@ -58,7 +64,8 @@
     fill: var(--color-paper);
 }
 
-.info--dark .info-year {
+.info--dark .info-year,
+.info--dark .info-note {
     fill: var(--color-info-soft-dark);
 }
 

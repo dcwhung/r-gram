@@ -106,3 +106,9 @@
         opacity: 0;
     }
 }
+
+/* 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE）：同歌名一樣嘅字體同色；淡啲由幾何表嘅 opacity 畀 */
+.held-note {
+    fill: var(--color-ink);
+    font-family: var(--font-mixed);
+}

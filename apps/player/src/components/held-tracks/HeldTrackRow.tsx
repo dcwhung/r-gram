@@ -5,7 +5,7 @@ import { heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
 import { haloProps } from './TitleHalo';
-import { heldTitleX } from './useShownTitles';
+import { heldTitleX, type ShownNote, type ShownRow } from './useShownTitles';
 
 interface HeldTrackRowProps {
     layout: StageLayout;
@@ -13,8 +13,8 @@ interface HeldTrackRowProps {
     /** 呢行中線嘅 y（未捲；捲動喺成欄嘅 transform） */
     y: number;
     accent: string;
-    /** 顯示嘅歌名（已經截短，useShownTitles） */
-    shown: string;
+    /** 顯示嘅歌名同簡介（已經截短，useShownTitles） */
+    shown: ShownRow;
     /** 歌名白邊漸層嘅 id 開頭（成欄共用；TitleHalo） */
     haloId: string;
     /** 出現時飄落要遲幾耐（毫秒；null = 唔飄）。只喺 mount 嗰陣定，之後唔變（捲動唔會重播） */
@@ -23,8 +23,38 @@ interface HeldTrackRowProps {
 
 type BodyProps = Omit<HeldTrackRowProps, 'enterDelayMs'>;
 
+/** 單曲簡介（D201；設計稿第 26 版補一 COLUMN_NOTE）：歌名後面同一行，細啲、淡啲，同歌名一樣有白邊 */
+const RowNote = ({
+    layout,
+    note,
+    y,
+    haloId,
+}: {
+    layout: StageLayout;
+    note: ShownNote;
+    y: number;
+    haloId: string;
+}) => {
+    const column = layout.heldTracks;
+    return (
+        <text
+            data-part="held-note"
+            className="held-note"
+            dominantBaseline="central"
+            x={px(note.x)}
+            y={px(y)}
+            fontSize={column.note.size}
+            opacity={column.note.opacity}
+            {...haloProps(column.halo, haloId)}
+        >
+            {note.text}
+        </text>
+    );
+};
+
 /**
- * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D179）。
+ * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D179）、
+ * 單曲簡介（T-159）。
  * 範圍唔係掣：只係蓋住下面嘅碟面，㩒落歌單欄唔會開弧線歌單（B-086 ①）；喺度拖照捲
  */
 export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) => {
@@ -59,8 +89,9 @@ export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) =>
                 fontSize={column.size}
                 {...haloProps(column.halo, haloId)}
             >
-                {shown}
+                {shown.title}
             </text>
+            {shown.note && <RowNote layout={layout} note={shown.note} y={y} haloId={haloId} />}
         </>
     );
 };

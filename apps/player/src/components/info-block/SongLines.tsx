@@ -7,7 +7,9 @@ import type { TextMeasure } from '../../utils/textMeasure';
 import { px } from '../svgNumber';
 import { EqBars } from './EqBars';
 import { FavouriteHeart } from './FavouriteHeart';
+import { noteOf } from './noteLine';
 import { fitSongTitle, type SongFit } from './songFit';
+import { SongNote } from './SongNote';
 import { SongOrigin } from './SongOrigin';
 
 interface SongLinesProps {
@@ -44,11 +46,13 @@ export const SongTitle = ({ x, fit, title }: { x: number; fit: SongFit; title: s
 
 /**
  * 歌名（縮字 → 兩行 → 「…」，FR-036、D51）、心形掣（US-010）、「第 nn 首 · m:ss」；
- * Favourites 碟加一行原本嗰隻碟（D19）
+ * Favourites 碟加一行原本嗰隻碟（D19）。單曲有簡介（D201）：簡介喺歌名下面，「第 nn 首」行同原本嗰隻碟向下移一行
  */
 export const SongLines = (props: SongLinesProps) => {
     const { info, track, timeText, accent, measure, origin = null } = props;
     const { song, track: line } = info;
+    const note = noteOf(track);
+    const lineY = note ? line.y + info.note.pitch : line.y;
     // 只喺歌名、版面或者量字函數（字體載入完）變先重新 fit：播放進度每秒更新都唔使重新量（backlog B-056 ①）
     const fit = useMemo(
         () => fitSongTitle(track.title, info, measure),
@@ -72,17 +76,18 @@ export const SongLines = (props: SongLinesProps) => {
                 hidden={props.songHidden ?? false}
                 onPress={props.onFavourite}
             />
+            {note && <SongNote info={info} text={note} y={info.note.y} measure={measure} />}
             <text
                 data-part="track-line"
                 className="info-track"
                 x={line.x}
-                y={line.y}
+                y={lineY}
                 fontSize={line.size}
                 letterSpacing={line.spacing}
             >
                 {t('track.position', { no: padTrackNumber(track.no), time: timeText })}
             </text>
-            {origin && <SongOrigin info={info} text={origin} y={line.y + info.origin.belowTrack} />}
+            {origin && <SongOrigin info={info} text={origin} y={lineY + info.origin.belowTrack} />}
         </>
     );
 };

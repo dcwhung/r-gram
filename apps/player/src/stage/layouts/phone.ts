@@ -120,6 +120,8 @@ const HELD_TRACKS = {
     entrance: { dx: 170, dy: -62 },
     // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
     halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
+    // 設計稿第 26 版補一 COLUMN_NOTE（T-159）：剩位唔夠 size × minChars 就唔出
+    note: { size: 22, gap: 16, opacity: 0.55, minChars: 3 },
 } as const;
 
 /*
@@ -392,6 +394,8 @@ export const PHONE_LAYOUT: StageLayout = {
         },
         heart: { gap: 46, size: 50, rise: 0.364, stroke: 2.6, haloOpacity: 0.55 },
         track: { x: 74, y: 368, size: 22, spacing: 3 },
+        // 設計稿第 26 版補一 NOTE（用戶揀 B，T-159）：簡介喺歌名下面、「第 nn 首」行向下移 pitch；字距 1、顏色 soft
+        note: { x: 74, y: 368, size: 24, spacing: 1, pitch: 38 },
         // Favourites 碟：原本嗰隻碟（設計稿 infoParts() 嘅 from：歌單 y 368、字級 22、字距 2）；
         // 播緊時設計稿冇畫，放喺「第 nn 首」行下面一行（行距同歌名兩行之間嘅 38 相若）
         origin: { x: 74, y: 368, size: 22, spacing: 2, belowTrack: 36 },
