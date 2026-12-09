@@ -28,6 +28,7 @@ export { INFO_TEXT_MAX_BYTES, INFO_TEXT_MAX_LINES, NOTE_MAX_CHARS } from './albu
 export { infoTooLarge, parseAlbumInfo } from './album-info/parseAlbumInfo';
 export type { AlbumInfo, AlbumInfoFields, AlbumInfoTrack, InfoFormat } from './album-info/types';
 export { dominantColor, glowColor, NEUTRAL_ACCENT, NEUTRAL_GLOW } from './color/color';
+export { isHexColour } from './color/hexColour';
 export { parseLyricsJson } from './lrc/lyricsJson';
 export {
     parseLrc,

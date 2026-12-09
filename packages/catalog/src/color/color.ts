@@ -2,9 +2,10 @@
  * 顏色：專輯色（由封面抽）同著燈色。由設計稿 v16 移植：
  * `_mockups_/r-gram/src/anim.js` glowColor()、`_mockups_/r-gram/src/tools/template.html` dominantColor()。
  */
+import { isHexColour } from './hexColour';
+
 type Rgb = [number, number, number];
 
-const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
 const CHANNEL_MAX = 255;
 const RGBA_CHANNELS = 4;
 const HUE_SECTORS = 6;
@@ -26,7 +27,7 @@ const ACCENT_MIN_SATURATION = 0.45;
 export const NEUTRAL_ACCENT = '#6e6e6e';
 
 const hexToRgb = (hex: string): Rgb => {
-    if (!HEX_COLOUR.test(hex)) throw new RangeError(`Not a #rrggbb colour: ${JSON.stringify(hex)}`);
+    if (!isHexColour(hex)) throw new RangeError(`Not a #rrggbb colour: ${JSON.stringify(hex)}`);
     const channel = (start: number) => parseInt(hex.slice(start, start + 2), 16);
     return [channel(1), channel(3), channel(5)];
 };
