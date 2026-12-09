@@ -3,7 +3,7 @@
  * 逐項再對一次媒體 bucket（檔仲喺度 = STILL_PRESENT，唔刪）同 D1（連結唔同 = STALE）；一項失敗唔影響其他；
  * 有刪到嘢先生成 catalog；永遠唔刪媒體 bucket 嘅檔
  */
-import { NEUTRAL_ACCENT } from '@r-gram/catalog';
+import { NEUTRAL_ACCENT, TITLE_MAX_CHARS } from '@r-gram/catalog';
 import { env } from 'cloudflare:test';
 import { SYNC_REMOVALS_MAX } from '../src/config';
 import { clearTrackFile } from '../src/sync/removalStore';
@@ -64,6 +64,31 @@ describe('POST /api/sync/removals: request shape', () => {
         const { status, body } = await confirmRemovals(items);
         expect(status).toBe(400);
         expect(body.error.details[0]).toMatchObject({ path: 'items', reason: 'TOO_MANY_ITEMS' });
+    });
+
+    // B-082 ②：body 有上限（同 API-017 一樣，未 parse 就擋）
+    it('should answer 413 for a huge body without parsing it', async () => {
+        const items = [{ kind: 'album', albumId: ALBUM_ID, title: 'x'.repeat(4_800_000) }];
+        const { status, body } = await confirmRemovals(items);
+        expect(status).toBe(413);
+        expect(body.error).toEqual({ code: 'TOO_LARGE', message: expect.any(String) });
+        expect(await albumRow(ALBUM_ID)).not.toBeNull();
+    });
+
+    it('should still read the largest list of items a client may send', async () => {
+        const key = mediaKey('k'.repeat(1_000));
+        const items = Array.from({ length: SYNC_REMOVALS_MAX }, (_, index) => ({
+            kind: 'audio',
+            albumId: ALBUM_ID,
+            trackId: `${ALBUM_ID}-${index}`,
+            key,
+            no: index + 1,
+            title: '歌'.repeat(TITLE_MAX_CHARS),
+            folder: FOLDER,
+        }));
+        const { status, body } = await confirmRemovals(items);
+        expect(status).toBe(200);
+        expect(body.applied).toBe(0);
     });
 });
 
