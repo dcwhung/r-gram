@@ -23,8 +23,14 @@ export type MiniIcon = (typeof MINI_ICON)[keyof typeof MINI_ICON];
 export interface MiniView {
     /** 拎住另一隻碟先顯示；唔顯示時照畫（淡出），但唔接受 pointer、唔入 Tab 次序 */
     shown: boolean;
+    /** 載入嘅歌嘅 id（橫向提示頁用嚟分辨換咗歌，T-160）；冇歌 = '' */
+    trackId: string;
     /** 載入嘅歌嘅歌名；catalog 搵唔到 = '' */
     title: string;
+    /** 載入嘅歌喺碟入面嘅歌號、碟名同年份（橫向提示頁，CR-024；Favourites 碟嘅歌係原本嗰隻碟）；搵唔到 = null／'' */
+    trackNo: number | null;
+    albumTitle: string;
+    albumYear: number | null;
     /** 唔係播緊（寫「已暫停」，D58 ①） */
     paused: boolean;
     /** 播完（寫「已播完」、唱針泊位，B-086 ⑥；觸發係 T-038） */
@@ -66,6 +72,18 @@ const iconOf = ({ status }: PlaybackState): MiniIcon | null => {
     return status === 'playing' ? MINI_ICON.PLAYING : MINI_ICON.PAUSED;
 };
 
+/** 載入嘅歌嘅資料（歌名、歌號，同佢原本嗰隻碟嘅碟名、年份）；catalog 搵唔到 = 空 */
+const loadedSong = (document: CatalogDocument, { trackId }: PlaybackState) => {
+    const found = trackId ? findTrack(document, trackId) : null;
+    return {
+        trackId: trackId ?? '',
+        title: found?.track.title ?? '',
+        trackNo: found?.track.no ?? null,
+        albumTitle: found?.album.title ?? '',
+        albumYear: found?.album.year ?? null,
+    };
+};
+
 /** 冇歌載入 = null；碟面用轉盤嗰格（Favourites 碟係 ♥ 格），所以封面同開 app 揀中嗰張一致 */
 export const miniView = (
     document: CatalogDocument,
@@ -76,10 +94,9 @@ export const miniView = (
     const disc = entries.find((entry) => entry.albumId === playback.albumId);
     if (playback.status === 'idle' || !disc) return null;
     const playing = playback.status === 'playing';
-    const found = playback.trackId ? findTrack(document, playback.trackId) : null;
     return {
         shown: holding,
-        title: found?.track.title ?? '',
+        ...loadedSong(document, playback),
         paused: !playing,
         ended: playback.status === 'ended',
         failed: playback.status === 'error',

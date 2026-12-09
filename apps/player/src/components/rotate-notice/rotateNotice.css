@@ -1,40 +1,298 @@
 /*
- * 「請打直」（T-039 proposal）：舞台底色、墨色線條畫同文字，置中。蓋住成個 viewport（連安全區）。
- * 只係淡入（回饋類時長）；減少動態效果時直接出現。
+ * 橫向提示頁（T-039、T-160、CR-024；設計稿 _mockups_/rotate-notice）：紙底 SVG 鋪滿畫面，上面一個 844 × 390 嘅
+ * 設計畫面（HTML 資訊 + 提示），按安全區 contain 縮放置中。減少動態效果時冇過場、冇跳動。
  */
 .rotate-notice {
-    --rotate-notice-drawing: 96px;
-    --rotate-notice-stroke: 3;
-    --rotate-notice-gap: 16px;
-    --rotate-notice-font: 18px;
+    --rotate-cover: 150px;
+    --rotate-info-left: 372px;
+    --rotate-info-right: 44px;
+    --rotate-hint-bottom: 22px;
+    --rotate-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
     position: fixed;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--rotate-notice-gap);
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    overflow: hidden;
     background: var(--color-stage);
     color: var(--color-ink);
     font-family: var(--font-mixed);
     animation: rotate-notice-in var(--motion-feedback-fade) ease-out both;
 }
 
-.rotate-notice__drawing {
-    width: var(--rotate-notice-drawing);
-    height: var(--rotate-notice-drawing);
+.rotate-notice__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* 安全區量度用（唔畫出嚟）：padding = 安全區，量個內框就知可用範圍 */
+.rotate-notice__safe {
+    position: absolute;
+    inset: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    pointer-events: none;
+    visibility: hidden;
+    box-sizing: border-box;
+}
+
+.rotate-notice__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.rotate-notice__right {
+    position: absolute;
+    left: var(--rotate-info-left);
+    right: var(--rotate-info-right);
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    transition:
+        opacity var(--motion-feedback-fade) ease,
+        transform var(--motion-feedback-fade) ease;
+}
+
+.rotate-notice__right[data-out] {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.rotate-disc {
+    transition:
+        transform var(--motion-scene-disc-change) var(--rotate-ease),
+        opacity var(--motion-scene-disc-change) ease;
+}
+
+.rotate-disc[data-slot='left'] {
+    transform: translateX(calc(-1 * var(--rotate-slide)));
+    opacity: 0;
+}
+
+/* 新碟喺右邊等住：即時擺位，冇過場 */
+.rotate-disc[data-slot='right'] {
+    transform: translateX(var(--rotate-slide));
+    opacity: 0;
+    transition: none;
+}
+
+.rotate-notice__cover {
+    position: relative;
+    flex: none;
+    width: var(--rotate-cover);
+    height: var(--rotate-cover);
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 12%),
+        0 14px 24px rgb(60 45 20 / 35%);
+}
+
+.rotate-notice__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rotate-notice__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.rotate-notice__album {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: var(--font-slab);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-info-faint);
+}
+
+.rotate-notice__album i {
+    font-style: normal;
+}
+
+.rotate-notice__album::after {
+    content: '';
+    order: 9;
+    width: 32px;
+    height: 1px;
+    background: var(--rotate-glow);
+}
+
+.rotate-notice__song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 6px;
+    font-family: var(--font-cjk);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.12;
+}
+
+.rotate-notice__song span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rotate-notice__bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    flex: none;
+    width: 22px;
+    height: 30px;
+    margin-top: 4px;
+}
+
+.rotate-notice__bars i {
+    width: 6px;
+    border-radius: 1.5px;
+    transform-origin: 50% 100%;
+}
+
+.rotate-notice__status {
+    margin: 0 0 20px;
+    font-size: 16px;
+    color: var(--color-info-faint);
+}
+
+.rotate-notice__progress {
+    position: relative;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-held-bar-track);
+}
+
+.rotate-notice__progress > div {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 2px;
+    background: var(--rotate-glow);
+}
+
+.rotate-notice__idle {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rotate-notice__idle img {
+    width: var(--rotate-cover);
+    height: var(--rotate-cover);
+    border-radius: 34px;
+    box-shadow: 0 8px 20px rgb(60 45 20 / 30%);
+}
+
+.rotate-notice__idle p {
+    margin: 14px 0 0;
+    font-family: var(--font-slab);
+    font-size: 16px;
+    letter-spacing: 0.06em;
+}
+
+.rotate-notice__hint {
+    position: absolute;
+    left: var(--rotate-info-left);
+    right: var(--rotate-info-right);
+    bottom: var(--rotate-hint-bottom);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(0 0 0 / 8%);
+    color: var(--color-info-soft);
+    font-size: 14px;
+}
+
+.rotate-notice__hint svg {
+    flex: none;
+    width: 40px;
+    height: 40px;
     color: var(--color-icon);
-    stroke-width: var(--rotate-notice-stroke);
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.rotate-notice__text {
-    margin: 0;
-    font-size: var(--rotate-notice-font);
+.rotate-notice__hint-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rotate-notice__hint-text small {
+    font-size: 12px;
+    color: var(--color-info-faint);
+}
+
+.rotate-notice__hint-text b {
+    font-size: 15px;
+    font-weight: normal;
+    color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rotate-notice__bars[data-moving] i {
+        animation: rotate-eq-bounce var(--eq-ms) ease-in-out var(--eq-delay) infinite alternate;
+    }
+
+    .rotate-notice__bars[data-moving] i:nth-child(1) {
+        --eq-ms: var(--motion-loop-eq-bar-1);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-1));
+    }
+
+    .rotate-notice__bars[data-moving] i:nth-child(2) {
+        --eq-ms: var(--motion-loop-eq-bar-2);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-2));
+    }
+
+    .rotate-notice__bars[data-moving] i:nth-child(3) {
+        --eq-ms: var(--motion-loop-eq-bar-3);
+        --eq-delay: calc(-1 * var(--motion-loop-eq-bar-phase-3));
+    }
+
+    .rotate-notice__phone {
+        transform-origin: 62px 40px;
+        animation: rotate-notice-tilt var(--motion-loop-rotate-hint) ease-in-out infinite;
+    }
+}
+
+@keyframes rotate-eq-bounce {
+    from {
+        transform: scaleY(var(--eq-lo));
+    }
+
+    to {
+        transform: scaleY(var(--eq-hi));
+    }
+}
+
+@keyframes rotate-notice-tilt {
+    0%,
+    25% {
+        transform: rotate(-90deg);
+    }
+
+    55%,
+    100% {
+        transform: rotate(0deg);
+    }
 }
 
 @keyframes rotate-notice-in {
@@ -44,7 +302,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rotate-notice {
+    .rotate-notice,
+    .rotate-notice__right,
+    .rotate-disc {
         animation: none;
+        transition: none;
     }
 }
