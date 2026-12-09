@@ -40,6 +40,3 @@ export const discStyleFor = (kind: DiscKind, look: DiscLook = ACTIVE_DISC_LOOK):
     if (look === DISC_LOOK.CD) return DISC_STYLE.CD;
     return DISC_RULE[kind] ?? DISC_RULE.other;
 };
-
-/** 黑膠兩款（圓標、圖案）：細碟孔、中軸 + 唱片壓碟；CD：大碟孔、唱片夾 */
-export const isVinyl = (style: DiscStyle): boolean => style !== DISC_STYLE.CD;

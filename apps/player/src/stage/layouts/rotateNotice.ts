@@ -39,5 +39,3 @@ export const COVER_BRAND_LAYOUT = {
     ...PHONE_LAYOUT.brandLabel,
     logo: { ...PHONE_LAYOUT.brandLabel.logo, centreY: ROTATE_NOTICE_LAYOUT.coverLogoCentreY },
 };
-
-export type RotateNoticeLayout = typeof ROTATE_NOTICE_LAYOUT;
