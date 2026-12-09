@@ -1,6 +1,6 @@
 /*
  * 一張封面來源 → 上載用嘅兩張圖（Technical Spec「管理端（T-055）點樣行」、API-050；Functional Spec D74、D50）：
- * decode → 置中裁正方形 → 1200（細過就放大）同 320 → WebP → 第一張由縮圖抽專輯色（`dominantColor()`）。
+ * 檔頭尺寸（sourceSize.ts）→ decode → 置中裁正方形 → 1200（細過就放大）同 320 → WebP → 第一張由縮圖抽專輯色（`dominantColor()`）。
  * canvas 部分喺 ImageTools 後面（browserTools.ts），呢度係純流程，可以用假嘅 tools 測
  */
 import {
@@ -13,6 +13,7 @@ import {
 import { CoverError } from './coverError';
 import { coverPlan, type Size, type SquareCrop } from './coverPlan';
 import { SOURCE_MAX_EDGE_PX } from './limits';
+import { headerSize } from './sourceSize';
 
 export interface DecodedImage extends Size {
     close: () => void;
@@ -46,14 +47,20 @@ export interface ProcessedCover {
     source: Size;
 }
 
+const isTooLarge = ({ width, height }: Size): boolean =>
+    Math.max(width, height) > SOURCE_MAX_EDGE_PX;
+
+/** 檔頭已經講明太大就唔 decode（B-092 ④）；decode 之後再驗一次（檔頭讀唔到嘅格式） */
 const decodeChecked = async (source: Blob, tools: ImageTools): Promise<DecodedImage> => {
+    const declared = await headerSize(source);
+    if (declared && isTooLarge(declared)) throw new CoverError('COVER_SOURCE_TOO_LARGE');
     let image: DecodedImage;
     try {
         image = await tools.decode(source);
     } catch {
         throw new CoverError('COVER_DECODE_FAILED');
     }
-    if (Math.max(image.width, image.height) <= SOURCE_MAX_EDGE_PX) return image;
+    if (!isTooLarge(image)) return image;
     image.close();
     throw new CoverError('COVER_SOURCE_TOO_LARGE');
 };

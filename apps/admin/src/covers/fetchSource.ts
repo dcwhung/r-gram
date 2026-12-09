@@ -26,5 +26,8 @@ export const fetchCoverSource = async (
         throw new CoverError('COVER_FETCH_FAILED', NETWORK_DETAIL);
     }
     if (!response.ok) throw new CoverError('COVER_FETCH_FAILED', String(response.status));
-    return response.blob();
+    // B-092 ④：listing 嘅大細可能過時（下載之前換咗檔），下載咗嘅都要驗，太大唔交去 decode
+    const blob = await response.blob();
+    if (blob.size > SOURCE_MAX_BYTES) throw new CoverError('COVER_SOURCE_TOO_LARGE');
+    return blob;
 };
