@@ -5,8 +5,8 @@
  * 只配對 `VITE_CATALOG_URL` 嗰個 Worker 嘅主機（B-075 ③；catalog 嘅 imageBase、lyricsBase 同佢一個 origin）。
  * 純資料：vite.config.ts（Node）同測試都用。
  */
-import { CATALOG_IMAGE_CACHE_MAX_ENTRIES, LYRICS_CACHE_MAX_ENTRIES } from '../config/limits';
-import { escapeRegExp } from '../utils/escapeRegExp';
+import { CATALOG_IMAGE_CACHE_MAX_ENTRIES, LYRICS_CACHE_MAX_ENTRIES } from '../config/limits.ts';
+import { escapeRegExp } from '../utils/escapeRegExp.ts';
 
 export const CATALOG_IMAGE_CACHE = 'r-gram-catalog-img';
 export const LYRICS_CACHE = 'r-gram-catalog-lyrics';
