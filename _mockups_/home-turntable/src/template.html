@@ -455,6 +455,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     <div class="grid" id="discStyleGrid"></div>
     <h2>第 26 版：冇封面同封面載入唔到嘅碟（等用戶最後確認）</h2>
     <div class="grid" id="noCoverGrid"></div>
+    <h2>第 26 版補一：單曲簡介（等用戶揀）</h2>
+    <div class="grid" id="noteGrid"></div>
 
     <h2 style="margin-top:0">弧線歌單頭尾相接（第 20 版，用戶 2026-11-26 已確認）</h2>
     <p class="lede">弧線歌單（㩒碟面嗰個）頭尾相接：捲過最後一首就返去第一首，反方向一樣。頭同尾之間有一格「接駁位」：一粒點加一條專輯色短線，一眼睇到邊度係尾、邊度係頭；接駁位揀唔到，捲動會跳過。每首歌同一時間只出現一次，所以歌少嘅碟上面會少幾行。接駁位只係點加短線（唔加碟名）。碟名下面嘅歌單欄（純睇）唔變，照舊到尾就停。第一格自動來回捲過接駁位。</p>
@@ -1772,6 +1774,21 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     const songRows = (fit, ink) =>
         fit.rows.map((row, i) => `<text x="${SONG_FIT.x}" y="${fit.y + i * SONG_FIT.pitch}" font-family="${CJK}" font-weight="700" font-size="${fit.size}" fill="${ink}">${esc(row)}</text>`).join('');
+    /*
+     * 第 26 版補一（等用戶揀）：單曲嘅簡介（info.txt「｜」之後）喺左上顯示一行；冇簡介就冇呢行。
+     * y = 歌號／時間嗰行（368）；pitch = 行距；太長就截斷加「…」，唔超過唱臂泊位（SONG_FIT.right）
+     */
+    const NOTE = { y: 368, pitch: 38, size: 24 };
+    const noteLine = (text) => {
+        const max = SONG_FIT.right - 74;
+        if (textWidth(text, NOTE.size, 1) <= max) return text;
+        let out = '';
+        for (const ch of text) {
+            if (textWidth(`${out}${ch}…`, NOTE.size, 1) > max) break;
+            out += ch;
+        }
+        return `${out}…`;
+    };
     const infoParts = (st) => {
         const { title, accent, glow } = ALBUMS[st.album];
         const sub = st.empty && st.album === 'favourites' ? T.trackCount(0) : ALBUMS[st.album].sub; // 未有收藏：0 首；冇歌嘅專輯照顯示年份
@@ -1828,7 +1845,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         out += '</g>';
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
-        out += `<text x="74" y="368" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}</text>`;
+        const meta = `${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
+        const note = st.songNote ? noteLine(st.songNote) : null;
+        const metaY = note && st.noteAt === 'above' ? NOTE.y + NOTE.pitch : NOTE.y;
+        out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${meta}</text>`;
+        if (note) {
+            const noteY = st.noteAt === 'above' ? NOTE.y : NOTE.y + NOTE.pitch;
+            out += `<text x="74" y="${noteY}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(note)}</text>`;
+        }
         return [album, out];
     };
     /** part：'album' = 碟名部分、'song' = 歌名部分；唔講 = 兩部分一齊 */
@@ -2925,6 +2949,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         { album: 'frank-failed', title: '迷你專輯：封面載入唔到', tag: '專輯色碟 + 黑色圓標、白字' },
         { album: 'warb-failed', title: '精選：封面載入唔到（長碟名）', tag: '碟名太長自動縮細' },
     ];
+    const NOTE_VIEWS = [
+        { title: 'A：簡介喺歌號／時間下面', tag: '心照一生｜電影《掃毒》主題曲', st: { noteAt: 'below', songNote: '電影《掃毒》主題曲' } },
+        { title: 'B：簡介喺歌名下面', tag: '歌號／時間落一行', st: { noteAt: 'above', songNote: '電影《掃毒》主題曲' } },
+        { title: 'A：長簡介', tag: '太長截斷加「…」', st: { noteAt: 'below', songNote: '《太陽計劃2010》主題曲，同場加映 MV 拍攝花絮同埋現場版本' } },
+        { title: '冇簡介', tag: '同而家一樣', st: {} },
+    ];
+    const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra }, i) => {
+        const st = { song: true, wheel: 0, album: 'singles', songNo: 4, songTitle: '心照一生', ...extra };
+        return `<article class="card"><h3>${title}</h3><p class="tag">${tag}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${scene(st, `note-${i}`)}</svg></article>`;
+    }).join('');
     const noCoverGrid = () => {
         let out = '';
         NO_COVER_COLUMNS.forEach((column, col) => {
@@ -3166,6 +3200,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         document.getElementById('grid').innerHTML = VIEWS.map(staticCard).join('') + wholeDisc() + preloadCard();
         document.getElementById('discStyleGrid').innerHTML = discStyleGrid();
         document.getElementById('noCoverGrid').innerHTML = noCoverGrid();
+        document.getElementById('noteGrid').innerHTML = noteGrid();
         document.getElementById('prevNextGrid').innerHTML = prevNextGrid();
         document.getElementById('shuffleGrid').innerHTML = shuffleGrid();
         document.getElementById('pauseLyricsGrid').innerHTML = pauseLyricsGrid();
