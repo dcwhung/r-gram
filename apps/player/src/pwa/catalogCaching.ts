@@ -14,8 +14,11 @@ export const LYRICS_CACHE = 'r-gram-catalog-lyrics';
 const HTTP_OK = 200;
 const HTTPS = 'https:';
 
-/** catalog 網址嘅 origin（`https://<主機>[:port]`）；冇設定、唔係 https 絕對網址 = null */
-const workerOrigin = (catalogUrl: string | undefined): string | null => {
+/**
+ * catalog 網址嘅 origin（`https://<主機>[:port]`）；冇設定、唔係 https 絕對網址（例如測試 catalog 嘅相對路徑）= null。
+ * vite.config.ts 用佢喺 build 時警告：設咗但係 null = 冇 cache 規則，離線冇封面同歌詞（B-135）
+ */
+export const catalogWorkerOrigin = (catalogUrl: string | undefined): string | null => {
     const trimmed = catalogUrl?.trim();
     if (!trimmed || !URL.canParse(trimmed)) return null;
     const url = new URL(trimmed);
@@ -44,7 +47,7 @@ const cacheFirst = (origin: string, prefix: string, cacheName: string, maxEntrie
 
 /** `catalogUrl` = `VITE_CATALOG_URL`；冇 Worker 就冇規則 */
 export const catalogCaching = (catalogUrl: string | undefined) => {
-    const origin = workerOrigin(catalogUrl);
+    const origin = catalogWorkerOrigin(catalogUrl);
     if (!origin) return [];
     return [
         cacheFirst(
