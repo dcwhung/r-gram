@@ -180,6 +180,7 @@ describe('planFolderSync (single)', () => {
             expect(result.pendingRemovals).toEqual([]);
         });
 
+        // B-123（S-684）：待移除嘅歌已經搬去暫用歌號，報嘅歌號跟搬咗之後（同下次同步一樣），唔同新歌撞
         it('should treat a changed year or sequence as a removed song and a new one', () => {
             const tracks = [
                 stored('singles-01', 1, { title: '幪面超人Climax Jump', year: 2008, seq: 1 }),
@@ -191,7 +192,7 @@ describe('planFolderSync (single)', () => {
                     kind: 'track',
                     albumId: ALBUM,
                     trackId: 'singles-01',
-                    no: 1,
+                    no: TRACK_NO_MAX,
                     title: '幪面超人Climax Jump',
                 },
             ]);
