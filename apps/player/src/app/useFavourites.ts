@@ -50,7 +50,7 @@ export const useFavourites = (
     store?: FavouritesStore,
 ): Favourites => {
     const [favourites] = useState(() => store ?? createBrowserFavourites());
-    // 自己開嘅 store：unmount 時唔再聽其他分頁（S-257），StrictMode 重新 mount 再聽返；外面畀嘅由外面管
+    // 自己開嘅 store：mount 先開始聽其他分頁（B-093 ①），unmount 唔再聽（S-257），StrictMode 重新 mount 再聽返；外面畀嘅由外面管
     useEffect(() => {
         if (store) return undefined;
         favourites.listen();

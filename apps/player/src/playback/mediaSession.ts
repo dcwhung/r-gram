@@ -28,7 +28,7 @@ export interface MediaSessionHandlers {
 
 export interface MediaSessionPort {
     bind(handlers: MediaSessionHandlers): void;
-    /** null = 冇歌（放低隻碟之後） */
+    /** null = 冇歌（放低隻碟之後）：連進度條一齊清 */
     setNowPlaying(nowPlaying: NowPlaying | null): void;
     setState(state: MediaSessionPlaybackState): void;
     /** 長度未知唔設；位置夾喺 0 至長度 */
@@ -76,6 +76,16 @@ const positionOf = (session: MediaSession, positionSec: number, durationSec: num
     }
 };
 
+/** 冇歌：清走鎖屏進度條（冇參數嘅 setPositionState()，backlog B-092 ①） */
+const clearPosition = (session: MediaSession) => {
+    if (typeof session.setPositionState !== 'function') return;
+    try {
+        session.setPositionState();
+    } catch {
+        // 舊瀏覽器唔識清：留住都唔影響播放
+    }
+};
+
 const browserSession = (): MediaSession | undefined =>
     typeof navigator !== 'undefined' && 'mediaSession' in navigator
         ? navigator.mediaSession
@@ -101,6 +111,7 @@ export const createMediaSession = (
                           artwork: [...nowPlaying.artwork],
                       })
                     : null;
+            if (!nowPlaying) clearPosition(session);
         },
         setState: (state) => {
             session.playbackState = state;

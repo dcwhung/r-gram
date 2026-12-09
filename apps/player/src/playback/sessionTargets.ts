@@ -32,6 +32,8 @@ class TargetPort implements MediaSessionPort {
 
     setNowPlaying(nowPlaying: NowPlaying | null): void {
         this.nowPlaying = nowPlaying;
+        // 冇歌 = 真嘅 port 會清進度條；記住嘅位置都唔要，換返做目標時唔會寫返上一首（B-092 ①）
+        if (!nowPlaying) this.position = null;
         if (this.active) this.port.setNowPlaying(nowPlaying);
     }
 
