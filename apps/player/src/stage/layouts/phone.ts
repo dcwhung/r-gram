@@ -121,7 +121,7 @@ const HELD_TRACKS = {
     // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
     halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
     // 設計稿第 26 版補一 COLUMN_NOTE（T-159）：剩位唔夠 size × minChars 就唔出
-    note: { size: 22, gap: 16, opacity: 0.55, minChars: 3 },
+    note: { size: 22, gap: 16, opacity: 0.55, minChars: 3, fitSpacing: 1 },
 } as const;
 
 /*

@@ -31,7 +31,8 @@ const LabelWord = ({ r, face, layout }: BrandLabelProps) => {
         <g data-part="brand-word" className="brand-word" fill={ink}>
             {lines.map((line, index) => (
                 <text
-                    key={line}
+                    // 兩行字可以一樣（例如重複嘅字詞），用位置做 key（S-688）
+                    key={index}
                     y={px(top + index * gap)}
                     textAnchor="middle"
                     fontSize={px(height)}

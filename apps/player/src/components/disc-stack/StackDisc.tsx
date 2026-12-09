@@ -30,6 +30,15 @@ const landedHandler = (onLanded: (() => void) | undefined) =>
     });
 
 /**
+ * 唔係正中嘅碟只畫縮圖（唔多載大封面）；判斷失敗就睇縮圖，冇縮圖睇大封面嘅記錄
+ *（W-095：一處失敗全部一齊換，D202）
+ */
+const stackCover = (entry: DialEntry, current: boolean) => ({
+    coverUrl: current ? entry.coverUrl : null,
+    failureUrls: current ? [entry.thumbUrl, entry.coverUrl] : [entry.thumbUrl ?? entry.coverUrl],
+});
+
+/**
  * 一隻碟：位置寫喺 inline transform（沿弧線，orbitTransform；CSS 過場中間每格都喺弧上）；其他碟蓋一層白紗、用縮圖、
  * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
  */
@@ -43,9 +52,9 @@ export const StackDisc = (props: StackDiscProps) => {
         opacity: absent ? 0 : pose.opacity,
     };
     const reachable = current && !absent;
-    const coverUrl = current ? entry.coverUrl : null;
+    const { coverUrl, failureUrls } = stackCover(entry, current);
     // 白紗嘅碟孔跟碟面而家嘅碟款（單曲封面失敗會由圖案黑膠變黑膠，D196）
-    const look = useDiscLook({ ...entry, coverUrl });
+    const look = useDiscLook({ ...entry, failureUrls });
     return (
         <g
             data-part="stack-disc"
@@ -65,6 +74,7 @@ export const StackDisc = (props: StackDiscProps) => {
                 discStyle={entry.discStyle}
                 identity={entry.identity}
                 coverUrl={coverUrl}
+                failureUrls={failureUrls}
                 thumbUrl={entry.thumbUrl}
                 accent={entry.accent}
                 favourites={entry.face === 'favourites'}

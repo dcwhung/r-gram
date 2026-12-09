@@ -37,8 +37,8 @@ describe('coverFailures', () => {
     });
 
     it('should tell every subscriber when a cover fails', () => {
-        const first = renderHook(() => useCoversFailed(null, COVER));
-        const second = renderHook(() => useCoversFailed(null, COVER));
+        const first = renderHook(() => useCoversFailed([null, COVER]));
+        const second = renderHook(() => useCoversFailed([null, COVER]));
         expect(first.result.current).toBe(false);
         act(() => markCoverFailed(COVER));
         expect(first.result.current).toBe(true);
@@ -47,7 +47,7 @@ describe('coverFailures', () => {
 
     it('should try again when the address changes', () => {
         markCoverFailed(COVER);
-        const hook = renderHook(({ url }) => useCoversFailed(null, url), {
+        const hook = renderHook(({ url }) => useCoversFailed([null, url]), {
             initialProps: { url: COVER },
         });
         expect(hook.result.current).toBe(true);

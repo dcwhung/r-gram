@@ -44,8 +44,15 @@ export const allCoversFailed = (hrefs: readonly (string | null | undefined)[]): 
 export const useCoverFailed = (href: string): boolean =>
     useSyncExternalStore(subscribeCoverFailures, () => isCoverFailed(href));
 
-/** `allCoversFailed` 嘅 hook 版 */
-export const useCoversFailed = (thumbUrl: string | null, coverUrl: string | null): boolean => {
-    const snapshot = useCallback(() => allCoversFailed([thumbUrl, coverUrl]), [thumbUrl, coverUrl]);
+/** 網址之間嘅分隔（網址唔會有換行）：用嚟將陣列變成一個 memo key */
+const KEY_SEPARATOR = '\n';
+
+/** `allCoversFailed` 嘅 hook 版；陣列每次 render 都係新嘅，所以用內容做 key */
+export const useCoversFailed = (hrefs: readonly (string | null)[]): boolean => {
+    const key = hrefs.map((href) => href ?? '').join(KEY_SEPARATOR);
+    const snapshot = useCallback(
+        () => allCoversFailed(key.split(KEY_SEPARATOR).filter(Boolean)),
+        [key],
+    );
     return useSyncExternalStore(subscribeCoverFailures, snapshot);
 };

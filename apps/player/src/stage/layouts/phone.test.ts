@@ -92,7 +92,7 @@ describe('PHONE_LAYOUT', () => {
             // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
             halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
             // T-159：第 26 版補一 COLUMN_NOTE = { size: 22, gap: 16, opacity: 0.55 }；fitNote 剩位 > size × 3 先出
-            note: { size: 22, gap: 16, opacity: 0.55, minChars: 3 },
+            note: { size: 22, gap: 16, opacity: 0.55, minChars: 3, fitSpacing: 1 },
         });
     });
 

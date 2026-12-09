@@ -40,7 +40,7 @@ export const discFaceOf = ({ category, hasCover }: DiscIdentity, failed: boolean
     return failed ? DISC_FACE.FAILED : DISC_FACE.COVER;
 };
 
-export interface DiscLook {
+export interface DiscFaceLook {
     face: DiscFace;
     style: DiscStyle;
 }
@@ -53,7 +53,7 @@ export const discLookOf = (
     identity: DiscIdentity | null,
     style: DiscStyle,
     failed: boolean,
-): DiscLook => {
+): DiscFaceLook => {
     if (!identity || style === DISC_STYLE.CD) return { face: DISC_FACE.COVER, style };
     const face = discFaceOf(identity, failed);
     return { face, style: face === DISC_FACE.SINGLE_BLANK ? DISC_STYLE.VINYL_LABEL : style };
@@ -77,7 +77,7 @@ export interface BrandFace {
 }
 
 export interface BrandFaceInput {
-    look: DiscLook;
+    look: DiscFaceLook;
     identity: DiscIdentity | null;
     accent: string;
     brand: BrandLabelLayout;

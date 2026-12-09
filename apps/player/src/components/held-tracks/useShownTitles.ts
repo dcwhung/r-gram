@@ -3,12 +3,10 @@ import type { HeldTrackRow } from '../../app/heldTracksView';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextFont, TextMeasure } from '../../utils/textMeasure';
 import { truncateLine } from '../../utils/truncateLine';
-import { fitNote } from '../info-block/noteLine';
+import { fitNote, NOTE_WEIGHT } from '../info-block/noteLine';
 
-/** 設計稿 trackPanel()：歌名 MIXED、font-weight 500；簡介正常字重，量度連字距 1（設計稿 fitNote()） */
+/** 設計稿 trackPanel()：歌名 MIXED、font-weight 500 */
 const TITLE_WEIGHT = 500;
-const NOTE_WEIGHT = 400;
-const NOTE_SPACING = 1;
 
 /** 歌名由歌號之後開始 */
 export const heldTitleX = ({ heldTracks: column }: StageLayout): number =>
@@ -32,7 +30,7 @@ const fontsOf = ({ heldTracks: column }: StageLayout) => ({
         family: 'mixed',
         size: column.note.size,
         weight: NOTE_WEIGHT,
-        spacing: NOTE_SPACING,
+        spacing: column.note.fitSpacing,
     } as TextFont,
 });
 

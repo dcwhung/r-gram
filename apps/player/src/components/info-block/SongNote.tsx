@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
 import type { InfoLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { fitNote } from './noteLine';
-
-/** 設計稿 infoParts()：簡介用 MIXED、正常字重 */
-const NOTE_WEIGHT = 400;
+import { fitNote, NOTE_WEIGHT } from './noteLine';
 
 interface SongNoteProps {
     info: InfoLayout;

@@ -21,6 +21,8 @@ interface DiscProps extends Omit<DiscCoverProps, 'favourites' | 'brand'> {
     discStyle: DiscStyle;
     /** 真碟揀冇封面／失敗碟面要嘅嘢（T-158）；Favourites 碟、冇畀 = 淨係封面 */
     identity?: DiscIdentity | null;
+    /** 判斷封面失敗用嘅網址（W-095）；冇畀 = 要畫嘅縮圖同大封面 */
+    failureUrls?: readonly (string | null)[];
     /** Favourites 碟（♥）：自己嘅碟面，唔用封面 */
     favourites?: boolean;
     /** 落影用每款共用嘅靜止圖（碟疊入面嘅碟，T-131）：冇模糊濾鏡。CD 開關唔用 */
@@ -68,13 +70,13 @@ export const Disc = (props: DiscProps) => {
         identity = null,
         favourites = false,
         stillShadow = false,
+        failureUrls,
         ...cover
     } = props;
     const look = useDiscLook({
         identity,
         discStyle,
-        coverUrl: cover.coverUrl,
-        thumbUrl: cover.thumbUrl ?? null,
+        failureUrls: failureUrls ?? [cover.thumbUrl ?? null, cover.coverUrl],
     });
     const brand = brandFaceFor({
         look,

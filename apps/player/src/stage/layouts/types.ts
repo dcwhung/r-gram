@@ -207,9 +207,10 @@ export interface HeldTracksLayout {
     halo: { width: number; colour: string; opacity: number };
     /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
-     * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出
+     * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
+     * 畫嘅時候冇字距）
      */
-    note: { size: number; gap: number; opacity: number; minChars: number };
+    note: { size: number; gap: number; opacity: number; minChars: number; fitSpacing: number };
 }
 
 /**

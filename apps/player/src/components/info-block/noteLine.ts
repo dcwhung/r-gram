@@ -5,6 +5,9 @@
 import type { CatalogTrack } from '@r-gram/catalog';
 import { ELLIPSIS } from '../../utils/fitText';
 
+/** 簡介嘅字重（設計稿 MIXED、正常字重；左上同歌單欄共用） */
+export const NOTE_WEIGHT = 400;
+
 /** 有簡介先有字（trim 之後空 = 冇） */
 export const noteOf = ({ note }: Pick<CatalogTrack, 'note'>): string | null => {
     const text = note?.trim() ?? '';
