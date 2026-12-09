@@ -12,9 +12,6 @@ import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
 import { ColumnRows } from './PausedRows';
 
-/** 量字用粗體（唱緊嗰句 700）：加粗都唔會出界，斷行唔會因為加粗而郁 */
-const MEASURE_WEIGHT = 700;
-
 interface PausedColumnProps {
     layout: StageLayout;
     /** rollRows 之後嘅項（句、合併咗嘅空白格） */
@@ -31,8 +28,14 @@ const useColumn = ({ layout, source, t: at, measure }: PausedColumnProps) => {
     const column = plainColumn(layout, extraUnits);
     const rows = useMemo(
         () =>
+            // 量字用粗體（唱緊嗰句 700）：加粗都唔會出界，斷行唔會因為加粗而郁
             pausedRows(source.rows, layout, (text, size) =>
-                measure(text, { family: 'mixed', size, weight: MEASURE_WEIGHT, spacing: 0 }),
+                measure(text, {
+                    family: 'mixed',
+                    size,
+                    weight: layout.typography.weights.bold,
+                    spacing: 0,
+                }),
             ),
         [source, layout, measure],
     );

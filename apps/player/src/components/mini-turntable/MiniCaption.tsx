@@ -15,9 +15,6 @@ export const captionKeys = ({ paused, ended, failed }: MiniView) => {
     return { label: 'miniTurntable.playing', back: 'miniTurntable.backPlaying' } as const;
 };
 
-const LABEL_WEIGHT = 400;
-const TITLE_WEIGHT = 700;
-
 interface MiniCaptionProps {
     layout: StageLayout;
     mini: MiniView;
@@ -32,7 +29,7 @@ const LabelIcon = ({ layout, mini, measure, label }: MiniCaptionProps & { label:
     const font = {
         family: 'cjk',
         size: shape.label.size,
-        weight: LABEL_WEIGHT,
+        weight: layout.typography.weights.regular,
         spacing: shape.label.spacing,
     } as const;
     const baseline = shape.y + shape.label.dy;
@@ -61,7 +58,12 @@ export const MiniCaption = ({ layout, mini, measure }: MiniCaptionProps) => {
         step: shape.title.step,
         maxWidth: miniTitleMaxWidth(layout),
         measure: (text, size) =>
-            measure(text, { family: 'cjk', size, weight: TITLE_WEIGHT, spacing: 0 }),
+            measure(text, {
+                family: 'cjk',
+                size,
+                weight: layout.typography.weights.bold,
+                spacing: 0,
+            }),
     });
     return (
         <>

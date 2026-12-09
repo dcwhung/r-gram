@@ -5,9 +5,6 @@ import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { type CreditRow, creditRows } from './creditRows';
 
-/** 名嘅字重（設計稿 booklet()：CJK 冇設字重 = 400） */
-const VALUE_WEIGHT = 400;
-
 interface CreditsProps {
     layout: StageLayout;
     credits: TrackCredits | null;
@@ -75,8 +72,14 @@ export const BookletCredits = (props: CreditsProps) => {
             creditRows(
                 credits,
                 layout,
+                // 名嘅字重：設計稿 booklet() 嘅 CJK 冇設字重 = 正常
                 (text, size) =>
-                    measure(text, { family: 'cjk', size, weight: VALUE_WEIGHT, spacing: 0 }),
+                    measure(text, {
+                        family: 'cjk',
+                        size,
+                        weight: layout.typography.weights.regular,
+                        spacing: 0,
+                    }),
                 lowered,
             ),
         [credits, layout, measure, lowered],

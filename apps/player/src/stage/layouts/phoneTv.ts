@@ -1,4 +1,5 @@
 import type { TvLayout } from './tvTypes';
+import { PHONE_TYPOGRAPHY } from './typography';
 
 /*
  * MV 電視（T-060）照設計稿 TV（尺寸沿用 v16 anim.js）：位置、感應範圍、片同字嘅版面。
@@ -8,6 +9,7 @@ import type { TvLayout } from './tvTypes';
  * 乘 k = w ÷ 366.2；旋鈕、掣、片嘅位置同呢度一致（差唔過 1 單位）。
  */
 export const PHONE_TV: TvLayout = {
+    typography: PHONE_TYPOGRAPHY,
     x: 36,
     y: 928,
     w: 1008,

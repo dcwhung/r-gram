@@ -5,11 +5,12 @@
  * 所以逐個字畫：量每個字嘅闊度，剩低嘅闊度平均分去字與字之間。量同畫用同一款字，換咗後備字體總闊度都唔變。
  * 畫喺布料圖（flagCloth.ts）上面，WebGL 版同 logo 一齊飄，2D 靜止一格都有。
  */
+import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
 import type { FlagScene } from './flagScene';
 import { TAGLINE_FONT, TAGLINE_GREY } from './taglineStyle';
 
 /** 設計稿副題冇設字重 = 正常 */
-const TAGLINE_WEIGHT = 400;
+const TAGLINE_WEIGHT = PHONE_TYPOGRAPHY.weights.regular;
 const HALF = 2;
 
 export interface TaglineBox {

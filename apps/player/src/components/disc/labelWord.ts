@@ -5,6 +5,7 @@
  * 字闊由外面注入（`RB Slab` 真字體量度；冇量度時用設計稿嘅估算），結果按量字函數同字快取（碟疊每格唔重新量）
  */
 import type { BrandLabelLayout } from '../../stage/layouts';
+import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { isCjk } from '../../utils/script';
 
@@ -22,7 +23,7 @@ export interface LabelWordLines {
 /** 量字用嘅字級（canvas 太細會有取整誤差，量大啲再除返） */
 const MEASURE_SIZE = 100;
 /** 圓標字嘅字重（Lubalin Graph Book） */
-const WORD_WEIGHT = 400;
+const WORD_WEIGHT = PHONE_TYPOGRAPHY.weights.regular;
 const SPACE = ' ';
 
 const sizeFor = (layout: LabelWordLayout, line: string, maxWidth: number, emWidth: EmWidth) =>

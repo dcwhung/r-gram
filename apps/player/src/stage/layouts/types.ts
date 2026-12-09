@@ -336,8 +336,29 @@ export interface SkipPreviewLayout {
     iconLead: number;
 }
 
+/** 量字用嘅字重（A-016；設計稿 template.html 嘅 font-weight） */
+export interface FontWeights {
+    /** 300：slab light（電視時間） */
+    light: number;
+    /** 400：正常 */
+    regular: number;
+    /** 500：歌單欄歌名、歌書歌詞 */
+    medium: number;
+    /** 700：歌名、標題、揀中嗰行 */
+    bold: number;
+    /** 900：中文碟名 */
+    black: number;
+}
+
+/** 字型系統（A-016）：而家得字重 */
+export interface TypographyLayout {
+    weights: FontWeights;
+}
+
 export interface StageLayout {
     id: LayoutId;
+    /** 字重表（`typography.ts`） */
+    typography: TypographyLayout;
     /** 主頁嘅碟（圓心、半徑） */
     disc: Point & { r: number };
     /** 轉盤：淺色車床鋁面，碟放上去只見到外面一圈 */

@@ -11,8 +11,6 @@ import { useColumnScroll } from '../held-tracks/useColumnScroll';
 import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
 
-/** 設計稿 plainLyrics()：全部列 500、白色 0.9（CSS） */
-const TEXT_WEIGHT = 500;
 /** 一列嘅垂直中線喺行距一半 */
 const HALF_ROW = 0.5;
 
@@ -28,8 +26,14 @@ const usePlainLyrics = ({ layout, lines, measure }: PlainLyricsProps) => {
     const column = plainColumn(layout, extraUnits);
     const rows = useMemo(
         () =>
+            // 設計稿 plainLyrics()：全部列 500、白色 0.9（CSS）
             plainRows(lines, layout, (text, size) =>
-                measure(text, { family: 'mixed', size, weight: TEXT_WEIGHT, spacing: 0 }),
+                measure(text, {
+                    family: 'mixed',
+                    size,
+                    weight: layout.typography.weights.medium,
+                    spacing: 0,
+                }),
             ),
         [lines, layout, measure],
     );

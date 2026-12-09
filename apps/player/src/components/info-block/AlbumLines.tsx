@@ -3,14 +3,14 @@
  */
 import type { CatalogAlbum } from '@r-gram/catalog';
 import type { InfoLayout } from '../../stage/layouts';
+import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
 import { fitText } from '../../utils/fitText';
 import { isLatin } from '../../utils/isLatin';
 import type { TextFont, TextMeasure } from '../../utils/textMeasure';
 import { px } from '../svgNumber';
 
-const LATIN_WEIGHT = 400;
-const CJK_TITLE_WEIGHT = 900;
-const YEAR_WEIGHT = 400;
+/** 設計稿 info()：英文碟名 slab 正常、中文碟名 CJK 900、年份正常 */
+const { regular, black } = PHONE_TYPOGRAPHY.weights;
 
 interface AlbumProps {
     info: InfoLayout;
@@ -32,7 +32,7 @@ export const AlbumTitle = ({
     const font = (size: number): TextFont => ({
         family: latin ? 'slab' : 'cjk',
         size,
-        weight: latin ? LATIN_WEIGHT : CJK_TITLE_WEIGHT,
+        weight: latin ? regular : black,
         spacing: face.spacing,
     });
     const fitted = fitText(album.title, {
@@ -68,7 +68,7 @@ export const YearRule = ({
     const width = measure(text, {
         family: 'mixed',
         size: year.size,
-        weight: YEAR_WEIGHT,
+        weight: regular,
         spacing: year.spacing,
     });
     const start = year.x + width + rule.gap;

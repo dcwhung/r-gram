@@ -10,9 +10,6 @@ import { RollLineView } from './RollLineView';
 import type { RollLook } from './usePausedSwap';
 import { type RollModel, useRoll } from './useRoll';
 
-/** 斷行用框入面嘅字量：粗體（設計稿補三：44 粗） */
-const BOLD = 700;
-
 interface RollingLyricsProps {
     layout: StageLayout;
     lines: readonly LyricLine[];
@@ -38,8 +35,10 @@ const ROLL_CLASS: Readonly<Record<RollLook, string>> = {
 const useModel = (lines: readonly LyricLine[], layout: StageLayout, measure: TextMeasure) =>
     useMemo<RollModel>(() => {
         const source = rollRows(lines);
+        // 斷行用框入面嘅字量：粗體（設計稿補三：44 粗）
+        const weight = layout.typography.weights.bold;
         const bold = (text: string, size: number) =>
-            measure(text, { family: 'mixed', size, weight: BOLD, spacing: 0 });
+            measure(text, { family: 'mixed', size, weight, spacing: 0 });
         const items = rollItems(
             source.rows.map((row) => row.text),
             layout,

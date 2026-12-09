@@ -3,6 +3,7 @@
  * 機身、面板、邊框、玻璃、天線、腳嘅畫法（CR-019 擬真外觀）喺 `skin/tv.ts`、`skin/tvParts.ts`（預覽 px × k，k = w ÷ 預覽闊）；
  * 呢度只留位置、感應範圍、片同字嘅版面。
  */
+import type { TypographyLayout } from './types';
 
 export interface TvBox {
     x: number;
@@ -12,6 +13,8 @@ export interface TvBox {
 }
 
 export interface TvLayout {
+    /** 字重表（同主版面一樣，`typography.ts`） */
+    typography: TypographyLayout;
     /** 機身左上（貼底組：高身手機跟畫面底，FR-039）、闊、高 */
     x: number;
     y: number;
