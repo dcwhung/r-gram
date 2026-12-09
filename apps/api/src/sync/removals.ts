@@ -9,10 +9,17 @@ import { singleNumberOf } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import { findAlbum } from '../albums/store';
 import type { AppEnv } from '../app';
-import { readJsonObject } from '../lib/http';
+import { SYNC_REMOVALS_BODY_MAX_CHARS } from '../config';
+import { BODY_TOO_LARGE, readBoundedJsonObject } from '../lib/http';
 import { guardItem } from '../media/applyGuard';
 import { dropLyricsLater } from '../tracks/lyricsCleanup';
-import { failedItem, syncNotAnObject, syncValidationError, type FailedItem } from './errors';
+import {
+    failedItem,
+    syncError,
+    syncNotAnObject,
+    syncValidationError,
+    type FailedItem,
+} from './errors';
 import {
     hasFile,
     keepsTrackFile,
@@ -125,7 +132,9 @@ const echo = ({ kind, albumId, trackId, slot }: RemovalItem) => ({
 });
 
 export const removalsRoute = async (c: Context<AppEnv>) => {
-    const raw = await readJsonObject(c);
+    // B-082 ②：同 API-017 一樣有上限，未 parse 就擋
+    const raw = await readBoundedJsonObject(c, SYNC_REMOVALS_BODY_MAX_CHARS);
+    if (raw === BODY_TOO_LARGE) return syncError(c, 'bodyTooLarge');
     if (!raw) return syncNotAnObject(c);
     const read = readRemovals(raw);
     if ('issues' in read) return syncValidationError(c, read.issues);
