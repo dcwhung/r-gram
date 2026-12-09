@@ -1,9 +1,7 @@
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import type { ColumnMetrics } from './columnLayout';
 import { px, ratio } from '../svgNumber';
-
-/** 撐闊範圍嘅填色：完全透明（淨係撐大有 mask 嗰層嘅範圍） */
-const CLEAR = 'transparent';
+import { CLEAR_FILL } from './clearFill';
 
 /** mask 嘅值：白 = 見到、黑 = 睇唔到（唔係畫面顏色） */
 const MASK_SHOW = '#fff';
@@ -80,6 +78,6 @@ export const ColumnSpan = ({ top, room }: { top: number; room: number }) => (
         y={top}
         width={DESIGN_WIDTH}
         height={px(room)}
-        fill={CLEAR}
+        fill={CLEAR_FILL}
     />
 );

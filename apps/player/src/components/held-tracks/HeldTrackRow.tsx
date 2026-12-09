@@ -5,6 +5,7 @@ import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
+import { CLEAR_FILL } from './clearFill';
 import { haloProps } from './TitleHalo';
 import { heldTitleX, type ShownNote, type ShownRow } from './useShownTitles';
 
@@ -70,7 +71,7 @@ export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) =>
                 y={px(y - column.pitch / 2)}
                 width={DESIGN_WIDTH}
                 height={column.pitch}
-                fill="transparent"
+                fill={CLEAR_FILL}
                 pointerEvents="none"
             />
             <rect
@@ -79,7 +80,7 @@ export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) =>
                 y={px(y - column.pitch / 2)}
                 width={heldRowHitRight(layout)}
                 height={column.pitch}
-                fill="transparent"
+                fill={CLEAR_FILL}
             />
             <text
                 data-part="held-number"
