@@ -68,6 +68,14 @@ export {
     TRACK_NO_MIN,
     trackIdFor,
 } from './schema/ids';
+export { COLLOQUIAL, messageEntries } from './i18n/colloquial';
+export {
+    createTranslator,
+    type LeafKeys,
+    type ParamArgs,
+    type Translator,
+} from './i18n/createTranslator';
+export { fillMessage, type MessageParams } from './i18n/fillMessage';
 export { InvalidImageError, type ImageSize } from './image-size/invalidImage';
 export { parseJpeg } from './image-size/jpeg';
 export { parsePng, PNG_SIGNATURE } from './image-size/png';
