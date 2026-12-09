@@ -5,7 +5,15 @@
  * 冇 Web Audio：靜唔到聲，所以 `cue` 只載入，開機先 play()。事件型別同 audioEngine 一樣。
  * 唔理隊列、唔重試（卡住就等；錯誤即刻報）；畫面、Media Session、計時喺 mvController。
  */
-import type { EngineErrorReason, EngineEvent, EngineTrack } from '../playback/audioEngine';
+import type { EngineEvent, EngineTrack } from '../playback/audioEngine';
+import {
+    createEmitter,
+    createInternalPause,
+    durationOf,
+    errorReasonOf,
+    listenTo,
+    playGuarded,
+} from '../playback/mediaElement';
 import { createMvAudio, type MvAudio } from './mvAudio';
 
 export interface VideoEngine {
@@ -29,13 +37,6 @@ export interface VideoEngine {
 /** idle：冇片；priming：靜音預備緊；primed：停喺 0 等開機；live：開咗機（播緊或者暫停緊） */
 type Phase = 'idle' | 'priming' | 'primed' | 'live';
 
-const MEDIA_ERR_ABORTED = 1;
-const ERROR_REASONS: Readonly<Record<number, EngineErrorReason>> = {
-    2: 'network',
-    3: 'decode',
-    4: 'unsupported',
-};
-
 class Engine implements VideoEngine {
     private phase: Phase = 'idle';
     private track: EngineTrack | null = null;
@@ -43,9 +44,8 @@ class Engine implements VideoEngine {
     private generation = 0;
     private revealPending = false;
     private pauseRequested = false;
-    /** 我哋為咗預備而 pause()：嗰個 pause 事件唔報 */
-    private internalPause = false;
-    private readonly listeners = new Set<(event: EngineEvent) => void>();
+    private readonly internalPause = createInternalPause();
+    private readonly events = createEmitter<EngineEvent>();
 
     constructor(
         readonly element: HTMLVideoElement,
@@ -62,8 +62,7 @@ class Engine implements VideoEngine {
     }
 
     get durationSec(): number | null {
-        const { duration } = this.element;
-        return Number.isFinite(duration) && duration > 0 ? duration : null;
+        return durationOf(this.element);
     }
 
     cue(track: EngineTrack): void {
@@ -101,7 +100,7 @@ class Engine implements VideoEngine {
         if (!trackId) return;
         this.revealPending = false;
         if (this.phase !== 'live' || this.element.paused) {
-            this.emit({ type: 'paused', trackId, requested: true });
+            this.events.emit({ type: 'paused', trackId, requested: true });
             return;
         }
         this.pauseRequested = true;
@@ -126,42 +125,38 @@ class Engine implements VideoEngine {
     }
 
     subscribe(listener: (event: EngineEvent) => void): () => void {
-        this.listeners.add(listener);
-        return () => this.listeners.delete(listener);
-    }
-
-    private emit(event: EngineEvent): void {
-        this.listeners.forEach((listener) => listener(event));
+        return this.events.subscribe(listener);
     }
 
     private listen(): void {
-        const on = (type: string, handler: () => void) =>
-            this.element.addEventListener(type, handler);
-        on('playing', () => this.onPlaying());
-        on('pause', () => this.onPause());
-        on('timeupdate', () => this.onTime());
-        on('loadedmetadata', () => this.onTime());
-        on('ended', () => this.onEnded());
-        on('error', () => this.onError());
+        listenTo(this.element, {
+            playing: () => this.onPlaying(),
+            pause: () => this.onPause(),
+            timeupdate: () => this.onTime(),
+            loadedmetadata: () => this.onTime(),
+            ended: () => this.onEnded(),
+            error: () => this.onError(),
+        });
     }
 
     private playElement(): void {
-        const generation = this.generation;
-        const result = this.element.play() as Promise<void> | undefined;
-        result?.catch((error: unknown) => this.onPlayRejected(generation, error));
+        playGuarded(
+            this.element,
+            () => this.generation,
+            () => this.onPlayBlocked(),
+        );
     }
 
-    /** 只理而家呢個世代嘅 NotAllowedError；其他（換 src 引起嘅 AbortError）由 error 事件報 */
-    private onPlayRejected(generation: number, error: unknown): void {
+    /** 而家呢個世代嘅 play() 被拒（NotAllowedError） */
+    private onPlayBlocked(): void {
         const trackId = this.track?.id;
-        const blocked = error instanceof Error && error.name === 'NotAllowedError';
-        if (generation !== this.generation || !trackId || !blocked) return;
+        if (!trackId) return;
         // W-068：預備（cue）嘅 play() 被拒：當預備完（停喺 0、gain 0），下一下 ▶ 嘅手勢行 primed → live
         if (this.phase === 'priming') {
             this.phase = 'primed';
             this.revealPending = false;
         }
-        this.emit({ type: 'error', trackId, reason: 'blocked' });
+        this.events.emit({ type: 'error', trackId, reason: 'blocked' });
     }
 
     private onPlaying(): void {
@@ -170,13 +165,12 @@ class Engine implements VideoEngine {
         if (this.phase === 'priming') {
             if (this.revealPending) this.goLive(trackId);
             else this.holdAtStart();
-        } else if (this.phase === 'live') this.emit({ type: 'playing', trackId });
+        } else if (this.phase === 'live') this.events.emit({ type: 'playing', trackId });
     }
 
     /** 預備完：停喺 0 等開機 */
     private holdAtStart(): void {
-        this.internalPause = !this.element.paused;
-        this.element.pause();
+        this.internalPause.pause(this.element);
         this.element.currentTime = 0;
         this.phase = 'primed';
     }
@@ -187,40 +181,37 @@ class Engine implements VideoEngine {
         this.phase = 'live';
         this.revealPending = false;
         this.audio.hold(false);
-        this.emit({ type: 'playing', trackId });
+        this.events.emit({ type: 'playing', trackId });
     }
 
     /** 預備嘅 pause、播到尾嘅 pause 唔報 */
     private onPause(): void {
         const trackId = this.track?.id;
-        if (this.internalPause) {
-            this.internalPause = false;
-            return;
-        }
+        if (this.internalPause.consume()) return;
         if (!trackId || this.phase !== 'live' || this.element.ended) return;
         const requested = this.pauseRequested;
         this.pauseRequested = false;
-        this.emit({ type: 'paused', trackId, requested });
+        this.events.emit({ type: 'paused', trackId, requested });
     }
 
     private onTime(): void {
         const trackId = this.track?.id;
         if (!trackId || this.phase !== 'live') return;
         const positionSec = this.element.currentTime;
-        this.emit({ type: 'time', trackId, positionSec, durationSec: this.durationSec });
+        this.events.emit({ type: 'time', trackId, positionSec, durationSec: this.durationSec });
     }
 
     private onEnded(): void {
         const trackId = this.track?.id;
-        if (trackId && this.phase === 'live') this.emit({ type: 'ended', trackId });
+        if (trackId && this.phase === 'live') this.events.emit({ type: 'ended', trackId });
     }
 
     private onError(): void {
         const trackId = this.track?.id;
         const code = this.element.error?.code;
         if (!trackId || this.phase === 'idle' || code === undefined) return;
-        if (code === MEDIA_ERR_ABORTED) return;
-        this.emit({ type: 'error', trackId, reason: ERROR_REASONS[code] ?? 'unsupported' });
+        const reason = errorReasonOf(code);
+        if (reason !== null) this.events.emit({ type: 'error', trackId, reason });
     }
 }
 

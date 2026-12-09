@@ -5,18 +5,23 @@
  * 將 element 事件翻譯成少量引擎事件。隊列、播放 store、畫面、Media Session 全部唔喺呢度。
  */
 import { STALL_MAX_RETRIES, STALL_NOTICE_MS, STALL_RETRY_MS } from '../config/limits';
+import {
+    createEmitter,
+    createInternalPause,
+    durationOf,
+    errorReasonOf,
+    listenTo,
+    playGuarded,
+    type EngineErrorReason,
+} from './mediaElement';
+
+export type { EngineErrorReason } from './mediaElement';
 
 /** 引擎只需要知嘅嘢：id 對返 store，url 已經逐段 encode（catalog selectors） */
 export interface EngineTrack {
     readonly id: string;
     readonly url: string;
 }
-
-export type EngineErrorReason =
-    | 'blocked' // play() 被拒（NotAllowedError）：要下一次用戶手勢
-    | 'network' // MEDIA_ERR_NETWORK，或者重試用晒都未出聲
-    | 'decode' // MEDIA_ERR_DECODE
-    | 'unsupported'; // MEDIA_ERR_SRC_NOT_SUPPORTED（包括 404）
 
 export type EngineEvent =
     /** 真係出緊聲（落針之後；靜音預備期間唔發） */
@@ -78,11 +83,6 @@ const browserEnv = (): EngineEnv => ({
 /** idle：冇歌；priming：靜音預備緊；primed：停喺 0 等落針；live：正常（出聲或者暫停緊） */
 type Phase = 'idle' | 'priming' | 'primed' | 'live';
 
-/** 下載被中止（換 src、stop、用戶要求）：唔係檔案問題，唔理（S-243） */
-const MEDIA_ERR_ABORTED = 1;
-const MEDIA_ERR_NETWORK = 2;
-const MEDIA_ERR_DECODE = 3;
-
 type Timer = ReturnType<typeof setTimeout>;
 
 class Engine implements AudioEngine {
@@ -92,8 +92,7 @@ class Engine implements AudioEngine {
     private generation = 0;
     private landPending = false;
     private pauseRequested = false;
-    /** 我哋為咗預備而 pause()：嗰個 pause 事件唔報 */
-    private internalPause = false;
+    private readonly internalPause = createInternalPause();
     /** 想出聲（play 咗而未暫停）：卡住先算數 */
     private wantsSound = false;
     private pendingSeek: number | null = null;
@@ -110,7 +109,7 @@ class Engine implements AudioEngine {
     private reloadOnPlay = false;
     private timers: Timer[] = [];
     private resolveNext: (currentTrackId: string) => EngineTrack | null = () => null;
-    private readonly listeners = new Set<(event: EngineEvent) => void>();
+    private readonly events = createEmitter<EngineEvent>();
 
     constructor(
         private readonly element: HTMLAudioElement,
@@ -130,8 +129,7 @@ class Engine implements AudioEngine {
     }
 
     get durationSec(): number | null {
-        const { duration } = this.element;
-        return Number.isFinite(duration) && duration > 0 ? duration : null;
+        return durationOf(this.element);
     }
 
     cue(track: EngineTrack, startSec = 0): void {
@@ -183,7 +181,7 @@ class Engine implements AudioEngine {
         this.stopWatching();
         const elementPlaying = this.phase === 'live' && !this.element.paused;
         if (!elementPlaying) {
-            this.emit({ type: 'paused', trackId, requested: true });
+            this.events.emit({ type: 'paused', trackId, requested: true });
             return;
         }
         this.pauseRequested = true;
@@ -213,26 +211,21 @@ class Engine implements AudioEngine {
     }
 
     subscribe(listener: (event: EngineEvent) => void): () => void {
-        this.listeners.add(listener);
-        return () => this.listeners.delete(listener);
-    }
-
-    private emit(event: EngineEvent): void {
-        this.listeners.forEach((listener) => listener(event));
+        return this.events.subscribe(listener);
     }
 
     private listen(): void {
-        const on = (type: string, handler: () => void) =>
-            this.element.addEventListener(type, handler);
-        on('playing', () => this.onPlaying());
-        on('pause', () => this.onPause());
-        on('timeupdate', () => this.onTime());
-        on('loadedmetadata', () => this.onMetadata());
-        on('waiting', () => {
-            if (this.phase === 'live' && this.wantsSound) this.watchStall();
+        listenTo(this.element, {
+            playing: () => this.onPlaying(),
+            pause: () => this.onPause(),
+            timeupdate: () => this.onTime(),
+            loadedmetadata: () => this.onMetadata(),
+            waiting: () => {
+                if (this.phase === 'live' && this.wantsSound) this.watchStall();
+            },
+            ended: () => this.onEnded(),
+            error: () => this.onError(),
         });
-        on('ended', () => this.onEnded());
-        on('error', () => this.onError());
     }
 
     /** 換歌：舊歌即刻停（唔發 ended），新世代 */
@@ -251,19 +244,20 @@ class Engine implements AudioEngine {
     }
 
     private playElement(): void {
-        const generation = this.generation;
-        const result = this.element.play() as Promise<void> | undefined;
-        result?.catch((error: unknown) => this.onPlayRejected(generation, error));
+        playGuarded(
+            this.element,
+            () => this.generation,
+            () => this.onPlayBlocked(),
+        );
     }
 
-    /** 只理而家呢個世代嘅 NotAllowedError；AbortError 等（換 src 引起）唔理，錯誤由 error 事件報 */
-    private onPlayRejected(generation: number, error: unknown): void {
+    /** 而家呢個世代嘅 play() 被拒（NotAllowedError）：要等下一次用戶手勢 */
+    private onPlayBlocked(): void {
         const trackId = this.track?.id;
-        const blocked = error instanceof Error && error.name === 'NotAllowedError';
-        if (generation !== this.generation || !trackId || !blocked) return;
+        if (!trackId) return;
         this.wantsSound = false;
         this.stopWatching();
-        this.emit({ type: 'error', trackId, reason: 'blocked' });
+        this.events.emit({ type: 'error', trackId, reason: 'blocked' });
     }
 
     private onPlaying(): void {
@@ -276,7 +270,7 @@ class Engine implements AudioEngine {
         }
         if (this.phase !== 'live') return;
         this.heard = true;
-        this.emit({ type: 'playing', trackId });
+        this.events.emit({ type: 'playing', trackId });
         this.watchProgress();
     }
 
@@ -296,8 +290,7 @@ class Engine implements AudioEngine {
 
     /** 預備完：停喺開始位置、取消靜音（seek 喺開場入面做完，落針嗰下只係 play()） */
     private holdAtStart(): void {
-        this.internalPause = !this.element.paused;
-        this.element.pause();
+        this.internalPause.pause(this.element);
         this.element.currentTime = this.startSec;
         this.element.muted = false;
         this.phase = 'primed';
@@ -310,23 +303,20 @@ class Engine implements AudioEngine {
         this.phase = 'live';
         this.landPending = false;
         this.heard = true;
-        this.emit({ type: 'playing', trackId });
+        this.events.emit({ type: 'playing', trackId });
         this.watchProgress();
     }
 
     /** 播到尾嘅 pause（spec：先 pause 後 ended）、預備嘅 pause 唔報 */
     private onPause(): void {
         const trackId = this.track?.id;
-        if (this.internalPause) {
-            this.internalPause = false;
-            return;
-        }
+        if (this.internalPause.consume()) return;
         if (!trackId || this.phase !== 'live' || this.element.ended) return;
         const requested = this.pauseRequested;
         this.pauseRequested = false;
         this.wantsSound = false;
         this.stopWatching();
-        this.emit({ type: 'paused', trackId, requested });
+        this.events.emit({ type: 'paused', trackId, requested });
     }
 
     private onTime(): void {
@@ -335,14 +325,14 @@ class Engine implements AudioEngine {
         const positionSec = this.element.currentTime;
         if (positionSec > this.lastTime && this.wantsSound) this.onMoving(trackId);
         this.lastTime = positionSec;
-        this.emit({ type: 'time', trackId, positionSec, durationSec: this.durationSec });
+        this.events.emit({ type: 'time', trackId, positionSec, durationSec: this.durationSec });
     }
 
     /** 時間郁咗 = 出緊聲：停睇；之前報咗 stalled 就再報 playing（碟再轉、鎖屏再當播緊） */
     private onMoving(trackId: string): void {
         const recovered = this.noticed;
         this.stopWatching();
-        if (recovered && !this.element.paused) this.emit({ type: 'playing', trackId });
+        if (recovered && !this.element.paused) this.events.emit({ type: 'playing', trackId });
     }
 
     private onMetadata(): void {
@@ -362,14 +352,14 @@ class Engine implements AudioEngine {
         if (!next) {
             this.wantsSound = false;
             this.stopWatching();
-            this.emit({ type: 'ended', trackId: current.id });
+            this.events.emit({ type: 'ended', trackId: current.id });
             return;
         }
         if (next.url === current.url) {
             this.track = next;
             this.element.currentTime = 0;
         } else this.load(next, 'live');
-        this.emit({ type: 'advanced', trackId: next.id, previousTrackId: current.id });
+        this.events.emit({ type: 'advanced', trackId: next.id, previousTrackId: current.id });
         this.expectSound();
         this.playElement();
     }
@@ -378,17 +368,21 @@ class Engine implements AudioEngine {
         const trackId = this.track?.id;
         const code = this.element.error?.code;
         if (!trackId || this.phase === 'idle' || code === undefined) return;
-        if (code === MEDIA_ERR_ABORTED) return;
-        if (code === MEDIA_ERR_NETWORK) {
-            if (this.phase === 'live' && !this.wantsSound) this.markReloadOnPlay();
-            else if (this.env.isHidden()) this.onHiddenNetworkError(trackId);
-            else this.retryOrFail();
-            return;
+        const reason = errorReasonOf(code);
+        if (reason === null) return;
+        if (reason === 'network') this.onNetworkError(trackId);
+        else {
+            this.wantsSound = false;
+            this.stopWatching();
+            this.events.emit({ type: 'error', trackId, reason });
         }
-        this.wantsSound = false;
-        this.stopWatching();
-        const reason = code === MEDIA_ERR_DECODE ? 'decode' : 'unsupported';
-        this.emit({ type: 'error', trackId, reason });
+    }
+
+    /** 網絡錯誤：暫停緊 = 等再播先重載；隱藏 = 睇出過聲未；其他 = 重試 */
+    private onNetworkError(trackId: string): void {
+        if (this.phase === 'live' && !this.wantsSound) this.markReloadOnPlay();
+        else if (this.env.isHidden()) this.onHiddenNetworkError(trackId);
+        else this.retryOrFail();
     }
 
     /**
@@ -411,7 +405,7 @@ class Engine implements AudioEngine {
             return;
         }
         this.wantsSound = false;
-        this.emit({ type: 'error', trackId, reason: 'network' });
+        this.events.emit({ type: 'error', trackId, reason: 'network' });
     }
 
     private expectSound(): void {
@@ -439,7 +433,7 @@ class Engine implements AudioEngine {
         const trackId = this.track?.id;
         if (!trackId || !this.wantsSound) return;
         this.noticed = true;
-        this.emit({ type: 'stalled', trackId });
+        this.events.emit({ type: 'stalled', trackId });
     }
 
     private onStallTimeout(): void {
@@ -459,7 +453,7 @@ class Engine implements AudioEngine {
         if (this.retries >= STALL_MAX_RETRIES) {
             this.wantsSound = false;
             this.stopWatching();
-            this.emit({ type: 'error', trackId: track.id, reason: 'network' });
+            this.events.emit({ type: 'error', trackId: track.id, reason: 'network' });
             return;
         }
         this.retries += 1;
