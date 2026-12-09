@@ -19,6 +19,7 @@
 
 | 日期 | 文件 | 狀態 | 摘要 |
 | --- | --- | --- | --- |
+| 2026-12-09 | [reports/2026-12-09_22-20_audit-report_v1.0.0.md](reports/2026-12-09_22-20_audit-report_v1.0.0.md) | 完成（唯讀審計，base `c58409e`；未改 code，修正等用戶逐項確認） | Architect：v1.0.0 全 codebase 審計，24 項（🔴1／🟡11／🟢12）：RotateCover 封面失敗唔跟 D202 共用記錄（A-001）、管理端↔Worker 契約型別人手抄（A-005）、播放端冇安全 header（A-004）、T-113 測試 catalog 仲喺 release（A-003）、audio／video 引擎、旋鈕、focus、計時 hook、localStorage 重複實作；7 個修正批次 |
 | 2026-12-04 | [reports/2026-12-04_perf-report_T-150.md](reports/2026-12-04_perf-report_T-150.md) | 完成量度（T-150，branch `feature/t150-skin-perf`）；C11 未過（MV 升起）→ U-34 S8 用戶 iPhone 順，接受（Plan v1.25） | Frontend：CR-019 擬真材質 before `07ecb64` 對 after `9eb10cc`（Chromium 393 × 852 @3、CPU 4 倍）：碟轉、轉碟冇差；MV 升起跌格 7.5 → 16（電視濾鏡 16 → 42 個，raster 112 → 251 ms）；開 app long task 2.2 → 1.5 秒（紋理逐款畫）；dpr 3 紋理 20.1 MB；U-34 Safari 清單 |
 | 2026-11-26 | [reports/2026-11-26_17-10_spike-report_T-011.md](reports/2026-11-26_17-10_spike-report_T-011.md) | 完成（T-011，commit `12b259e`）；已經 CR-010 寫入 spec 同 plan | Architect：iPhone（iOS 18.7，Safari 分頁 + 主畫面 App）真機 spike 結果（解鎖、鎖機自動下一首、Media Session 冇 `play`、MV gain／`muted` 冇效、模糊 60 fps、旗幟約 5 fps、打橫量度）；`audioEngine` 同 MV 音訊介面定案；旗幟慢嘅原因同方案；風險 R-027–R-032；計劃影響（報告嘅「T-113」「T-114」喺 plan v1.9 改做 T-114、T-115）；Q1–Q6 |
 
