@@ -344,6 +344,12 @@ describe('smoothTime', () => {
         });
     });
 
+    // B-115（S-346）：讀數冇變嗰條路都只准向前：停住等追上之後再讀同一個讀數，t 唔變細（否則倒退約 0.58 秒）
+    it('should not step back on the next frame with the same reading while it waits to catch up', () => {
+        const waiting = { raw: 31.2, rawAt: 1300, playing: true, moved: true, t: 31.3 };
+        expect(smoothTime(waiting, { raw: 31.2, now: 1310, playing: true }).t).toBe(31.3);
+    });
+
     it('should still follow a seek back of more than SEEK_JUMP_S', () => {
         const ahead = { raw: 40, rawAt: 1000, playing: true, moved: true, t: 40.2 };
         expect(smoothTime(ahead, { raw: 31, now: 1300, playing: true }).t).toBe(31);

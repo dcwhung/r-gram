@@ -17,7 +17,7 @@ export type FavouritesStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export interface FavouritesStoreDeps {
     storage: FavouritesStorage | null;
     now?: () => number;
-    /** 其他分頁改咗（`storage` 事件）就重新讀；冇畀 = 唔聽 */
+    /** 其他分頁改咗（`storage` 事件）就重新讀（`listen()` 之後）；冇畀 = 唔聽 */
     events?: EventTarget | null;
     key?: string;
 }
@@ -30,7 +30,7 @@ export interface FavouritesStore {
     add(trackId: string, addedAt?: number): void;
     /** 回傳拎走嗰項；本身冇收藏 = null */
     remove(trackId: string): FavouriteEntry | null;
-    /** 再聽其他分頁（建立時已經聽緊；同一個 listener 唔會加兩次）：effect 重新 mount 用 */
+    /** 開始聽其他分頁（建立時未聽；同一個 listener 唔會加兩次）：effect mount 時叫 */
     listen(): void;
     /** 唔再用：唔再聽其他分頁（S-257） */
     dispose(): void;
@@ -99,8 +99,8 @@ class Store implements FavouritesStore {
         this.now = deps.now ?? Date.now;
         this.key = deps.key ?? FAVOURITES_STORAGE_KEY;
         this.entries = readEntries(this.storage, this.key);
+        // 建立時唔聽（B-093 ①）：StrictMode 會行兩次 useState 初始化，丟棄嗰個唔可以留低 listener；由 effect 叫 listen()
         this.events = deps.events ?? null;
-        this.listen();
     }
 
     listen = (): void => this.events?.addEventListener('storage', this.listener);

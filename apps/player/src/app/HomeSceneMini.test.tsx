@@ -121,6 +121,14 @@ describe('HomeScene big ↔ mini turntable', () => {
             expect(part('platter-fade')).toHaveAttribute('data-hidden', 'false');
         });
 
+        // B-110 ①（S-320）：碟即時到位由 DiscStack 自己話（data-instant），唔使 machineSwap.css 改碟疊嘅過場
+        it('should put the discs in place at once while the machine grows back', () => {
+            const { part } = swapScene(HOLDING, BACK);
+            expect(part('stack-disc')).toHaveAttribute('data-instant', 'true');
+            act(() => vi.advanceTimersByTime(miniReturnMs));
+            expect(part('stack-disc')).toHaveAttribute('data-instant', 'false');
+        });
+
         it('should fade the tonearm and the song in only after the machine is back', () => {
             const { part } = swapScene(HOLDING, BACK);
             expect(part('chrome-arm')).toHaveAttribute('data-hidden', 'true');

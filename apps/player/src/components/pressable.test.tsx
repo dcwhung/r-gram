@@ -30,10 +30,45 @@ describe('pressable', () => {
                 <g aria-label="press me" {...pressable(onPress, false)} />
             </svg>,
         );
-        fireEvent.click(button);
+        // 真嘅 pointer click：detail = 㩒咗幾多下（≥ 1）
+        fireEvent.click(button, { detail: 1 });
         expect(onPress).not.toHaveBeenCalled();
         fireEvent.pointerDown(button);
-        fireEvent.click(button);
+        fireEvent.click(button, { detail: 1 });
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    /*
+     * B-088 ⑤（S-216）：停用時㩒落、滑走冇 click，之後一下冇 pointerdown 嘅 click（讀屏、程式觸發：detail 0）
+     * 唔可以被食咗
+     */
+    const pressedWhileDisabledThenEnabled = () => {
+        const onPress = vi.fn();
+        const { rerender } = render(
+            <svg>
+                <g aria-label="press me" {...pressable(onPress, true)} />
+            </svg>,
+        );
+        const button = screen.getByRole('button', { name: 'press me' });
+        fireEvent.pointerDown(button);
+        rerender(
+            <svg>
+                <g aria-label="press me" {...pressable(onPress, false)} />
+            </svg>,
+        );
+        return { button, onPress };
+    };
+
+    it('should press on a click without a pointer after a press that slid away while disabled', () => {
+        const { button, onPress } = pressedWhileDisabledThenEnabled();
+        fireEvent.click(button, { detail: 0 });
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('should forget a disabled press once the browser cancels the pointer', () => {
+        const { button, onPress } = pressedWhileDisabledThenEnabled();
+        fireEvent.pointerCancel(button);
+        fireEvent.click(button, { detail: 1 });
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 

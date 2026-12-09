@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { PreloadStatus } from '../../app/startup/useBoot';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { PHONE_LAYOUT, type StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import { FlagCanvas } from './FlagCanvas';
-import { AppIdentity, LoadFailure, ProgressLine } from './PreloadInfo';
+import { LoadFailure } from './LoadFailure';
+import { AppIdentity, ProgressLine } from './PreloadInfo';
 import './preload.css';
 
 interface PreloadScreenProps {
@@ -19,6 +21,12 @@ interface PreloadScreenProps {
 export const PreloadScreen = ({ status, layout = PHONE_LAYOUT }: PreloadScreenProps) => {
     const { heightUnits, extraUnits } = useStageFitContext();
     const { preload } = layout;
+    // 㩒過重試：之後出現嘅進度線或者重試掣接住焦點（B-075 ④）；第一次失敗唔搶焦點
+    const [retried, setRetried] = useState(false);
+    const retry = () => {
+        setRetried(true);
+        status.retry();
+    };
     return (
         <div className="preload" data-part="preload" data-exit={status.exit}>
             <FlagCanvas preload={preload} />
@@ -32,12 +40,13 @@ export const PreloadScreen = ({ status, layout = PHONE_LAYOUT }: PreloadScreenPr
                 {/* 底部嘅嘢貼底：高身手機多出嚟嘅高度喺上面（FR-039） */}
                 <g data-part="preload-bottom" transform={`translate(0 ${extraUnits})`}>
                     {status.phase === 'failed' ? (
-                        <LoadFailure layout={preload} onRetry={status.retry} />
+                        <LoadFailure layout={preload} onRetry={retry} focusOnMount={retried} />
                     ) : (
                         <ProgressLine
                             layout={preload}
                             progress={status.progress}
                             onMoving={status.onBarMoving}
+                            focusOnMount={retried}
                         />
                     )}
                     <AppIdentity layout={preload} />

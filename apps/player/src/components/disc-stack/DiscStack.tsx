@@ -24,6 +24,8 @@ interface DiscStackProps {
     liveTurn?: LiveTurn;
     /** 擰緊之後鬆手、碟疊開始沿弧線吸附（W-081；壓碟層等停定） */
     onSnap?: () => void;
+    /** 即時到位、唔滑（B-110 ①：唱片機由細唱片機放大返嚟） */
+    instant?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export const DiscStack = ({
     onLanded,
     liveTurn,
     onSnap,
+    instant = false,
 }: DiscStackProps) => {
     const fading = useFadingOut(entries);
     const live = useLiveTurn(liveTurn);
@@ -65,6 +68,7 @@ export const DiscStack = ({
                 offset={offset}
                 current={index === current}
                 live={live !== null}
+                instant={instant}
                 open={open}
                 spinning={spinning}
                 onLanded={onLanded}

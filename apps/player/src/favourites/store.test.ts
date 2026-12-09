@@ -147,6 +147,7 @@ describe('createFavouritesStore', () => {
         const storage = memoryStorage();
         const events = new EventTarget();
         const store = createFavouritesStore({ storage, events });
+        store.listen();
         const listener = vi.fn();
         store.subscribe(listener);
         storage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify([{ trackId: 'a-01', addedAt: 5 }]));
@@ -157,11 +158,23 @@ describe('createFavouritesStore', () => {
         expect(listener).toHaveBeenCalledTimes(1);
     });
 
+    // B-093 ①（S-258）：建立時唔聽：StrictMode 行兩次 useState 初始化，丟棄嗰個 store 唔可以留低 listener；
+    // 由 effect 嘅 listen() 開始聽
+    it('should not listen to other tabs until asked to', () => {
+        const storage = memoryStorage();
+        const events = new EventTarget();
+        const store = createFavouritesStore({ storage, events });
+        storage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify([{ trackId: 'a-01', addedAt: 5 }]));
+        events.dispatchEvent(Object.assign(new Event('storage'), { key: FAVOURITES_STORAGE_KEY }));
+        expect(store.has('a-01')).toBe(false);
+    });
+
     // S-257：store 唔再用（主頁 unmount）就唔再聽其他分頁
     it('should stop listening to other tabs once disposed', () => {
         const storage = memoryStorage();
         const events = new EventTarget();
         const store = createFavouritesStore({ storage, events });
+        store.listen();
         store.dispose();
         storage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify([{ trackId: 'a-01', addedAt: 5 }]));
         events.dispatchEvent(Object.assign(new Event('storage'), { key: FAVOURITES_STORAGE_KEY }));
@@ -176,6 +189,7 @@ describe('createFavouritesStore', () => {
         const storage = memoryStorage();
         const events = new EventTarget();
         const store = createFavouritesStore({ storage, events, now: clock() });
+        store.listen();
         store.add('a-01');
         storage.items.clear();
         events.dispatchEvent(Object.assign(new Event('storage'), { key: null }));

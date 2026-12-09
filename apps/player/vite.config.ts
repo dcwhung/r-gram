@@ -69,7 +69,8 @@ const remoteFont = (value: string | undefined): Plugin => ({
 
 export default defineConfig(({ mode }) => {
     // build 變數（.env.example）：喺 config 入面用嘅要自己讀（import.meta.env 只係 app code 先有）
-    const fontUrl = loadEnv(mode, APP_DIR, 'VITE_').VITE_FONT_URL;
+    const env = loadEnv(mode, APP_DIR, 'VITE_');
+    const fontUrl = env.VITE_FONT_URL;
     return {
         // Vitest 共用呢份 config，所以測試都睇到同一個 define
         define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
@@ -90,7 +91,11 @@ export default defineConfig(({ mode }) => {
                     // 真檔（robots.txt，backlog B-021）唔可以畀導航 fallback 換成 index.html
                     navigateFallbackDenylist: [...NAVIGATE_FALLBACK_DENYLIST],
                     // 隨 app 嘅 Rokkitt（woff2）由 globPatterns precache；遠端字體、catalog 圖片同歌詞由呢度留低
-                    runtimeCaching: [...remoteFontCaching(fontUrl), ...catalogCaching()],
+                    //（圖片同歌詞只限 VITE_CATALOG_URL 嗰個 Worker，B-075 ③）
+                    runtimeCaching: [
+                        ...remoteFontCaching(fontUrl),
+                        ...catalogCaching(env.VITE_CATALOG_URL),
+                    ],
                 },
             }),
         ],

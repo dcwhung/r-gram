@@ -10,6 +10,7 @@ import { createPlaybackController } from './playback/playbackController';
 import { createSessionTargets } from './playback/sessionTargets';
 import { startBrowserUpdates } from './pwa/registerUpdates';
 import { readSessionStorage } from './pwa/reloadGuard';
+import { markStandalone } from './stage/viewportHeight';
 import './styles/global.css';
 // 獨立 import（唔經 global.css 嘅 @import）：vite.config.ts 要喺呢個檔換入 VITE_FONT_URL
 import './styles/fonts.css';
@@ -22,6 +23,9 @@ const updates = startBrowserUpdates({
     reload: () => window.location.reload(),
     storage: readSessionStorage(),
 });
+
+// 主畫面 app 嘅頁面高度（global.css 跟 data-standalone；B-099 ②）：要喺第一次 render 之前
+markStandalone();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

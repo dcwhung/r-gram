@@ -20,3 +20,12 @@
         transition: none;
     }
 }
+
+/*
+ * 即時到位（DiscStack 嘅 `instant`，B-110 ①）：例如㩒細唱片機返去，成部唱片機由細唱片機位置放大（設計稿
+ * data-returning="prep"），入面嘅碟唔滑
+ */
+.stack-disc[data-instant='true'],
+.stack-disc[data-instant='true'] .stack-veil {
+    transition: none;
+}

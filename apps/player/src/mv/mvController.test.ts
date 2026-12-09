@@ -178,6 +178,23 @@ describe('mvController', () => {
         expect(mv.getSnapshot().positionSec).toBeCloseTo(4.1);
     });
 
+    // B-095 ①（S-265）：同一秒入面長度變咗（例如串流先估長度）都要即刻通知，兼報鎖屏
+    it('should tell its listeners and the lock screen at once when the length changes within a second', () => {
+        const { element, mv, session } = setup();
+        mv.open(TRACK);
+        vi.advanceTimersByTime(REVEAL_MS);
+        element.loadMetadata(240);
+        element.advance(3);
+        const listener = vi.fn();
+        mv.subscribe(listener);
+        const reports = session.positions.length;
+        element.loadMetadata(241);
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(mv.getSnapshot().durationSec).toBe(241);
+        expect(session.positions.length).toBe(reports + 1);
+        expect(session.lastPosition).toMatchObject({ duration: 241 });
+    });
+
     it('should show a load failure and try again from the start on play', () => {
         const { element, mv, snapshot } = setup();
         mv.open(TRACK);

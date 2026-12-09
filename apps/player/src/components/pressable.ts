@@ -5,7 +5,8 @@ const ACTIVATION_KEYS: readonly string[] = ['Enter', ' '];
 /**
  * 喺停用時㩒落嘅掣（QA W-056）：同一下嘅 click 唔算，就算 pointerdown 同 click 之間解除咗停用。
  * 例：鍵盤開咗字母盤再用滑鼠㩒唱片夾：pointerdown 搶 focus → 旋鈕 blur 收字母盤 → click 時已經唔停用。
- * 下一次 pointerdown 會重新判斷，所以唔使清
+ * 下一次 pointerdown 會重新判斷。㩒落之後滑走冇 click（B-088 ⑤）：只擋 pointer 嘅 click（`detail` ≥ 1），
+ * 冇 pointer 嘅 click（讀屏、程式觸發，`detail` 0）照算；瀏覽器取消個 pointer（pointercancel）就清
  */
 const blockedPresses = new WeakSet<Element>();
 
@@ -25,8 +26,12 @@ export const pressable = (onPress: () => void, disabled = false, focusable = tru
             if (disabled) blockedPresses.add(currentTarget);
             else blockedPresses.delete(currentTarget);
         },
-        onClick: ({ currentTarget }: MouseEvent) => {
-            if (blockedPresses.delete(currentTarget)) return;
+        onPointerCancel: ({ currentTarget }: PointerEvent) => {
+            blockedPresses.delete(currentTarget);
+        },
+        onClick: ({ currentTarget, detail }: MouseEvent) => {
+            const blocked = blockedPresses.delete(currentTarget);
+            if (blocked && detail > 0) return;
             press();
         },
         onKeyDown: (event: KeyboardEvent) => {

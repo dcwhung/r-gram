@@ -28,4 +28,11 @@ describe('discStack.css', () => {
         expect(motion).toContain(`${live},\n    ${live} .stack-veil {`);
         expect(declarationsOf(motion, `${live},`)).toBe('transition: none;');
     });
+
+    // B-110 ①（S-320）：即時到位（例如成部唱片機由細唱片機放大返嚟）由 DiscStack 出 data-instant，規則喺呢度
+    it('should drop the transitions of the discs and their veils when told to land at once', () => {
+        const instant = ".stack-disc[data-instant='true']";
+        expect(CSS).toContain(`${instant},\n${instant} .stack-veil {`);
+        expect(declarationsOf(CSS, `${instant},`)).toBe('transition: none;');
+    });
 });

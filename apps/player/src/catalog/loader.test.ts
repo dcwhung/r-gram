@@ -62,6 +62,21 @@ describe('loadCatalog', () => {
         await expect(loadCatalog(deps)).resolves.toMatchObject({ source: 'network' });
     });
 
+    // B-037：讀本機副本時 throw 都唔可以令 loadCatalog reject：當冇副本
+    it('should report unavailable when the store fails to read its copy', async () => {
+        const { deps } = setup(() => Promise.reject(new TypeError('offline')));
+        deps.store = {
+            read: () => {
+                throw new Error('SecurityError');
+            },
+            write: () => {},
+        };
+        await expect(loadCatalog(deps)).resolves.toEqual({
+            status: 'unavailable',
+            failure: 'network',
+        });
+    });
+
     it('should fetch the catalog URL and return the validated document', async () => {
         const fresh = sampleDocument(FRESH_AT);
         const { deps } = setup(() => Promise.resolve(jsonResponse(fresh)));

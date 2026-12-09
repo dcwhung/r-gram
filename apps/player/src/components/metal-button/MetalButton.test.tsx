@@ -80,7 +80,8 @@ describe('MetalButton', () => {
         expect(container.querySelector('[data-part="glow-ring"]')).toBeNull();
     });
 
-    it('should give the touch target the radius it is told (44pt rule)', () => {
+    // B-025（S-039）：呢度只驗 prop 原樣出返；44pt 由幾何表計，喺 SmallButtons.test.tsx 驗
+    it('should give the touch target the radius it is told', () => {
         const { container } = renderButton();
         expect(container.querySelector('[data-part="hit"]')).toHaveAttribute('r', '61');
     });

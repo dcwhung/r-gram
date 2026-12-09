@@ -3,6 +3,7 @@ import type { DialEntry } from '../../app/dialView';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
 import { markCoverFailed, resetCoverFailures } from '../disc/coverFailures';
 import { DISC_STYLE } from '../disc/discStyle';
+import { ringPath } from '../disc/ringPath';
 import { StackDisc } from './StackDisc';
 
 const COVER = 'https://img.example/komorebi.webp';
@@ -62,5 +63,56 @@ describe('StackDisc failed cover without a thumbnail', () => {
             </svg>,
         );
         expect(container.querySelector(`image[href="${COVER}"]`)).toBeNull();
+    });
+});
+
+/*
+ * B-128（S-689；R-41）：白紗嘅碟孔跟碟面而家嘅碟款：單曲縮圖失敗由圖案黑膠變黑膠，白紗碟孔 = 黑膠孔。
+ * 真版面兩款孔一樣大，測試將圖案黑膠嘅孔放大先分得出
+ */
+describe('StackDisc veil hole of a failed single', () => {
+    afterEach(resetCoverFailures);
+
+    const THUMB = 'https://img.example/single-thumb.webp';
+    const PICTURE_HOLE = 0.05;
+    const layout = {
+        ...LAYOUT,
+        discStyles: {
+            ...LAYOUT.discStyles,
+            pictureDisc: { ...LAYOUT.discStyles.pictureDisc, hole: PICTURE_HOLE },
+        },
+    };
+    const single: DialEntry = {
+        ...coverOnly,
+        albumId: 'single-01',
+        thumbUrl: THUMB,
+        discStyle: DISC_STYLE.PICTURE_DISC,
+        identity: { category: 'single', title: 'Single', hasCover: true },
+    };
+    const veilOf = () =>
+        render(
+            <svg>
+                <StackDisc
+                    layout={layout}
+                    entry={single}
+                    offset={1}
+                    current={false}
+                    live={false}
+                    open
+                    spinning={false}
+                />
+            </svg>,
+        )
+            .container.querySelector('.stack-veil')
+            ?.getAttribute('d');
+    const { r } = LAYOUT.disc;
+
+    it('should cut the picture-disc hole while the thumbnail is fine', () => {
+        expect(veilOf()).toBe(ringPath(r, r * PICTURE_HOLE));
+    });
+
+    it('should cut the vinyl hole once the thumbnail of the single fails', () => {
+        act(() => markCoverFailed(THUMB));
+        expect(veilOf()).toBe(ringPath(r, r * LAYOUT.discStyles.vinylLabel.hole));
     });
 });

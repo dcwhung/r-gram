@@ -66,4 +66,26 @@ describe('FlagCanvas', () => {
         );
         expect(onStill.map(([type]) => type)).toEqual(['2d']);
     });
+
+    // B-075 ①（Technical Spec「旗幟」：DPR 上限 2）：3× 手機嘅 canvas 同 2× 一樣大
+    it('should use at most twice the pixels of the screen size', () => {
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+            (type: string) =>
+                (type === '2d' ? anyContext() : { fake: 'webgl' }) as RenderingContext,
+        );
+        const widthAt = (ratio: number) => {
+            vi.stubGlobal('devicePixelRatio', ratio);
+            const { container, unmount } = render(
+                <Stage>
+                    <FlagCanvas preload={PHONE_LAYOUT.preload} />
+                </Stage>,
+            );
+            const width = Number(container.querySelector('canvas')?.getAttribute('width'));
+            unmount();
+            return width;
+        };
+        const double = widthAt(2);
+        expect(widthAt(3)).toBe(double);
+        expect(widthAt(1)).toBeLessThan(double);
+    });
 });

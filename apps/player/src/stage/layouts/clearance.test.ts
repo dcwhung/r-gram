@@ -1,4 +1,5 @@
 import { DESIGN_WIDTH } from '../fitStage';
+import { ICON_GRID } from '../../components/icons/Icon';
 import { PREVIEW_TO_DESIGN } from '../../components/textures/stops';
 import { ARM_SKIN } from './skin/tonearm';
 import {
@@ -32,6 +33,9 @@ const MARGIN_TOLERANCE = 2;
 const MIN_MINI_CHARS = 5;
 /** 字形喺基線下面最多伸幾多（字級嘅比例；中文字約 0.12，留餘位當 0.25） */
 const DESCENT_EM = 0.25;
+/** 心形（icons/paths.tsx HEART，48 格）嘅右邊同最低點 */
+const HEART_RIGHT = 37.5;
+const HEART_BOTTOM = 38.5;
 /** 字形喺基線上面最多伸幾多（字級嘅比例） */
 const ASCENT_EM = 1;
 /** CR-003 決定 2：任何專輯數都要過，測試掃 1 至 30 張 */
@@ -78,8 +82,8 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         },
     );
 
-    // ♥ 固定喺弧尾，所以感應範圍同專輯數無關：唔重疊、♥ 嘅方格唔出界
-    it('should keep the touch targets apart and on screen whatever the album count', () => {
+    // ♥ 固定喺弧尾，所以感應範圍同專輯數無關（唔使逐個專輯數試，B-056 ②）：唔重疊、♥ 嘅方格唔出界
+    it('should keep the touch targets apart and on screen (the ♥ sits at the arc tail)', () => {
         expect(minHitGap(layout)).toBeGreaterThanOrEqual(0);
         hitAreas(layout).forEach(({ x, y, half }) => {
             expect(x - half).toBeGreaterThanOrEqual(0);
@@ -98,6 +102,25 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         const tubeTop = armCentreYAt(layout, arm.parkDeg, info.song.secondRight) - tubeHalf;
         expect(tubeTop).toBeGreaterThan(secondBaseline);
         expect(info.song.secondRight).toBeLessThan(info.song.maxRight);
+    });
+
+    /*
+     * B-072 ⑤：第二行最長到 secondRight，心形跟喺行尾（songFit：x = 行尾 + gap，y = 基線 − 字級 × rise）。
+     * 兩行一定係最細字級，心形最低。心形嘅外框（icons/paths.tsx HEART 喺 48 格：x 10.5–37.5、最低 38.5，
+     * 加空心線粗一半）右下角都要喺泊位唱臂主管上面：唱臂向右升，所以右邊最貼
+     */
+    it('should keep the heart after a full second line above the parked tonearm', () => {
+        const { arm, info } = layout;
+        const tubeWidth = Math.max(...ARM_SKIN.tube.map(({ width }) => width));
+        const tubeHalf = (tubeWidth * PREVIEW_TO_DESIGN) / 2;
+        const unit = info.heart.size / ICON_GRID;
+        const centre = {
+            x: info.song.secondRight + info.heart.gap,
+            y: info.song.y - info.song.lift + info.song.pitch - info.song.minSize * info.heart.rise,
+        };
+        const right = centre.x + (HEART_RIGHT - ICON_GRID / 2) * unit;
+        const bottom = centre.y + (HEART_BOTTOM - ICON_GRID / 2 + info.heart.stroke / 2) * unit;
+        expect(armCentreYAt(layout, arm.parkDeg, right) - tubeHalf).toBeGreaterThan(bottom);
     });
 
     // T-159（D201）：簡介喺歌名（兩行時第二行）下面，「第 nn 首」行下移之後喺簡介下面

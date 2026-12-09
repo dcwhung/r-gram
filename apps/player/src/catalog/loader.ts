@@ -66,8 +66,17 @@ const fetchDocument = async (url: string, deps: CatalogLoaderDeps): Promise<Fetc
     }
 };
 
+/** 讀本機副本；注入嘅 store 就算 throw 都當冇（B-037：loadCatalog 永遠 resolve） */
+const readCached = (store: CatalogStore): CachedCatalog | null => {
+    try {
+        return store.read();
+    } catch {
+        return null;
+    }
+};
+
 const fallBack = (store: CatalogStore, failure: CatalogFailure): CatalogLoadResult => {
-    const cached = store.read();
+    const cached = readCached(store);
     return cached
         ? { status: 'ready', source: 'cache', document: cached.document, failure }
         : { status: 'unavailable', failure };

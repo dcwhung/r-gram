@@ -1,4 +1,10 @@
-import { isStandalone, pickStageHeight, readStageHeight, viewportKey } from './viewportHeight';
+import {
+    isStandalone,
+    markStandalone,
+    pickStageHeight,
+    readStageHeight,
+    viewportKey,
+} from './viewportHeight';
 
 const LVH = { source: 'lvh', height: 852 } as const;
 
@@ -69,6 +75,31 @@ describe('isStandalone', () => {
     it('should be false without matchMedia', () => {
         vi.stubGlobal('matchMedia', undefined);
         expect(isStandalone()).toBe(false);
+    });
+});
+
+/*
+ * B-099 ②（S-292）：JS 認 display-mode 或者 navigator.standalone，CSS 只認 display-mode：
+ * JS 喺 <html> 設 data-standalone，global.css 跟佢（iOS 舊 API 都得到 100lvh 嘅頁面）
+ */
+describe('markStandalone', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+        delete document.documentElement.dataset.standalone;
+    });
+
+    it('should mark the page as the home-screen app for CSS, including the old iOS flag', () => {
+        stubStandalone(false);
+        vi.stubGlobal('navigator', { ...navigator, standalone: true });
+        markStandalone();
+        expect(document.documentElement).toHaveAttribute('data-standalone', 'true');
+    });
+
+    it('should leave a browser tab unmarked', () => {
+        stubStandalone(false);
+        markStandalone();
+        expect(document.documentElement).not.toHaveAttribute('data-standalone');
     });
 });
 

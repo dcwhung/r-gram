@@ -45,6 +45,14 @@ export const isStandalone = (): boolean => {
     );
 };
 
+/**
+ * 主畫面 app：喺 `<html>` 設 `data-standalone`，global.css 跟佢（B-099 ②：CSS 只識 display-mode，
+ * iOS 舊 API `navigator.standalone` 要靠 JS）。開 app 時叫一次
+ */
+export const markStandalone = (root: HTMLElement = document.documentElement): void => {
+    if (isStandalone()) root.dataset.standalone = 'true';
+};
+
 /** 一粒睇唔見嘅 element：CSS 高度 100vh，識 lvh 嘅瀏覽器用 100lvh（viewportHeight.css） */
 const probeElement = (): HTMLElement => {
     const existing = document.querySelector<HTMLElement>(`.${PROBE_CLASS}`);

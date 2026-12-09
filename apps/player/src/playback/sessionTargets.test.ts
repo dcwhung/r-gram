@@ -83,6 +83,18 @@ describe('sessionTargets', () => {
         expect(record.next).toHaveBeenCalledTimes(1);
     });
 
+    // B-092 ①：放低隻碟（冇歌）之後，記住嘅位置都唔要：電視收埋時唔會寫返上一首嘅進度條
+    it('should forget the record position once the disc is put down while the TV is out', () => {
+        const { fake, targets } = setup();
+        targets.record?.setNowPlaying(RECORD);
+        targets.record?.setPosition(30, 200);
+        targets.use('mv');
+        targets.record?.setNowPlaying(null);
+        targets.use('record');
+        expect(fake.metadata).toBeNull();
+        expect(fake.lastPosition).toEqual({});
+    });
+
     it('should not register the handlers again when the target does not change', () => {
         const { fake, targets } = setup();
         targets.use('record');

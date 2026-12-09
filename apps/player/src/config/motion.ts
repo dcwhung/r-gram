@@ -17,8 +17,6 @@ const NEEDLE_LIFT_DROPS = 2;
 
 export const MOTION = {
     feedback: {
-        /** 掣嘅光圈、icon 轉色 */
-        toggleMs: 160,
         /** 文字、狀態淡入淡出 */
         fadeMs: 200,
         /** 唱片夾 icon 切換；唱針放低之後小燈光暈淡入 */

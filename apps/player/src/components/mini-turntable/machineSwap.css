@@ -4,11 +4,7 @@
  * 㩒細唱片機 = 真嘅唱片機，字母盤開住轉返 = 替身），手上隻碟嘅替身滑去碟疊兼淡走。全部 miniReturnMs，只郁 transform、opacity；減少動態效果冇動畫（亦唔會畫替身）
  */
 
-/* 㩒細唱片機返去（設計稿 data-returning="prep"）：成部唱片機由細唱片機位置放大，入面嘅碟即時到位（唔滑） */
-.machine[data-growing='true'] .stack-disc,
-.machine[data-growing='true'] .stack-veil {
-    transition: none;
-}
+/* 㩒細唱片機返去（設計稿 data-returning="prep"）：入面嘅碟即時到位（唔滑）由 DiscStack 嘅 data-instant 做（discStack.css） */
 
 @media (prefers-reduced-motion: no-preference) {
     .machine-ghost[data-direction='shrinking'] {

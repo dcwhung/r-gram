@@ -66,6 +66,33 @@ describe('PreloadScreen', () => {
         expect(value.retry).toHaveBeenCalledTimes(1);
     });
 
+    // B-075 ④（S-146）：重試掣㩒完就消失：焦點唔可以跌去 body。載入中 → 進度線；再失敗 → 重試掣
+    it('should keep the focus on the screen after a retry, and back on retry if it fails again', async () => {
+        const failed = status({ phase: 'failed' });
+        const { rerender } = render(
+            <Stage>
+                <PreloadScreen status={failed} />
+            </Stage>,
+        );
+        const show = (value: PreloadStatus) =>
+            rerender(
+                <Stage>
+                    <PreloadScreen status={value} />
+                </Stage>,
+            );
+        screen.getByRole('button', { name: '重試' }).focus();
+        await userEvent.keyboard('{Enter}');
+        show(status({ phase: 'loading', progress: 1 / 3 }));
+        expect(screen.getByRole('progressbar')).toHaveFocus();
+        show(failed);
+        expect(screen.getByRole('button', { name: '重試' })).toHaveFocus();
+    });
+
+    it('should not take the focus when the first load fails on its own', () => {
+        renderPreload(status({ phase: 'failed' }));
+        expect(document.body).toHaveFocus();
+    });
+
     // T-137：進度線仲行緊（CSS 過場）就話畀 useBoot 知，Preload 等佢行完先淡出
     it('should tell whether the bar fill is still moving', () => {
         const value = status({ progress: 1 });

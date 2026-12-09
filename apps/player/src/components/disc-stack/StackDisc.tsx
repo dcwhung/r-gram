@@ -17,6 +17,8 @@ interface StackDiscProps {
     current: boolean;
     /** 擰緊：直接跟手指，冇過場（W-081） */
     live: boolean;
+    /** 即時到位，冇過場（B-110 ①；例如唱片機由細唱片機放大返嚟） */
+    instant?: boolean;
     open: boolean;
     spinning: boolean;
     onLanded?: () => void;
@@ -38,20 +40,25 @@ const stackCover = (entry: DialEntry, current: boolean) => ({
     failureUrls: current ? [entry.thumbUrl, entry.coverUrl] : [entry.thumbUrl ?? entry.coverUrl],
 });
 
-/**
- * 一隻碟：位置寫喺 inline transform（沿弧線，orbitTransform；CSS 過場中間每格都喺弧上）；其他碟蓋一層白紗、用縮圖、
- * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
- */
-export const StackDisc = (props: StackDiscProps) => {
-    const { layout, entry, offset, current, live, open, spinning, onLanded } = props;
-    const { disc } = layout;
+/** 碟疊入面嘅位置（沿弧線）、透明度同白紗；收埋緊（absent）嘅碟淡出、唔接受 pointer */
+const placement = ({ layout, entry, offset, open, current }: StackDiscProps) => {
     const pose = orbitPose(layout, offset, open);
     const absent = entry.absent ?? false;
     const style = {
         transform: orbitTransform(layout, pose.angle, pose.scale),
         opacity: absent ? 0 : pose.opacity,
     };
-    const reachable = current && !absent;
+    return { absent, style, veil: pose.veil, reachable: current && !absent };
+};
+
+/**
+ * 一隻碟：位置寫喺 inline transform（沿弧線，orbitTransform；CSS 過場中間每格都喺弧上）；其他碟蓋一層白紗、用縮圖、
+ * 唔接受 pointer。收埋緊嘅碟（`absent`，W-078）淡出（opacity 0）、唔接受 pointer、讀屏唔讀
+ */
+export const StackDisc = (props: StackDiscProps) => {
+    const { layout, entry, current, live, instant = false, spinning, onLanded } = props;
+    const { disc } = layout;
+    const { absent, style, veil, reachable } = placement(props);
     const { coverUrl, failureUrls } = stackCover(entry, current);
     // 白紗嘅碟孔跟碟面而家嘅碟款（單曲封面失敗會由圖案黑膠變黑膠，D196）
     const look = useDiscLook({ ...entry, failureUrls });
@@ -62,6 +69,7 @@ export const StackDisc = (props: StackDiscProps) => {
             data-current={current}
             data-absent={absent}
             data-live={live}
+            data-instant={instant}
             className="stack-disc"
             style={style}
             pointerEvents={reachable ? undefined : 'none'}
@@ -86,7 +94,7 @@ export const StackDisc = (props: StackDiscProps) => {
                 fillRule="evenodd"
                 d={ringPath(disc.r, disc.r * discHole(layout, look.style))}
                 fill="#fff"
-                style={{ opacity: pose.veil }}
+                style={{ opacity: veil }}
             />
         </g>
     );

@@ -3,7 +3,7 @@ import { DiscStack } from '../components/disc-stack/DiscStack';
 import type { LiveTurn } from '../components/disc-stack/liveTurn';
 import type { HubLayer } from '../components/disc-stack/useHubLayer';
 import { SwapMachine } from '../components/mini-turntable/SwapMachine';
-import { NO_SWAP } from '../components/mini-turntable/useMachineSwap';
+import { growsInPlace, NO_SWAP } from '../components/mini-turntable/useMachineSwap';
 import { Spindle } from '../components/spindle/Spindle';
 import type { StageLayout } from '../stage/layouts';
 import { DiscFace, type DiscFaceSkip } from './DiscFace';
@@ -94,6 +94,8 @@ export const TurntableDeck = ({
             open={view.dial.open}
             onLanded={hubLayer.onLanded}
             onSnap={hubLayer.onSnap}
+            // 唱片機由細唱片機放大返嚟：碟即時到位（B-110 ①；SwapMachine 嘅 data-growing 同一個判斷）
+            instant={growsInPlace(swap)}
         >
             <TurntableHub
                 {...{ layout, view, hubLayer, skip, spindleRef, faceRef }}

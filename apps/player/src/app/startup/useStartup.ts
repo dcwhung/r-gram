@@ -1,13 +1,16 @@
 import type { CatalogDocument } from '@r-gram/catalog';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { CoverVariants } from '../../catalog/coverVariants';
+import type { CatalogLoadResult } from '../../catalog/loader';
 import type { StartupDeps } from './startupDeps';
 import {
     INITIAL_STARTUP,
+    type StartupAction,
     startupPhase,
     type StartupPhase,
     startupProgress,
     startupReducer,
+    type StartupState,
 } from './startupState';
 import { preloadCoverUrl } from './startupTasks';
 
@@ -22,15 +25,41 @@ export interface Startup {
     coverSettled: () => void;
 }
 
-/** 開始跑一件永遠 resolve 嘅工作；hook 拆走之後嘅結果唔要 */
-const settleWith = <T>(work: () => Promise<T>, done: (value: T) => void) => {
+/** 萬一 loader reject（照講唔會）：catalog 當攞唔到，Preload 出錯誤同重試掣，唔會卡住（B-075 ⑤） */
+const CATALOG_REJECTED: CatalogLoadResult = { status: 'unavailable', failure: 'network' };
+
+/**
+ * 開始跑一件照講永遠 resolve 嘅工作；萬一 reject 就當 `fallback`（B-075 ⑤：總 catch）。hook 拆走之後嘅結果唔要
+ */
+const settleWith = <T>(work: () => Promise<T>, done: (value: T) => void, fallback: T) => {
     let live = true;
-    void work().then((value) => {
-        if (live) done(value);
-    });
+    void work()
+        .catch(() => fallback)
+        .then((value) => {
+            if (live) done(value);
+        });
     return () => {
         live = false;
     };
+};
+
+type StartupDispatch = (action: StartupAction) => void;
+
+/** 字體一開始就載；catalog 喺 loading 時載（重試 = status 由 unavailable 變返 loading，attempt 加一） */
+const useLoads = (deps: StartupDeps, state: StartupState, dispatch: StartupDispatch): void => {
+    const { catalogStatus, attempt } = state;
+    useEffect(
+        () => settleWith(deps.loadFonts, () => dispatch({ type: 'fontsSettled' }), undefined),
+        [deps, dispatch],
+    );
+    useEffect(() => {
+        if (catalogStatus !== 'loading') return undefined;
+        return settleWith(
+            deps.loadCatalog,
+            (result) => dispatch({ type: 'catalogLoaded', result }),
+            CATALOG_REJECTED,
+        );
+    }, [deps, dispatch, catalogStatus, attempt]);
 };
 
 /**
@@ -39,15 +68,7 @@ const settleWith = <T>(work: () => Promise<T>, done: (value: T) => void) => {
  */
 export const useStartup = (deps: StartupDeps): Startup => {
     const [state, dispatch] = useReducer(startupReducer, INITIAL_STARTUP);
-    const { catalogStatus, attempt } = state;
-    useEffect(() => settleWith(deps.loadFonts, () => dispatch({ type: 'fontsSettled' })), [deps]);
-    useEffect(() => {
-        if (catalogStatus !== 'loading') return undefined;
-        return settleWith(deps.loadCatalog, (result) =>
-            dispatch({ type: 'catalogLoaded', result }),
-        );
-        // attempt：重試時（status 由 unavailable 變返 loading）再發請求
-    }, [deps, catalogStatus, attempt]);
+    useLoads(deps, state, dispatch);
     // 固定嘅函數：useCoverPreload 嘅 effect 靠佢唔變先唔會重覆預載
     const actions = useMemo(
         () => ({
@@ -76,13 +97,17 @@ export const useCoverPreload = (
     const url = catalog ? preloadCoverUrl(catalog, covers) : undefined;
     useEffect(() => {
         if (url === undefined) return undefined;
-        return settleWith(() => (url ? deps.loadImage(url) : Promise.resolve(false)), onSettled);
+        return settleWith(
+            () => (url ? deps.loadImage(url) : Promise.resolve(false)),
+            onSettled,
+            false,
+        );
     }, [url, deps, onSettled]);
 };
 
 /** 主頁紋理畫好未（U-34）：冇 `warmTextures` 當畫好 */
 export const useTexturesReady = (warm: StartupDeps['warmTextures']): boolean => {
     const [ready, setReady] = useState(!warm);
-    useEffect(() => (warm ? settleWith(warm, () => setReady(true)) : undefined), [warm]);
+    useEffect(() => (warm ? settleWith(warm, () => setReady(true), undefined) : undefined), [warm]);
     return ready;
 };

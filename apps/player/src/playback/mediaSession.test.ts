@@ -82,5 +82,16 @@ describe('mediaSession (T-011 §2.6)', () => {
         Object.defineProperty(fake, 'setPositionState', { value: undefined });
         const port = createMediaSession(asSession(fake), asMetadata(FakeMetadata));
         expect(() => port?.setPosition(1, 10)).not.toThrow();
+        expect(() => port?.setNowPlaying(null)).not.toThrow();
+    });
+
+    // B-092 ①（S-250）：冇歌 = 連進度條都清走（冇參數嘅 setPositionState()）；有歌唔郁位置
+    it('should clear the position together with the metadata when nothing is playing', () => {
+        const { fake, port } = setup();
+        port?.setNowPlaying({ title: 'Apollo', album: 'APOLLO 18', artwork: ART });
+        expect(fake.positions).toEqual([]);
+        port?.setPosition(30, 200);
+        port?.setNowPlaying(null);
+        expect(fake.lastPosition).toEqual({});
     });
 });
