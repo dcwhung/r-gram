@@ -141,6 +141,15 @@ describe('playbackController with Media Session', () => {
         expect(session.playbackState).toBe('none');
     });
 
+    // B-092 ①（S-250）：D99 放低隻碟之後，鎖屏唔可以仲留住上一首嘅進度條（setPositionState() 冇參數 = 清走）
+    it('should clear the lock-screen position when the disc is put down', () => {
+        const { element, session, controller } = setup();
+        controller.start(SOURCE, 'room-01');
+        element.loadMetadata(180);
+        controller.release();
+        expect(session.lastPosition).toEqual({});
+    });
+
     it('should show paused after a failed load', () => {
         const { element, session, controller } = setup();
         controller.start(SOURCE, 'room-01');
