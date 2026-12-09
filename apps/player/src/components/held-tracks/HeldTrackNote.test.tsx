@@ -46,7 +46,10 @@ describe('HeldTrackList single note', () => {
         const [note] = renderNotes([row('心照一生', '電影主題曲')]);
         expect(note).toHaveTextContent('電影主題曲');
         expect(note).toHaveAttribute('font-size', '22');
-        expect(note).toHaveAttribute('opacity', '0.55');
+        // U-37：唔用 opacity（WebKit 會開一層透明層，iPhone 見到直線；T-118 規則），用 fill-opacity 同 stroke-opacity
+        expect(note).not.toHaveAttribute('opacity');
+        expect(note).toHaveAttribute('fill-opacity', '0.55');
+        expect(note).toHaveAttribute('stroke-opacity', '0.55');
         const titleWidth = estimateTextWidth('心照一生', TITLE_FONT);
         expect(Number(note?.getAttribute('x'))).toBeCloseTo(TITLE_X + titleWidth + 16, 1);
         const title = note?.parentElement?.querySelector('[data-part="held-title"]');
