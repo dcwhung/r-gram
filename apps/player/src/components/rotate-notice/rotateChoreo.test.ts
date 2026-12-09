@@ -1,7 +1,7 @@
 import { MOTION } from '../../config/motion';
-import { changeSteps, SLOT_FRAME_MS } from './rotateChoreo';
+import { changeSteps, restoreSteps, unloadSteps } from './rotateChoreo';
 
-const { needleDropMs, tonearmMs, discChangeMs } = MOTION.scene;
+const { needleDropMs, tonearmMs, discChangeMs, rotateSlotFrameMs } = MOTION.scene;
 
 describe('changeSteps', () => {
     it('should lift the needle, park the arm, slide the old disc out and the new disc in, then drop the needle', () => {
@@ -9,7 +9,7 @@ describe('changeSteps', () => {
         const park = needleDropMs;
         const out = park + tonearmMs;
         const swap = out + discChangeMs;
-        const centre = swap + SLOT_FRAME_MS;
+        const centre = swap + rotateSlotFrameMs;
         expect(steps).toEqual([
             { at: 0, patch: { pose: 'lifted', textOut: true } },
             { at: park, patch: { pose: 'parked' } },
@@ -24,7 +24,7 @@ describe('changeSteps', () => {
         const steps = changeSteps({ hasPrevious: false, reduceMotion: false, pose: 'lifted' });
         expect(steps[0]).toEqual({ at: 0, patch: { slot: 'right', textOut: true }, swap: true });
         expect(steps.at(-1)).toEqual({
-            at: SLOT_FRAME_MS + discChangeMs,
+            at: rotateSlotFrameMs + discChangeMs,
             patch: { pose: 'lifted', textOut: false },
         });
     });
@@ -40,5 +40,31 @@ describe('changeSteps', () => {
             (s) => s.at,
         );
         expect([...times].sort((a, b) => a - b)).toEqual(times);
+    });
+});
+
+describe('restoreSteps', () => {
+    it('should slide the disc back in, bring the text back, then settle the arm', () => {
+        expect(restoreSteps({ reduceMotion: false, pose: 'playing' })).toEqual([
+            { at: 0, patch: { slot: 'centre', textOut: false } },
+            { at: discChangeMs, patch: { pose: 'playing' } },
+        ]);
+    });
+
+    it('should settle at once when motion is reduced', () => {
+        expect(restoreSteps({ reduceMotion: true, pose: 'lifted' })).toEqual([
+            { at: 0, patch: { pose: 'lifted', slot: 'centre', textOut: false } },
+        ]);
+    });
+});
+
+describe('unloadSteps', () => {
+    it('should lift, park, slide the disc away, then clear the info', () => {
+        const steps = unloadSteps(false);
+        expect(steps.at(-1)).toEqual({
+            at: needleDropMs + tonearmMs + discChangeMs,
+            patch: { textOut: false },
+            clear: true,
+        });
     });
 });

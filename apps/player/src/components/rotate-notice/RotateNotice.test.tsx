@@ -108,4 +108,30 @@ describe('RotateNotice with a loaded song', () => {
         const arm = container.querySelector('[data-part="rotate-arm"]');
         expect(arm?.getAttribute('transform')).toContain('scale(-1 1)');
     });
+
+    // W-099：有歌載入嘅第一格唔好閃一下 R Gram logo
+    it('should not flash the app logo while the first song is about to come in', () => {
+        renderView(VIEW);
+        expect(screen.queryByText('R Gram')).toBeNull();
+    });
+
+    // W-100：封面大細、資訊欄邊距、提示離底只有一個來源（版面表）
+    it('should take the cover size and info margins from the layout table', () => {
+        const { container } = renderView(VIEW);
+        const root = container.firstElementChild as HTMLElement;
+        expect(root.style.getPropertyValue('--rotate-cover')).toBe('150px');
+        expect(root.style.getPropertyValue('--rotate-info-left')).toBe('372px');
+        expect(root.style.getPropertyValue('--rotate-info-right')).toBe('44px');
+        expect(root.style.getPropertyValue('--rotate-hint-bottom')).toBe('22px');
+    });
+
+    // S-728：「·」純分隔，讀屏唔讀
+    it('should hide the year separator from assistive technology', async () => {
+        const { container } = renderView(VIEW);
+        await flush();
+        expect(container.querySelector('.rotate-notice__album i')).toHaveAttribute(
+            'aria-hidden',
+            'true',
+        );
+    });
 });

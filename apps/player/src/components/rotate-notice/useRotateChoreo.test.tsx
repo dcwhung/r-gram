@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { MOTION } from '../../config/motion';
 import { DISC_STYLE } from '../disc/discStyle';
-import { SLOT_FRAME_MS } from './rotateChoreo';
 import type { RotateView } from './rotateView';
 import { useRotateChoreo } from './useRotateChoreo';
 
@@ -27,8 +27,8 @@ const view = (key: string, overrides: Partial<RotateView> = {}): RotateView => (
     ...overrides,
 });
 
-const { needleDropMs, tonearmMs, discChangeMs } = MOTION.scene;
-const FULL_CHANGE_MS = needleDropMs + tonearmMs + discChangeMs + SLOT_FRAME_MS + discChangeMs;
+const { needleDropMs, tonearmMs, discChangeMs, rotateSlotFrameMs } = MOTION.scene;
+const FULL_CHANGE_MS = needleDropMs + tonearmMs + discChangeMs + rotateSlotFrameMs + discChangeMs;
 const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 beforeEach(() => vi.useFakeTimers());
@@ -44,7 +44,7 @@ describe('useRotateChoreo', () => {
         const { result } = renderHook(() => useRotateChoreo(view('a')));
         await advance(0);
         expect(result.current.slot).toBe('right');
-        await advance(SLOT_FRAME_MS + discChangeMs);
+        await advance(rotateSlotFrameMs + discChangeMs);
         expect(result.current).toMatchObject({ slot: 'centre', pose: 'playing', textOut: false });
         expect(result.current.view?.key).toBe('a');
     });
@@ -90,5 +90,51 @@ describe('useRotateChoreo', () => {
         rerender({ v: null });
         await advance(FULL_CHANGE_MS);
         expect(result.current).toMatchObject({ slot: 'left', pose: 'parked' });
+    });
+
+    // C-004：轉歌途中轉返原本嗰首，編排要回位，唔可以卡死（碟隱形、字淡出）
+    it('should settle back on the same song when the target returns to it mid-change', async () => {
+        const { result, rerender } = renderHook(({ v }) => useRotateChoreo(v), {
+            initialProps: { v: view('a') },
+        });
+        await advance(FULL_CHANGE_MS);
+        rerender({ v: view('b') });
+        await advance(needleDropMs + tonearmMs + 1);
+        rerender({ v: view('a') });
+        await advance(FULL_CHANGE_MS * 2);
+        expect(result.current.view?.key).toBe('a');
+        expect(result.current).toMatchObject({ slot: 'centre', pose: 'playing', textOut: false });
+    });
+
+    it('should end on the newest song when the target changes again before the old disc is gone', async () => {
+        const { result, rerender } = renderHook(({ v }) => useRotateChoreo(v), {
+            initialProps: { v: view('a') },
+        });
+        await advance(FULL_CHANGE_MS);
+        rerender({ v: view('b') });
+        await advance(needleDropMs + 1);
+        rerender({ v: view('c') });
+        await advance(FULL_CHANGE_MS * 2);
+        expect(result.current.view?.key).toBe('c');
+        expect(result.current).toMatchObject({ slot: 'centre', textOut: false });
+    });
+
+    it('should end empty when the song is unloaded in the middle of a change', async () => {
+        const { result, rerender } = renderHook(({ v }) => useRotateChoreo(v), {
+            initialProps: { v: view('a') as RotateView | null },
+        });
+        await advance(FULL_CHANGE_MS);
+        rerender({ v: view('b') });
+        await advance(needleDropMs + tonearmMs + discChangeMs + 1);
+        rerender({ v: null });
+        await advance(FULL_CHANGE_MS * 2);
+        expect(result.current).toMatchObject({ view: null, slot: 'left', pose: 'parked' });
+    });
+
+    it('should behave the same under StrictMode double mounting', async () => {
+        const { result } = renderHook(() => useRotateChoreo(view('a')), { wrapper: StrictMode });
+        await advance(FULL_CHANGE_MS);
+        expect(result.current.view?.key).toBe('a');
+        expect(result.current).toMatchObject({ slot: 'centre', pose: 'playing', textOut: false });
     });
 });
