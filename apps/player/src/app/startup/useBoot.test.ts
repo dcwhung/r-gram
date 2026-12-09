@@ -111,6 +111,55 @@ describe('useBoot', () => {
         expect(loadCatalog).toHaveBeenCalledTimes(2);
         expect(result.current.home.stage.scene).toBe('home');
     });
+
+    // B-075 ①：重試再失敗，再重試照樣再載（唔會因為 attempt 已經變過而唔發請求）
+    it('should load the catalog again on a second retry after the first retry failed too', async () => {
+        const { deps, fonts } = controlledDeps();
+        const unavailable: CatalogLoadResult = { status: 'unavailable', failure: 'network' };
+        const loadCatalog = vi
+            .fn<StartupDeps['loadCatalog']>()
+            .mockResolvedValueOnce(unavailable)
+            .mockResolvedValueOnce(unavailable)
+            .mockResolvedValueOnce(ready(makeDocument([makeAlbum('room', [])])));
+        const { result } = renderHook(() => useBoot({ ...deps, loadCatalog }, testPlayback()));
+        await act(async () => fonts.resolve());
+        await settle();
+        act(() => result.current.preload.retry());
+        await settle();
+        expect(result.current.preload.phase).toBe('failed');
+        act(() => result.current.preload.retry());
+        await settle();
+        expect(loadCatalog).toHaveBeenCalledTimes(3);
+        expect(result.current.home.stage.scene).toBe('home');
+    });
+
+    // B-075 ⑤：三個 loader 照講永遠 resolve；萬一 reject 都唔可以卡住 Preload：catalog 當攞唔到、其餘當完成
+    it('should not hang when a loader rejects after all', async () => {
+        const fail = () => Promise.reject(new Error('unexpected'));
+        const deps: StartupDeps = {
+            loadCatalog: vi.fn(fail),
+            loadFonts: vi.fn(fail),
+            loadImage: vi.fn(fail),
+        };
+        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        await settle();
+        expect(result.current.preload.phase).toBe('failed');
+        expect(result.current.preload.progress).toBeCloseTo(1 / 3);
+    });
+
+    // B-075 ①：載入途中拆走（例如 StrictMode 重新 mount）：遲到嘅結果唔再用，亦唔再發請求
+    it('should ignore a catalog that arrives after the boot has gone away', async () => {
+        const { deps, catalog, fonts } = controlledDeps();
+        const { unmount } = renderHook(() => useBoot(deps, testPlayback()));
+        unmount();
+        await act(async () => {
+            fonts.resolve();
+            catalog.resolve(ready(twoCovers()));
+        });
+        await settle();
+        expect(deps.loadCatalog).toHaveBeenCalledTimes(1);
+        expect(deps.loadImage).not.toHaveBeenCalled();
+    });
 });
 
 describe('useBoot leaving Preload with motion', () => {

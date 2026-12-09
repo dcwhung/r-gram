@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { zhHant } from '../i18n/zh-Hant';
 import {
@@ -18,6 +18,8 @@ const PNG_SIGNATURE = '89504e470d0a1a0a';
 /** PNG 檔頭：簽名 8 byte + IHDR 長度同類型 8 byte，之後係闊同高（各 4 byte，big-endian） */
 const IHDR_WIDTH_OFFSET = 16;
 const IHDR_HEIGHT_OFFSET = 20;
+/** 每個 icon 檔最大（調色盤 PNG：512 約 100–115 KB） */
+const ICON_MAX_BYTES = 128 * 1024;
 const pngSize = (path: string) => {
     const bytes = readFileSync(fromApp(`public/${path}`));
     expect(bytes.subarray(0, 8).toString('hex')).toBe(PNG_SIGNATURE);
@@ -71,6 +73,11 @@ describe('appManifest', () => {
 
     it.each(Object.values(APP_ICONS))('should ship $src as a PNG of $sizes', (icon) => {
         expect(pngSize(icon.src)).toBe(icon.sizes);
+    });
+
+    // B-085 ①（S-207）：icon 全部入離線預載：每個都要壓縮過（512 未壓縮時 339 KB）
+    it.each(Object.values(APP_ICONS))('should keep $src within the icon size budget', (icon) => {
+        expect(statSync(fromApp(`public/${icon.src}`)).size).toBeLessThanOrEqual(ICON_MAX_BYTES);
     });
 });
 

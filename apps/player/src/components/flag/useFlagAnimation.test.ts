@@ -94,6 +94,32 @@ describe('useFlagAnimation', () => {
         expect(renderer.dispose).toHaveBeenCalled();
     });
 
+    // B-075 ①：logo 遲過旗幟拆走先載入完：唔再交畀已經拆走嘅 renderer
+    it('should not hand the logo to the renderer once the flag has gone away', () => {
+        stubReducedMotion(false);
+        stubFrames();
+        const images: HTMLImageElement[] = [];
+        vi.stubGlobal(
+            'Image',
+            class {
+                onload: (() => void) | null = null;
+                src = '';
+                constructor() {
+                    images.push(this as unknown as HTMLImageElement);
+                }
+            },
+        );
+        const renderer = fakeRenderer();
+        vi.mocked(createFlagGl).mockReturnValue(renderer);
+        const { unmount } = renderHook(() =>
+            useFlagAnimation({ current: canvasWith({ gl: FAKE_GL }) }, scene, SCALE),
+        );
+        expect(images).toHaveLength(1);
+        unmount();
+        images[0]?.onload?.(new Event('load'));
+        expect(renderer.setLogo).not.toHaveBeenCalled();
+    });
+
     it('should draw one still 2D frame without any loop when WebGL is not available', () => {
         stubReducedMotion(false);
         const { request } = stubFrames();

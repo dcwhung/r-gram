@@ -31,6 +31,11 @@ describe('remoteFontSource', () => {
         'slab.woff2',
         'http://media.example/slab.woff2',
         'javascript:x',
+        // B-064 ①：query／fragment 嘅反斜線會整壞 CSS 字串；帳號密碼唔可以寫入公開嘅 CSS
+        'https://media.example/slab.woff2?v=1\\',
+        'https://media.example/slab.woff2#x\\',
+        'https://user:pw@media.example/slab.woff2',
+        'https://user@media.example/slab.woff2',
     ])('should give nothing for %j', (value) => {
         expect(remoteFontSource(value)).toBe('');
     });
@@ -56,6 +61,14 @@ describe('withRemoteFont', () => {
         );
     });
 
+    // B-064 ②：fonts.css 改咗（例如用 @import 引入、冇標記）就會靜靜失去遠端字體：有設定但一個都冇換到 = build 報錯
+    it('should fail when a remote font is set but the CSS has no marker for it', () => {
+        expect(() => withRemoteFont('src: local("A"), url(b.woff2);', FONT_URL)).toThrow(
+            REMOTE_FONT_MARKER,
+        );
+        expect(withRemoteFont('src: url(b.woff2);', undefined)).toBe('src: url(b.woff2);');
+    });
+
     it('should drop the marker when there is no setting', () => {
         expect(withRemoteFont(css, undefined)).toBe(
             'src: local("A"),  url(b.woff2);\nsrc: local("A"),  url(c.woff2);',
@@ -73,6 +86,11 @@ describe('remoteFontCaching', () => {
         expect(rule?.urlPattern.test(FONT_URL)).toBe(true);
         expect(rule?.urlPattern.test(`${FONT_URL}x`)).toBe(false);
         expect(rule?.urlPattern.test('https://media.example/fonts/slab_woff2')).toBe(false);
+    });
+
+    // B-064 ③：CacheFirst 冇過期：得一個網址，只留一份（換檔要改檔名或者加 ?v=，.env.example）
+    it('should keep a single entry of the remote font', () => {
+        expect(remoteFontCaching(FONT_URL)[0]?.options.expiration).toEqual({ maxEntries: 1 });
     });
 
     it('should add no rule without a valid setting', () => {

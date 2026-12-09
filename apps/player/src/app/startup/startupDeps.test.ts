@@ -35,7 +35,10 @@ describe('createBrowserStartup', () => {
         const done = vi.fn();
         void createBrowserStartup().loadImage(IMAGE_URL).then(done);
         expect(fetch).toHaveBeenCalledWith(IMAGE_URL, expect.objectContaining({ mode: 'cors' }));
-        await vi.advanceTimersByTimeAsync(COVER_PRELOAD_TIMEOUT_MS);
+        // B-075 ①：逾時之前唔可以放棄
+        await vi.advanceTimersByTimeAsync(COVER_PRELOAD_TIMEOUT_MS - 1);
+        expect(done).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
         expect(done).toHaveBeenCalledWith(false);
     });
 
