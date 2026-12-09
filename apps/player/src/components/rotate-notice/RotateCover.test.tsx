@@ -32,6 +32,15 @@ describe('RotateCover without cover art', () => {
         expect(container.querySelector('[data-part="brand-word"]')).toHaveTextContent('Apollo 18');
     });
 
+    // 用戶 2026-12-09：專輯圖嘅 RubberBand logo 放正中間（碟面上面嘅 logo 照舊壓上面）
+    it('should centre the RubberBand logo in the square cover', () => {
+        const { container } = render(<RotateCover view={view()} />);
+        const logo = container.querySelector('[data-part="brand-label"] image') as SVGImageElement;
+        const top = Number(logo.getAttribute('y'));
+        const height = Number(logo.getAttribute('height'));
+        expect(top + height / 2).toBeCloseTo(0, 1);
+    });
+
     it('should switch to the label when the cover fails to load', () => {
         const withCover = view({
             coverUrl: 'https://img.example/cover.webp',
