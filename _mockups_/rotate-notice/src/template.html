@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R Gram 橫向提示頁 — 三個 preview</title>
+<style>
+/*__FONTS__*/
+:root {
+    --ink: #111111;
+    --icon: #262626;
+    --stage: #f7f3ea;
+    --muted: #8f8c85;
+    --soft: #55524c;
+    --faint: #67635b;
+    --track: rgb(0 0 0 / 7%);
+    --glow: hsl(146 95% 52%);
+    --glow-ink: hsl(146 95% 32%);
+    --mixed: 'RB Slab Light', Rockwell, 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif;
+    --slab: 'RB Slab', Rockwell, serif;
+    --frame-w: 844px;
+    --frame-h: 390px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1b1a; color: #ddd; font-family: system-ui, 'Noto Sans HK', 'PingFang HK', sans-serif; }
+header.page { padding: 20px 24px 8px; max-width: 1100px; margin: 0 auto; }
+header.page h1 { margin: 0 0 6px; font-size: 20px; }
+header.page p { margin: 0; font-size: 13px; color: #aaa; line-height: 1.6; }
+.bar { position: sticky; top: 0; z-index: 10; background: #1b1b1af0; backdrop-filter: blur(6px); padding: 10px 24px; border-bottom: 1px solid #333; }
+.bar .in { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid #555; border-radius: 8px; overflow: hidden; }
+.seg button, .bar .act { background: transparent; color: #ddd; border: 0; padding: 7px 14px; font: inherit; cursor: pointer; }
+.seg button + button { border-left: 1px solid #555; }
+.seg button[aria-pressed='true'] { background: #f7f3ea; color: #111; }
+.bar .act { border: 1px solid #555; border-radius: 8px; }
+.bar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 60px; }
+section.variant { margin: 28px 0 0; }
+section.variant h2 { margin: 0 0 4px; font-size: 16px; }
+section.variant p.d { margin: 0 0 10px; font-size: 13px; color: #aaa; line-height: 1.6; }
+.scale { width: 100%; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #444, 0 14px 40px #0008; }
+.frame { width: var(--frame-w); height: var(--frame-h); transform-origin: 0 0; position: relative; overflow: hidden; background: var(--stage); color: var(--ink); font-family: var(--mixed); }
+
+/* 紙紋（模擬主畫面嘅幼紋） */
+.frame::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  0 0 0 .16 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); }
+.frame::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 30% 20%, rgb(254 252 247 / 55%) 0%, rgb(247 243 234 / 0%) 55%, rgb(224 216 200 / 45%) 100%); }
+.frame > * { position: relative; z-index: 1; }
+
+/* 共用零件 */
+.tt { position: absolute; }
+.tt svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.spin { transform-box: fill-box; transform-origin: center; animation: spin 1.8s linear infinite; }
+.paused .spin, .idle .spin { animation-play-state: paused; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.arm { transition: transform 0.9s cubic-bezier(.3,.7,.3,1); }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; width: 14px; flex: none; }
+.eq i { width: 3px; background: var(--glow-ink); height: 100%; transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+.paused .eq i, .idle .eq i { animation-play-state: paused; transform: scaleY(.45); }
+@keyframes eq { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.swap { transition: opacity .35s ease, transform .35s ease; }
+.swap.out { opacity: 0; transform: translateY(6px); }
+.hint { display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 14px; }
+.hint svg { width: 40px; height: 40px; stroke: var(--icon); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.hint .ph { transform-origin: 48px 40px; animation: tilt 3.2s ease-in-out infinite; }
+@keyframes tilt { 0%,25% { transform: rotate(-90deg); } 55%,100% { transform: rotate(0deg); } }
+.bar-track { height: 3px; background: var(--track); border-radius: 2px; position: relative; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--glow); border-radius: 2px; width: 0; }
+.idle .only-play { display: none !important; }
+.only-idle { display: none !important; }
+.idle .only-idle { display: flex !important; }
+.logo { background: url(__LOGO_INK__) center / contain no-repeat; }
+@media (prefers-reduced-motion: reduce) { .spin, .eq i, .hint .ph { animation: none; } .arm, .swap { transition: none; } }
+
+/* ---------- A 紙面 ---------- */
+.A .tt { left: 56px; top: 42px; width: 306px; height: 306px; }
+.A .right { position: absolute; left: 410px; right: 50px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.A .album { font-family: var(--slab); font-weight: 800; font-size: 44px; letter-spacing: .5px; text-transform: uppercase; line-height: 1; }
+.A .yr { display: flex; align-items: center; gap: 8px; margin: 8px 0 22px; font-size: 11px; letter-spacing: .12em; color: var(--faint); }
+.A .yr::after { content: ''; width: 36px; height: 1px; background: var(--glow); }
+.A .song { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 500; }
+.A .song span.t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.A .meta { margin: 6px 0 16px; font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+.A .times { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.A .hint { position: absolute; left: 410px; right: 50px; bottom: 34px; padding-top: 14px; border-top: 1px solid rgb(0 0 0 / 8%); }
+.A .logo-wrap { flex-direction: column; align-items: center; gap: 0; }
+.A .logo { width: 190px; height: 156px; }
+
+/* ---------- B 機身 ---------- */
+.B .plinth { position: absolute; inset: 16px; border-radius: 26px; background: linear-gradient(160deg, #fbf8f1, #eee6d6); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgb(120 100 70 / 22%), 0 0 0 1px rgb(120 100 70 / 28%), 0 10px 24px rgb(90 70 40 / 28%); }
+.B .screw { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #b9b9b4 55%, #7d7d78); box-shadow: 0 1px 1px rgb(0 0 0 / 35%); }
+.B .screw::after { content: ''; position: absolute; left: 2px; right: 2px; top: 5px; height: 1px; background: #5b5b57; transform: rotate(35deg); }
+.B .tt { left: 40px; top: 38px; width: 300px; height: 300px; }
+.B .panel { position: absolute; left: 372px; right: 44px; top: 54px; bottom: 100px; border-radius: 14px; padding: 20px 22px; background: linear-gradient(180deg, #ece5d4, #f6f1e5); box-shadow: inset 0 3px 8px rgb(110 90 60 / 38%), inset 0 -1px 0 #fff, 0 1px 0 #fff; display: flex; flex-direction: column; justify-content: center; }
+.B .album { font-family: var(--slab); font-weight: 800; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+.B .song { display: flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 500; line-height: 1.2; }
+.B .meta { margin-top: 4px; font-size: 12px; color: var(--faint); }
+.B .slider { margin-top: 22px; position: relative; height: 18px; }
+.B .slider .bar-track { position: absolute; left: 0; right: 0; top: 8px; height: 4px; background: rgb(0 0 0 / 14%); box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%); }
+.B .slider .bar-fill { box-shadow: 0 0 6px var(--glow); }
+.B .knob { position: absolute; top: 0; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c9c9c4 55%, #8a8a85); box-shadow: 0 2px 3px rgb(0 0 0 / 40%); }
+.B .times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.B .hint { position: absolute; left: 372px; right: 44px; bottom: 40px; justify-content: center; color: var(--faint); font-size: 13px; letter-spacing: .08em; text-shadow: 0 1px 0 #fff; }
+.B .logo-wrap { flex-direction: column; align-items: center; justify-content: center; }
+.B .logo { width: 170px; height: 140px; }
+
+/* ---------- C 大碟 ---------- */
+.C .tt { left: -170px; top: 20px; width: 520px; height: 520px; }
+.C .right { position: absolute; left: 392px; right: 44px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.C .album { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-family: var(--slab); font-weight: 800; color: var(--faint); display: flex; align-items: center; gap: 8px; }
+.C .song { margin: 8px 0 4px; font-size: 34px; font-weight: 500; line-height: 1.15; }
+.C .meta { font-size: 12px; color: var(--faint); }
+.C .clock { margin: 22px 0 10px; display: flex; align-items: baseline; gap: 10px; font-family: var(--slab); font-variant-numeric: tabular-nums; }
+.C .clock b { font-size: 48px; font-weight: 800; line-height: 1; }
+.C .clock span { font-size: 18px; color: var(--muted); }
+.C .state { position: absolute; top: 28px; right: 36px; }
+.C .hint { position: absolute; right: 36px; bottom: 28px; background: rgb(255 255 255 / 55%); border-radius: 999px; padding: 8px 18px 8px 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / 8%); }
+.C .logo-wrap { flex-direction: column; align-items: flex-start; }
+.C .logo { width: 210px; height: 172px; }
+
+/* 預覽殼 */
+.note { margin-top: 36px; font-size: 13px; color: #aaa; line-height: 1.8; }
+.note h3 { color: #ddd; font-size: 14px; margin: 0 0 6px; }
+.note li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<header class="page">
+    <h1>橫向提示頁 — 三個 preview</h1>
+    <p>三個都係「左邊細唱機、右邊訊息」；播放中顯示而家嗰首（歌名、碟名、進度、時間／總長），轉歌自動跟，冇播放就顯示 App logo。呢頁係 mockup（唔連真播放），用嚟睇版面同質感；上面嘅掣可以同時切換三個嘅狀態。</p>
+</header>
+<div class="bar"><div class="in">
+    <span>狀態：</span>
+    <span class="seg" id="mode">
+        <button data-mode="play" aria-pressed="true">播放中</button>
+        <button data-mode="pause" aria-pressed="false">暫停</button>
+        <button data-mode="idle" aria-pressed="false">冇播放</button>
+    </span>
+    <button class="act" id="next">模擬轉歌 ▸▸</button>
+    <button class="act" id="end">跳去歌尾（睇自動轉歌）</button>
+    <label><input type="checkbox" id="rm"> 減少動態效果</label>
+</div></div>
+<main id="main"></main>
+
+<script>
+/* ---------- 示意資料 ---------- */
+const TRACKS = [
+    { album: 'Komorebi', year: '2026', no: 7, of: 12, title: '我永遠記得', dur: 271, hues: [[146, 60, 38], [48, 85, 55], [120, 55, 30], [60, 80, 50]] },
+    { album: 'Komorebi', year: '2026', no: 8, of: 12, title: '預想的下年', dur: 238, hues: [[146, 60, 38], [48, 85, 55], [120, 55, 30], [60, 80, 50]] },
+    { album: 'Lights Out', year: '2019', no: 3, of: 10, title: '挨咪話', dur: 305, hues: [[18, 80, 50], [340, 70, 45], [32, 90, 55], [8, 70, 35]] },
+    { album: 'Lights Out', year: '2019', no: 4, of: 10, title: '一個人的夜', dur: 212, hues: [[18, 80, 50], [340, 70, 45], [32, 90, 55], [8, 70, 35]] },
+];
+const state = { mode: 'play', i: 0, t: 41 };
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ---------- 細唱機（SVG）：碟 + 轉盤 + 唱臂，唱臂跟進度向內 ---------- */
+const PIVOT = { x: 318, y: 58 }, CENTRE = { x: 150, y: 196 }, ARM_LEN = 214;
+const R_OUT = 124, R_IN = 62;
+const armAngle = (r) => { // 搵一個角，令針尖落喺半徑 r
+    let best = 0, diff = 1e9;
+    for (let a = 0; a < 70; a += 0.1) {
+        const rad = a * Math.PI / 180;
+        const sx = PIVOT.x - ARM_LEN * Math.sin(rad), sy = PIVOT.y + ARM_LEN * Math.cos(rad);
+        const d = Math.abs(Math.hypot(sx - CENTRE.x, sy - CENTRE.y) - r);
+        if (d < diff) { diff = d; best = a; }
+    }
+    return best;
+};
+const REST_ANGLE = -9;
+function turntable(id, plate) {
+    const grooves = Array.from({ length: 17 }, (_, k) => `<circle cx="150" cy="196" r="${(70 + k * 3.3).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity="${k % 3 ? .035 : .07}" stroke-width=".6"/>`).join('');
+    return `<svg viewBox="0 0 360 360" aria-hidden="true">
+<defs>
+ <radialGradient id="${id}rim" cx="40%" cy="35%"><stop offset="0" stop-color="#fafaf8"/><stop offset=".6" stop-color="#bdbdb8"/><stop offset="1" stop-color="#8b8b86"/></radialGradient>
+ <radialGradient id="${id}vin" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".8" stop-color="#0c0c0c"/><stop offset="1" stop-color="#1b1b1b"/></radialGradient>
+ <linearGradient id="${id}sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity=".0"/></linearGradient>
+ <linearGradient id="${id}arm" x1="0" x2="1"><stop offset="0" stop-color="#8c8c88"/><stop offset=".4" stop-color="#f3f3f1"/><stop offset="1" stop-color="#9a9a96"/></linearGradient>
+ <radialGradient id="${id}cap" cx="38%" cy="32%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#c4c4bf"/><stop offset="1" stop-color="#85857f"/></radialGradient>
+ <filter id="${id}blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+ <clipPath id="${id}clip"><circle cx="150" cy="196" r="52"/></clipPath>
+ <filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#5a4a30" flood-opacity=".35"/></filter>
+</defs>
+${plate ? '' : ''}
+<circle cx="150" cy="196" r="140" fill="url(#${id}rim)" filter="url(#${id}sh)"/>
+<circle cx="150" cy="196" r="133" fill="#6e6e69"/>
+<circle cx="150" cy="196" r="130" fill="url(#${id}vin)"/>
+<g class="spin" data-role="vinyl">${grooves}</g>
+<circle cx="150" cy="196" r="130" fill="url(#${id}sheen)" style="mix-blend-mode:screen"/>
+<g clip-path="url(#${id}clip)"><g class="spin" data-role="label"><rect x="90" y="136" width="120" height="120" fill="#222"/><g filter="url(#${id}blur)" data-role="blobs"></g></g></g>
+<circle cx="150" cy="196" r="52" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>
+<g data-role="hubicon"><circle cx="150" cy="196" r="15" fill="url(#${id}cap)" stroke="#6c6c67" stroke-width=".8"/><g data-role="glyph" fill="#2a2a28"></g></g>
+<g class="arm" data-role="arm" style="transform-origin:${PIVOT.x}px ${PIVOT.y}px">
+ <circle cx="${PIVOT.x}" cy="${PIVOT.y}" r="25" fill="url(#${id}rim)" stroke="#7b7b76" stroke-width=".8" filter="url(#${id}sh)"/>
+ <circle cx="${PIVOT.x}" cy="${PIVOT.y}" r="12" fill="url(#${id}cap)"/>
+ <rect x="${PIVOT.x - 4.5}" y="${PIVOT.y}" width="9" height="${ARM_LEN - 14}" rx="4.5" fill="url(#${id}arm)" filter="url(#${id}sh)"/>
+ <g transform="translate(${PIVOT.x} ${PIVOT.y + ARM_LEN - 14}) rotate(8)"><rect x="-8" y="0" width="16" height="26" rx="3" fill="url(#${id}arm)" stroke="#777" stroke-width=".6"/><rect x="-4" y="19" width="8" height="5" fill="hsl(146 95% 52%)" data-role="stylus"/></g>
+</g></svg>`;
+}
+function paintTurntable(root, track, mode, progress) {
+    const blobs = root.querySelector('[data-role=blobs]');
+    blobs.innerHTML = track.hues.map(([h, s, l], k) => `<circle cx="${[128, 176, 140, 170][k]}" cy="${[172, 178, 220, 222][k]}" r="${[34, 30, 32, 26][k]}" fill="hsl(${h} ${s}% ${l}%)"/>`).join('');
+    const angle = mode === 'idle' ? REST_ANGLE : armAngle(R_OUT - (R_OUT - R_IN) * Math.min(progress, 1));
+    root.querySelector('[data-role=arm]').style.transform = `rotate(${angle}deg)`;
+    root.querySelector('[data-role=label]').style.opacity = mode === 'idle' ? 0 : 1;
+    root.querySelector('[data-role=stylus]').setAttribute('fill', `hsl(${track.hues[0][0]} 95% 52%)`);
+    root.querySelector('[data-role=glyph]').innerHTML = mode === 'play' ? '<rect x="145.5" y="190" width="3.6" height="12" rx="1"/><rect x="151.6" y="190" width="3.6" height="12" rx="1"/>' : mode === 'pause' ? '<path d="M147 190 L156 196 L147 202Z"/>' : '';
+}
+
+/* ---------- 共用細件 ---------- */
+const PHONE_ICON = `<svg viewBox="0 0 96 96" aria-hidden="true"><g class="ph"><rect x="34" y="14" width="28" height="52" rx="5"/><path d="M44 21H52"/></g><path d="M18 52A30 30 0 0 1 30 26"/><path d="M22 26H30V34"/></svg>`;
+const EQ = '<span class="eq"><i></i><i></i><i></i></span>';
+const HINT = `<div class="hint">${PHONE_ICON}<span>請將裝置轉為直向</span></div>`;
+
+/* ---------- 三個版面 ---------- */
+const VARIANTS = {
+    A: {
+        name: 'A　紙面', desc: '最貼近主畫面：象牙紙面直接放細唱機，右邊係主畫面「碟名＋年份＋歌名＋進度」嗰套排法。最簡單、最似同一個 app。',
+        html: `<div class="tt" data-tt></div>
+<div class="right only-play"><div class="swap" data-swap>
+  <div class="album" data-f="album"></div><div class="yr" data-f="year"></div>
+  <div class="song">${EQ}<span class="t" data-f="title"></span></div>
+  <div class="meta" data-f="meta"></div>
+  <div class="bar-track"><div class="bar-fill" data-bar></div></div>
+  <div class="times"><span data-f="cur"></span><span data-f="dur"></span></div></div></div>
+<div class="right only-idle logo-wrap"><div class="logo"></div></div>
+${HINT}`,
+    },
+    B: {
+        name: 'B　機身', desc: '成頁變一部橫放嘅唱片機機身：螺絲、凹陷顯示板、銀色滑桿做進度（似唱臂掣）。質感最重，最似「真機」，但元素多。',
+        html: `<div class="plinth"></div>
+<i class="screw" style="left:30px;top:30px"></i><i class="screw" style="right:30px;top:30px"></i><i class="screw" style="left:30px;bottom:30px"></i><i class="screw" style="right:30px;bottom:30px"></i>
+<div class="tt" data-tt></div>
+<div class="panel only-play"><div class="swap" data-swap>
+  <div class="album" data-f="albumyear"></div>
+  <div class="song">${EQ}<span data-f="title"></span></div>
+  <div class="meta" data-f="meta"></div>
+  <div class="slider"><div class="bar-track"><div class="bar-fill" data-bar></div></div><div class="knob" data-knob></div></div>
+  <div class="times"><span data-f="cur"></span><span data-f="dur"></span></div></div></div>
+<div class="panel only-idle logo-wrap" style="background:none;box-shadow:none"><div class="logo"></div></div>
+${HINT}`,
+    },
+    C: {
+        name: 'C　大碟', desc: '成隻黑膠擺大、切出左邊畫面（同主畫面一樣），右邊用大字體：歌名大、時間用 Rokkitt 大數字。提示收做右下角細藥丸。最有氣勢，資訊最易睇。',
+        html: `<div class="tt" data-tt></div>
+<div class="right only-play"><div class="swap" data-swap>
+  <div class="album">${EQ}<span data-f="albumyear"></span></div>
+  <div class="song" data-f="title"></div>
+  <div class="meta" data-f="meta"></div>
+  <div class="clock"><b data-f="cur"></b><span data-f="dur"></span></div>
+  <div class="bar-track"><div class="bar-fill" data-bar></div></div></div></div>
+<div class="right only-idle logo-wrap"><div class="logo"></div></div>
+${HINT}`,
+    },
+};
+
+const main = document.getElementById('main');
+const frames = {};
+for (const [key, v] of Object.entries(VARIANTS)) {
+    const sec = document.createElement('section');
+    sec.className = 'variant';
+    sec.innerHTML = `<h2>${v.name}</h2><p class="d">${v.desc}</p><div class="scale"><div class="frame ${key}" data-key="${key}">${v.html}</div></div>`;
+    main.appendChild(sec);
+    const frame = sec.querySelector('.frame');
+    frame.querySelector('[data-tt]').innerHTML = turntable(key.toLowerCase());
+    frames[key] = frame;
+}
+main.insertAdjacentHTML('beforeend', `<div class="note"><h3>三個方案共通嘅行為（實作時）</h3><ul>
+<li>唔係控制介面：冇任何掣可以㩒；資料同主畫面一樣由播放 controller 讀（歌名、碟名、進度、總長），轉歌時文字淡出淡入、碟色同唱臂跟住轉。</li>
+<li>播放中：碟轉、唱臂跟進度向內；暫停：碟停、唱臂留喺原位；冇播放：唱臂回位、空轉盤、右邊顯示 App logo。</li>
+<li>提示文字「請將裝置轉為直向」三個版本都保留（螢幕閱讀器仍然讀到，role=alert）。</li>
+<li>「減少動態效果」：碟、EQ、手機旋轉動畫、淡入淡出全部即時，唔郁。</li></ul></div>`);
+
+/* ---------- 渲染 ---------- */
+function render(swap) {
+    const tr = TRACKS[state.i], progress = state.t / tr.dur;
+    const meta = `第 ${String(tr.no).padStart(2, '0')} 首 · ${fmt(state.t)} / ${fmt(tr.dur)}`;
+    const vals = { album: tr.album.toUpperCase(), year: tr.year, albumyear: `${tr.album} · ${tr.year}`, title: tr.title, meta, cur: fmt(state.t), dur: fmt(tr.dur) };
+    for (const [key, f] of Object.entries(frames)) {
+        f.classList.toggle('paused', state.mode === 'pause');
+        f.classList.toggle('idle', state.mode === 'idle');
+        const apply = () => {
+            f.querySelectorAll('[data-f]').forEach((el) => {
+                const k = el.dataset.f;
+                el.textContent = key === 'C' && k === 'dur' ? `/ ${vals.dur}` : key === 'B' && k === 'meta' ? `第 ${String(tr.no).padStart(2, '0')} 首，共 ${tr.of} 首` : key === 'C' && k === 'meta' ? `第 ${String(tr.no).padStart(2, '0')} 首，共 ${tr.of} 首` : vals[k];
+            });
+            const gl = `hsl(${tr.hues[0][0]} 95% 52%)`, gi = `hsl(${tr.hues[0][0]} 95% 32%)`;
+            f.style.setProperty('--glow', gl); f.style.setProperty('--glow-ink', gi);
+            paintTurntable(f.querySelector('[data-tt]'), tr, state.mode, progress);
+        };
+        const sw = f.querySelector('[data-swap]');
+        if (swap && sw && state.mode !== 'idle') { sw.classList.add('out'); setTimeout(() => { apply(); sw.classList.remove('out'); }, document.getElementById('rm').checked ? 0 : 350); }
+        else apply();
+        f.querySelector('[data-bar]') && (f.querySelector('[data-bar]').style.width = `${(progress * 100).toFixed(2)}%`);
+        const knob = f.querySelector('[data-knob]'); if (knob) knob.style.left = `${(progress * 100).toFixed(2)}%`;
+    }
+}
+function tick() {
+    if (state.mode === 'play') {
+        state.t += 1;
+        if (state.t >= TRACKS[state.i].dur) { state.i = (state.i + 1) % TRACKS.length; state.t = 0; render(true); return; }
+        render(false);
+    }
+}
+function setMode(m) { state.mode = m; document.querySelectorAll('#mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); render(false); }
+document.querySelectorAll('#mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('next').addEventListener('click', () => { if (state.mode === 'idle') setMode('play'); state.i = (state.i + 1) % TRACKS.length; state.t = 0; render(true); });
+document.getElementById('end').addEventListener('click', () => { if (state.mode === 'idle') setMode('play'); state.t = TRACKS[state.i].dur - 3; render(false); });
+document.getElementById('rm').addEventListener('change', (e) => document.documentElement.classList.toggle('rm', e.target.checked));
+setInterval(tick, 1000);
+
+/* ---------- 縮放 frame 去夠闊 ---------- */
+function fit() {
+    document.querySelectorAll('.scale').forEach((w) => {
+        const f = w.firstElementChild, s = Math.min(1, w.clientWidth / 844);
+        f.style.transform = `scale(${s})`; w.style.height = `${390 * s}px`;
+    });
+}
+addEventListener('resize', fit); render(false); fit();
+</script>
+<style>.rm .spin, .rm .eq i, .rm .hint .ph { animation: none !important; } .rm .arm, .rm .swap { transition: none !important; }</style>
+</body>
+</html>
