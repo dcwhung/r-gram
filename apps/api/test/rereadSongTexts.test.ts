@@ -3,6 +3,7 @@
  * 清走 tracks.text_source_etag，下一次同步重新讀、重新解析每個歌曲文字檔，重寫 credit 同歌詞；
  * 同步照舊唔寫、唔刪媒體 bucket；舊歌詞 JSON 等 catalog 生成成功先刪。文字全部係佔位，唔係真資料
  */
+import { songTextSourceTag } from '@r-gram/catalog';
 import { env } from 'cloudflare:test';
 import {
     FOLDER,
@@ -109,7 +110,7 @@ describe('migration 0002: re-read every song text on the next sync', () => {
             line_count: 2,
         });
         const etag = (await env.MEDIA.head(mediaKey('05 太平門.txt')))?.httpEtag;
-        expect((await trackRow(TRACK_05))?.text_source_etag).toBe(etag);
+        expect((await trackRow(TRACK_05))?.text_source_etag).toBe(songTextSourceTag(etag ?? ''));
         // 同步只讀媒體 bucket：唔寫返 `.txt`、唔刪檔
         expect(puts).toEqual([]);
         expect(calls.delete).toBeUndefined();

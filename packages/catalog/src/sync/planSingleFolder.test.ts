@@ -1,6 +1,7 @@
 import { parseAlbumInfo } from '../album-info/parseAlbumInfo';
 import { TRACK_NO_MAX } from '../schema/ids';
 import type { ScanFile } from '../scan/scanFiles';
+import { songTextSourceTag } from '../song-text/rulesVersion';
 import type { Check } from './checks';
 import { planFolderSync } from './planFolderSync';
 import type { SyncAlbumState, SyncInfo, SyncInput, SyncTrackState } from './types';
@@ -223,7 +224,7 @@ describe('planFolderSync (single)', () => {
                     note: '舊簡介',
                     audioKey: `${FOLDER}/2009 01 幪面超人Climax Jump.m4a`,
                     textKey: `${FOLDER}/2009 01 幪面超人Climax Jump.txt`,
-                    textSourceEtag: `"2009 01 幪面超人Climax Jump.txt"`,
+                    textSourceEtag: songTextSourceTag(`"2009 01 幪面超人Climax Jump.txt"`),
                 }),
             ];
             const info = readInfo('唱片名稱：單曲\n2009 01 幪面超人Climax Jump｜新簡介');
