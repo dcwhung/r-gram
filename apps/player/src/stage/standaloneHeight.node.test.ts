@@ -32,6 +32,13 @@ describe('page height', () => {
     it('should be the full screen (100lvh, 100vh fallback) in the home-screen app', () => {
         expect(standaloneBlock(GLOBAL)).toBe('html,body{height:100vh;height:100lvh;}');
     });
+
+    // B-099 ②（S-292）：JS 認得（連 iOS 舊 API navigator.standalone）就喺 <html> 設 data-standalone：CSS 跟埋佢
+    it('should also be the full screen when the page is marked as the home-screen app', () => {
+        expect(squash(GLOBAL)).toContain(
+            "html[data-standalone='true'],html[data-standalone='true']body{height:100vh;height:100lvh;}",
+        );
+    });
 });
 
 /*

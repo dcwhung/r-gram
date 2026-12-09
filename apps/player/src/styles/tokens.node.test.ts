@@ -41,9 +41,14 @@ describe('tokens.css', () => {
         expect(token('--font-cjk')).toMatch(/sans-serif$/);
     });
 
+    // B-027、B-056 ⑤（S-041、S-080）：光圈同 icon 係即時切換，掣嘅轉色時長冇人用：兩份都拎走
+    it('should not keep the unused button toggle duration', () => {
+        expect(token('--motion-feedback-toggle')).toBeUndefined();
+        expect(MOTION.feedback).not.toHaveProperty('toggleMs');
+    });
+
     // config/motion.ts 同 tokens.css 係同一組時長嘅兩份：JS 用前者，CSS 用後者
     it.each([
-        ['--motion-feedback-toggle', MOTION.feedback.toggleMs],
         ['--motion-feedback-fade', MOTION.feedback.fadeMs],
         ['--motion-feedback-swap', MOTION.feedback.swapMs],
         ['--motion-scene-disc-change', MOTION.scene.discChangeMs],

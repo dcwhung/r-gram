@@ -55,11 +55,9 @@ describe('machineSwap.css', () => {
         expect(new Set(keyframeProperties())).toEqual(new Set(['transform', 'opacity']));
     });
 
-    // 㩒細唱片機返去（設計稿 data-returning="prep"）：放大緊嘅唱片機入面嘅碟即時到位，唔滑
-    it('should not slide the discs while the real machine grows back', () => {
-        const selector =
-            ".machine[data-growing='true'] .stack-disc,\n.machine[data-growing='true'] .stack-veil";
-        expect(declarations(OTHER_RULES, selector)).toBe('transition: none;');
+    // B-110 ①（S-320）：碟疊嘅過場由 discStack.css 管（DiscStack 嘅 data-instant），呢度唔直接寫碟疊
+    it('should leave the transitions of the disc stack to discStack.css', () => {
+        expect(CSS).not.toMatch(/\.stack-(disc|veil)/);
     });
 
     it('should not animate outside the no-preference query', () => {
