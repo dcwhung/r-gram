@@ -11,7 +11,7 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-023 | QA S1 player-foundation | 加 E2E 時，將 QA 嘅播放端 browser check（三個尺寸：舞台位置、`--u`、`lang`、robots、版本、manifest、冇 console error、頁面唔捲動）寫成 smoke spec | T-040 |
 | B-026 | Review T-032 / T-033（S-040） | Focus 圈粗 3 單位 = 390pt 上約 1 px；唱片夾嗰個同唱片夾邊同一個半徑，一半被遮。另畫一個喺零件上面嘅圈，`vector-effect: non-scaling-stroke` + 2px | T-039（無障礙檢查） |
 | B-062 | Re-review T-026（剩低嘅空隙 4；播放端） | 播放端快取住舊內容檔時（60 秒內，或者用緊本機備份），有機會請求一個啱啱被刪嘅歌詞檔而收到 404。歌書要將歌詞 404 當做「未有歌詞」，並重新攞一次內容檔 | T-082（歌書歌詞）、T-072 |
-| B-064 | Review T-044（S-114、S-115） | ①②③ 已做（播放端 backlog 批次 `ee1a475`）。**剩低**：④ W-017 嘅 App 測試喺 `useTextMeasure` 唔換 measure 函數時照樣過：補一個測試鎖住「字體載入後重新量字」。⑤ 觀察：遠端字體缺字時退去 Rockwell／serif，唔係 Rokkitt；內建子集冇 Latin Extended-A | ④ 下次改 `useTextMeasure`；⑤ 見到缺字時 |
+| B-064 | Review T-044（S-114、S-115） | ①②③ 已做（播放端 backlog 批次 `ee1a475`）。**剩低**：④ W-017 嘅 App 測試喺 `useTextMeasure` 唔換 measure 函數時照樣過：補一個測試鎖住「字體載入後重新量字」。⑤ 遠端字體缺字時退去 Rockwell／serif：用戶 2026-12-09 決定關閉（而家資料冇 Latin Extended 字母，見到缺字先處理） | ④ 2026-12-09 做緊 |
 | B-065 | QA player-home / player-fonts（S-117） | ① 已做（`.gitignore` 加大楷字體副檔名）。**剩低** ②：`vite.config.ts` 冇副檔名嘅 import（`./src/i18n/zh-Hant`、`./src/styles/fontSource`）喺 Vite 嘅 native config loader 下唔支援；而家冇影響 | Vite 升級之前 |
 
 | B-068 | CR-006（PM 發現） | 統計項目（Functional Spec D35）。⚠️ CR-007：管理端設計稿第 4 版（commit `8fb28a7`）改為 hi-fi 機面板四個指針錶：歌曲已有音檔、已有歌詞、已有 MV、專輯已有封面（D80）。`info.txt` 列咗而冇音檔嘅歌而家都會算入歌曲數，所以「已有音檔」唔會永遠係滿；同第 4 版一齊確認 | U-8（第 4 版）；API-010 喺 T-104 |
