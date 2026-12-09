@@ -3,12 +3,9 @@ import { PHONE_LAYOUT } from '../../stage/layouts';
 import { ROTATE_NOTICE_LAYOUT } from '../../stage/layouts/rotateNotice';
 import { BrandLabel } from '../disc/BrandLabel';
 import { type BrandFace, brandFaceFor, discLookOf } from '../disc/discFace';
-import type { RotateView } from './rotateView';
+import type { AlbumLook } from '../../app/miniView';
 
-export type RotateCoverView = Pick<
-    RotateView,
-    'coverUrl' | 'thumbUrl' | 'accent' | 'discStyle' | 'identity'
->;
+export type RotateCoverView = AlbumLook;
 
 /** 正方圖嘅半邊（viewBox 單位）：圓標貼住四邊 */
 const HALF = 100;
@@ -46,7 +43,7 @@ const BrandSquare = ({ brand }: { brand: BrandFace }) => (
 
 /**
  * 正方專輯圖（CR-025）：有封面就顯示封面；冇封面或者載入失敗就跟碟嘅圓標樣式（用戶 2026-12-09；
- * D196–D200）；Favourites 碟冇圓標，用專輯色塊。純裝飾，名喺旁邊
+ * D196–D200）。Favourites 碟嘅歌用真專輯嘅封面資料（`origin`）；真係冇圓標資料先用專輯色塊。純裝飾，名喺旁邊
  */
 export const RotateCover = ({ view }: { view: RotateCoverView }) => {
     const url = view.coverUrl ?? view.thumbUrl;

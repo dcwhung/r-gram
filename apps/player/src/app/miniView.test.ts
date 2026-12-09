@@ -95,3 +95,43 @@ describe('miniView loaded song info', () => {
         expect(view?.title).toBe('');
     });
 });
+
+/* 用戶 2026-12-09 真機：Favourites 碟播緊嘅歌，橫向提示頁嘅專輯圖要用歌原本嗰隻碟嘅封面（冇封面就用嗰隻碟嘅圓標） */
+describe('miniView origin album look', () => {
+    const ROOM_COVER = 'https://img.example/room.webp';
+    const room: DialEntry = {
+        ...entry('room', '#3355aa'),
+        coverUrl: ROOM_COVER,
+        identity: { category: 'album', title: 'Room', hasCover: true },
+    };
+    const entries = [
+        entry('apollo-18', ALBUM_ACCENT),
+        room,
+        entry(FAVOURITES_ALBUM_ID, FAVOURITES_ACCENT),
+    ];
+    const favourites = loaded({ albumId: FAVOURITES_ALBUM_ID, trackId: 'room-01' });
+
+    it('should use the real album of a song played from the Favourites disc', () => {
+        const view = miniView(sampleDocument(), favourites, entries, true);
+        expect(view?.origin).toEqual({
+            accent: '#3355aa',
+            coverUrl: ROOM_COVER,
+            thumbUrl: null,
+            discStyle: DISC_STYLE.VINYL_LABEL,
+            identity: room.identity,
+        });
+        expect(view?.face).toBe('favourites');
+    });
+
+    it('should use the loaded disc itself for a real album', () => {
+        const view = miniView(sampleDocument(), loaded(), entries, true);
+        expect(view?.origin.accent).toBe(ALBUM_ACCENT);
+    });
+
+    it('should fall back to the loaded disc when the song is no longer in the catalog', () => {
+        const gone = loaded({ albumId: FAVOURITES_ALBUM_ID, trackId: 'gone' });
+        expect(miniView(sampleDocument(), gone, entries, true)?.origin.accent).toBe(
+            FAVOURITES_ACCENT,
+        );
+    });
+});

@@ -51,6 +51,14 @@ describe('rotateView', () => {
         });
     });
 
+    // 用戶 2026-12-09：專輯圖跟歌原本嗰隻碟（Favourites 碟嘅歌都係）
+    it('should take the cover from the origin album of the loaded song', () => {
+        const mini = miniView(sampleDocument(), PLAYING, [ENTRY], false);
+        const origin = { ...ENTRY, coverUrl: 'https://img.example/origin.webp' };
+        const view = rotateView({ ...source(PLAYING), mini: mini && { ...mini, origin } });
+        expect(view?.cover.coverUrl).toBe('https://img.example/origin.webp');
+    });
+
     it.each<[string, Partial<PlaybackState>, string, string, string]>([
         [
             'user pause',

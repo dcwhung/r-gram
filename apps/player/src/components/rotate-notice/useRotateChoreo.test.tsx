@@ -24,6 +24,13 @@ const view = (key: string, overrides: Partial<RotateView> = {}): RotateView => (
     discStyle: DISC_STYLE.VINYL_LABEL,
     identity: null,
     face: 'cover',
+    cover: {
+        accent: '#2f8f57',
+        coverUrl: null,
+        thumbUrl: null,
+        discStyle: DISC_STYLE.VINYL_LABEL,
+        identity: null,
+    },
     ...overrides,
 });
 

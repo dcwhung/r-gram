@@ -5,7 +5,7 @@
 import type { HomeView } from '../../app/homeView';
 import { captionKeys } from '../mini-turntable/MiniCaption';
 import { t } from '../../i18n/t';
-import type { MiniView } from '../../app/miniView';
+import type { AlbumLook, MiniView } from '../../app/miniView';
 import { padTrackNumber } from '../../utils/formatTime';
 import type { ArmPose } from '../tonearm/armPose';
 
@@ -31,6 +31,8 @@ export interface RotateView extends Pick<
     armPose: ArmPose;
     /** 碟轉緊：只有播緊 */
     spinning: boolean;
+    /** 專輯圖：歌原本嗰隻碟（Favourites 碟嘅歌都係真專輯嘅封面；用戶 2026-12-09） */
+    cover: AlbumLook;
 }
 
 const stateOf = ({ ended, failed, paused }: MiniView): RotateState => {
@@ -62,6 +64,7 @@ export const rotateView = (source: RotateSource | null): RotateView | null => {
         discStyle: mini.discStyle,
         identity: mini.identity,
         face: mini.face,
+        cover: mini.origin,
     };
 };
 

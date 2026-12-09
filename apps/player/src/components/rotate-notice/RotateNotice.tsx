@@ -52,7 +52,7 @@ export const RotateNotice = ({ view: target }: { view: RotateView | null }) => {
                 <div className="rotate-notice__right" data-out={textOut || undefined}>
                     {view ? (
                         <>
-                            <RotateCover view={view} />
+                            <RotateCover view={view.cover} />
                             <RotateInfo view={view} />
                         </>
                     ) : target ? null : (
