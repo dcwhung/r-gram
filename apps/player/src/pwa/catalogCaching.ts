@@ -2,23 +2,35 @@
  * Service Worker 執行期 cache：catalog 嘅圖片同歌詞（backlog B-071 ①、③；Functional Spec FR-042 離線；
  * Technical Spec「性能考量」：圖片、歌詞 CacheFirst）。兩樣都喺 Worker（另一個 origin）、內容 hash 檔名、
  * `immutable`，所以第一次攞到就可以一直用。catalog.json 唔喺度：佢要 max-age=60 + ETag 重新驗證。
+ * 只配對 `VITE_CATALOG_URL` 嗰個 Worker 嘅主機（B-075 ③；catalog 嘅 imageBase、lyricsBase 同佢一個 origin）。
  * 純資料：vite.config.ts（Node）同測試都用。
  */
 import { CATALOG_IMAGE_CACHE_MAX_ENTRIES, LYRICS_CACHE_MAX_ENTRIES } from '../config/limits';
+import { escapeRegExp } from '../utils/escapeRegExp';
 
 export const CATALOG_IMAGE_CACHE = 'r-gram-catalog-img';
 export const LYRICS_CACHE = 'r-gram-catalog-lyrics';
 
 const HTTP_OK = 200;
+const HTTPS = 'https:';
+
+/** catalog 網址嘅 origin（`https://<主機>[:port]`）；冇設定、唔係 https 絕對網址 = null */
+const workerOrigin = (catalogUrl: string | undefined): string | null => {
+    const trimmed = catalogUrl?.trim();
+    if (!trimmed || !URL.canParse(trimmed)) return null;
+    const url = new URL(trimmed);
+    return url.protocol === HTTPS ? url.origin : null;
+};
 
 /**
- * 跨 origin 嘅網址：Workbox 只認由網址開頭對起嘅 RegExp，所以連 `https://<主機>` 一齊寫。
+ * 跨 origin 嘅網址：Workbox 只認由網址開頭對起嘅 RegExp，所以連 Worker 嘅 origin 一齊寫。
  * 只收 https（catalog validator 都只收 https 嘅 base）。
  */
-const workerPath = (prefix: string) => new RegExp(`^https://[^/]+${prefix}`);
+const workerPath = (origin: string, prefix: string) =>
+    new RegExp(`^${escapeRegExp(origin)}${escapeRegExp(prefix)}`);
 
-const cacheFirst = (prefix: string, cacheName: string, maxEntries: number) => ({
-    urlPattern: workerPath(prefix),
+const cacheFirst = (origin: string, prefix: string, cacheName: string, maxEntries: number) => ({
+    urlPattern: workerPath(origin, prefix),
     handler: 'CacheFirst' as const,
     options: {
         cacheName,
@@ -30,7 +42,17 @@ const cacheFirst = (prefix: string, cacheName: string, maxEntries: number) => ({
     },
 });
 
-export const catalogCaching = () => [
-    cacheFirst('/catalog/v1/img/', CATALOG_IMAGE_CACHE, CATALOG_IMAGE_CACHE_MAX_ENTRIES),
-    cacheFirst('/catalog/v1/lyrics/', LYRICS_CACHE, LYRICS_CACHE_MAX_ENTRIES),
-];
+/** `catalogUrl` = `VITE_CATALOG_URL`；冇 Worker 就冇規則 */
+export const catalogCaching = (catalogUrl: string | undefined) => {
+    const origin = workerOrigin(catalogUrl);
+    if (!origin) return [];
+    return [
+        cacheFirst(
+            origin,
+            '/catalog/v1/img/',
+            CATALOG_IMAGE_CACHE,
+            CATALOG_IMAGE_CACHE_MAX_ENTRIES,
+        ),
+        cacheFirst(origin, '/catalog/v1/lyrics/', LYRICS_CACHE, LYRICS_CACHE_MAX_ENTRIES),
+    ];
+};

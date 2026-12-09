@@ -3,6 +3,7 @@
  * 用戶嘅商業字體永遠唔入 repo。網址係 build 變數 `VITE_FONT_URL`，build 時由 vite.config.ts 寫入 fonts.css
  *（CSS 讀唔到 env）。純函數：唔掂 DOM，vite.config.ts（Node）同測試都用。
  */
+import { escapeRegExp } from '../utils/escapeRegExp';
 
 /** fonts.css 入面遠端來源嘅位置：喺 local() 之後、隨 app 嘅檔案之前 */
 export const REMOTE_FONT_MARKER = '/* remote-font */';
@@ -22,12 +23,19 @@ const FORMAT_BY_EXTENSION: Readonly<Record<string, string>> = {
 const ALLOWED_PROTOCOL = 'https:';
 const HTTP_OK = 200;
 
-/** 設定值 → 正規化咗嘅網址（引號等會 percent-encode）；冇設定或者唔係 https 絕對網址 = null */
+/** query／fragment 入面嘅反斜線唔會 encode，喺 CSS 字串入面會 escape 走後面嘅引號（B-064 ①） */
+const BACKSLASH = '\\';
+
+/**
+ * 設定值 → 正規化咗嘅網址（引號等會 percent-encode）；冇設定、唔係 https 絕對網址、有反斜線，
+ * 或者帶帳號密碼（會原樣寫入公開嘅 CSS，B-064 ①）= null
+ */
 export const remoteFontUrl = (value: string | undefined): string | null => {
     const trimmed = value?.trim();
     if (!trimmed || !URL.canParse(trimmed)) return null;
     const url = new URL(trimmed);
-    return url.protocol === ALLOWED_PROTOCOL ? url.href : null;
+    if (url.protocol !== ALLOWED_PROTOCOL || url.username || url.password) return null;
+    return url.href.includes(BACKSLASH) ? null : url.href;
 };
 
 /** `src` 入面遠端嗰項（連後面逗號）；冇就空字串，唔會出空嘅 `url()` */
@@ -39,15 +47,25 @@ export const remoteFontSource = (value: string | undefined): string => {
     return `url("${href}")${format ? ` format("${format}")` : ''},`;
 };
 
-/** 將 fonts.css 每個標記換做遠端來源（冇設定就拎走標記） */
-export const withRemoteFont = (css: string, value: string | undefined): string =>
-    css.replaceAll(REMOTE_FONT_MARKER, remoteFontSource(value));
+/**
+ * 將 fonts.css 每個標記換做遠端來源（冇設定就拎走標記）。有設定但一個標記都冇（例如 fonts.css 改咗用 @import）
+ * 就 throw：build 失敗，唔好靜靜雞冇咗遠端字體（B-064 ②）
+ */
+export const withRemoteFont = (css: string, value: string | undefined): string => {
+    const source = remoteFontSource(value);
+    if (source && !css.includes(REMOTE_FONT_MARKER)) {
+        throw new Error(`VITE_FONT_URL is set but the CSS has no ${REMOTE_FONT_MARKER} marker`);
+    }
+    return css.replaceAll(REMOTE_FONT_MARKER, source);
+};
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+/** 遠端字體得一個網址：cache 只留一份（B-064 ③） */
+const REMOTE_FONT_MAX_ENTRIES = 1;
 
 /**
  * Workbox 執行期 cache：遠端字體第一次載入之後留低，離線都用到。佢唔喺 precache（唔同網域、build 時唔知內容）。
  * 載入失敗（CORS、404、離線又未 cache）瀏覽器就用 `src` 下一項（隨 app 嘅 Rokkitt），app 照用。
+ * CacheFirst 冇過期：同一個網址換檔唔會更新，換檔要改檔名或者加 `?v=`（.env.example）
  */
 export const remoteFontCaching = (value: string | undefined) => {
     const href = remoteFontUrl(value);
@@ -56,7 +74,11 @@ export const remoteFontCaching = (value: string | undefined) => {
         {
             urlPattern: new RegExp(`^${escapeRegExp(href)}$`),
             handler: 'CacheFirst' as const,
-            options: { cacheName: REMOTE_FONT_CACHE, cacheableResponse: { statuses: [HTTP_OK] } },
+            options: {
+                cacheName: REMOTE_FONT_CACHE,
+                expiration: { maxEntries: REMOTE_FONT_MAX_ENTRIES },
+                cacheableResponse: { statuses: [HTTP_OK] },
+            },
         },
     ];
 };

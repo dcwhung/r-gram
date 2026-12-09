@@ -79,6 +79,11 @@
     white-space: pre;
 }
 
+/* 㩒重試之後進度線接住焦點（B-075 ④）：唔係掣，唔畫 focus 圈 */
+.preload-progress {
+    outline: none;
+}
+
 .preload-message {
     font-family: var(--font-mixed);
 }
