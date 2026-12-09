@@ -48,6 +48,7 @@
 | 2026-12-08 | [reviews/2026-12-08_16-35_review_T-155_T-156_T-157_batch.md](reviews/2026-12-08_16-35_review_T-155_T-156_T-157_batch.md)、[re-review](reviews/2026-12-08_16-42_review_T-155_T-156_T-157_re-review.md) | fail 80 → re-review pass 100（C-003、W-094 已修；S-684–S-686 入 backlog） | CR-022 single「年份 序號」：T-155、T-156、T-157 |
 | 2026-12-08 | [reviews/2026-12-08_15-46_review_B-122_re-review.md](reviews/2026-12-08_15-46_review_B-122_re-review.md) | pass 100 / 100 | Re-review B-122／D189（借現場歌歌詞 = 純文字，`TrackSources.plainLyrics`，`59d576c..3c69a03`）＋ W-092、S-678 修正確認。冇 Critical／Warning；S-682（`lyrics !== audio` 多餘） |
 | 2026-12-09 | [reviews/2026-12-09_08-10_review_B-129.md](reviews/2026-12-09_08-10_review_B-129.md) | pass 95 / 100 | B-129／D203 歌書曲詞編監移低一行（`49a96c2..db82b6a`）；W-096（`eeeef6e`）、S-693（`d58a6a3`）已修；S-694 → B-130 |
+| 2026-12-09 | [reviews/2026-12-09_09-40_review_U-37-line.md](reviews/2026-12-09_09-40_review_U-37-line.md) | pass 100 / 100 | U-37 歌單欄簡介右邊直線（`3cab731`、`b3c83fa`）；S-695、S-696 → B-131、B-132 |
 
 ## QA
 
@@ -84,6 +85,7 @@
 | 2026-12-08 | [qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md](qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md) | S1 pass（冇阻擋性問題） | CR-022 single 同步（`666fa3b..383b98c`）；8 條鏈凍結 |
 | 2026-12-09 | [qa/2026-12-09_15-51_qa_T-158_T-159.md](qa/2026-12-09_15-51_qa_T-158_T-159.md) | S1 pass（冇阻擋性問題） | CR-023 冇封面／封面失敗碟面、單曲簡介（`fd049ed..d9b90e9`）；W-095 已修並驗；S-687／S-689／S-692 → B-127–B-129；8 條鏈凍結 |
 | 2026-12-09 | [qa/2026-12-09_08-21_qa_B-129.md](qa/2026-12-09_08-21_qa_B-129.md) | S1 pass（冇阻擋性問題） | B-129／D203 歌書 Favourites 單曲有簡介時曲詞編監移低一行（`d83c9f1..d58a6a3`）；W-096、S-693 已修並驗；S-694 → B-130；`player-booklet` 凍結 |
+| 2026-12-09 | [qa/2026-12-09_09-41_qa_U-37-line.md](qa/2026-12-09_09-41_qa_U-37-line.md) | S1 pass（冇阻擋性問題） | U-37 歌單欄簡介右邊直線：`held-note` 改用 `fill-opacity`／`stroke-opacity` 0.55（`4e45e6f..7814db3`）；Chromium 驗屬性，畫面等用戶 iPhone 覆檢；S-695、S-696 → B-131、B-132；凍結 `player-holding` |
 
 Backlog：[backlog.md](backlog.md)
 

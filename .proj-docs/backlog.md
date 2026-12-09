@@ -107,6 +107,8 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-128 | Review CR-023（S-689） | `StackDisc` 白紗碟孔跟 `look.style`（單曲封面失敗由圖案黑膠變黑膠，R-41）冇測試蓋住；補一條「單曲縮圖失敗 → 白紗碟孔 = 黑膠孔」（QA 2026-12-09 喺瀏覽器見到單曲失敗 = `vinyl-label`，但冇鎖住白紗嗰一行） | 下次改碟疊時 |
 | B-129 | Review CR-023（S-692）／QA CR-023 | ✅ 已做：用戶 2026-12-09 揀 B → Functional Spec D203（test `baac2d5` → fix `db82b6a`；W-096 `eeeef6e`、S-693 `d58a6a3`）；review 95、QA S1 pass（`qa/2026-12-09_08-21_qa_B-129.md`） | ✅ |
 | B-130 | Review B-129（S-694） | 流程：`baac2d5`（test commit）`Booklet.test.tsx` 未過 Prettier，喺 fix commit `db82b6a` 先格式化。TDD 嘅 test commit 之前都要過 `npm run lint`，fix commit 唔好夾測試檔嘅格式改動 | 下次 TDD commit 時 |
+| B-131 | Review U-37 直線（S-695） | 歌單欄簡介 fill／stroke 分開淡（0.55），字底下嗰半白邊會透出，字色比設計稿（成組 opacity）淺少少；同歌名（T-118）一樣嘅已接受取捨。iPhone 實機睇一次，冇問題就刪 | 用戶 iPhone 覆檢（U-37）時 |
+| B-132 | Review U-37 直線（S-696） | `heldTracks.css` 嘅 `held-row-in`／`held-collapse`／`held-ghost-out` 喺 `<g>` 做 `opacity` 動畫，動畫期間 WebKit 會開層，可能短暫見到邊（靜止時冇）；另外 `heldTracks.css` 頭嘅 T-118 註釋加「簡介同樣」 | 下次改 `heldTracks.css` 時 |
 
 ## CR-021（2026-12-08；下次整理可以刪走呢段）
 
