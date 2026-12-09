@@ -98,7 +98,7 @@ const decodeClaims = (tokens: unknown): Record<string, unknown> => {
     const payload = typeof idToken === 'string' ? idToken.split('.')[1] : undefined;
     if (!payload) throw new GoogleAuthError('no id_token');
     const claims = parseClaims(payload);
-    if (!isRecord(claims)) throw new GoogleAuthError('id_token payload is not base64url JSON');
+    if (!isRecord(claims)) throw new GoogleAuthError('id_token payload is not a JSON object');
     return claims;
 };
 

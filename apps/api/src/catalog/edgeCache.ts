@@ -6,6 +6,9 @@
  * - cache 入面淨係 content-type、cache-control、etag；CORS、CSP 等由 routes.ts 嘅 middleware 每個請求喺出口先加，
  *   所以一個 origin 嘅 Access-Control-Allow-Origin 唔會畀第二個 origin 攞到
  * - 冇 ExecutionContext（淨 call worker.fetch 嘅 test）就唔用 cache：寫 cache 一定要經 waitUntil，唔阻住回應
+ * - 刻意：R2 刪咗嘅檔（例如 lyricsCleanup 刪舊歌詞）喺 cache 入面最多仲可以出一年（S-740）；檔名係內容 hash，
+ *   內容一定啱，而 catalog 已經唔再引用佢，所以唔主動 purge
+ * - 已知限制：Worker 而家只喺 *.workers.dev，Cache API 喺嗰度可能唔生效（O-1）；部署後要驗，見 backlog B-136
  */
 import { ETAG_HEADER } from '../config';
 
@@ -56,10 +59,17 @@ const put = (key: Request, body: EdgePayload, headers: ContentHeaders): Promise<
         console.warn('[catalog] edge cache put failed');
     });
 
+/** S-738：Cache API 出錯當 miss，照讀 R2，唔好變 500 */
+const match = (key: Request): Promise<Response | undefined> =>
+    caches.default.match(key).catch(() => {
+        console.warn('[catalog] edge cache match failed');
+        return undefined;
+    });
+
 export const createEdgeCache = (url: string, context: BackgroundTasks): EdgeCache => {
     const key = edgeCacheKey(url);
     return {
-        match: () => caches.default.match(key),
+        match: () => match(key),
         store: (payload, headers) => {
             if (typeof payload === 'string') {
                 context.waitUntil(put(key, payload, headers));
