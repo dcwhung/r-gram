@@ -5,12 +5,7 @@
  */
 import { type CatalogDocument, parseCatalogDocument } from '@r-gram/catalog';
 import { CATALOG_STORAGE_KEY } from '../config/storageKeys';
-
-/** `localStorage` 用到嘅部分（唔用 DOM 嘅 `Storage` 型別：Node 測試都用得） */
-export interface KeyValueStorage {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-}
+import { type KeyValueStorage, readJson, writeJson } from '../utils/storage';
 
 export interface CachedCatalog {
     /** 回應嘅 `ETag` header；冇就 null */
@@ -35,30 +30,14 @@ const toCachedCatalog = (value: unknown): CachedCatalog | null => {
     return parsed.ok ? { etag, document: parsed.document } : null;
 };
 
-const readEntry = (storage: KeyValueStorage, key: string): CachedCatalog | null => {
-    try {
-        const raw = storage.getItem(key);
-        return raw === null ? null : toCachedCatalog(JSON.parse(raw));
-    } catch {
-        return null;
-    }
-};
-
-const writeEntry = (storage: KeyValueStorage, key: string, entry: CachedCatalog): void => {
-    try {
-        storage.setItem(key, JSON.stringify(entry));
-    } catch {
-        // 寫唔到（爆 quota 等）：今次照用網絡嗰份，只係下次冇 fallback
-    }
-};
-
-/** `storage` 係 null（瀏覽器唔畀用）時：讀永遠係冇，寫乜都唔做 */
+/**
+ * `storage` 係 null（瀏覽器唔畀用）時：讀永遠係冇，寫乜都唔做。
+ * 寫唔到（爆 quota 等）：今次照用網絡嗰份，只係下次冇 fallback
+ */
 export const createCatalogStore = (
     storage: KeyValueStorage | null,
     key: string = CATALOG_STORAGE_KEY,
 ): CatalogStore => ({
-    read: () => (storage ? readEntry(storage, key) : null),
-    write: (entry) => {
-        if (storage) writeEntry(storage, key, entry);
-    },
+    read: () => readJson(storage, key, toCachedCatalog, null),
+    write: (entry) => writeJson(storage, key, entry),
 });

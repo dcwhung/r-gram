@@ -1,4 +1,5 @@
 import { UPDATE_RELOAD_STORAGE_KEY } from '../config/storageKeys';
+import type { KeyValueStorage } from '../utils/storage';
 
 /*
  * 新版 reload 防 loop（Technical Spec 實現注意事項 12：「reload 一次（sessionStorage 防 loop）」）。
@@ -16,7 +17,7 @@ export interface ReloadGuard {
     mark: () => void;
 }
 
-type SessionStore = Pick<Storage, 'getItem' | 'setItem'>;
+type SessionStore = KeyValueStorage;
 
 /** 讀唔到（私人瀏覽、封鎖咗網站資料）就當冇記錄：寧願 reload 一次，都唔好卡住舊版 */
 const lastReloadAt = (storage: SessionStore | undefined): number => {

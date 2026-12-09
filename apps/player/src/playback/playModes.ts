@@ -5,6 +5,7 @@
  *（「隨機但播完一輪就停」已經取消，所以隨機永遠播落去，唔睇 `repeat`）。
  */
 import { PLAY_MODE_STORAGE_KEY } from '../config/storageKeys';
+import { type KeyValueStorage, readJson, writeJson } from '../utils/storage';
 
 export const PLAY_MODES = ['order', 'all', 'one', 'shuffle'] as const;
 
@@ -22,7 +23,7 @@ interface StoredPlayMode {
     repeat: Repeat;
 }
 
-export type ModeStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type ModeStorage = KeyValueStorage;
 
 const REPEAT_OF: Readonly<Record<PlayMode, Repeat>> = {
     order: 'off',
@@ -45,22 +46,14 @@ const fromStored = ({ shuffle, repeat }: StoredPlayMode): PlayMode => {
 };
 
 /** 冇記錄、壞咗、或者讀唔到（私密瀏覽、封鎖咗）= 順序播放 */
-export const readPlayMode = (storage: ModeStorage | null): PlayMode => {
-    try {
-        const raw = storage?.getItem(PLAY_MODE_STORAGE_KEY);
-        const value: unknown = raw ? JSON.parse(raw) : null;
-        return isStored(value) ? fromStored(value) : DEFAULT_PLAY_MODE;
-    } catch {
-        return DEFAULT_PLAY_MODE;
-    }
-};
+const toPlayMode = (value: unknown): PlayMode =>
+    isStored(value) ? fromStored(value) : DEFAULT_PLAY_MODE;
+
+export const readPlayMode = (storage: ModeStorage | null): PlayMode =>
+    readJson(storage, PLAY_MODE_STORAGE_KEY, toPlayMode, DEFAULT_PLAY_MODE);
 
 /** 寫唔到（滿咗、封鎖咗）就算：今次照用，只係下次開 app 唔記得 */
 export const writePlayMode = (storage: ModeStorage | null, mode: PlayMode): void => {
     const stored: StoredPlayMode = { shuffle: mode === 'shuffle', repeat: REPEAT_OF[mode] };
-    try {
-        storage?.setItem(PLAY_MODE_STORAGE_KEY, JSON.stringify(stored));
-    } catch {
-        // 私密瀏覽或者空間滿：唔影響播放
-    }
+    writeJson(storage, PLAY_MODE_STORAGE_KEY, stored);
 };

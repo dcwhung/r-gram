@@ -5,6 +5,7 @@
  * 爆 quota）照喺記憶體運作，只係下次開 app 唔記得。catalog 搵唔到嘅歌照留喺度（被刪嘅歌唔顯示，由 favouritesAlbum 處理）。
  */
 import { FAVOURITES_STORAGE_KEY } from '../config/storageKeys';
+import { browserStorage, type KeyValueStorage, readJson, writeJson } from '../utils/storage';
 
 export interface FavouriteEntry {
     readonly trackId: string;
@@ -12,7 +13,7 @@ export interface FavouriteEntry {
     readonly addedAt: number;
 }
 
-export type FavouritesStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type FavouritesStorage = KeyValueStorage;
 
 export interface FavouritesStoreDeps {
     storage: FavouritesStorage | null;
@@ -58,26 +59,15 @@ const toEntries = (value: unknown): readonly FavouriteEntry[] => {
         .sort((a, b) => a.addedAt - b.addedAt);
 };
 
-const readEntries = (storage: FavouritesStorage | null, key: string) => {
-    try {
-        const raw = storage?.getItem(key);
-        return raw ? toEntries(JSON.parse(raw)) : NO_FAVOURITES;
-    } catch {
-        return NO_FAVOURITES;
-    }
-};
+const readEntries = (storage: FavouritesStorage | null, key: string) =>
+    readJson(storage, key, toEntries, NO_FAVOURITES);
 
+/** 寫唔到：今次照用記憶體嗰份 */
 const writeEntries = (
     storage: FavouritesStorage | null,
     key: string,
     entries: readonly FavouriteEntry[],
-) => {
-    try {
-        storage?.setItem(key, JSON.stringify(entries));
-    } catch {
-        // 寫唔到：今次照用記憶體嗰份
-    }
-};
+) => writeJson(storage, key, entries);
 
 /** 插入去收藏時間嘅位置（undo 取消收藏時放返原位；新收藏一定排最尾） */
 const inserted = (entries: readonly FavouriteEntry[], entry: FavouriteEntry) => {
@@ -150,14 +140,6 @@ export const createFavouritesStore = (deps: FavouritesStoreDeps): FavouritesStor
     new Store(deps);
 
 /** 瀏覽器嗰份：`localStorage`（攞唔到 = 只喺記憶體）、聽 `window` 嘅 storage 事件 */
-const browserStorage = (): FavouritesStorage | null => {
-    try {
-        return globalThis.localStorage ?? null;
-    } catch {
-        return null;
-    }
-};
-
 export const createBrowserFavourites = (): FavouritesStore =>
     createFavouritesStore({
         storage: browserStorage(),
