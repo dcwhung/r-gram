@@ -8,6 +8,9 @@ import { testPlayback } from '../playback/testing/testPlayback';
 import { App } from './App';
 import type { StartupDeps } from './startup/startupDeps';
 
+/** 唱片夾嘅 play：讀屏名講埋會播邊首（B-088 ③），呢度只理係 play（唔撞「播放 MV」、「播放模式」） */
+const PLAY = /^播放(《|$)/;
+
 /** `apollo-18` 第 1 首有 MV；第 3 首冇 */
 const catalogWithMv = (): CatalogDocument => {
     const document = sampleDocument();
@@ -34,15 +37,15 @@ const renderHome = async (catalog: CatalogDocument = catalogWithMv()) => {
     );
     await screen.findByRole('button', { name: '開啟歌單' });
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
-    const button = (name: string) => screen.getByRole('button', { name });
+    const button = (name: string | RegExp) => screen.getByRole('button', { name });
     const tvGroup = () => screen.queryByRole('group', { name: 'MV 電視' });
     const homeLayer = () => container.querySelector('[data-part="home-layer"]');
     return { tv, button, tvGroup, homeLayer };
 };
 
-const playFirstTrack = async (button: (name: string) => HTMLElement) => {
+const playFirstTrack = async (button: (name: string | RegExp) => HTMLElement) => {
     await userEvent.click(button('開啟歌單'));
-    await userEvent.click(button('播放'));
+    await userEvent.click(button(PLAY));
 };
 
 const MAIN = { button: 0, pointerId: 1 };
@@ -84,7 +87,7 @@ describe('App MV TV', () => {
         expect(tvGroup()).toBeNull();
         expect(homeLayer()).not.toHaveAttribute('inert');
         expect(document.activeElement).toBe(button('觀看 MV'));
-        expect(button('播放')).not.toHaveAttribute('aria-disabled');
+        expect(button(PLAY)).not.toHaveAttribute('aria-disabled');
     });
 
     it('should put the TV away with Escape', async () => {
@@ -114,7 +117,7 @@ describe('App MV TV', () => {
         await waitVeilArmed();
         const behind = vi.fn();
         homeLayer()?.addEventListener('click', behind);
-        touchVeil(button('播放'));
+        touchVeil(button(PLAY));
         await act(async () => {});
         expect(tvGroup()).toBeNull();
         expect(behind).not.toHaveBeenCalled();
@@ -125,7 +128,7 @@ describe('App MV TV', () => {
         const { button, tvGroup } = await renderHome();
         await playFirstTrack(button);
         await userEvent.click(button('觀看 MV'));
-        touchVeil(button('播放'));
+        touchVeil(button(PLAY));
         await act(async () => {});
         expect(tvGroup()).toBeInTheDocument();
     });

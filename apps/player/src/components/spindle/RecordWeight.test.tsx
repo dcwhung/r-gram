@@ -20,6 +20,7 @@ const renderWeight = (mode: SpindleMode, progress = 0.25) => {
                 mode={mode}
                 progress={progress}
                 accent={ACCENT}
+                target={null}
                 onPress={onPress}
             />
         </svg>,

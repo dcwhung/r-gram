@@ -8,6 +8,9 @@ import { testMv } from '../mv/testing/testMv';
 import { testPlayback } from '../playback/testing/testPlayback';
 import type { StartupDeps } from './startup/startupDeps';
 
+/** 唱片夾嘅 play：讀屏名講埋會播邊首（B-088 ③），呢度只理係 play（唔撞「播放 MV」、「播放模式」） */
+const PLAY = /^播放(《|$)/;
+
 /** T-039、T-109：App 同 PWA 規則（版本掣、「請打直」）嘅接駁；其他主頁行為見 App.test.tsx */
 const startup: StartupDeps = {
     loadCatalog: () =>
@@ -88,7 +91,7 @@ describe('App and the update manager', () => {
         const { port, set } = fakePort();
         await renderHome(port);
         await userEvent.click(screen.getByRole('button', { name: '開啟歌單' }));
-        await userEvent.click(screen.getByRole('button', { name: '播放' }));
+        await userEvent.click(screen.getByRole('button', { name: PLAY }));
         set('waiting');
         expect(screen.getByRole('button', { name: APPLY })).toHaveTextContent(/^v\d+\.\d+\.\d+$/);
     });
