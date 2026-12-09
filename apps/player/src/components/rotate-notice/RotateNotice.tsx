@@ -5,7 +5,7 @@ import { RotateHint } from './RotateHint';
 import { RotateIdle } from './RotateIdle';
 import { RotateInfo } from './RotateInfo';
 import { RotateSvg } from './RotateSvg';
-import { rotateFit } from './rotateFit';
+import { rotateFit, screenScale } from './rotateFit';
 import type { RotateView } from './rotateView';
 import { useRotateBox } from './useRotateBox';
 import { useRotateChoreo } from './useRotateChoreo';
@@ -17,6 +17,8 @@ const layoutVars = {
     '--rotate-info-left': `${L.info.left}px`,
     '--rotate-info-right': `${L.info.right}px`,
     '--rotate-hint-bottom': `${L.info.hintBottom}px`,
+    '--rotate-marquee-gap': `${L.titleMarqueeGap}px`,
+    '--rotate-marquee-fade': `${L.titleMarqueeFade}px`,
 } as CSSProperties;
 
 /**
@@ -27,13 +29,13 @@ const layoutVars = {
 export const RotateNotice = ({ view: target }: { view: RotateView | null }) => {
     const { outer, inner, box } = useRotateBox();
     const { view, pose, slot, textOut } = useRotateChoreo(target);
-    const fit = rotateFit(box, L.frame);
+    const fit = rotateFit(box.safe, L.frame);
     return (
         <div className="rotate-notice" ref={outer} style={layoutVars}>
             <RotateSvg
                 width={box.screen.width}
                 height={box.screen.height}
-                scale={fit.scale}
+                scale={screenScale(box.screen, L.frame)}
                 view={view}
                 pose={pose}
                 slot={slot}

@@ -210,6 +210,11 @@ describe('motion tokens', () => {
         expect(MOTION.scene.rotateSlotFrameMs).toBe(50);
     });
 
+    it('should scroll a long rotate-notice title at 40 px per second after a 1.5 s pause', () => {
+        expect(MOTION.loop.rotateMarqueePxPerSec).toBe(40);
+        expect(MOTION.loop.rotateMarqueePauseMs).toBe(1500);
+    });
+
     it('should tilt the rotate-notice phone icon with the 3.2 s period of the rotate-notice mockup', () => {
         expect(MOTION.loop.rotateHintMs).toBe(3200);
     });

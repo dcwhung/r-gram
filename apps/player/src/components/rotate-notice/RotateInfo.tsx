@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { RotateTitle } from './RotateTitle';
 import { type RotateView, trackLine } from './rotateView';
 
 const { bars } = PHONE_LAYOUT.info;
@@ -54,7 +55,7 @@ export const RotateInfo = ({ view }: { view: RotateView }) => (
         <AlbumLine view={view} />
         <p className="rotate-notice__song">
             <Bars accent={view.accent} moving={view.state === 'playing'} />
-            <span>{view.title}</span>
+            <RotateTitle title={view.title} />
         </p>
         <p className="rotate-notice__status">{statusLine(view)}</p>
         <div className="rotate-notice__progress" data-part="rotate-progress">
