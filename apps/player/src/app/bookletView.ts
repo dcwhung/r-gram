@@ -45,4 +45,4 @@ export const creditsLowered = ({
 }: {
     track: Pick<CatalogTrack, 'note'> | null;
     origin: string | null;
-}): boolean => track !== null && origin !== null && noteOf(track) !== null;
+}): boolean => track !== null && Boolean(origin) && noteOf(track) !== null;
