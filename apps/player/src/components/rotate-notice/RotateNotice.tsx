@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
 import { ROTATE_NOTICE_LAYOUT as L } from '../../stage/layouts/rotateNotice';
+import { cssVars } from '../../utils/cssVars';
 import { RotateCover } from './RotateCover';
 import { RotateHint } from './RotateHint';
 import { RotateIdle } from './RotateIdle';
@@ -12,14 +12,14 @@ import { useRotateChoreo } from './useRotateChoreo';
 import './rotateNotice.css';
 
 /** 封面大細、資訊欄邊距、提示離底：版面表係唯一來源，CSS 讀呢幾個變數（W-101） */
-const layoutVars = {
+const layoutVars = cssVars({
     '--rotate-cover': `${L.cover}px`,
     '--rotate-info-left': `${L.info.left}px`,
     '--rotate-info-right': `${L.info.right}px`,
     '--rotate-hint-bottom': `${L.info.hintBottom}px`,
     '--rotate-marquee-gap': `${L.titleMarqueeGap}px`,
     '--rotate-marquee-fade': `${L.titleMarqueeFade}px`,
-} as CSSProperties;
+});
 
 /**
  * 橫向提示頁（T-039、T-160；Functional Spec US-015、FR-018、CR-025）。蓋住成個 viewport；舞台同時 `inert` +

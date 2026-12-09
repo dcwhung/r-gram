@@ -1,8 +1,9 @@
 import type { TrackCredits } from '@r-gram/catalog';
-import { type CSSProperties, useMemo } from 'react';
+import { useMemo } from 'react';
 import { t } from '../../i18n/t';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
+import { cssVars } from '../../utils/cssVars';
 import { type CreditRow, creditRows } from './creditRows';
 
 interface CreditsProps {
@@ -36,7 +37,7 @@ const CreditLine = ({
             role="listitem"
             aria-label={t('booklet.credit', { label, name })}
             className="booklet-credit"
-            style={{ '--i': index } as CSSProperties}
+            style={cssVars({ '--i': index })}
         >
             <text
                 className="booklet-credit-label"

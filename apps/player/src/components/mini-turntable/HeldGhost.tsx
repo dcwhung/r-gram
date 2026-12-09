@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
 import type { DialEntry } from '../../app/dialView';
 import { orbitTransform } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { Disc } from '../disc/Disc';
 import './machineSwap.css';
 
@@ -23,11 +23,10 @@ export const HeldGhost = ({ layout, entry }: HeldGhostProps) => {
     // 第 22 版補三：沿弧線滑走（同碟疊一樣嘅 orbitTransform，keyframes 逐個 function 插值）
     const to = orbitTransform(layout, orbit.startDeg + STACK_PLACE * orbit.stepDeg, orbit.scale);
     const style = {
-        '--held-from': orbitTransform(layout, orbit.startDeg, 1),
-        '--held-to': to,
+        ...cssVars({ '--held-from': orbitTransform(layout, orbit.startDeg, 1), '--held-to': to }),
         transform: to,
         opacity: 0,
-    } as CSSProperties;
+    };
     return (
         <g
             data-part="held-ghost"

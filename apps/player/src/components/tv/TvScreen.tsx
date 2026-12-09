@@ -1,7 +1,8 @@
-import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { t } from '../../i18n/t';
 import type { TvLayout } from '../../stage/layouts';
 import { TV_SKIN, tvSkinK } from '../../stage/layouts/skin/tv';
+import { cssVars } from '../../utils/cssVars';
 import { ratio } from '../svgNumber';
 import { tvPicture } from './tvShapes';
 
@@ -30,14 +31,14 @@ export const TvScreen = ({ tv, video, failed }: TvScreenProps) => {
     }, [video]);
     const picture = tvPicture(tv);
     const k = tvSkinK(tv.w);
-    const style = {
+    const style = cssVars({
         '--tv-screen-x': tv.x + picture.x,
         '--tv-screen-y': tv.y + picture.y,
         '--tv-screen-w': picture.w,
         '--tv-screen-h': picture.h,
         '--tv-scan-pitch': ratio(scan.pitch * k),
         '--tv-scan-line': ratio(scan.line * k),
-    } as CSSProperties;
+    });
     return (
         <div className="tv-screen" data-part="tv-screen" style={style} aria-hidden="true">
             <div className="tv-crt">

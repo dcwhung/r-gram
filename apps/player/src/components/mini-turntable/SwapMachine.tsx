@@ -1,7 +1,8 @@
-import { type CSSProperties, type ReactNode, useLayoutEffect } from 'react';
+import { type ReactNode, useLayoutEffect } from 'react';
 import type { DialEntry } from '../../app/dialView';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
+import { cssVars } from '../../utils/cssVars';
 import { ChromeFade } from '../chrome-fade/ChromeFade';
 import { Platter } from '../platter/Platter';
 import { HeldGhost } from './HeldGhost';
@@ -49,7 +50,7 @@ export const SwapMachine = (props: SwapMachineProps) => {
     useLandAtOnce(growing, onLanded);
     const held = entries.find((entry) => entry.albumId === swap.heldAlbumId);
     const style = growing
-        ? ({ '--ghost-mini': miniMachineTransform(layout, extraUnits) } as CSSProperties)
+        ? cssVars({ '--ghost-mini': miniMachineTransform(layout, extraUnits) })
         : undefined;
     return (
         <>
