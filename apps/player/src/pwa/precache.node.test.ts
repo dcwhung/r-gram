@@ -51,9 +51,9 @@ describe('service worker precache', () => {
         expect(precacheCount('index.html')).toBe(1);
     });
 
-    // T-113：public/test-catalog 嘅臨時 catalog 由 loader 經網絡攞（離線用 loader 自己嘅本機副本），唔入預載清單
-    it('should not precache the temporary test catalog', () => {
-        expect(sw).not.toContain('test-catalog');
+    // catalog 文件由 loader 經網絡攞（離線用 loader 自己嘅本機副本），唔入預載清單
+    it('should not precache any catalog document', () => {
+        expect(sw).not.toMatch(/"?url"?:\s*"[^"]*catalog\.json"/);
     });
 
     // T-115：T-010 嘅 spike 頁拆咗：config 冇 spike build，build 出嚟冇 spike 頁，預載清單亦冇

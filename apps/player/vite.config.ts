@@ -80,7 +80,7 @@ const remoteFont = (value: string | undefined): Plugin => ({
 
 /**
  * B-135：圖片同歌詞嘅離線 cache 規則跟 `VITE_CATALOG_URL` 嘅 origin（catalogCaching）。設咗但唔係 https 絕對網址
- *（例如測試 catalog 嘅相對路徑）就冇規則：唔擋 build，只係警告
+ *（例如根相對路徑）就冇規則：唔擋 build，只係警告
  */
 const catalogUrlCheck = (value: string | undefined): Plugin => ({
     name: 'catalog-url-check',

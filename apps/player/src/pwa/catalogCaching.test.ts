@@ -67,7 +67,7 @@ describe('catalogWorkerOrigin', () => {
     it.each([
         undefined,
         '',
-        '/test-catalog/catalog.json',
+        '/catalog/v1/catalog.json',
         'http://r-gram-api.example.workers.dev/catalog/v1/catalog.json',
     ])('should give null for %j', (catalogUrl) => {
         expect(catalogWorkerOrigin(catalogUrl)).toBeNull();
