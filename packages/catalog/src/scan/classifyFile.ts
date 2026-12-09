@@ -32,8 +32,8 @@ const COVER_BY_NAME: ReadonlyMap<string, CoverKind> = new Map([
     ['cover2.png', 'cover2'],
 ]);
 
-/** CR-007（D68）：專輯資料檔，資料夾第一層，唔分大細楷 */
-const INFO_FILE_NAME = 'info.txt';
+/** CR-007（D68）：專輯資料檔，資料夾第一層，唔分大細楷；Worker 開新檔用呢個名（API-019） */
+export const INFO_FILE_NAME = 'info.txt';
 
 const LEADING_TRACK_NUMBER = /^(\d{1,3})(?!\d)/;
 

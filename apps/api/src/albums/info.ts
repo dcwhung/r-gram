@@ -5,12 +5,13 @@
  *   冇 = `{ key: <folder>/info.txt, etag: null, text: formatAlbumInfo(D1 而家嘅碟名、年份、曲目) }`
  * - 寫：body `{ text, etag }`（400）→ 大細、行數上限（413，同 parseAlbumInfo 一樣）；內容唔擋 → 專輯（404）→
  *   D1 嘅資料夾要過 resolveAlbumFolder()（400／404／409，同 API-034；id 唔係呢張碟 = 409 FOLDER_MISMATCH）→ key = 已有嘅 `info.txt`（大過上限 = 409 FILE_TOO_LARGE，S-181），冇 = `<folder>/info.txt`
- *   → putMediaText()（版本唔啱 = 409 STALE，乜都唔寫）→ 同步呢個資料夾（runFolderSync，同 API-034 一樣）→
+ *   → writeBackAndSync()（media/writeBack.ts：putMediaText() 版本唔啱 = 409 STALE，乜都唔寫 → 同步呢個資料夾，同 API-034 一樣）→
  *   `{ key, etag, ...API-034 嘅回應 }`（album、checks、pendingRemovals、coverJobs、more、nextFrom…）。
  *   寫咗檔而同步出錯 = 500，下次同步會補返（bucket 係唯一來源）
  */
 import {
     formatAlbumInfo,
+    INFO_FILE_NAME,
     INFO_TEXT_MAX_BYTES,
     parseAlbumFolder,
     parseAlbumInfo,
@@ -22,16 +23,14 @@ import type { AppEnv } from '../app';
 import { listFolder, type FolderListing } from '../media/listing';
 import { readMediaText } from '../media/readText';
 import { readTextRequest } from '../media/textBody';
-import { normalizeText, putMediaText } from '../media/writeText';
+import { writeBackAndSync } from '../media/writeBack';
+import { normalizeText } from '../media/writeText';
 import { syncError } from '../sync/errors';
 import { resolveAlbumFolder } from '../sync/folderTarget';
 import { infoFileOf, infoFormatOf } from '../sync/infoFile';
-import { runFolderSync } from '../sync/syncFolder';
 import { albumError, albumValidationError } from './errors';
 import type { AlbumRow } from './rows';
 import { findAlbum } from './store';
-
-const INFO_FILE_NAME = 'info.txt';
 
 const newInfoKey = (folder: string) => `${folder}/${INFO_FILE_NAME}`;
 
@@ -84,20 +83,15 @@ const writeAndSync = async (
     text: string,
     etag: string | null,
 ) => {
-    const target = await resolveAlbumFolder(c.env, album.folder, album.id);
-    if (typeof target === 'string') return syncError(c, target);
-    const key = infoKeyOf(target.folder, await listFolder(c.env.MEDIA, target.folder));
+    const folder = await resolveAlbumFolder(c.env, album.folder, album.id);
+    if (typeof folder === 'string') return syncError(c, folder);
+    const key = infoKeyOf(folder.folder, await listFolder(c.env.MEDIA, folder.folder));
     if (key === 'stale' || key === 'fileTooLarge') return albumError(c, key);
-    const written = await putMediaText(
-        c.env.MEDIA,
-        { kind: 'info', folder: target.folder, key },
-        text,
-        etag,
-    );
-    if (written === null) return albumError(c, 'stale');
-    const result = await runFolderSync(c, target, TRACK_NO_MIN);
-    if (typeof result === 'string') return syncError(c, result);
-    return c.json({ key, etag: written, ...result });
+    const media = { kind: 'info' as const, folder: folder.folder, key };
+    const write = { folder, media, text, etag, from: TRACK_NO_MIN };
+    const written = await writeBackAndSync(c, write, () => albumError(c, 'stale'));
+    if (written instanceof Response) return written;
+    return c.json({ key, etag: written.etag, ...written.sync });
 };
 
 export const putAlbumInfo = async (c: Context<AppEnv>) => {
