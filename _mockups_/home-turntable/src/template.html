@@ -455,7 +455,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     <div class="grid" id="discStyleGrid"></div>
     <h2>第 26 版：冇封面同封面載入唔到嘅碟（等用戶最後確認）</h2>
     <div class="grid" id="noCoverGrid"></div>
-    <h2>第 26 版補一：單曲簡介（等用戶揀）</h2>
+    <h2>第 26 版補一：單曲簡介（左上用戶已揀 B；歌單欄、弧線歌單、歌書等用戶確認）</h2>
     <div class="grid" id="noteGrid"></div>
 
     <h2 style="margin-top:0">弧線歌單頭尾相接（第 20 版，用戶 2026-11-26 已確認）</h2>
@@ -807,6 +807,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     // 歌單內容（示意）：[歌名, 'off' = 未有音檔, 原本嗰隻碟（Favourites 先有）]；focus = 揀中邊行
     const TRACKS = {
+        singles: {
+            focus: 3,
+            rows: [['幪面超人Climax Jump'], ['Color My World'], ['鬼叫你窮'], ['心照一生'], ['誓要入刀山'], ['天光了'], ['終於好天氣'], ['One Punch'], ['一生青春'], ['逆流之歌'], ['大叔情歌'], ['天光了 2019'], ['讓世界都懂']],
+            notes: ['簡介佔位：特攝劇主題曲', '簡介佔位：電視節目主題曲', '', '簡介佔位：電影主題曲', '簡介佔位：電視劇主題曲', '', '', '簡介佔位：遊戲主題曲', '', '', '', '簡介佔位：2019 年重新編曲', ''],
+        },
         komorebi: {
             focus: 6,
             rows: [['下一位參賽者'], ['跟住去邊度'], ['搲撈HK'], ['毒蟲圖鑑', 'off'], ['太平門'], ['理想的下午'], ['我永遠記得'], ['揀睇誌'], ['一杯'], ['想寫好的功課'], ['G’night'], ['木漏日']],
@@ -1702,10 +1707,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             slot += 1;
             const off = flag === 'off';
             const shown = textWidth(title, size) > titleRoom ? `${breakAt(title, size, titleRoom - size)[0]}…` : title;
+            const note = (TRACKS[st.album]?.notes ?? [])[i] ?? '';
+            const noteRoom = titleRoom - textWidth(shown, size) - COLUMN_NOTE.gap;
+            const noteText = note && noteRoom > COLUMN_NOTE.size * 3 ? fitNote(note, COLUMN_NOTE.size, noteRoom) : '';
+            const noteSvg = noteText
+                ? `<text x="${n(textX + textWidth(shown, size) + COLUMN_NOTE.gap)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-size="${COLUMN_NOTE.size}" fill="${INK}" opacity="${COLUMN_NOTE.opacity}"${titleHalo()}>${esc(noteText)}</text>`
+                : '';
             const row =
                 `<rect x="0" y="${n(y - pitch / 2)}" width="${TRACKLIST.right + TRACKLIST.rowPad}" height="${n(pitch)}" fill="#fff" fill-opacity="0"/>` +
                 `<text x="${TRACKLIST.x}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}">${String(i + 1).padStart(2, '0')}</text>` +
-                `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${titleHalo()}>${esc(shown)}</text>`;
+                `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${titleHalo()}>${esc(shown)}</text>` + noteSvg;
             list += `<g${float}>${row}</g>`; // 純睇：冇 data-act，㩒落去冇反應
         });
         let ghosts = '';
@@ -1779,6 +1790,18 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * y = 歌號／時間嗰行（368）；pitch = 行距；太長就截斷加「…」，唔超過唱臂泊位（SONG_FIT.right）
      */
     const NOTE = { y: 368, pitch: 38, size: 24 };
+    /** 歌單欄：簡介跟喺歌名後面（同一行）；弧線歌單：揀中嗰首歌名下面（dy）；right = 離畫面右邊留幾多 */
+    const COLUMN_NOTE = { size: 22, gap: 16, opacity: 0.55 };
+    const LIST_NOTE = { size: 26, dy: 44, opacity: 0.72, right: 40 };
+    const fitNote = (text, size, max) => {
+        if (textWidth(text, size, 1) <= max) return text;
+        let out = '';
+        for (const ch of text) {
+            if (textWidth(`${out}${ch}…`, size, 1) > max) break;
+            out += ch;
+        }
+        return `${out}…`;
+    };
     const noteLine = (text) => {
         const max = SONG_FIT.right - 74;
         if (textWidth(text, NOTE.size, 1) <= max) return text;
@@ -1820,6 +1843,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             out += `<text x="74" y="${fit.y - 2}" font-family="${SLAB}" font-size="32" fill="${accent}">${String(focus + 1).padStart(2, '0')}</text>`;
             out += songRows(fit, ink);
             if (from) out += `<text x="74" y="368" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="2">${from}</text>`;
+            // 第 26 版補一：單曲簡介（揀中嗰首），同主頁 B 一樣喺歌名下面
+            const focusNote = (TRACKS[st.album]?.notes ?? [])[focus] ?? '';
+            if (focusNote) out += `<text x="74" y="${NOTE.y}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(noteLine(focusNote))}</text>`;
             return [album, out];
         }
         if (!st.song) return [album, out];
@@ -1847,10 +1873,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
         const meta = `${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
         const note = st.songNote ? noteLine(st.songNote) : null;
-        const metaY = note && st.noteAt === 'above' ? NOTE.y + NOTE.pitch : NOTE.y;
+        const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
         out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${meta}</text>`;
         if (note) {
-            const noteY = st.noteAt === 'above' ? NOTE.y : NOTE.y + NOTE.pitch;
+            const noteY = st.noteAt !== 'below' ? NOTE.y : NOTE.y + NOTE.pitch;
             out += `<text x="74" y="${noteY}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(note)}</text>`;
         }
         return [album, out];
@@ -2423,11 +2449,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             const [title, flag] = rows[at];
             const off = flag === 'off';
             const numberSize = size * LIST.number;
+            const noteSvg = '';
             const opacity = n(Math.max(0.06, depth * (off ? 0.5 : 1)));
             out += line(k,
                 `<g opacity="${opacity}" pointer-events="none">` +
                 `<text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(numberSize)}" fill="${off ? '#9a978f' : accent}">${String(at + 1).padStart(2, '0')}</text>` +
-                `<text x="${n(x + numberSize * 1.25 + 18)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${title}</text></g>`);
+                `<text x="${n(x + numberSize * 1.25 + 18)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${title}</text>${noteSvg}</g>`);
         }
         return `<g data-swap="list"${st.listOpen ? ' class="list-open"' : ''}>${out}</g>`;
     };
@@ -2950,10 +2977,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         { album: 'warb-failed', title: '精選：封面載入唔到（長碟名）', tag: '碟名太長自動縮細' },
     ];
     const NOTE_VIEWS = [
-        { title: 'A：簡介喺歌號／時間下面', tag: '心照一生｜電影《掃毒》主題曲', st: { noteAt: 'below', songNote: '電影《掃毒》主題曲' } },
-        { title: 'B：簡介喺歌名下面', tag: '歌號／時間落一行', st: { noteAt: 'above', songNote: '電影《掃毒》主題曲' } },
-        { title: 'A：長簡介', tag: '太長截斷加「…」', st: { noteAt: 'below', songNote: '《太陽計劃2010》主題曲，同場加映 MV 拍攝花絮同埋現場版本' } },
-        { title: '冇簡介', tag: '同而家一樣', st: {} },
+        { title: '左上（B，用戶已揀）', tag: '簡介喺歌名下面', st: { songNote: '簡介佔位：電影主題曲' } },
+        { title: '歌單欄', tag: '簡介跟喺歌名後面，細啲、淡啲；放唔落截斷', st: { song: false } },
+        { title: '弧線歌單', tag: '揀中嗰首嘅簡介喺左上歌名下面（弧線行唔加，免得撞下一行）', st: { list: true, listOpen: true, listFocus: 3 } },
+        { title: '歌書（i 掣）', tag: '左上同主頁一樣（黑底白字）', st: { booklet: true, songNote: '簡介佔位：電影主題曲' } },
     ];
     const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra }, i) => {
         const st = { song: true, wheel: 0, album: 'singles', songNo: 4, songTitle: '心照一生', ...extra };
