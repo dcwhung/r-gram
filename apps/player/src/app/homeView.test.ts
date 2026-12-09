@@ -108,6 +108,56 @@ describe('listFocusTrackId', () => {
     });
 });
 
+/* B-088 ③（S-214）：唱片夾㩒落會播邊首，畀讀屏講（同 useHome pressSpindle 一致） */
+describe('spindleTarget', () => {
+    const document = sampleDocument();
+    const target = (stage: StageState, state: PlaybackState) =>
+        homeView(document, stage, state).spindleTarget;
+
+    it('should name the first playable track when no song of this disc is loaded', () => {
+        expect(target(home(), IDLE_PLAYBACK)).toEqual({
+            album: 'APOLLO-18',
+            no: 1,
+            title: 'apollo-18 1',
+        });
+        expect(target(home({ viewAlbumId: 'room' }), playback())).toEqual({
+            album: 'ROOM',
+            no: 1,
+            title: 'room 1',
+        });
+    });
+
+    it('should name the framed track in the list', () => {
+        const stage = home({ scene: 'list', selectedTrackId: 'apollo-18-03' });
+        expect(target(stage, playback())).toEqual({
+            album: 'APOLLO-18',
+            no: 3,
+            title: 'apollo-18 3',
+        });
+    });
+
+    it('should name the loaded track while paused', () => {
+        expect(target(home(), userPaused)).toEqual({
+            album: 'APOLLO-18',
+            no: 1,
+            title: 'apollo-18 1',
+        });
+    });
+
+    it('should name nothing while playing (the spindle pauses)', () => {
+        expect(target(home(), playback())).toBeNull();
+    });
+
+    it('should name nothing when the press would not start a song', () => {
+        const silent = makeDocument([makeAlbum('room', [null])]);
+        expect(homeView(silent, home({ viewAlbumId: 'room' }), IDLE_PLAYBACK).spindleTarget).toBe(
+            null,
+        );
+        const unplayable = home({ scene: 'list', selectedTrackId: 'apollo-18-02' });
+        expect(target(unplayable, playback())).toBeNull();
+    });
+});
+
 describe('homeView', () => {
     const withCover = (cover: string | null, mv: string | null = null): CatalogDocument => {
         const document = sampleDocument();

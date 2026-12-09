@@ -54,6 +54,8 @@ export const zhHant = {
     },
     playback: {
         play: '播放',
+        /** 唱片夾㩒落會播邊首（B-088 ③）：碟名、歌號、歌名；未知（冇歌播得）就用 play */
+        playTrack: '播放《{album}》第 {no} 首：{title}',
         pause: '暫停',
     },
     disc: {

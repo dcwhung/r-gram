@@ -43,6 +43,7 @@ const TurntableHub = ({
             ref={spindleRef}
             layout={layout}
             mode={view.spindle}
+            target={view.spindleTarget}
             progress={view.progress}
             accent={view.accent}
             // 電視開住時唱片夾喺電視後面（T-060）、字母盤開住時（B-086 ④），useHome 唔理；停用令讀屏用戶知（S-073）

@@ -2,9 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { HUB_KIND } from './hubKind';
-import { Spindle, type SpindleMode } from './Spindle';
+import { Spindle, type SpindleMode, type SpindleTarget } from './Spindle';
 
-const renderSpindle = (mode: SpindleMode, progress = 0.25, disabled = false) => {
+const renderSpindle = (
+    mode: SpindleMode,
+    progress = 0.25,
+    disabled = false,
+    target: SpindleTarget | null = null,
+) => {
     const onPress = vi.fn();
     const { container } = render(
         <svg>
@@ -15,6 +20,7 @@ const renderSpindle = (mode: SpindleMode, progress = 0.25, disabled = false) => 
                 accent="#2f8f57"
                 hubKind={HUB_KIND.CLAMP}
                 disabled={disabled}
+                target={target}
                 onPress={onPress}
             />
         </svg>,
@@ -87,6 +93,19 @@ describe('Spindle with the CD clamp', () => {
         expect(part('clamp')?.getAttribute('transform')).toBe('translate(940 1196)');
         await userEvent.click(button);
         expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    // B-088 ③（S-214）：㩒落會播邊首就講埋碟名、歌號同歌名；播緊（㩒 = 暫停）照講「暫停」
+    it('should name the album and track that a press would play', () => {
+        const target = { album: 'APOLLO-18', no: 3, title: 'Moonwalk' };
+        const { button } = renderSpindle('idle', 0, false, target);
+        expect(button).toHaveAccessibleName('播放《APOLLO-18》第 3 首：Moonwalk');
+    });
+
+    it('should still say pause while playing even with a target', () => {
+        const target = { album: 'APOLLO-18', no: 3, title: 'Moonwalk' };
+        const { button } = renderSpindle('playing', 0, false, target);
+        expect(button).toHaveAccessibleName('暫停');
     });
 
     // S-073：停用時讀屏講「已停用」，㩒落去冇反應，但仍然 focus 得到

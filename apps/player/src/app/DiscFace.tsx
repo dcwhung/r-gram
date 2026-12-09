@@ -41,7 +41,11 @@ const faceHandlers = (onPress: () => void, skip: DiscFaceSkip | undefined) => {
         },
         onPointerMove: skip.onPointerMove,
         onPointerUp: skip.onPointerUp,
-        onPointerCancel: skip.onPointerCancel,
+        // 兩個都要叫：pressable 要清「停用時㩒落」嘅記錄（B-088 ⑤、B-136）
+        onPointerCancel: (event: PointerEvent) => {
+            press.onPointerCancel(event);
+            skip.onPointerCancel(event);
+        },
         onKeyDown: (event: KeyboardEvent) => {
             if (!skip.onKeyDown(event)) press.onKeyDown(event);
         },

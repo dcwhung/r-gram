@@ -185,7 +185,10 @@ describe('HomeScene choosing a disc', () => {
         expect(buttons?.querySelector('[data-part="chrome-buttons"]')).not.toBeNull();
         expect(buttons?.previousElementSibling).toHaveAttribute('data-part', 'screws');
         expect(list?.nextElementSibling?.firstElementChild).toHaveAttribute('data-part', 'info');
-        expect(screen.getByRole('button', { name: '播放' })).toHaveAttribute('tabindex', '0');
+        expect(screen.getByRole('button', { name: /^播放(《|$)/ })).toHaveAttribute(
+            'tabindex',
+            '0',
+        );
     });
 
     it('should turn the top-left info white and show the focused track while the list is open', () => {
@@ -267,13 +270,13 @@ describe('HomeScene holding another disc', () => {
         expect(part(container, 'mini-label')).toHaveTextContent('已暫停');
     });
 
-    // B-086 ③：拎住另一隻碟時唱片夾係真嘅 play 掣（㩒 = 隻碟入機播第一首）
+    // B-086 ③：拎住另一隻碟時唱片夾係真嘅 play 掣（㩒 = 隻碟入機播第一首）；B-088 ③：讀屏講埋播邊首
     it('should keep the clamp of the held disc a play button in the Tab order', () => {
         const { container } = render(scene(holding()));
         const spindle = container.querySelector('.spindle');
         expect(spindle).toHaveAttribute('tabindex', '0');
         expect(spindle).not.toHaveAttribute('aria-hidden');
-        expect(spindle).toHaveAccessibleName('播放');
+        expect(spindle).toHaveAccessibleName('播放《ROOM》第 1 首：room 1');
     });
 
     it('should disable the clamp while the dial is open', () => {
@@ -586,7 +589,9 @@ describe('HomeScene disc face', () => {
         const disc = part(container, 'disc-face');
         expect(disc).toHaveAttribute('tabindex', '0');
         expect(disc).not.toHaveAttribute('aria-hidden');
-        expect(container.querySelector('.spindle')).toHaveAccessibleName('播放');
+        expect(container.querySelector('.spindle')).toHaveAccessibleName(
+            '播放《APOLLO-18》第 1 首：apollo-18 1',
+        );
     });
 
     // B-086 ②：拎住另一隻碟都可以㩒碟面開弧線歌單；字母盤開住就冇碟面

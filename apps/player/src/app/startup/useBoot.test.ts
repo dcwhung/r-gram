@@ -5,6 +5,7 @@ import { makeAlbum, makeDocument, withSecondCover } from '../../catalog/testing/
 import { MOTION } from '../../config/motion';
 import type { StartupDeps } from './startupDeps';
 import { useBoot } from './useBoot';
+import { testMv } from '../../mv/testing/testMv';
 import { testPlayback } from '../../playback/testing/testPlayback';
 
 const IMG = 'https://api.example/catalog/v1/img/';
@@ -64,7 +65,7 @@ describe('useBoot', () => {
 
     it('should show real progress and open the first disc once all three items are done', async () => {
         const { deps, catalog, fonts, image } = controlledDeps();
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         expect(result.current.preload.progress).toBe(0);
         await act(async () => fonts.resolve());
         expect(result.current.preload.progress).toBeCloseTo(1 / 3);
@@ -85,7 +86,7 @@ describe('useBoot', () => {
     it('should leave Preload when the catalog arrives after everything else', async () => {
         const { deps, catalog, fonts } = controlledDeps();
         const document = makeDocument([makeAlbum('room', [])]);
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         await act(async () => fonts.resolve());
         await settle();
         expect(result.current.home.stage.scene).toBe('preload');
@@ -102,7 +103,9 @@ describe('useBoot', () => {
             .fn<StartupDeps['loadCatalog']>()
             .mockResolvedValueOnce({ status: 'unavailable', failure: 'network' })
             .mockResolvedValueOnce(ready(makeDocument([makeAlbum('room', [])])));
-        const { result } = renderHook(() => useBoot({ ...deps, loadCatalog }, testPlayback()));
+        const { result } = renderHook(() =>
+            useBoot({ ...deps, loadCatalog }, testPlayback(), testMv()),
+        );
         await act(async () => fonts.resolve());
         await settle();
         expect(result.current.preload.phase).toBe('failed');
@@ -121,7 +124,9 @@ describe('useBoot', () => {
             .mockResolvedValueOnce(unavailable)
             .mockResolvedValueOnce(unavailable)
             .mockResolvedValueOnce(ready(makeDocument([makeAlbum('room', [])])));
-        const { result } = renderHook(() => useBoot({ ...deps, loadCatalog }, testPlayback()));
+        const { result } = renderHook(() =>
+            useBoot({ ...deps, loadCatalog }, testPlayback(), testMv()),
+        );
         await act(async () => fonts.resolve());
         await settle();
         act(() => result.current.preload.retry());
@@ -141,7 +146,7 @@ describe('useBoot', () => {
             loadFonts: vi.fn(fail),
             loadImage: vi.fn(fail),
         };
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         await settle();
         expect(result.current.preload.phase).toBe('failed');
         expect(result.current.preload.progress).toBeCloseTo(1 / 3);
@@ -150,7 +155,7 @@ describe('useBoot', () => {
     // B-075 ①：載入途中拆走（例如 StrictMode 重新 mount）：遲到嘅結果唔再用，亦唔再發請求
     it('should ignore a catalog that arrives after the boot has gone away', async () => {
         const { deps, catalog, fonts } = controlledDeps();
-        const { unmount } = renderHook(() => useBoot(deps, testPlayback()));
+        const { unmount } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         unmount();
         await act(async () => {
             fonts.resolve();
@@ -176,7 +181,7 @@ describe('useBoot leaving Preload with motion', () => {
             loadFonts: () => Promise.resolve(),
             loadImage: () => Promise.resolve(true),
         };
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         const { preloadStepMs, preloadHoldMs, flagFadeMs } = MOTION.scene;
         // 三項即刻完成（計時器由嗰一刻開始計）：淨係行 promise，唔郁時間
         for (let round = 0; round < FLUSH_ROUNDS; round += 1) await act(async () => {});
@@ -198,7 +203,7 @@ describe('useBoot leaving Preload with motion', () => {
             loadFonts: () => Promise.resolve(),
             loadImage: () => Promise.resolve(true),
         };
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         const { preloadStepMs, preloadHoldMs } = MOTION.scene;
         act(() => result.current.preload.onBarMoving(true));
         for (let round = 0; round < FLUSH_ROUNDS; round += 1) await act(async () => {});
@@ -219,7 +224,7 @@ describe('useBoot leaving Preload with motion', () => {
             loadImage: () => Promise.resolve(true),
             warmTextures: vi.fn(() => textures.promise),
         };
-        const { result } = renderHook(() => useBoot(deps, testPlayback()));
+        const { result } = renderHook(() => useBoot(deps, testPlayback(), testMv()));
         const { preloadStepMs, preloadHoldMs } = MOTION.scene;
         expect(deps.warmTextures).toHaveBeenCalledTimes(1);
         for (let round = 0; round < FLUSH_ROUNDS; round += 1) await act(async () => {});

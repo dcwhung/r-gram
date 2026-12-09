@@ -22,7 +22,7 @@ const mount = (favourites?: FavouritesStore) => {
     const playback = createTestPlayback({ reduceMotion: true });
     const tv = createTestMv({ reduceMotion: false });
     const hook = renderHook(() =>
-        useHome(catalogWithMv(), playback.controller, undefined, favourites, tv.mv),
+        useHome(catalogWithMv(), playback.controller, tv.mv, undefined, favourites),
     );
     const handlers = () => hook.result.current.handlers;
     const home = () => hook.result.current;

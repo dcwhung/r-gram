@@ -9,8 +9,11 @@ import { installFakeFonts, removeFakeFonts } from '../utils/testing/fakeFonts';
 import { App } from './App';
 import { testPlayback } from '../playback/testing/testPlayback';
 import type { MvController } from '../mv/mvController';
-import { createTestMv } from '../mv/testing/testMv';
+import { createTestMv, testMv } from '../mv/testing/testMv';
 import type { StartupDeps } from './startup/startupDeps';
+
+/** 唱片夾嘅 play：讀屏名講埋會播邊首（B-088 ③），呢度只理係 play（唔撞「播放 MV」、「播放模式」） */
+const PLAY = /^播放(《|$)/;
 
 const stubReducedMotion = (reduce: boolean) =>
     vi.stubGlobal(
@@ -52,7 +55,10 @@ const { preloadStepMs, preloadHoldMs, flagFadeMs } = MOTION.scene;
 const PRELOAD_STEPS = [preloadStepMs + preloadHoldMs, flagFadeMs];
 
 /** 開 app，等 Preload 行完（減少動態效果：冇停留、冇淡出；fake timers：行晒 Preload 嘅時間線） */
-const renderHome = async (catalog: CatalogDocument = sampleDocument(), mv?: MvController) => {
+const renderHome = async (
+    catalog: CatalogDocument = sampleDocument(),
+    mv: MvController = testMv(),
+) => {
     const { container } = render(
         <App playback={testPlayback()} startup={instantStartup(catalog)} mv={mv} />,
     );
@@ -69,7 +75,7 @@ const renderHome = async (catalog: CatalogDocument = sampleDocument(), mv?: MvCo
     const part = (name: string) => container.querySelector(`[data-part="${name}"]`);
     // 轉盤上而家隻碟嘅封面（T-110 碟疊頭尾相接：第一隻碟前面都有碟，DOM 第一個封面唔一定係佢）
     const cover = () => container.querySelector('[data-current="true"] [data-part="cover"]');
-    const button = (name: string) => screen.getByRole('button', { name });
+    const button = (name: string | RegExp) => screen.getByRole('button', { name });
     const armLook = () => ({
         arm: part('arm')?.getAttribute('style'),
         lift: part('arm-lift')?.getAttribute('style'),
@@ -103,7 +109,7 @@ describe('App start-up', () => {
 
     it('should open on Preload with the app name, the unofficial notice and the version', async () => {
         const { deps } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         expect(screen.getByText('R Gram')).toBeInTheDocument();
         expect(
             screen.getByText(new RegExp(`非官方\\s·\\sv${packageJson.version}$`)),
@@ -118,7 +124,7 @@ describe('App start-up', () => {
     // S-078：catalog 最遲先到都要入到主頁
     it('should open the home scene when the catalog arrives last', async () => {
         const { deps, arrive } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         await screen.findByRole('progressbar');
         await act(async () =>
             arrive({ status: 'ready', source: 'network', document: sampleDocument() }),
@@ -133,7 +139,7 @@ describe('App start-up', () => {
 
     it('should offer a retry when there is no catalog at all', async () => {
         const { deps, arrive } = lateCatalog();
-        render(<App playback={testPlayback()} startup={deps} />);
+        render(<App playback={testPlayback()} mv={testMv()} startup={deps} />);
         await act(async () => arrive({ status: 'unavailable', failure: 'network' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('未能載入唱片資料');
         await userEvent.click(screen.getByRole('button', { name: '重試' }));
@@ -161,7 +167,7 @@ describe('App home scene', () => {
         const { part, cover, button, armLook } = await renderHome();
         await userEvent.click(button('開啟歌單'));
         expect(button('關閉歌單')).toBeInTheDocument();
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         expect(part('song-title')).toHaveTextContent('apollo-18 1');
         expect(part('track-line')).toHaveTextContent('第 01 首 · 0:00');
         expect(armLook()).toEqual(PLAYING);
@@ -169,7 +175,7 @@ describe('App home scene', () => {
         await userEvent.click(button('暫停'));
         expect(armLook()).toEqual(LIFTED);
         expect(cover()).toHaveAttribute('data-spinning', 'false');
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         expect(armLook()).toEqual(PLAYING);
     });
 
@@ -193,7 +199,7 @@ describe('App home scene', () => {
         }
         // T-037：Tab 只喺歌單（listbox）、唱片夾（播放）同暗層（關閉）之間轉
         expect([...stops].filter(Boolean).sort()).toEqual(
-            ['APOLLO-18 的歌曲', '播放', '關閉歌單'].sort(),
+            ['APOLLO-18 的歌曲', '播放《APOLLO-18》第 1 首：apollo-18 1', '關閉歌單'].sort(),
         );
         expect(screen.queryByRole('button', { name: '觀看 MV' })).toBeNull();
         button('關閉歌單').focus();
@@ -230,7 +236,7 @@ describe('App home scene', () => {
         const ring = () => button('播放模式：順序播放').querySelector('[data-part="glow-ring"]');
         expect(ring()).toBeNull();
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         expect(ring()).not.toBeNull();
         await userEvent.click(button('暫停'));
         expect(ring()).toBeNull();
@@ -240,7 +246,7 @@ describe('App home scene', () => {
     it('should keep playing under the booklet, keep it open on pause and close it at once', async () => {
         const { button } = await renderHome(catalogWithLyrics());
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         const booklet = button('歌書：歌詞及創作人員');
         await userEvent.click(booklet);
         expect(booklet).toHaveAttribute('aria-pressed', 'true');
@@ -274,7 +280,7 @@ describe('App home scene', () => {
         );
         const { button } = await renderHome(catalog);
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         await userEvent.click(button('歌書：歌詞及創作人員'));
         expect(screen.getByRole('listitem', { name: '曲：作曲佔位' })).toBeInTheDocument();
         expect(await screen.findByRole('document', { name: '歌詞' })).toHaveTextContent(
@@ -291,12 +297,12 @@ describe('App home scene', () => {
         const tv = createTestMv({ reduceMotion: true });
         const { button, armLook } = await renderHome(catalogWithMv(), tv.mv);
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         await userEvent.click(button('觀看 MV'));
         expect(armLook()).toEqual(PARKED);
         await userEvent.click(button('關閉電視'));
         expect(armLook()).toEqual(PARKED);
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         expect(armLook()).toEqual(PLAYING);
     });
 
@@ -305,12 +311,12 @@ describe('App home scene', () => {
         const tv = createTestMv({ reduceMotion: true });
         const { button, armLook } = await renderHome(catalogWithMv(), tv.mv);
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button('播放'));
+        await userEvent.click(button(PLAY));
         await userEvent.click(button('觀看 MV'));
-        expect(button('播放')).toHaveAttribute('aria-disabled', 'true');
+        expect(button(PLAY)).toHaveAttribute('aria-disabled', 'true');
         await userEvent.click(button('關閉電視'));
-        expect(button('播放')).not.toHaveAttribute('aria-disabled');
-        await userEvent.click(button('播放'));
+        expect(button(PLAY)).not.toHaveAttribute('aria-disabled');
+        await userEvent.click(button(PLAY));
         expect(armLook()).toEqual(PLAYING);
     });
 
@@ -350,7 +356,7 @@ describe('App home scene with motion', () => {
         fireEvent.click(button('開啟歌單'));
         // D127：歌單欄先收起，收埋先開弧線歌單
         act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
-        fireEvent.click(button('播放'));
+        fireEvent.click(button(PLAY));
         const booklet = button('歌書：歌詞及創作人員');
         act(() => fireEvent.click(booklet));
         expect(screen.getByRole('dialog')).toHaveClass('booklet--in');
@@ -368,7 +374,7 @@ describe('App home scene with motion', () => {
         fireEvent.click(button('開啟歌單'));
         // D127：歌單欄先收起，收埋先開弧線歌單
         act(() => vi.advanceTimersByTime(MOTION.scene.columnCollapseMs));
-        fireEvent.click(button('播放'));
+        fireEvent.click(button(PLAY));
         expect(part('arm-lift')).toHaveAttribute('style', 'transform: scale(1.018);');
         expect(cover()).toHaveAttribute('data-spinning', 'false');
         act(() => vi.advanceTimersByTime(MOTION.scene.tonearmMs));
@@ -379,7 +385,11 @@ describe('App home scene with motion', () => {
     });
 });
 
-/** canvas 量字（每個字 = 字級 × 比例）：真字體（載入完）比後備字體闊 */
+/**
+ * canvas 量字（每個字 = 字級 × 比例）：真字體（載入完）比後備字體闊。
+ * 字體狀態喺建 canvas（= 建量字函數）嗰陣定死，好似真嘅量字函數記住咗字體（B-064 ④）：
+ * 字體載入完唔換新嘅量字函數，就會一直用後備字體嘅闊度
+ */
 const FALLBACK_EM = 0.45;
 const LOADED_EM = 0.7;
 const stubCanvas = (isLoaded: () => boolean) =>
@@ -387,13 +397,12 @@ const stubCanvas = (isLoaded: () => boolean) =>
         'OffscreenCanvas',
         class {
             getContext() {
+                const em = isLoaded() ? LOADED_EM : FALLBACK_EM;
                 return {
                     font: '',
                     measureText(this: { font: string }, text: string) {
                         const size = Number(/([\d.]+)px/.exec(this.font)?.[1] ?? 0);
-                        return {
-                            width: text.length * size * (isLoaded() ? LOADED_EM : FALLBACK_EM),
-                        };
+                        return { width: text.length * size * em };
                     },
                 };
             }

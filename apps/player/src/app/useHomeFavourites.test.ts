@@ -4,6 +4,7 @@ import { memoryStorage, sampleDocument } from '../catalog/testing/catalogFixture
 import { FAVOURITES_STORAGE_KEY } from '../config/storageKeys';
 import { createFavouritesStore } from '../favourites/store';
 import { t } from '../i18n/t';
+import { testMv } from '../mv/testing/testMv';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { useHome } from './useHome';
 
@@ -20,7 +21,9 @@ const mount = (favourited: readonly string[] = []) => {
     const store = createFavouritesStore({ storage, now: clock() });
     favourited.forEach((trackId) => store.add(trackId));
     const playback = createTestPlayback({ reduceMotion: true });
-    const hook = renderHook(() => useHome(sampleDocument(), playback.controller, undefined, store));
+    const hook = renderHook(() =>
+        useHome(sampleDocument(), playback.controller, testMv(), undefined, store),
+    );
     const handlers = () => hook.result.current.handlers;
     const view = () => hook.result.current.view;
     return { ...playback, store, storage, result: hook.result, handlers, view };
@@ -60,7 +63,9 @@ describe('useHome heart', () => {
     // S-257：主頁自己開嘅 store，unmount 時唔再聽 window 嘅 storage 事件
     it('should stop listening to other tabs when the home screen unmounts', () => {
         const remove = vi.spyOn(window, 'removeEventListener');
-        const hook = renderHook(() => useHome(sampleDocument(), createTestPlayback().controller));
+        const hook = renderHook(() =>
+            useHome(sampleDocument(), createTestPlayback().controller, testMv()),
+        );
         hook.unmount();
         expect(remove).toHaveBeenCalledWith('storage', expect.any(Function));
         remove.mockRestore();

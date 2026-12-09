@@ -1,5 +1,8 @@
 import { FEEDBACK_MAX_MS, MOTION } from './motion';
 
+/** 歌書成個打開（設計稿 book-in 最長嗰部分完咗）。冇元件用，所以唔係 token（B-138），只用嚟鎖住各部分 */
+const BOOKLET_OPEN_MS = 400;
+
 describe('motion tokens', () => {
     it('should keep every feedback duration within the 300 ms rule', () => {
         const tooLong = Object.entries(MOTION.feedback).filter(([, ms]) => ms > FEEDBACK_MAX_MS);
@@ -12,7 +15,6 @@ describe('motion tokens', () => {
             discChangeMs: 500,
             tonearmMs: 650,
             needleDropMs: 160,
-            bookletOpenMs: 400,
             bookletCloseMs: 240,
             tvRiseMs: 800,
             crtOnMs: 220,
@@ -159,7 +161,7 @@ describe('motion tokens', () => {
         expect(MOTION.scene).not.toHaveProperty('bookletFrameInMs');
     });
 
-    // 收返完先轉場景狀態：每部分都喺 bookletCloseMs 之內完；打開最遲嗰行曲詞編監（第 4 行）喺 bookletOpenMs 完
+    // 收返完先轉場景狀態：每部分都喺 bookletCloseMs 之內完；打開最遲嗰行曲詞編監（第 4 行）喺 BOOKLET_OPEN_MS 完
     it('should fit every booklet part inside the open and close durations', () => {
         const { scene } = MOTION;
         const LAST_CREDIT = 3;
@@ -167,8 +169,8 @@ describe('motion tokens', () => {
             scene.bookletCreditDelayMs +
             LAST_CREDIT * scene.bookletCreditStepMs +
             scene.bookletCreditInMs;
-        expect(lastCreditEnd).toBe(scene.bookletOpenMs);
-        expect(scene.bookletVeilInMs).toBeLessThanOrEqual(scene.bookletOpenMs);
+        expect(lastCreditEnd).toBe(BOOKLET_OPEN_MS);
+        expect(scene.bookletVeilInMs).toBeLessThanOrEqual(BOOKLET_OPEN_MS);
         const closing = [scene.bookletVeilOutMs, scene.bookletCreditOutMs];
         expect(Math.max(...closing)).toBe(scene.bookletCloseMs);
     });
@@ -183,11 +185,14 @@ describe('motion tokens', () => {
             bookletPlainInMs: 300,
             bookletPlainInDelayMs: 80,
             bookletPlainOutMs: 200,
-            lyricAdvanceMs: 300,
+            lyricSeekGlideMs: 300,
         });
-        expect(scene.bookletLineFanDelayMs + scene.bookletLineFanMs).toBe(scene.bookletOpenMs);
+        // B-138：冇人用嘅 token 已刪
+        expect(scene).not.toHaveProperty('bookletOpenMs');
+        expect(scene).not.toHaveProperty('lyricAdvanceMs');
+        expect(scene.bookletLineFanDelayMs + scene.bookletLineFanMs).toBe(BOOKLET_OPEN_MS);
         expect(scene.bookletPlainInDelayMs + scene.bookletPlainInMs).toBeLessThanOrEqual(
-            scene.bookletOpenMs,
+            BOOKLET_OPEN_MS,
         );
         expect(Math.max(scene.bookletLineFoldMs, scene.bookletPlainOutMs)).toBeLessThanOrEqual(
             scene.bookletCloseMs,

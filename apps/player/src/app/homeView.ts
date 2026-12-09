@@ -12,7 +12,7 @@ import {
 import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
 import { albumArt, albumTracks, findAlbum, isPlayable } from '../catalog/selectors';
 import type { ArmPose } from '../components/tonearm/armPose';
-import type { SpindleMode } from '../components/spindle/Spindle';
+import type { SpindleMode, SpindleTarget } from '../components/spindle/Spindle';
 import { t } from '../i18n/t';
 import { DEFAULT_PLAY_MODE, type PlayMode } from '../playback/playModes';
 import { formatTime } from '../utils/formatTime';
@@ -65,6 +65,8 @@ export interface HomeView extends FavouriteParts {
     /** 封面圖網址；冇封面 = null（碟面用專輯色） */
     coverUrl: string | null;
     spindle: SpindleMode;
+    /** 㩒唱片夾會播邊首（讀屏名，B-088 ③）；播緊（㩒 = 暫停）或者冇歌播得 = null */
+    spindleTarget: SpindleTarget | null;
     armPose: ArmPose;
     /** 播放進度 0–1 */
     progress: number;
@@ -281,12 +283,38 @@ const skipParts = (
     return { canSkip, skip };
 };
 
+/**
+ * 㩒唱片夾會播邊首（B-088 ③；同 useHome pressSpindle 一致）：歌單 = 框入面嗰首；未揀歌 = 第一首播得嘅；
+ * 暫停 = 載入嗰首（即係打開歌單會揀中嗰首，listFocusTrackId）。要播得先講
+ */
+const spindleTarget = (
+    document: CatalogDocument,
+    album: CatalogAlbum | null,
+    stage: StageState,
+    playback: PlaybackState,
+): SpindleTarget | null => {
+    const mode = spindleMode(stage, playback);
+    if (!album || mode === 'playing') return null;
+    const id =
+        mode === 'list' ? stage.selectedTrackId : listFocusTrackId(document, stage, playback);
+    const track = albumTracks(document, album.id).find((candidate) => candidate.id === id);
+    if (!track || !isPlayable(track)) return null;
+    return { album: album.title, no: track.no, title: track.title };
+};
+
 /** 唱片夾嘅圖案，同「播緊」（唱片夾 = pause）；音量條播緊先跳，字母盤開住靜止（D129） */
-const spindleParts = (stage: StageState, playback: PlaybackState) => {
+const spindleParts = (
+    document: CatalogDocument,
+    album: CatalogAlbum | null,
+    stage: StageState,
+    playback: PlaybackState,
+) => {
     const spindle = spindleMode(stage, playback);
     const playing = spindle === 'playing';
     const paused = playback.status === 'paused';
-    return { spindle, playing, paused, barsMoving: playing && stage.scene !== 'discChange' };
+    const target = spindleTarget(document, album, stage, playback);
+    const barsMoving = playing && stage.scene !== 'discChange';
+    return { spindle, spindleTarget: target, playing, paused, barsMoving };
 };
 
 /**
@@ -331,7 +359,7 @@ export const homeView = (
         album,
         track,
         ...colours(document, album, covers),
-        ...spindleParts(stage, playback),
+        ...spindleParts(document, album, stage, playback),
         armPose: pose,
         ...timing(playback, track !== null && playback.status === 'error'),
         ...overlayParts(document, stage, track, mode),

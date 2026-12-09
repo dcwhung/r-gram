@@ -8,6 +8,7 @@ import { createPlaybackController } from '../playback/playbackController';
 import type { ResumeRecord } from '../playback/resume';
 import { asAudio, FakeAudioElement } from '../playback/testing/fakeAudioElement';
 import { memoryResumeStorage } from '../playback/testing/memoryResumeStorage';
+import { testMv } from '../mv/testing/testMv';
 import { useHome } from './useHome';
 
 const record = (albumId: string, trackId: string): ResumeRecord => ({
@@ -35,7 +36,7 @@ const reopen = (saved: ResumeRecord | null, favouriteIds: readonly string[] = []
     const favourites = createFavouritesStore({ storage: memoryResumeStorage(), now: () => 1 });
     favouriteIds.forEach((trackId) => favourites.add(trackId));
     const { result, rerender } = renderHook(
-        ({ catalog }) => useHome(catalog, controller, undefined, favourites),
+        ({ catalog }) => useHome(catalog, controller, testMv(), undefined, favourites),
         { initialProps: { catalog: null as CatalogDocument | null } },
     );
     rerender({ catalog: sampleDocument() });

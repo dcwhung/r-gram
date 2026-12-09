@@ -22,8 +22,8 @@ interface AppProps {
     playback: PlaybackController;
     /** PWA 更新（瀏覽器：main.tsx 用 startBrowserUpdates()；冇 = 永遠冇新版） */
     updates?: UpdatePort;
-    /** MV 電視（成個 app 一個 `<video>`；瀏覽器：main.tsx 建立；冇 = 自己建一個唔接鎖屏嘅） */
-    mv?: MvController;
+    /** MV 電視（成個 app 一個 `<video>`；瀏覽器：main.tsx 建立；測試用假 element） */
+    mv: MvController;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
+import { testMv } from '../mv/testing/testMv';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { useHome } from './useHome';
 
@@ -8,7 +9,7 @@ const APOLLO = (no: string) => `https://media.example/apollo-18/${no}.m4a`;
 /** 播緊 apollo-18 第 1 首（減少動態效果：冇開場，即刻出聲） */
 const playingFirst = () => {
     const playback = createTestPlayback({ reduceMotion: true });
-    const { result } = renderHook(() => useHome(sampleDocument(), playback.controller));
+    const { result } = renderHook(() => useHome(sampleDocument(), playback.controller, testMv()));
     act(() => result.current.handlers?.onSpindle());
     return { ...playback, result };
 };

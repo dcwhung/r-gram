@@ -3,14 +3,14 @@ import { act, renderHook } from '@testing-library/react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { t } from '../i18n/t';
 import { createTestPlayback } from '../playback/testing/testPlayback';
-import { createTestMv } from '../mv/testing/testMv';
+import { createTestMv, testMv } from '../mv/testing/testMv';
 import { useHome } from './useHome';
 
 const APOLLO = (no: string) => `https://media.example/apollo-18/${no}.m4a`;
 
 const mount = (document: CatalogDocument = sampleDocument(), reduceMotion = true) => {
     const playback = createTestPlayback({ reduceMotion });
-    const { result } = renderHook(() => useHome(document, playback.controller));
+    const { result } = renderHook(() => useHome(document, playback.controller, testMv()));
     return { ...playback, result };
 };
 
@@ -143,9 +143,7 @@ describe('useHome real playback', () => {
         if (first) first.mv = 'apollo-18/01.mp4';
         const playback = createTestPlayback({ reduceMotion: true });
         const { mv } = createTestMv({ reduceMotion: true });
-        const { result } = renderHook(() =>
-            useHome(document, playback.controller, undefined, undefined, mv),
-        );
+        const { result } = renderHook(() => useHome(document, playback.controller, mv));
         const home = { ...playback, result };
         act(() => home.result.current.handlers?.onSpindle());
         act(() => home.result.current.handlers?.onMv());

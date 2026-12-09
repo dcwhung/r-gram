@@ -18,6 +18,7 @@ const spindle = (mode: SpindleMode, hubKind: HubKind = HUB_KIND.CLAMP) => (
         progress={0.19}
         accent="#2f8f57"
         hubKind={hubKind}
+        target={null}
         onPress={() => {}}
     />
 );
