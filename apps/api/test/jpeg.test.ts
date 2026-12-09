@@ -1,6 +1,5 @@
 /* JPEG 檔頭 parser：由 SOI 起逐個 segment 行，第一個 SOF 讀闊高；SOS 之前冇 SOF = 唔合規 */
-import { InvalidImageError } from '../src/assets/invalidImage';
-import { parseJpeg } from '../src/assets/jpeg';
+import { InvalidImageError, parseJpeg } from '@r-gram/catalog';
 import {
     jpegFrom,
     jpegOf,

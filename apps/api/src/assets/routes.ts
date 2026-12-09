@@ -7,6 +7,7 @@
  * 上載本身唔改 catalog（冇專輯引用之前播放端用唔到），所以唔行寫入後置步驟（backlog B-043 ③）。
  * 唔 log 任何上載內容
  */
+import { InvalidImageError, type ImageSize } from '@r-gram/catalog';
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../app';
@@ -15,7 +16,6 @@ import { COVER_SIDE_PX, IMAGE_MAX_BYTES, THUMB_SIDE_PX } from '../config';
 import { assetError, invalidImage } from './errors';
 import { declaredImageFormat, sniffImageFormat, type ImageFormat } from './imageHeader';
 import { imageNameOf } from './imageName';
-import { InvalidImageError, type ImageSize } from './invalidImage';
 import { storeImage } from './store';
 
 export const assetRoutes = new Hono<AppEnv>();

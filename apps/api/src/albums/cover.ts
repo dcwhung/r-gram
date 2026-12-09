@@ -7,12 +7,18 @@
  * 唔會撞 D1 CHECK 變 500；專輯喺讀入之後改過 = 409 STALE，S-187）→ 生成 catalog（api/afterWrite.ts）。唔讀寫媒體 bucket 嘅內容（只 head）。
  * 圖只讀頭 IMAGE_HEADER_BYTES（range get；JPEG 頭唔夠先讀成個檔，S-186）
  */
-import { checkOf, classifyFile, type Check, type CheckCode, type CoverKind } from '@r-gram/catalog';
+import {
+    checkOf,
+    classifyFile,
+    type Check,
+    type CheckCode,
+    type CoverKind,
+    type ImageSize,
+} from '@r-gram/catalog';
 import type { Context } from 'hono';
 import type { AppEnv } from '../app';
 import type { ImageFormat } from '../assets/imageHeader';
 import { formatOfImageName, imageKeyOf } from '../assets/imageName';
-import type { ImageSize } from '../assets/invalidImage';
 import {
     COVER_BODY_MAX_CHARS,
     COVER_SIDE_PX,

@@ -5,7 +5,7 @@
  * ALPH 只係 VP8 嘅 alpha，單獨唔算圖。圖像 chunk 同樣驗 start code / signature。
  * 格式見 https://developers.google.com/speed/webp/docs/riff_container
  */
-import { InvalidImageError, type ImageSize } from './invalidImage';
+import { InvalidImageError, type ImageSize } from '@r-gram/catalog';
 
 /** fourcc（'RIFF'、'WEBP'、chunk 名）同 size 欄位都係 4 bytes */
 const FOURCC_BYTES = 4;

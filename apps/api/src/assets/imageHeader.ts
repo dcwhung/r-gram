@@ -3,9 +3,7 @@
  * 格式一律由檔頭 magic bytes 認（sniffImageFormat）；Content-Type 只係用嚟擋明顯唔啱嘅請求，
  * 而且要同檔頭一致。儲存用嘅副檔名同 content type 都由認出嚟嘅格式決定，唔用客戶端畀嘅
  */
-import type { ImageSize } from './invalidImage';
-import { parseJpeg } from './jpeg';
-import { parsePng, PNG_SIGNATURE } from './png';
+import { parseJpeg, parsePng, PNG_SIGNATURE, type ImageSize } from '@r-gram/catalog';
 import { parseWebp, readWebpSize } from './webp';
 
 export interface ImageFormat {

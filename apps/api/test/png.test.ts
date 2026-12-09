@@ -1,6 +1,5 @@
 /* PNG 檔頭 parser（移植自 903-player）：signature + 第一個 chunk 係 IHDR */
-import { InvalidImageError } from '../src/assets/invalidImage';
-import { parsePng } from '../src/assets/png';
+import { InvalidImageError, parsePng } from '@r-gram/catalog';
 import { pngOf, pngWithoutIhdr, textBytes } from './imageFixtures';
 
 describe('parsePng', () => {
