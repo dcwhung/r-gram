@@ -206,6 +206,10 @@ describe('motion tokens', () => {
     });
 
     // T-109：設計稿第 20 版 versionGlow（成粒版本掣一明一暗，1.4 秒一個來回）
+    it('should tilt the rotate-notice phone icon with the 3.2 s period of the rotate-notice mockup', () => {
+        expect(MOTION.loop.rotateHintMs).toBe(3200);
+    });
+
     it('should blink the update button with the period of mockup version 20', () => {
         expect(MOTION.loop.updateBlinkMs).toBe(1400);
     });
