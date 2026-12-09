@@ -31,6 +31,8 @@ interface BookletProps {
     positionSec?: number;
     /** 暫停緊：有時間標記嘅歌詞改做直排（T-141） */
     paused?: boolean;
+    /** 曲詞編監向下移一行（D203；BookletLayer 由 creditsLowered() 計） */
+    creditsLowered?: boolean;
 }
 
 /**
@@ -64,6 +66,7 @@ export const Booklet = (props: BookletProps) => {
                 credits={booklet.credits}
                 glow={glow}
                 measure={measure}
+                lowered={props.creditsLowered ?? false}
             />
             <BookletLyrics
                 layout={layout}

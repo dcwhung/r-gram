@@ -82,7 +82,12 @@ describe('Booklet', () => {
     it('should move the whole credits group down one pitch when lowered', () => {
         const { container } = renderBooklet({ lowered: true });
         const labels = [...container.querySelectorAll('.booklet-credit-label')];
-        expect(labels.map((label) => label.getAttribute('y'))).toEqual(['494', '542', '590', '638']);
+        expect(labels.map((label) => label.getAttribute('y'))).toEqual([
+            '494',
+            '542',
+            '590',
+            '638',
+        ]);
         const values = [...container.querySelectorAll('.booklet-credit-value')];
         expect(values[0]).toHaveAttribute('y', '494');
         expect(labels[0]?.closest('.booklet-credit')).toHaveStyle({ '--i': '0' });

@@ -1,6 +1,7 @@
 /*
  * 歌書嘅曲詞編監（純函數；設計稿第 18 版 booklet()、CREDITS、creditsGap()；Functional Spec CR-002「歌書」）：
  * 左上資訊下面一欄，次序曲、詞、編、監；冇資料嘅項目唔顯示，下面嘅行向上補位。
+ * D203（B-129）：左上同時有簡介同原本嗰隻碟（Favourites 單曲有簡介）時成組向下移一行（行距），其他照舊。
  * 唔可以伸入 CD 同轉盤嘅範圍（離轉盤邊 ≥ clearance.platter）：名太長先縮字，最細都放唔落先「…」（設計稿冇畫）。
  */
 import { CREDIT_FIELDS, type CreditField, type TrackCredits } from '@r-gram/catalog';
@@ -39,12 +40,15 @@ export const creditRows = (
     credits: TrackCredits | null,
     layout: StageLayout,
     measure: (text: string, size: number) => number,
+    /** 向下移一行（D203） */
+    lowered = false,
 ): CreditRow[] => {
     if (!credits) return [];
     const column = layout.booklet.credits;
     const valueX = column.x + column.valueDx;
+    const top = lowered ? column.y + column.pitch : column.y;
     return filled(credits).map(({ field, value }, index) => {
-        const y = column.y + index * column.pitch;
+        const y = top + index * column.pitch;
         const fitted = fitText(value, {
             size: column.value,
             minSize: column.minSize,

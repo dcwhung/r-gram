@@ -14,6 +14,8 @@ interface CreditsProps {
     /** 專輯著燈色（「曲／詞／編／監」） */
     glow: string;
     measure: TextMeasure;
+    /** 成組向下移一行（D203：左上同時有簡介同原本嗰隻碟） */
+    lowered?: boolean;
 }
 
 /** 一行：「曲」（著燈色）+ 名；讀屏讀「曲：完整嘅名」（畫面上可能截短咗） */
@@ -66,13 +68,18 @@ const CreditLine = ({
  * 曲詞編監（設計稿 booklet()）：左上資訊下面一欄；過場時逐行由左滑入（`--i` = 第幾行）。
  * 淨係字（唔接 pointer：㩒落去 = 㩒暗位）
  */
-export const BookletCredits = ({ layout, credits, glow, measure }: CreditsProps) => {
+export const BookletCredits = (props: CreditsProps) => {
+    const { layout, credits, glow, measure, lowered = false } = props;
     const rows = useMemo(
         () =>
-            creditRows(credits, layout, (text, size) =>
-                measure(text, { family: 'cjk', size, weight: VALUE_WEIGHT, spacing: 0 }),
+            creditRows(
+                credits,
+                layout,
+                (text, size) =>
+                    measure(text, { family: 'cjk', size, weight: VALUE_WEIGHT, spacing: 0 }),
+                lowered,
             ),
-        [credits, layout, measure],
+        [credits, layout, measure, lowered],
     );
     if (rows.length === 0) return null;
     return (

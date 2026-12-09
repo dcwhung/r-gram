@@ -9,6 +9,7 @@ import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
 import { TopInfo } from './TopInfo';
 import type { HomeHandlers } from './Turntable';
+import { creditsLowered } from './bookletView';
 import type { BookletClosing } from './useBookletClosing';
 
 /** i 掣（三粒細掣入面 icon = info 嗰粒） */
@@ -66,6 +67,7 @@ export const BookletLayer = ({ layout, view, measure, handlers, booklet }: Bookl
                     durationSec={view.durationSec}
                     positionSec={view.positionSec}
                     paused={view.paused}
+                    creditsLowered={creditsLowered(view)}
                 />
             )}
             <g ref={buttons} transform={`translate(0 ${px(extraUnits)})`}>

@@ -8,6 +8,7 @@ import {
     mediaUrl,
     type TrackCredits,
 } from '@r-gram/catalog';
+import { noteOf } from '../components/info-block/noteLine';
 import type { StageState } from './stageReducer';
 
 export interface BookletView {
@@ -33,3 +34,15 @@ export const bookletView = (
               lyricsUrl: track.lyrics ? mediaUrl(document.lyricsBase, track.lyrics) : null,
           }
         : null;
+
+/**
+ * D203（B-129）：左上同時有簡介同原本嗰隻碟（Favourites 單曲有簡介：「第 nn 首」行移低咗，原本嗰隻碟喺 442）
+ * 先將曲詞編監成組向下移一行；其他歌照舊。跟左上資訊用嘅同一份值（`track`、`origin`），兩邊一定一致
+ */
+export const creditsLowered = ({
+    track,
+    origin,
+}: {
+    track: Pick<CatalogTrack, 'note'> | null;
+    origin: string | null;
+}): boolean => track !== null && origin !== null && noteOf(track) !== null;
