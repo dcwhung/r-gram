@@ -21,5 +21,6 @@
 - Browser check：靜態 server 喺 `127.0.0.1`，封晒其他 host 並記數（遠端假網址一定被封 = 「載入唔到」）；CDP `CSS.getPlatformFontsForNode` 睇實際用嘅字體；字體延遲 2.5 秒嘅 server 驗 AC-5；容許 Service Worker 嘅 context 睇 precache
 - 守衛：喺 repo 以外嘅 scratch clone 加 / 改字體檔跑 `npx vitest run --project @r-gram/repo-scripts scripts/ci/font-guard.test.mjs`；`git check-ignore` 驗 `.gitignore`。唔喺工作樹做
 - 2026-12-09（播放端 backlog 批次 B-064 ①②③，`949d5db` → `ee1a475`；review `reviews/2026-12-09_10-59_review_player-backlog-batch.md` 100）：`fontSource.ts` 拒絕帶 userinfo／反斜線嘅 `VITE_FONT_URL`、標記唔見咗 build 失敗；用 `utils/escapeRegExp`（屬 `player-catalog`）。驗：`npm run coverage`、`npm run build -w apps/player`
+- 2026-12-09（B-137、S-716，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100；B-135 `.env.example`，review `reviews/2026-12-09_review_backlog-b003-b062-b135.md` 100）：`fontSource.ts` `remoteFontRejection` 講原因；scope 加 `src/styles/fontUrlWarning.node.test.ts`；`useFontsVersion.test` 鎖字體載入後重新量字（B-064 ④）。驗：`npm run coverage`；`VITE_FONT_URL=http://…` build 警告「not a usable https URL (not https)」；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
 - PWA gate: 部分（`vite.config.ts` 加咗 runtime caching、precache 多咗 woff2）：驗 precache 清單同遠端字體嘅 cache 規則；vN → vN+1 自動更新等 T-039
 - Out of scope（已知、已接受）：W-026（兩個 family 宣告 `font-weight: 100 900`，瀏覽器唔會合成粗體；用戶未決定）；真媒體 bucket（唔准請求）；本機有裝 Lubalin 嘅情況（sandbox 冇）
