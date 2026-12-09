@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { zhHant } from './src/i18n/zh-Hant';
-import { catalogCaching } from './src/pwa/catalogCaching';
+import { catalogCaching, catalogWorkerOrigin } from './src/pwa/catalogCaching';
 import { appManifest, iconLinks, NAVIGATE_FALLBACK_DENYLIST } from './src/pwa/manifest';
 import { remoteFontCaching, remoteFontUrl, withRemoteFont } from './src/styles/fontSource';
 
@@ -67,6 +67,21 @@ const remoteFont = (value: string | undefined): Plugin => ({
             : null,
 });
 
+/**
+ * B-135：圖片同歌詞嘅離線 cache 規則跟 `VITE_CATALOG_URL` 嘅 origin（catalogCaching）。設咗但唔係 https 絕對網址
+ *（例如測試 catalog 嘅相對路徑）就冇規則：唔擋 build，只係警告
+ */
+const catalogUrlCheck = (value: string | undefined): Plugin => ({
+    name: 'catalog-url-check',
+    configResolved: (config) => {
+        if (value?.trim() && !catalogWorkerOrigin(value)) {
+            config.logger.warn(
+                `VITE_CATALOG_URL is not an absolute https URL; catalog images and lyrics will not be cached offline.`,
+            );
+        }
+    },
+});
+
 export default defineConfig(({ mode }) => {
     // build 變數（.env.example）：喺 config 入面用嘅要自己讀（import.meta.env 只係 app code 先有）
     const env = loadEnv(mode, APP_DIR, 'VITE_');
@@ -78,6 +93,7 @@ export default defineConfig(({ mode }) => {
             react(),
             injectAppText(),
             remoteFont(fontUrl),
+            catalogUrlCheck(env.VITE_CATALOG_URL),
             VitePWA({
                 // prompt：新 Service Worker 裝好後喺 waiting 等；開 app（Preload）先自動換，用緊 app 唔自己換，㩒版本掣先換（T-039、T-109）
                 registerType: 'prompt',

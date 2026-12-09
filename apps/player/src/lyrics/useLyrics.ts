@@ -1,15 +1,17 @@
 /*
  * 歌書開住時攞而家嗰首歌嘅歌詞（Technical Spec 數據流「歌詞」、API-072）：
  * - 冇歌詞檔（catalog `lyrics` 係 null）= none
+ * - 歌詞檔 404（catalog 舊咗而檔啱啱被刪，backlog B-062）= none，兼重新攞一次 catalog；唔記低，下次打開歌書再試
  * - 攞緊（慢網絡）= loading：歌詞位留空
  * - 攞到 = ready；同一個 app session 再開唔再攞（記喺記憶體；Service Worker 亦有 CacheFirst）
- * - 攞唔到（網絡、HTTP、形狀、超時）= failed；唔記低，下次打開歌書再試
+ * - 攞唔到（網絡、其他 HTTP 錯、形狀、超時）= failed；唔記低，下次打開歌書再試
  * 歌書收埋、換咗歌：取消未完嘅請求，舊結果唔會蓋到新嗰首。
  */
 import type { LyricsJson } from '@r-gram/catalog';
 import { useEffect, useState } from 'react';
+import { refreshCatalogOnce } from '../catalog/refreshCatalog';
 import { LYRICS_FETCH_TIMEOUT_MS } from '../config/limits';
-import { loadLyrics } from './loadLyrics';
+import { loadLyrics, type LyricsLoadResult } from './loadLyrics';
 
 export type LyricsState =
     | { status: 'none' }
@@ -20,6 +22,11 @@ export type LyricsState =
 const NONE: LyricsState = { status: 'none' };
 const LOADING: LyricsState = { status: 'loading' };
 const FAILED: LyricsState = { status: 'failed' };
+
+const stateOf = (result: LyricsLoadResult): LyricsState => {
+    if (result.status === 'ready') return result;
+    return result.status === 'missing' ? NONE : FAILED;
+};
 
 /** 攞到嘅歌詞（檔名係內容 hash：同一個網址內容唔會變） */
 const loaded = new Map<string, LyricsState>();
@@ -34,10 +41,11 @@ export const useLyrics = (url: string | null): LyricsState => {
             timeoutMs: LYRICS_FETCH_TIMEOUT_MS,
             signal: controller.signal,
         };
-        void loadLyrics(url, deps).then((lyrics) => {
+        void loadLyrics(url, deps).then((loadResult) => {
             if (controller.signal.aborted) return;
-            const state: LyricsState = lyrics ? { status: 'ready', lyrics } : FAILED;
-            if (lyrics) loaded.set(url, state);
+            if (loadResult.status === 'missing') refreshCatalogOnce();
+            const state = stateOf(loadResult);
+            if (loadResult.status === 'ready') loaded.set(url, state);
             setResult({ url, state });
         });
         return () => controller.abort();

@@ -19,8 +19,11 @@ export type CatalogLoadResult =
     | { status: 'ready'; source: 'cache'; document: CatalogDocument; failure: CatalogFailure }
     | { status: 'unavailable'; failure: CatalogFailure };
 
-/** `fetch` 用到嘅部分 */
-export type CatalogFetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
+/** `fetch` 用到嘅部分；`cache` 只有重新攞（refreshCatalog）先用 */
+export type CatalogFetch = (
+    url: string,
+    init: { signal: AbortSignal; cache?: 'no-cache' },
+) => Promise<Response>;
 
 export interface CatalogLoaderDeps {
     /** `VITE_CATALOG_URL`；null = build 時冇設定（唔請求，直接用本機） */

@@ -1,5 +1,5 @@
 import { CATALOG_IMAGE_CACHE_MAX_ENTRIES, LYRICS_CACHE_MAX_ENTRIES } from '../config/limits';
-import { catalogCaching } from './catalogCaching';
+import { catalogCaching, catalogWorkerOrigin } from './catalogCaching';
 
 const WORKER = 'https://r-gram-api.example.workers.dev';
 const CATALOG_URL = `${WORKER}/catalog/v1/catalog.json`;
@@ -55,5 +55,21 @@ describe('catalogCaching', () => {
     it('should give each kind of file its own cache', () => {
         const names = catalogCaching(CATALOG_URL).map((rule) => rule.options.cacheName);
         expect(new Set(names).size).toBe(names.length);
+    });
+});
+
+/* B-135：vite.config.ts 用佢決定 build 時要唔要警告（設咗但冇 Worker origin = 離線冇封面同歌詞） */
+describe('catalogWorkerOrigin', () => {
+    it('should give the origin of an absolute https catalog URL', () => {
+        expect(catalogWorkerOrigin(` ${CATALOG_URL} `)).toBe(WORKER);
+    });
+
+    it.each([
+        undefined,
+        '',
+        '/test-catalog/catalog.json',
+        'http://r-gram-api.example.workers.dev/catalog/v1/catalog.json',
+    ])('should give null for %j', (catalogUrl) => {
+        expect(catalogWorkerOrigin(catalogUrl)).toBeNull();
     });
 });
