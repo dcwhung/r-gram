@@ -52,3 +52,4 @@
 - PWA gate: no（`vite.config.ts`、`index.html`、manifest、`package.json` 冇改；T-034 嘅 PWA 驗收喺 `player-catalog`）。Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已接受）：所有零件係同一個 SVG 畫布入面嘅 React 元件（Technical Spec 由 CR-003 同步）；`TurntableShell` 係暫時外殼（封面未接、左上係 App 名、冇旋鈕；T-035 取代）；設計稿第 16 版嘅暫停（唱針升起、唱臂留喺碟上）、歌書暫停時唔收、固定刻度弧（T-035／T-038）；backlog S-035、S-039 – S-042；高身手機多出嘅高度點對位（B-009）
 - 2026-12-09（T-160，CR-025）：`App.tsx` 傳 `rotateView(home.view)` 俾 `RotateNotice`（其餘冇變）。驗：`AppPwa.test.tsx`（`player-pwa`）、全 workspace `npm test`
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-001／A-002 `components/disc/CoverImg.tsx`、`useBrandFace.ts`（連 test）入 scope；A-012、A-015、A-016、A-022、S-743 `clamp01`（`metal/lathe`、`spindle/SpindleGlyphs`）

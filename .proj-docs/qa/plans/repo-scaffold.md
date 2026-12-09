@@ -8,7 +8,7 @@
     - AC-4 CR-010（T-116 A1、T-113）：`apps/admin` 喺根 `tsconfig.json` `references`、`vitest.config.ts` `projects`、`ci.yml`（build admin）各一行；`@r-gram/repo-scripts` 包 `scripts/**/*.test.mjs` 同 `apps/*/scripts/**/*.test.mjs`；`scripts/dev/build-test-catalog.mjs`（T-113，臨時，T-041 前拎走）：輸出固定、`--audio=all|none`、`--out`、未知參數報錯
 - Scope files:
     - Root：`package.json`、`package-lock.json`、`tsconfig.json`、`vitest.config.ts`、`eslint.config.js`、`.prettierrc.json`、`.prettierignore`、`.gitignore`
-    - `.github/workflows/ci.yml`、`scripts/ci/detect-code-changes.sh`、`scripts/ci/detect-code-changes.test.mjs`、`scripts/dev/build-test-catalog.mjs`、`scripts/dev/build-test-catalog.test.mjs`（T-113）
+    - `.github/workflows/ci.yml`、`scripts/ci/detect-code-changes.sh`、`scripts/ci/detect-code-changes.test.mjs`、~~`scripts/dev/build-test-catalog.mjs`、`scripts/dev/build-test-catalog.test.mjs`~~（A-003 已刪）（T-113）
 - Commands:
     - `npm run lint`
     - `npm run typecheck`
@@ -23,3 +23,4 @@
 - 2026-12-09（B-142，`26c11c0`；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：刪根 `.vercelignore`（Vercel Root Directory = `apps/player`，設計資料夾本身喺外面，S-723 記入 CLAUDE.md），scope 拎走 `.vercelignore`。驗：`npm run lint`、`npm run typecheck`、`npx vitest run --project @r-gram/repo-scripts` 68 / 68、`npm run build -w apps/player`；repo 冇其他檔引用 `.vercelignore`；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate: no。Security / Data gate: no。Performance gate: no
 - Out of scope: 各 workspace 入面嘅 code 同設定（`catalog-core`、`player-foundation`、`api-auth`）；`deploy-api.yml`（T-028）；`vercel.json`（T-041）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-003 `scripts/dev/build-test-catalog.{mjs,test.mjs}` 已刪（出 scope）；CI／根設定其餘冇改

@@ -18,3 +18,4 @@
     - Browser：dev server `VITE_CATALOG_URL=http://localhost:5199/test-catalog/catalog.json`（port 5199），Chromium `/opt/pw-browsers/chromium`，393 × 852 dpr 1／2／3：`rt-*` 係 `blob:` `<image>`、`rs-grain` 有 `blob:` tile、`data:image` 0、`feTurbulence` 0、重覆 id 0、斷 `url(#…)` 0、console 冇 error、冇對外請求（script：scratchpad `qa-cr019/{skin,shadow}.cjs`）
 - PWA gate: no（冇改 SW、manifest、build 設定）。Security / Data gate: no（冇外來輸入；object URL 由本機 canvas 生成）。Performance gate: no（冇 backend；fps／記憶體屬 T-150 C11）
 - Out of scope：用紋理嘅零件（T-145 金屬、T-146 唱盤同黑膠、T-147 唱臂、T-148 電視：跟返原本嘅鏈）；fps、dpr 3 記憶體、Safari 摩爾紋（T-150、U-34）；dpr 中途改變（S-648 backlog）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：S-743 `clamp01`（`textures/paintTexture.ts`）；A-015 import；行為冇改

@@ -35,3 +35,4 @@
 - 2026-12-09（B-136，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：`DiscFace` pointercancel 兩個 handler 都叫；scope 加 `src/app/DiscFace.test.tsx`；`TurntableHub` 傳 spindle target。驗：`npm run coverage`；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
 - PWA gate: no。Security / Data gate: no（歌名經 React 文字節點）。Performance gate: no（捲動唔量字，`useArcTitles` 由單元測試鎖住）
 - Out of scope（已知、已接受）：W-052（字母盤開住㩒碟面，等用戶）；S-200（吸附冇過場）、S-201、S-206；S-215（飄落途中捲動）；真正出聲（T-038）；Favourites 歌單（T-070）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-009 `useModalKeys`、A-010 `arc-list/useStable.ts` 刪（改 `src/hooks/useLatest`）；瀏覽器 smoke 開歌單、Esc 收 OK

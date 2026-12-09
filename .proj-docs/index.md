@@ -19,7 +19,7 @@
 
 | 日期 | 文件 | 狀態 | 摘要 |
 | --- | --- | --- | --- |
-| 2026-12-09 | [reports/2026-12-09_22-20_audit-report_v1.0.0.md](reports/2026-12-09_22-20_audit-report_v1.0.0.md) | 完成（唯讀審計，base `c58409e`；未改 code，修正等用戶逐項確認） | Architect：v1.0.0 全 codebase 審計，24 項（🔴1／🟡11／🟢12）：RotateCover 封面失敗唔跟 D202 共用記錄（A-001）、管理端↔Worker 契約型別人手抄（A-005）、播放端冇安全 header（A-004）、T-113 測試 catalog 仲喺 release（A-003）、audio／video 引擎、旋鈕、focus、計時 hook、localStorage 重複實作；7 個修正批次 |
+| 2026-12-09 | [reports/2026-12-09_22-20_audit-report_v1.0.0.md](reports/2026-12-09_22-20_audit-report_v1.0.0.md) | 完成（唯讀審計，base `c58409e`）；24 項已修（用戶 2026-12-09 確認；review 批次 1–3、QA S1 pass @`81aaa10`） | Architect：v1.0.0 全 codebase 審計，24 項（🔴1／🟡11／🟢12）：RotateCover 封面失敗唔跟 D202 共用記錄（A-001）、管理端↔Worker 契約型別人手抄（A-005）、播放端冇安全 header（A-004）、T-113 測試 catalog 仲喺 release（A-003）、audio／video 引擎、旋鈕、focus、計時 hook、localStorage 重複實作；7 個修正批次 |
 | 2026-12-04 | [reports/2026-12-04_perf-report_T-150.md](reports/2026-12-04_perf-report_T-150.md) | 完成量度（T-150，branch `feature/t150-skin-perf`）；C11 未過（MV 升起）→ U-34 S8 用戶 iPhone 順，接受（Plan v1.25） | Frontend：CR-019 擬真材質 before `07ecb64` 對 after `9eb10cc`（Chromium 393 × 852 @3、CPU 4 倍）：碟轉、轉碟冇差；MV 升起跌格 7.5 → 16（電視濾鏡 16 → 42 個，raster 112 → 251 ms）；開 app long task 2.2 → 1.5 秒（紋理逐款畫）；dpr 3 紋理 20.1 MB；U-34 Safari 清單 |
 | 2026-11-26 | [reports/2026-11-26_17-10_spike-report_T-011.md](reports/2026-11-26_17-10_spike-report_T-011.md) | 完成（T-011，commit `12b259e`）；已經 CR-010 寫入 spec 同 plan | Architect：iPhone（iOS 18.7，Safari 分頁 + 主畫面 App）真機 spike 結果（解鎖、鎖機自動下一首、Media Session 冇 `play`、MV gain／`muted` 冇效、模糊 60 fps、旗幟約 5 fps、打橫量度）；`audioEngine` 同 MV 音訊介面定案；旗幟慢嘅原因同方案；風險 R-027–R-032；計劃影響（報告嘅「T-113」「T-114」喺 plan v1.9 改做 T-114、T-115）；Q1–Q6 |
 
@@ -53,6 +53,9 @@
 | 2026-12-09 | [reviews/2026-12-09_10-52_review_backend-backlog-batch.md](reviews/2026-12-09_10-52_review_backend-backlog-batch.md) | pass 100 / 100 | 後端 backlog 批次（`23736bb..78ff7c9` + `8d1bc88` lockfile；Worker 0.1.5）：B-016、B-018、B-039、B-047、B-060 ⑤、B-066 ⑤、B-082 ①②、B-092 ④⑤、B-098 ④、B-117、B-123、B-126；S-697（測試已搬去 `packages/catalog`）、S-699（Technical Spec v1.32）、S-700（backlog 已整理）；S-698、S-701 → B-133、B-134 |
 | 2026-12-09 | [reviews/2026-12-09_10-59_review_player-backlog-batch.md](reviews/2026-12-09_10-59_review_player-backlog-batch.md) | pass 100 / 100 | 播放端 backlog 批次（`23736bb..8fe7ac9`）：B-025、B-027、B-037、B-056、B-064 ①②③、B-072 ⑤、B-075、B-085 ①、B-088 ⑤、B-092 ①、B-093 ①、B-095 ①、B-099、B-109、B-110 ①、B-115、B-128、B-132（註釋）；S-702–S-704 → B-135–B-137；S-705（backlog 已整理） |
 | 2026-12-09 | [reviews/2026-12-09_11-59_review_U-37-line-2.md](reviews/2026-12-09_11-59_review_U-37-line-2.md) | pass 100 / 100 | U-37 直線第二次（`99cffad`、`402466d`）：歌單欄每行撐到舞台邊嘅透明 rect、入場動畫 fill-mode `backwards`；S-706、S-707 → B-139、B-140 |
+| 2026-12-09 | [reviews/2026-12-09_23-11_review_audit-fixes_batch.md](reviews/2026-12-09_23-11_review_audit-fixes_batch.md) | pass 100 / 100（S-733–S-737） | v1.0.0 audit 修正批次 1：Lane A（A-001、A-002、A-012、A-020、A-024）、B（A-004）、C（A-008–A-011、A-017、A-020、A-021）、D（A-007）、F（A-003） |
+| 2026-12-09 | [reviews/2026-12-09_23-18_review_audit-fixes_batch-2.md](reviews/2026-12-09_23-18_review_audit-fixes_batch-2.md) | pass 100 / 100（S-738–S-740、O-1 → B-136） | v1.0.0 audit 修正批次 2：Lane E（A-005、A-006、A-013、A-014、A-018、A-019、A-020；Worker 1.0.1）、G（A-023 edge cache） |
+| 2026-12-09 | [reviews/2026-12-09_23-31_review_audit-fixes_batch-3.md](reviews/2026-12-09_23-31_review_audit-fixes_batch-3.md) | pass 100 / 100（S-741–S-743） | v1.0.0 audit 修正批次 3：Lane H（A-015、A-016、A-022、S-733、S-736）同 S-734–S-740 修正；S-741 入 B-127，S-742、S-743 已修（`81aaa10`） |
 
 ## QA
 
@@ -92,6 +95,7 @@
 | 2026-12-09 | [qa/2026-12-09_09-41_qa_U-37-line.md](qa/2026-12-09_09-41_qa_U-37-line.md) | S1 pass（冇阻擋性問題） | U-37 歌單欄簡介右邊直線：`held-note` 改用 `fill-opacity`／`stroke-opacity` 0.55（`4e45e6f..7814db3`）；Chromium 驗屬性，畫面等用戶 iPhone 覆檢；S-695、S-696 → B-131、B-132；凍結 `player-holding` |
 | 2026-12-09 | [qa/2026-12-09_11-15_qa_backlog-batches.md](qa/2026-12-09_11-15_qa_backlog-batches.md) | S1 pass（冇阻擋性問題） | 三個 backlog 批次（`23736bb..114ecdd`：audit fix、後端 Worker 0.1.5、播放端、docs／repo）：21 條鏈 + `api-tracks` 重新 freeze；PNG／JPEG parser 同測試由 `api-assets` 改屬 `catalog-core`（AC-21）；瀏覽器 smoke（主畫面、轉碟、歌單、歌書、Preload 重試焦點）、`sw.js` 規則、管理端 `_headers` CSP |
 | 2026-12-09 | [qa/2026-12-09_12-04_qa_U-37-line-2.md](qa/2026-12-09_12-04_qa_U-37-line-2.md) | S1 pass（冇阻擋性問題） | U-37 直線第二次（`b0307ec..d7ecc3e`）：`held-row-span`、`held-row-in` `backwards`；Chromium 驗 DOM、動畫結束狀態、hit-testing、碟面開弧線歌單、拖欄；畫面等用戶 iPhone 覆檢（B-139）；凍結 `player-holding` |
+| 2026-12-09 | [qa/2026-12-09_23-41_qa_v1.0.0-audit-fixes.md](qa/2026-12-09_23-41_qa_v1.0.0-audit-fixes.md) | S1 pass（冇阻擋性問題） | v1.0.0 audit 24 項修正 + review S-733–S-743（`1340f81..81aaa10`）：23 條鏈重新 freeze @`81aaa10`；build 冇 `test-catalog`、`vercel.json` header、RotateCover 共用封面失敗（D202）瀏覽器 smoke、CSP Report-Only 0 違規；coverage 98.66 % |
 
 Backlog：[backlog.md](backlog.md)（2026-12-09 整理：104 → 45 行；刪走已完成／過時嘅行同 CR-003 至 CR-021 歷史段落，新增 B-133–B-138）
 

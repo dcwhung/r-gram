@@ -55,3 +55,4 @@
 - Security / Data gate: no（冇外來輸入）。Performance gate: no
 - Out of scope（已知、已記錄）：`App.tsx` 係暫時外殼；PWA icon、`updateManager`、「請打直」（T-039）；字體未隨 app 提供；格數 8–10、15–18 以外嘅感應範圍（backlog B-010）；高身手機多出嘅高度點對位（B-009）；`npm audit` moderate（B-008）
 - 2026-12-09（T-160，CR-025）：`zh-Hant.ts` rotate 字句兩行 + `statusLine`；`config/motion.ts` + `tokens.css` 加 `rotateSlotFrameMs` 50、`rotateHintMs` 3200（`motion.test.ts` 鎖 token 同 CSS 一致）。驗：`npm test`、`npm run lint`
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：新共用層入 scope：`src/hooks/{useLatest,usePulse,useDelayedAction}`、`src/utils/{pointer,storage,fetchWithTimeout,math,script,cssVars}`、`src/config/units.ts`、`stage/layouts/typography`、`stage/viewportEvents`（連 test）

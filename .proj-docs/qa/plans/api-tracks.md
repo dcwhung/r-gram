@@ -21,3 +21,4 @@
 - 2026-12-09（B-144 ③ S-721，`b029080`；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：`store.ts` `textSourceEtag` 註解改寫（淨註解）。驗：`npx vitest run --project @r-gram/api`；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate: no。Performance gate: no。Security / Data gate: yes（AC-3、AC-4）
 - Out of scope: `ids.ts` 隨機後備 id 而家冇 test 行到（同步唔會撞 `<albumId>-<NN>`；backlog S-195）；`/catalog/v1/lyrics/*` 公開讀取（`api-catalog`）；管理端 UI
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-018 `creditsOf` 改用 `lib/credits`；A-020 `trackNotAnObject` 刪；回應形狀冇變

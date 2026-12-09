@@ -22,3 +22,4 @@
 - 2026-12-09（後端 backlog 批次 B-060 ⑤、B-092 ④，`5f0ae05`、`1489e00`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：`afterWrite.ts` 只搬 JSDoc；`albums/cover.ts` 改由 `@r-gram/catalog` import PNG／JPEG parser（行為不變，`albumCover.test` 照過）。驗：`npm run coverage` + `wrangler deploy --dry-run` bundle
 - PWA gate: no。Performance gate: no（API-017 約 11 個操作）。Security / Data gate: yes（AC-1、AC-4）
 - Out of scope: 同步本身（`api-sync`）；`info.txt` 文字框（`api-writeback`）；`COVER_FAILED` 儲存（S-185 未建）；D80 統計等用戶確認（U-8）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-005／A-014／A-019／A-020：`isHexColour`、`.first<T>()`、`checks` guard（`albumChecks.test.ts` 新入 scope）；`noPostWrite` 拎走；`test/fillMessage.test.ts` 搬去 `catalog-core`（出 scope）；回應形狀冇變（現有 route 測試照綠）

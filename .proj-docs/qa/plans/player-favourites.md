@@ -25,3 +25,4 @@
 - 2026-12-09（B-092 ②，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：淨改 `useHomeFavourites.test`（controller 一定要傳）。驗：`npm run coverage`；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
 - PWA gate: no（冇改 build 設定、manifest、Service Worker）。Security / Data gate: yes（本機輸入：壞 JSON、壞項、封鎖 storage）。Performance gate: no（冇 backend）
 - Out of scope：跨裝置同步（v1 冇）；歌被同步刪除之後嘅管理端講法（`admin-sync`、`api-sync`）；iOS 真機（U-24）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-011 `utils/storage`（`readJson`／`writeJson`）；行為冇改

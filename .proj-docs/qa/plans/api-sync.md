@@ -34,3 +34,4 @@
 - 2026-12-09（B-144 ③ S-721，`b029080`；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：`TextContent.etag` → `sourceTag`、`trackWrite` `Prepared.sourceTag`（純改名，寫入值不變，Worker 版本照 0.1.7）。驗：`npx vitest run --project @r-gram/api`（workerd）、`npm run check:deploy -w apps/api`；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate: no。Performance gate: yes（操作數，AC-10）。Security / Data gate: yes（AC-6、AC-7、AC-10）
 - Out of scope: 寫返 bucket（`api-writeback`）；API-017 封面結果（`api-albums`）；管理端畫面同瀏覽器封面處理（T-055）；`COVER_FAILED` 儲存（S-185 未建）；真 R2 行為（B-060 ②、T-028）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-005／A-019：`packages/catalog/src/sync/isCheck.ts`（連 test）入 scope；`folderState` 用 D1 泛型；回應形狀冇變

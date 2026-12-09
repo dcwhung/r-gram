@@ -44,3 +44,4 @@
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）
 - 2026-12-09（CR-024，`74d102c`、`75baa64`）：`resolveSources.test` 加 9 條 MV 規則；`npx vitest run --project @r-gram/catalog` 768 / 768；coverage 99.56 / 95.11 / 99.14 / 99.74
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-005／A-006／A-013／A-014：新 `src/api-contract/**`、`src/i18n/{createTranslator,fillMessage,colloquial}`、`src/lrc/lyricsJson`、`src/schema/isRecord`、`src/color/hexColour`（連 test）入 scope

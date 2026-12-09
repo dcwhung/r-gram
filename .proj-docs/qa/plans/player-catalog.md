@@ -15,7 +15,7 @@
     - AC-10 臨時測試 catalog（T-113；FS D107；Plan T-113 A1–A4）：`public/test-catalog/catalog.json` = `scripts/dev/build-test-catalog.mjs` 生成結果（21 張、291 首、冇封面、歌詞 `null`）；`VITE_CATALOG_URL=/test-catalog/catalog.json` 可以用（root-relative，`defaultDeps.test.ts`）；唔入 precache、runtime cache 都冇；T-041 之前拎走。另外 T-038：`storageKeys.ts` 加 `PLAY_MODE_STORAGE_KEY`、`limits.ts` 加 `STALL_*`、`PREVIOUS_RESTART_S`（用嘅地方屬 `player-playback`）
 - Scope files:
     - `apps/player/src/catalog/**`（`loader.ts`、`catalogStore.ts`、`defaultDeps.ts`、`selectors.ts`、`coverVariants.ts`、`useCoverVariants.ts`、`usePrefetchOtherArt.ts`、`fetchImage.ts`、`testing/catalogFixtures.ts`、`testing/catalogFixtures.test.ts` 同 `*.test.ts`）
-    - `apps/player/src/config/storageKeys.ts`、`apps/player/src/config/limits.ts`、`apps/player/public/test-catalog/catalog.json`（T-113；`README.md` 係文件）、`apps/player/src/utils/idle.ts`、`idle.test.ts`
+    - `apps/player/src/config/storageKeys.ts`、`apps/player/src/config/limits.ts`、~~`apps/player/public/test-catalog/catalog.json`~~（A-003 已刪）、`apps/player/src/utils/idle.ts`、`idle.test.ts`
     - `apps/player/src/pwa/catalogCaching.ts`、`catalogCaching.test.ts`（`vite.config.ts` 用佢，`vite.config.ts` 本身屬 `player-foundation`）
     - 1-hop importer：`app/useHome.ts`、`app/homeView.ts`（屬 `player-home`，唔喺呢度凍結）
 - Commands:
@@ -43,3 +43,4 @@
 - 2026-12-09（B-144 ① S-719，`bc01f56`，淨改測試；review `reviews/2026-12-09_review_b144.md` 100 → re-review 100）：`refreshCatalog.test.ts` 改聽 `unhandledRejection`。驗：`npx vitest run --project @r-gram/player apps/player/src/catalog/refreshCatalog.test.ts`；QA `2026-12-09_14-46_qa_B-142_B-143_B-144.md`
 - PWA gate（T-034 起）: yes，用 `player-startup` 嘅 harness（假 Worker 要 https：cache 規則同 validator 都只收 https）：第一次上網開 → 上網重新載入 → 停晒兩個 server、清 HTTP cache、離線重新載入 6 次：Cache Storage 內容（每項 status / type）、畫面封面嘅顏色同 `workerStart`、本機儲存；再開一個 context 喺圖片冇 CORS header 時睇畫面同 cache；`dist/sw.js` 嘅 cache 名同上限 = 常數。Security / Data gate: yes（外來輸入 = 網絡同本機 JSON，由 AC-2、AC-4 覆蓋）。Performance gate: no（冇 backend API 改動）
 - Out of scope：Preload 畫面同進度（`player-startup`）；返回前景重新驗證（TS:627，T-035）；Worker 端 `serve.ts` 嘅 ETag / CORS（S-045，T-026 / T-027）；validator 只收 https（B-001）；`.env.example`（S-047）；歌詞 cache 未有畫面用（歌書 T-072）；backlog B-075 ③（S-143）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-003 臨時 test catalog 已拎走：`public/test-catalog/**`、AC-10 作廢（build 輸出冇 `test-catalog`、precache 17 項）；A-011 `utils/storage`、A-017 `albumCoverUrls.ts`（連 test）入 scope、A-021

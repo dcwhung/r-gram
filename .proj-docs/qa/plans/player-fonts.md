@@ -24,3 +24,4 @@
 - 2026-12-09（B-137、S-716，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100；B-135 `.env.example`，review `reviews/2026-12-09_review_backlog-b003-b062-b135.md` 100）：`fontSource.ts` `remoteFontRejection` 講原因；scope 加 `src/styles/fontUrlWarning.node.test.ts`；`useFontsVersion.test` 鎖字體載入後重新量字（B-064 ④）。驗：`npm run coverage`；`VITE_FONT_URL=http://…` build 警告「not a usable https URL (not https)」；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
 - PWA gate: 部分（`vite.config.ts` 加咗 runtime caching、precache 多咗 woff2）：驗 precache 清單同遠端字體嘅 cache 規則；vN → vN+1 自動更新等 T-039
 - Out of scope（已知、已接受）：W-026（兩個 family 宣告 `font-weight: 100 900`，瀏覽器唔會合成粗體；用戶未決定）；真媒體 bucket（唔准請求）；本機有裝 Lubalin 嘅情況（sandbox 冇）
+- 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-015／A-022 import 改動；行為冇改
