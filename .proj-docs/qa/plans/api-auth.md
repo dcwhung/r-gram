@@ -29,6 +29,7 @@
 - 2026-12-08（T-155–T-157，CR-022）：version `0.1.4`；`check:deploy`；SQLite probe（scratchpad `qa-cr022/mig.py`）：0001–0003 + 舊資料 → 0004：行不變、新欄 NULL、只清 single `info_etag`、CHECK／unique 擋 1899、0、100、重複
 - 2026-12-09（後端 backlog 批次 B-016、B-018、B-047 ①、B-066 ⑤，`08f80eb` → `ff4b591`、`78ff7c9`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：version `0.1.5`；`lib/http.ts` `readBoundedJsonObject` 先睇 `Content-Length`（> 3 × 上限 + 3 → 413，唔讀 body；冇／唔係數字照讀完再數）；`config.ts` `SYNC_REMOVALS_BODY_MAX_CHARS`；`check-deploy-config` 拒絕帶帳號密碼嘅 `MEDIA_BASE`；auth 測試改名、schema fixture 常數。Scope 加 `test/boundedBody.test.ts`。驗：`npm run coverage`、`npm run check:deploy -w apps/api`、`wrangler deploy --dry-run`（wrangler 4.172.1）
 - 2026-12-09（B-081 ⑤ 批次，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：淨升 `apps/api/package.json` version `0.1.6`（B-104）。驗：`npm run coverage`（workerd）、`npm run check:deploy -w apps/api`；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
+- 2026-12-09（B-098 ①，`31f35dc`；review `reviews/2026-12-09_review_b098-b141.md` 100）：淨升 `apps/api/package.json` version `0.1.7`（B-104）；冇 migration。驗：`npx vitest run --project @r-gram/api`（`health.test` 對 `pkg.version`）、`npm run check:deploy -w apps/api`、本機 `/api/health` = `0.1.7`；QA `2026-12-09_14-35_qa_B-098_B-141.md`
 - PWA gate: no。Performance gate: no（未有讀寫內容嘅 API）
 - Security / Data gate: yes（登入、session、redirect、輸入）；由上面嘅 test 覆蓋
 - Out of scope: 真 Google 來回（要用戶嘅 OAuth client：U-4、U-5）；部署（T-028；backlog B-016）；`/catalog/v1/*`（T-026）；專輯 API（`api-albums`）；歌曲 API（T-023 起）；`seed/*.json`

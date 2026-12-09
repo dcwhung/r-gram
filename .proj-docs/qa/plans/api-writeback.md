@@ -20,5 +20,6 @@
 - Probe（repo 外 clone，唔入 repo）：workerd vitest；寫入前後成個媒體 bucket 逐個 key 做 SHA-256 snapshot 比較；`Promise.all` 做新檔 race；人手改 D1 `folder` 做 S-184；D1 / R2 計數 proxy；Sanity mutant（W-048 嘅 N13、N15、N32、N33）
 - 2026-12-08（T-155–T-157，CR-022）：`syncSingle.test`「writing back」三個（屬 `api-sync`）+ `mediaWrite.test`（經 `npm run coverage`）
 - 2026-12-09（B-081 ⑤，`e8daece`；review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：scope 加 `src/media/writeBack.ts`（`writeBackAndSync`：寫檔 + 單一資料夾同步，`albums/info.ts`、`tracks/text.ts` 共用）；行為不變。驗：`npm run coverage`（workerd，`writeBack.ts` 100%）；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
+- 2026-12-09（B-098 ①，`71c9e42`；review `reviews/2026-12-09_review_b098-b141.md` 100）：`tracksText.test` 改為對 `songTextSourceTag()`（API-041 儲存路徑寫入規則版本）；source 冇改。驗：`npx vitest run --project @r-gram/api`；QA `2026-12-09_14-35_qa_B-098_B-141.md`
 - PWA gate: no。Performance gate: yes（AC-8）。Security / Data gate: yes（AC-1、AC-2、AC-4、AC-7）
 - Out of scope: 真 R2 嘅 `If-None-Match: *` 同覆蓋 metadata（S-191、B-060 ②、T-028）；管理端文字框 UI（T-053、T-055）；同步本身（`api-sync`）

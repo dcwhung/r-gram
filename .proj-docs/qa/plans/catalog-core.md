@@ -38,6 +38,7 @@
 - 2026-12-09（CR-023，`d9b90e9`）：`schema/types.ts` 只改 `note` 嘅註解（播放端顯示簡介，D201）；冇改型別、validator，unit test 照過
 - 2026-12-09（後端 backlog 批次 B-039、B-092 ④、S-697，`3ceb60a`、`1489e00`、`189c8e0`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：AC-21 圖檔頭 parser（由 `api-assets` 搬嚟；TS API-050）：`src/image-size/{png,jpeg,invalidImage}.ts` 純邏輯（淨 `Uint8Array`），`index.ts` export `parsePng`、`parseJpeg`、`PNG_SIGNATURE`、`InvalidImageError`、`ImageSize`；唔合規淨 throw `InvalidImageError`；Worker 同管理端共用。Scope 加 `src/image-size/**`（連 `testing/imageBytes.ts`、`{png,jpeg}.test.ts`）；`parseLrc.test` 加邊界。驗：`npm run coverage`；fuzz 20 萬次 × 2（PNG／JPEG 隨機 / 截短）淨 `InvalidImageError` 或者合法結果（scratchpad `qa-bb/fuzz.ts`）
 - 2026-12-09（B-081 ⑤，review `reviews/2026-12-09_review_backlog-category3.md` 95 → re-review 100）：`src/index.ts` 多 export 一個符號（Worker 用）。驗：`npm run coverage`；QA `2026-12-09_14-05_qa_backlog-b003-b062-b135-cat3.md`
+- 2026-12-09（B-098 ①，`31f35dc`；review `reviews/2026-12-09_review_b098-b141.md` 100）：`src/index.ts` 多 export `SONG_TEXT_RULES_VERSION`、`songTextSourceTag`（Worker 用）。驗：`npx vitest run --project @r-gram/catalog`、`npm run typecheck`；QA `2026-12-09_14-35_qa_B-098_B-141.md`
 - PWA gate: no。Performance gate: no
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）

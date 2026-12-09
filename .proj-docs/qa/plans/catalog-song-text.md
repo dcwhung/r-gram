@@ -11,8 +11,9 @@
     - AC-7 歌詞 JSON（TS API-072、CR-003）：`toLyricsJson()` 帶 `synced`；純文字行冇 `t`（`toLyricsJson` 檔屬 `catalog-core`，喺呢度用佢做輸出驗收）
     - AC-8 冇副題（CR-007，T-103；FS D71、D72；TS「`packages/catalog` → song-text」）：`副題` 標籤照認，唔入結果，出 hint `SUBTITLE_IGNORED`（行號，唔擋）；重覆照 `DUPLICATE_LABEL`；`formatSongText()` 唔出 `副題：` 行；`SongText` 冇 `subtitle`；隱藏字元檢查用 `src/text/hiddenCharacters.ts`（屬 `api-sync`，1-hop）
     - AC-9 標籤段認 prefix（擁有人決定 2026-11-27，取代 backlog B-038 嘅提示方案；FS D31 / TS「`parseSongText()` 嘅規則」待 CR 回寫）：歌名之後、標籤之前同標籤之間嘅空行跳過；第一個非空白又唔係標籤嘅行 = 歌詞開始；歌詞入面似標籤嘅行照當歌詞；歌名、空行、曲詞編監、空行、歌詞 = 擁有人格式。接受嘅副作用：冇標籤而歌詞第一行係「曲：…」= credit；同一標籤隔空行出現兩次 = `DUPLICATE_LABEL`。S-285：標籤段入面淨係得隱藏字元（`hiddenCharacters.ts`）嘅行當空行，行頭夾住隱藏字元嘅標籤照認（值照原文）；S-287：行頭縮排（半形、全形空格、tab）嘅標籤照認。`labelHints.ts`（`LABEL_AFTER_BLANK_LINE`）拎走
+    - AC-10 規則版本（review W-076 方案 A，backlog B-098 ①；TS「`tracks.text_source_etag`」⚠️ 2026-12-09）：`rulesVersion.ts` 嘅 `SONG_TEXT_RULES_VERSION`（而家 3）同 `songTextSourceTag(etag, version)` = `<ETag>#r<版本>`；規則一改就加 1（連 `apps/api` patch version），同步見到舊值就重讀，唔使再加 migration
 - Scope files:
-    - `packages/catalog/src/song-text/**`（`parseSongText.ts`、`formatSongText.ts`、`labels.ts`、`lines.ts`、`lyrics.ts`、`limits.ts`、`types.ts` 同 `*.test.ts`；`labelHints*` 2026-11-27 刪走）
+    - `packages/catalog/src/song-text/**`（`parseSongText.ts`、`formatSongText.ts`、`labels.ts`、`lines.ts`、`lyrics.ts`、`limits.ts`、`types.ts`、`rulesVersion.ts`（B-098 ①）同 `*.test.ts`；`labelHints*` 2026-11-27 刪走）
     - 1-hop 依賴（唔喺呢條鏈 freeze）：`src/text/hiddenCharacters.ts`（屬 `api-sync`）；屬 `catalog-core`：`src/lrc/parseLrc.ts`（`parseLrc`、`startsWithTimestamp`）、`src/schema/types.ts`、`src/index.ts`
 - Commands:
     - `npm run lint`
@@ -22,5 +23,6 @@
 - 2026-11-27（song-text-credit-gap）：AC-9 probe 17 條（擁有人格式、多個空行、歌詞入面標籤、副作用、隱藏字元、縮排、CRLF／BOM 行號、round trip）；新舊 parser 對 seed 291 首 × 5 種歌詞（1455 個）只喺「歌詞第一行似標籤」嗰種唔同
 - 2026-12-03（T-136）：AC-3 同步歌詞入面嘅空行跟 `catalog-core` AC-17（spacer）；`source` 原文照留（`parseSongText.test`）
 - 2026-12-09（後端 backlog 批次 B-117、B-098 ④，`3ceb60a`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：淨加 `parseSongText.test` 邊界，parser 冇改。驗：`npm run coverage`
+- 2026-12-09（B-098 ①，`71c9e42` test → `31f35dc` feat；review `reviews/2026-12-09_review_b098-b141.md` 100）：加 `rulesVersion.ts`（連 test），parser 冇改。驗：`npx vitest run --project @r-gram/catalog`（連 coverage，`rulesVersion.ts` 100%）；QA `2026-12-09_14-35_qa_B-098_B-141.md`
 - PWA gate: no。Performance gate: no（冇 API）。Security / Data gate: yes（外來文字輸入：AC-4、AC-5）
 - Out of scope: `parseLrc()` 本身（`catalog-core` AC-4）；API-041 儲存流程同 400 回應（T-022 起）；管理端即時檢查 UI 同錯誤文字（T-023）；S-049 – S-052（backlog）
