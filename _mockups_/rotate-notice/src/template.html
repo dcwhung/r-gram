@@ -46,12 +46,9 @@ body { margin: 0; background: #1b1b1a; color: #ddd; font-family: system-ui, 'Not
 .app { margin: 14px 0 0; font-family: var(--slab); font-weight: normal; font-size: 16px; letter-spacing: .06em; color: #111; } /* 同 app Preload 嘅 .preload-name：--font-slab、letter-spacing 同字級比例（34 單位、間距 2） */
 .hint { position: absolute; left: 372px; right: 44px; bottom: 30px; padding-top: 12px; border-top: 1px solid rgb(0 0 0 / 8%); display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 14px; }
 .hint svg { width: 40px; height: 40px; stroke: var(--icon); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.hint .ph { transform-origin: 48px 40px; animation: tilt 3.2s ease-in-out infinite; }
-/* 箭咀只喺手機企直（轉完）先出現，轉動途中隱藏，唔會同機身疊埋 */
-.hint .ar { animation: arrow 3.2s ease-in-out infinite; }
-@keyframes arrow { 0%,50% { opacity: 0; } 62%,90% { opacity: 1; } 100% { opacity: 0; } }
+.hint .ph { transform-origin: 62px 40px; animation: tilt 3.2s ease-in-out infinite; }
 @keyframes tilt { 0%,25% { transform: rotate(-90deg); } 55%,100% { transform: rotate(0deg); } }
-@media (prefers-reduced-motion: reduce) { .hint .ph, .eqs.on i { animation: none; } .hint .ar { animation: none; opacity: 1; } .cover { width: 150px; height: 150px; flex: none; position: relative; border-radius: 3px; box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 0 0 1px rgb(0 0 0 / 12%), 0 14px 24px rgb(60 45 20 / 35%); } .right { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hint .ph, .eqs.on i { animation: none; } .cover { width: 150px; height: 150px; flex: none; position: relative; border-radius: 3px; box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 0 0 1px rgb(0 0 0 / 12%), 0 14px 24px rgb(60 45 20 / 35%); } .right { transition: none; } }
 </style>
 <style>/*__CSS__*/</style>
 </head>

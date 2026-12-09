@@ -189,7 +189,7 @@ const App = () => {
             <div className="scale"><div className="frame" style={{ width: FRAME.w, height: FRAME.h }}>
                 <Machine t={t} pose={pose} slot={slot} />
                 <div className={`right ${textOut ? 'out' : ''}`}>{coverOn && mode !== 'idle' ? <Cover t={t} /> : null}<Info t={t} mode={shown} pos={pos} /></div>
-                <div className="hint"><svg viewBox="0 0 96 96" aria-hidden="true"><g className="ph"><rect x="34" y="14" width="28" height="52" rx="5" /><path d="M44 21H52" /></g><g className="ar"><path d="M18 52A30 30 0 0 1 30 26" /><path d="M22 26H30V34" /></g></svg><span>請將裝置轉為直向</span></div>
+                <div className="hint"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M14 52A30 30 0 0 1 26 26" /><path d="M18 26H26V34" /><g className="ph"><rect x="48" y="14" width="28" height="52" rx="5" /><path d="M58 21H66" /></g></svg><span>請將裝置轉為直向</span></div>
             </div></div>
         </>
     );
