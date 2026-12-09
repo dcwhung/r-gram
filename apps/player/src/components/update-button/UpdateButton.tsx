@@ -8,9 +8,6 @@ import { px } from '../svgNumber';
 import { type UpdatePillBox, updateHitBox, updatePillBox } from './updateBox';
 import './updateButton.css';
 
-/** 版本掣嘅字用 slab 正常字重（設計稿 SLAB；版本號平時係 SLAB_LIGHT） */
-const TEXT_WEIGHT = 400;
-
 interface UpdateButtonProps {
     layout: StageLayout;
     /** 量版本號嘅闊度：膠囊跟真字大細 */
@@ -21,14 +18,14 @@ interface UpdateButtonProps {
     covered?: boolean;
 }
 
-/** 量真字（字體載入完會換新嘅量字函數，膠囊跟住重新計） */
+/** 量真字（字體載入完會換新嘅量字函數，膠囊跟住重新計）；slab 正常字重（設計稿 SLAB；版本號平時係 SLAB_LIGHT） */
 const usePill = (layout: StageLayout, measure: TextMeasure, text: string): UpdatePillBox =>
     useMemo(() => {
         const { update, version } = layout.info;
         const font = {
             family: 'slab',
             size: update.size,
-            weight: TEXT_WEIGHT,
+            weight: layout.typography.weights.regular,
             spacing: version.spacing,
         } as const;
         return updatePillBox(layout, measure(text, font));

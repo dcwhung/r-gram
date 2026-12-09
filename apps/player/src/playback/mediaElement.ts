@@ -27,13 +27,19 @@ export const createEmitter = <E>(): Emitter<E> => {
     };
 };
 
+/*
+ * `MediaError.code`（HTML 標準嘅數值；唔用 `MediaError.MEDIA_ERR_*`：jsdom 同舊瀏覽器未必有呢個 global）
+ */
 /** 下載被中止（換 src、stop、用戶要求）：唔係檔案問題，唔理（S-243） */
 const MEDIA_ERR_ABORTED = 1;
+const MEDIA_ERR_NETWORK = 2;
+const MEDIA_ERR_DECODE = 3;
+const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
 
 const ERROR_REASONS: Readonly<Record<number, EngineErrorReason>> = {
-    2: 'network', // MEDIA_ERR_NETWORK
-    3: 'decode', // MEDIA_ERR_DECODE
-    4: 'unsupported', // MEDIA_ERR_SRC_NOT_SUPPORTED
+    [MEDIA_ERR_NETWORK]: 'network',
+    [MEDIA_ERR_DECODE]: 'decode',
+    [MEDIA_ERR_SRC_NOT_SUPPORTED]: 'unsupported',
 };
 
 /** `MediaError.code` → 引擎錯誤；null = 中止（唔報）；唔識嘅 code 當 unsupported */

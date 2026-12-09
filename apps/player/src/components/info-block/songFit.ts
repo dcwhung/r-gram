@@ -3,11 +3,12 @@
  * 純函數，量度由外面注入（字體載入完會換，useTextMeasure）。
  */
 import type { InfoLayout } from '../../stage/layouts';
+import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
 import { fitLines } from '../../utils/fitLines';
 import type { TextMeasure } from '../../utils/textMeasure';
 
 /** 歌名字重（Noto Sans HK Bold；同 infoBlock.css `.info-song`） */
-export const SONG_WEIGHT = 700;
+export const SONG_WEIGHT = PHONE_TYPOGRAPHY.weights.bold;
 
 export interface SongRow {
     text: string;

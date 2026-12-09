@@ -1,12 +1,10 @@
 import type { TrackCredits } from '@r-gram/catalog';
-import { type CSSProperties, useMemo } from 'react';
+import { useMemo } from 'react';
 import { t } from '../../i18n/t';
 import type { StageLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { type CreditRow, creditRows } from './creditRows';
-
-/** 名嘅字重（設計稿 booklet()：CJK 冇設字重 = 400） */
-const VALUE_WEIGHT = 400;
 
 interface CreditsProps {
     layout: StageLayout;
@@ -39,7 +37,7 @@ const CreditLine = ({
             role="listitem"
             aria-label={t('booklet.credit', { label, name })}
             className="booklet-credit"
-            style={{ '--i': index } as CSSProperties}
+            style={cssVars({ '--i': index })}
         >
             <text
                 className="booklet-credit-label"
@@ -75,8 +73,14 @@ export const BookletCredits = (props: CreditsProps) => {
             creditRows(
                 credits,
                 layout,
+                // 名嘅字重：設計稿 booklet() 嘅 CJK 冇設字重 = 正常
                 (text, size) =>
-                    measure(text, { family: 'cjk', size, weight: VALUE_WEIGHT, spacing: 0 }),
+                    measure(text, {
+                        family: 'cjk',
+                        size,
+                        weight: layout.typography.weights.regular,
+                        spacing: 0,
+                    }),
                 lowered,
             ),
         [credits, layout, measure, lowered],

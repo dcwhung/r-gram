@@ -2,6 +2,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../fitStage';
 import { circleLeftAt } from '../geometry';
 import { PHONE_TV } from './phoneTv';
 import type { StageLayout } from './types';
+import { PHONE_TYPOGRAPHY } from './typography';
 
 /*
  * 手機直度。數值以已確認嘅設計稿做準：_mockups_/home-turntable/src/template.html（第 17 版，用戶 2026-11-25 確認）嘅常數
@@ -271,6 +272,7 @@ const PRELOAD = {
 
 export const PHONE_LAYOUT: StageLayout = {
     id: 'phone',
+    typography: PHONE_TYPOGRAPHY,
     disc: DISC,
     platter: { r: PLATTER_RADIUS },
     hub: { clear: 0.16, clamp: 0.118, rim: 0.972 },

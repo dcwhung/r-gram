@@ -9,9 +9,6 @@ import { TvLed, TvStripText } from './TvStripText';
 
 /* 設計稿第 25 版 tvSetReal()「底部一行」：位置喺幾何表（設計單位），大細同顏色喺 skin（預覽 px × k） */
 const { groove, dashes } = TV_SKIN.strip;
-/** 時間用 slab light（量字時當 300） */
-const TIME_WEIGHT = 300;
-const TITLE_WEIGHT = 700;
 
 interface TvStripProps {
     tv: TvLayout;
@@ -21,11 +18,12 @@ interface TvStripProps {
 
 /** 歌名放唔落（撞到時間）就截短（設計稿寫死字級，冇講長歌名） */
 const fittedTitle = ({ tv, view, measure }: TvStripProps) => {
-    const { strip } = tv;
+    const { strip, typography } = tv;
+    // 時間用 slab light（量字時當 300）；歌名 CJK 700
     const timeFont = {
         family: 'slab',
         size: strip.time.size,
-        weight: TIME_WEIGHT,
+        weight: typography.weights.light,
         spacing: strip.time.spacing,
     } as const;
     const timeLeft = strip.lineX + strip.lineW - measure(view.timeText, timeFont);
@@ -33,7 +31,7 @@ const fittedTitle = ({ tv, view, measure }: TvStripProps) => {
     const font = {
         family: 'cjk',
         size: strip.title.size,
-        weight: TITLE_WEIGHT,
+        weight: typography.weights.bold,
         spacing: 0,
     } as const;
     return truncateLine(view.title, room, (text) => measure(text, font));

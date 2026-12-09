@@ -7,13 +7,11 @@
  */
 import { polar } from '../stage/geometry';
 import type { LyricFade, StageLayout } from '../stage/layouts';
+import { clamp01, lerp } from '../utils/math';
 
 /** 框嘅角度：碟心正左面 */
 const FOCUS_DEG = 180;
 const ORIGIN = { x: 0, y: 0 };
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** 離框 distance 項嘅光暗：框入面 1，一項外 fade.near，再遠每項減 fade.step，最淡 fade.min（設計稿 rollOpacity()） */
 export const rollAlpha = (distance: number, fade: LyricFade): number =>

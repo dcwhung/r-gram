@@ -4,6 +4,7 @@
  * 以半徑 ART 畫，原點喺碟心。黑膠 + 圓標款（第 25 版，T-146）改用 T-143 嘅 `vinyl` 紋理，唔再用呢層
  */
 import type { DiscStylesLayout, StageLayout } from '../../stage/layouts';
+import { lerp } from '../../utils/math';
 import { px } from '../svgNumber';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE } from './discStyle';
@@ -46,7 +47,6 @@ export const rasterPxFor = (diameter: number, unit: number, dpr: number): number
     return Math.min(maxRasterPx, steps * rasterStepPx);
 };
 
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 const ring = (r: number, stroke: string, opacity: number, width: number) =>
     `<circle r="${px(r)}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${px(width)}"/>`;
 

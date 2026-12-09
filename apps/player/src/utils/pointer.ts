@@ -4,13 +4,10 @@
  * 各個 hook 保留自己嘅狀態機（字母盤有㩒住開、刻度吸附；電視係連續值），呢度只放量度。
  */
 import type { Point } from '../stage/layouts';
+import { FULL_TURN_DEG, HALF_TURN_DEG, RAD_TO_DEG } from './math';
 
 /** 滑鼠左掣；手指同筆㩒落都係呢個值 */
 export const MAIN_BUTTON = 0;
-
-const RAD_TO_DEG = 180 / Math.PI;
-const HALF_TURN_DEG = 180;
-const FULL_TURN_DEG = 360;
 
 /** 螢幕上一個圓（CSS px） */
 export interface ScreenCircle {

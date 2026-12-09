@@ -2,6 +2,7 @@ import { polar } from '../../stage/geometry';
 import type { TvLayout } from '../../stage/layouts';
 import { tvSkinK } from '../../stage/layouts/skin/tv';
 import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
+import { FULL_TURN_DEG } from '../../utils/math';
 import { RealDrop, RealFace, RealRing } from '../metal/RealFace';
 import { REAL_DEF, realRef } from '../metal/realDefIds';
 import { ratio } from '../svgNumber';
@@ -12,7 +13,6 @@ import { TV_DEF, tvRef } from './tvDefIds';
 /* 設計稿第 25 版 tvKnobReal()：黑色刻度盤 + 滾花銀帽 + 拉絲鋁面 + 凸起把手（預覽 px，原點 = 旋鈕中心） */
 const { dial } = TV_PARTS;
 const { handle, ticks } = dial;
-const FULL_TURN = 360;
 /** 預覽座標入面畫，k = 1 */
 const UNIT = 1;
 const ORIGIN = { x: 0, y: 0 };
@@ -22,7 +22,7 @@ const Ticks = ({ count }: { count: number }) => (
     <g stroke={ticks.color} strokeOpacity={ticks.opacity} strokeLinecap="round">
         {Array.from({ length: count }, (_, i) => {
             const mark = i % ticks.every === 0 ? ticks.long : ticks.short;
-            const deg = (i * FULL_TURN) / count;
+            const deg = (i * FULL_TURN_DEG) / count;
             const from = polar(ORIGIN, mark.from, deg);
             const to = polar(ORIGIN, mark.to, deg);
             const d = `M${ratio(from.x)} ${ratio(from.y)}L${ratio(to.x)} ${ratio(to.y)}`;

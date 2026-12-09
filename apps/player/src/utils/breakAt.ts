@@ -6,16 +6,13 @@
  * 唔係「先揀空格」：放得落嘅中文字照放。成行都係同一串字元（本身已經闊過成行）先喺中間斬，唔係就永遠放唔落。
  * 斷位兩邊嘅空格唔要。按 code point 計，唔會切開 emoji。
  */
+import { isCjk } from './script';
 
 /** 設計稿 isWordChar()：U+2E80 之前、唔係空格（半形或者全形）嘅字元連埋一齊係一個「字」 */
-const CJK_FROM = 0x2e80;
 const IDEOGRAPHIC_SPACE = '　';
 
 const isWordChar = (char: string | undefined): boolean =>
-    char !== undefined &&
-    char !== ' ' &&
-    char !== IDEOGRAPHIC_SPACE &&
-    (char.codePointAt(0) ?? CJK_FROM) < CJK_FROM;
+    char !== undefined && char !== ' ' && char !== IDEOGRAPHIC_SPACE && !isCjk(char);
 
 /** 由頭計起，放得落幾多個字元 */
 const fittingCount = (

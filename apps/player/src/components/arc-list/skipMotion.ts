@@ -3,6 +3,7 @@
  * p = 0（啱啱開始）至 1（過咗門檻，行咗一行）；fade = 1 → 0（換歌前淡走）。
  */
 import type { SkipStep, SkipTarget } from '../../playback/skipTarget';
+import { easeOutCubic } from '../../utils/math';
 
 /** 撥緊嘅方向同目標（方向一定，目標就定；隨機唔會撥一撥換另一首） */
 export interface SkipDrag {
@@ -35,9 +36,6 @@ export const createSkipMotion = (): SkipMotion => {
     return motion;
 };
 
-/** 緩出（設計稿 1 − (1 − k)³） */
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-
 /**
  * 用 requestAnimationFrame 喺 ms 之內行一段（k 由 0 到 1，緩出），每格叫 step，完咗叫 done；
  * 回傳取消（歌書收埋、unmount）
@@ -47,7 +45,7 @@ export const tween = (ms: number, step: (k: number) => void, done: () => void): 
     let frame = 0;
     const tick = () => {
         const k = Math.min(1, (performance.now() - start) / ms);
-        step(easeOut(k));
+        step(easeOutCubic(k));
         if (k < 1) frame = requestAnimationFrame(tick);
         else done();
     };

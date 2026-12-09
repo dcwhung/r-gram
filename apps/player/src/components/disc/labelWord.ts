@@ -5,6 +5,8 @@
  * 字闊由外面注入（`RB Slab` 真字體量度；冇量度時用設計稿嘅估算），結果按量字函數同字快取（碟疊每格唔重新量）
  */
 import type { BrandLabelLayout } from '../../stage/layouts';
+import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
+import { isCjk } from '../../utils/script';
 import type { TextMeasure } from '../../utils/textMeasure';
 
 export type LabelWordLayout = Pick<BrandLabelLayout, 'word' | 'wrap'>;
@@ -18,12 +20,10 @@ export interface LabelWordLines {
     size: number;
 }
 
-/** 中日韓字由 U+2E80 起（同 textMeasure 嘅估算一樣）：估算時當一個字高闊 */
-const CJK_FROM = 0x2e80;
 /** 量字用嘅字級（canvas 太細會有取整誤差，量大啲再除返） */
 const MEASURE_SIZE = 100;
 /** 圓標字嘅字重（Lubalin Graph Book） */
-const WORD_WEIGHT = 400;
+const WORD_WEIGHT = PHONE_TYPOGRAPHY.weights.regular;
 const SPACE = ' ';
 
 const sizeFor = (layout: LabelWordLayout, line: string, maxWidth: number, emWidth: EmWidth) =>
@@ -68,10 +68,7 @@ export const labelWordLines = (
 export const estimateLabelEm =
     (charWidth: number): EmWidth =>
     (line) =>
-        Array.from(line).reduce(
-            (sum, char) => sum + ((char.codePointAt(0) ?? 0) >= CJK_FROM ? 1 : charWidth),
-            0,
-        );
+        Array.from(line).reduce((sum, char) => sum + (isCjk(char) ? 1 : charWidth), 0);
 
 /** 用真字體量（`RB Slab`，即係 Lubalin；冇就 Rokkitt） */
 export const measuredLabelEm =

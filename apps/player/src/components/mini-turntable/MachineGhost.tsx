@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
+import { cssVars } from '../../utils/cssVars';
 import { type MachineLook, MachineBody } from './MachineBody';
 import { miniMachineTransform } from './miniMachine';
 import { SWAP_PHASE, type SwapPhase } from './useMachineSwap';
@@ -27,9 +27,9 @@ export const MachineGhost = ({ layout, mini, phase }: MachineGhostProps) => {
     const { extraUnits } = useStageFitContext();
     const atMini = miniMachineTransform(layout, extraUnits);
     const style = {
-        '--ghost-mini': atMini,
+        ...cssVars({ '--ghost-mini': atMini }),
         transform: phase === SWAP_PHASE.SHRINKING ? atMini : IN_PLACE,
-    } as CSSProperties;
+    };
     return (
         <g
             data-part="machine-ghost"

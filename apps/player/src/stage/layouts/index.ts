@@ -18,6 +18,7 @@ export type {
     ButtonId,
     DiscStylesLayout,
     FavouritesLogoLayout,
+    FontWeights,
     HeldTracksLayout,
     InfoLayout,
     LayoutId,
@@ -29,6 +30,7 @@ export type {
     SkipPreviewLayout,
     StageLayout,
     TextLine,
+    TypographyLayout,
     UpdateButtonLayout,
     WeightLayout,
 } from './types';

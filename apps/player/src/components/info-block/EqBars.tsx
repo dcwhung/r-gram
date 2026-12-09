@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
 import type { InfoLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
 
 /** 縮放比例去到兩位小數就夠（設計稿 eqBounce 嘅 --eq-lo、--eq-hi） */
@@ -8,10 +8,10 @@ const scale = (value: number): number => Math.round(value * SCALE_STEPS) / SCALE
 
 /** 每條由自己靜止嘅高度縮放：low、high 係相對最高嗰條（設計稿 EQ.low / level、EQ.high / level） */
 const bounceRange = (bars: InfoLayout['bars'], level: number) =>
-    ({
+    cssVars({
         '--eq-lo': String(scale(bars.low / level)),
         '--eq-hi': String(scale(bars.high / level)),
-    }) as CSSProperties;
+    });
 
 interface EqBarsProps {
     bars: InfoLayout['bars'];

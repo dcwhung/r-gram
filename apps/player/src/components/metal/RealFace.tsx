@@ -1,12 +1,10 @@
+import { BLUR_PER_DEVIATION } from '../../config/units';
 import { type DropSpec, REAL_FACE } from '../../stage/layouts/skin/metalParts';
 import { px, ratio } from '../svgNumber';
 import { RealTex } from '../textures/RealTex';
 import { useBlurFilter } from '../textures/realFilters';
 import { shadowX } from './light';
 import { REAL_DEF, realRef } from './realDefIds';
-
-/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍 */
-const BLUR_PER_DEVIATION = 2;
 
 interface Circle {
     cx: number;

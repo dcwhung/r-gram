@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { COARSE_POINTER_QUERY, isPhoneLandscape } from './deviceClass';
-
-const VIEWPORT_EVENTS = ['resize', 'orientationchange'] as const;
+import { listenViewport } from './viewportEvents';
 
 /** 舊瀏覽器（同 jsdom）可能冇 matchMedia，或者回嘅結果冇 addEventListener */
 const pointerQuery = (): (Partial<EventTarget> & { matches: boolean }) | undefined =>
@@ -9,10 +8,10 @@ const pointerQuery = (): (Partial<EventTarget> & { matches: boolean }) | undefin
 
 const subscribe = (onChange: () => void) => {
     const query = pointerQuery();
-    VIEWPORT_EVENTS.forEach((name) => window.addEventListener(name, onChange));
+    const stopViewport = listenViewport(onChange);
     query?.addEventListener?.('change', onChange);
     return () => {
-        VIEWPORT_EVENTS.forEach((name) => window.removeEventListener(name, onChange));
+        stopViewport();
         query?.removeEventListener?.('change', onChange);
     };
 };

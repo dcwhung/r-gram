@@ -1,3 +1,4 @@
+import { FULL_TURN_DEG, HALF_TURN_DEG } from '../../utils/math';
 import { repeatStops } from './repeatStops';
 import {
     ARM_BASE_R,
@@ -60,8 +61,6 @@ export interface GrainTexture {
 
 export type TextureSpec = DiscTexture | GrainTexture;
 
-const FULL_TURN_DEG = 360;
-const HALF_TURN_DEG = 180;
 const QUARTER_TURN_DEG = 90;
 /** 冇放射層嘅紋理唔使半徑 */
 const NO_RADIUS = 1;

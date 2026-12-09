@@ -5,8 +5,7 @@
  */
 import { scaleAngle } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
-
-const DEG_TO_RAD = Math.PI / 180;
+import { DEG_TO_RAD } from '../../utils/math';
 
 /** 每幾格出一個字母（`positions` = 專輯數 + 1） */
 export const dialLetterEvery = ({ dial }: StageLayout, positions: number): number => {

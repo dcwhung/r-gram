@@ -1,4 +1,5 @@
 import { DESIGN_WIDTH } from '../../stage/fitStage';
+import { FULL_TURN_DEG } from '../../utils/math';
 
 /*
  * 擬真材質（CR-019，設計稿第 25 版）嘅色標表：數值同 _mockups_/home-turntable/src/realistic.js 嘅 TEX_* 一樣。
@@ -13,7 +14,6 @@ export interface RepeatingStops {
     points: Stops;
 }
 
-const FULL_TURN_DEG = 360;
 /** 設計稿 deg360()：角度 → 一圈嘅分數 */
 const turns = (list: Stops): Stops => list.map(([color, deg]) => [color, deg / FULL_TURN_DEG]);
 

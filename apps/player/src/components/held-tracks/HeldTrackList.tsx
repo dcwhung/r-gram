@@ -1,7 +1,8 @@
-import { type CSSProperties, memo } from 'react';
+import { memo } from 'react';
 import type { TrackColumnView } from '../../app/heldTracksView';
 import { t } from '../../i18n/t';
 import type { StageLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { useSvgId } from '../svgId';
 import { px } from '../svgNumber';
@@ -54,10 +55,10 @@ const Rows = memo(function Rows({ layout, held, shown, haloId, enterDelays }: Ro
 
 /** 飄落嘅起點（CSS 變數，設計單位 = SVG 入面嘅 px） */
 const entranceStyle = ({ heldTracks }: StageLayout) =>
-    ({
+    cssVars({
         '--enter-dx': `${heldTracks.entrance.dx}px`,
         '--enter-dy': `${heldTracks.entrance.dy}px`,
-    }) as CSSProperties;
+    });
 
 /**
  * 歌單欄（設計稿第 19 版 TRACKLIST、trackPanel()；backlog B-086）：碟名下面一欄黑字，冇黑色層。純睇：

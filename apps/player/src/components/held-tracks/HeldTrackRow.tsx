@@ -1,9 +1,10 @@
-import { type CSSProperties, memo } from 'react';
+import { memo } from 'react';
 import type { HeldTrackRow as Row } from '../../app/heldTracksView';
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
 import { CLEAR_FILL } from './clearFill';
 import { haloProps } from './TitleHalo';
@@ -125,9 +126,7 @@ export const HeldTrackRow = memo(function HeldTrackRow({
         row.playable ? '' : 'held-row--off',
         entering ? 'held-row-in' : '',
     ];
-    const style = entering
-        ? ({ '--enter-delay': `${enterDelayMs}ms` } as CSSProperties)
-        : undefined;
+    const style = entering ? cssVars({ '--enter-delay': `${enterDelayMs}ms` }) : undefined;
     return (
         <g
             role="listitem"

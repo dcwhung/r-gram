@@ -1,9 +1,10 @@
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
 import type { TvView } from '../../app/tvView';
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
+import { cssVars } from '../../utils/cssVars';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { TvButtons, type TvHandlers } from './TvButtons';
 import { TvGlass, TvGlassOver } from './TvGlass';
@@ -81,7 +82,7 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
             tabIndex={-1}
             onKeyDown={onKeyDown}
             {...veilTap}
-            style={{ '--tv-rise': set.rise } as CSSProperties}
+            style={cssVars({ '--tv-rise': set.rise })}
         >
             <div className="tv-veil" data-part="tv-veil" />
             <div className="tv-motion" onAnimationEnd={onAnimationEnd}>

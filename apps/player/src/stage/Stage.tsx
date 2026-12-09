@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { cssVars } from '../utils/cssVars';
 import { DESIGN_WIDTH, type StageFit } from './fitStage';
 import './stage.css';
 import { StageContext } from './StageContext';
@@ -13,7 +14,7 @@ const CSS_PRECISION = 4;
  * - `--stage-bleed-top`、`--stage-bleed-bottom`：舞台上下延伸到螢幕邊嘅高度（單位；T-117）
  */
 const stageVariables = (fit: StageFit) =>
-    ({
+    cssVars({
         '--u': `${fit.unit.toFixed(CSS_PRECISION)}px`,
         '--stage-width-units': DESIGN_WIDTH,
         '--stage-height-units': fit.heightUnits.toFixed(CSS_PRECISION),
@@ -22,7 +23,7 @@ const stageVariables = (fit: StageFit) =>
         '--stage-offset-y': `${fit.offsetY.toFixed(CSS_PRECISION)}px`,
         '--stage-bleed-top': fit.bleedTop.toFixed(CSS_PRECISION),
         '--stage-bleed-bottom': fit.bleedBottom.toFixed(CSS_PRECISION),
-    }) as CSSProperties;
+    });
 
 interface StageProps {
     children: ReactNode;

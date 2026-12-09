@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
 import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { RotateTitle } from './RotateTitle';
 import { type RotateView, trackLine } from './rotateView';
 
@@ -16,14 +16,14 @@ const Bars = ({ accent, moving }: { accent: string; moving: boolean }) => (
             <i
                 // 位置就係身份
                 key={index}
-                style={
-                    {
-                        height: `${level * PERCENT}%`,
-                        background: accent,
+                style={{
+                    height: `${level * PERCENT}%`,
+                    background: accent,
+                    ...cssVars({
                         '--eq-lo': ratio(bars.low / level),
                         '--eq-hi': ratio(bars.high / level),
-                    } as CSSProperties
-                }
+                    }),
+                }}
             />
         ))}
     </span>
@@ -51,7 +51,7 @@ const statusLine = (view: RotateView): string => {
 
 /** 右邊資訊（CR-025）：碟名 · 年份、歌名、狀態行、進度線。唔係 live region：每秒更新唔好讀出 */
 export const RotateInfo = ({ view }: { view: RotateView }) => (
-    <div className="rotate-notice__info" style={{ '--rotate-glow': view.glow } as CSSProperties}>
+    <div className="rotate-notice__info" style={cssVars({ '--rotate-glow': view.glow })}>
         <AlbumLine view={view} />
         <p className="rotate-notice__song">
             <Bars accent={view.accent} moving={view.state === 'playing'} />

@@ -1,4 +1,5 @@
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { cssVars } from '../../utils/cssVars';
 import { marqueeTiming } from './rotateMarquee';
 
 /** 歌名字闊（放得落 = null） */
@@ -24,7 +25,7 @@ const useOverflowWidth = (title: string) => {
 
 const marqueeStyle = (width: number) => {
     const { shift, ms } = marqueeTiming(width);
-    return { '--marquee-shift': `${shift}px`, '--marquee-ms': `${ms}ms` } as CSSProperties;
+    return cssVars({ '--marquee-shift': `${shift}px`, '--marquee-ms': `${ms}ms` });
 };
 
 /**

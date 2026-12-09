@@ -5,6 +5,7 @@
  *   ③ 網格：每格拆兩個三角形，將布料圖貼去投影咗嘅位置
  * 所有坐標係設計單位；呼叫者負責將 context 縮放到畫面像素（setTransform）。
  */
+import { MS_PER_SECOND } from '../../config/units';
 import {
     affineFor,
     newSample,
@@ -24,7 +25,6 @@ export interface FlagCanvas {
     getContext(type: '2d'): CanvasRenderingContext2D | null;
 }
 
-const MS_PER_SECOND = 1000;
 const RGBA = 4;
 const OPAQUE = 255;
 const WHITE = 255;

@@ -1,6 +1,7 @@
-import { type CSSProperties, memo } from 'react';
+import { memo } from 'react';
 import type { RollItem } from '../../lyrics/rollLayout';
 import type { StageLayout } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
 
 const Text = ({ text, size, bold }: { text: string; size: number; bold: boolean }) => (
@@ -41,7 +42,7 @@ export const RollLineView = memo(function RollLineView({
                     <g
                         key={at}
                         className="booklet-line"
-                        style={{ '--spread': `${px(spread)}deg` } as CSSProperties}
+                        style={cssVars({ '--spread': `${px(spread)}deg` })}
                     >
                         <g data-roll-row={at} visibility="hidden">
                             <g data-roll-part="strong">

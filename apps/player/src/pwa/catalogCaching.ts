@@ -6,12 +6,12 @@
  * 純資料：vite.config.ts（Node）同測試都用。
  */
 import { CATALOG_IMAGE_CACHE_MAX_ENTRIES, LYRICS_CACHE_MAX_ENTRIES } from '../config/limits.ts';
+import { HTTP_OK } from '../config/units.ts';
 import { escapeRegExp } from '../utils/escapeRegExp.ts';
 
 export const CATALOG_IMAGE_CACHE = 'r-gram-catalog-img';
 export const LYRICS_CACHE = 'r-gram-catalog-lyrics';
 
-const HTTP_OK = 200;
 const HTTPS = 'https:';
 
 /**

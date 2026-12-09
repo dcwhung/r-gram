@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { ROTATE_NOTICE_LAYOUT as L } from '../../stage/layouts/rotateNotice';
+import { cssVars } from '../../utils/cssVars';
 import { Disc } from '../disc/Disc';
 import { Platter } from '../platter/Platter';
 import { HubCap } from '../spindle/HubCap';
@@ -30,7 +30,7 @@ const Record = ({ view, slot }: { view: RotateView; slot: Slot }) => (
     <g
         className="rotate-disc"
         data-slot={slot}
-        style={{ '--rotate-slide': `${L.slideUnits}px` } as CSSProperties}
+        style={cssVars({ '--rotate-slide': `${L.slideUnits}px` })}
     >
         <g transform={`translate(${disc.x} ${disc.y})`}>
             <Disc

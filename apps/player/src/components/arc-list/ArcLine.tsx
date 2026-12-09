@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Point } from '../../stage/layouts';
+import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
 
 interface ArcLineProps {
@@ -17,12 +18,10 @@ interface ArcLineProps {
 export const ArcLine = ({ spreadDeg, centre, children }: ArcLineProps) => (
     <g
         className="arc-line"
-        style={
-            {
-                '--spread': `${px(spreadDeg)}deg`,
-                transformOrigin: `${px(centre.x)}px ${px(centre.y)}px`,
-            } as CSSProperties
-        }
+        style={{
+            ...cssVars({ '--spread': `${px(spreadDeg)}deg` }),
+            transformOrigin: `${px(centre.x)}px ${px(centre.y)}px`,
+        }}
     >
         {children}
     </g>

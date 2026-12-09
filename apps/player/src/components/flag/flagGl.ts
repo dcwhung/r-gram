@@ -6,6 +6,7 @@
  *   - 光暗喺 fragment shader 逐像素計（flagShader.ts），一次 drawElements 畫晒
  * 出錯（shader 唔 compile、開唔到資源）會 throw：呼叫者當冇 WebGL。
  */
+import { MS_PER_SECOND } from '../../config/units';
 import { clothIndices, clothUvs } from './flagBuffers';
 import { FLAG_BLACK, type LogoImage, paintCloth } from './flagCloth';
 import { bindAttribute, linkFlagProgram, makeBuffer, makeTexture, unitRgb } from './flagGlSetup';
@@ -25,7 +26,6 @@ export interface FlagGl {
     dispose: () => void;
 }
 
-const MS_PER_SECOND = 1000;
 const HALF = 2;
 const UV_SIZE = 2;
 const OPAQUE = 1;

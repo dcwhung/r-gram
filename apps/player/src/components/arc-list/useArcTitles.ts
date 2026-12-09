@@ -4,8 +4,6 @@ import type { StageLayout } from '../../stage/layouts';
 import type { TextFont, TextMeasure } from '../../utils/textMeasure';
 import { truncateLine } from '../../utils/truncateLine';
 
-/** 設計稿 listLayer()：揀中嗰行 CJK 700（截短以佢做準，其他行用同一段字） */
-const TITLE_WEIGHT = 700;
 /** 每行歌名之間嘅分隔：歌名入面唔會有換行 */
 const KEY_SEPARATOR = '\n';
 
@@ -22,10 +20,11 @@ export const useArcTitles = (
     const key = rows.map(({ title }) => title).join(KEY_SEPARATOR);
     return useMemo(() => {
         const { list } = layout;
+        // 設計稿 listLayer()：揀中嗰行 CJK 700（截短以佢做準，其他行用同一段字）
         const font: TextFont = {
             family: 'cjk',
             size: list.focusSize,
-            weight: TITLE_WEIGHT,
+            weight: layout.typography.weights.bold,
             spacing: 0,
         };
         const width = list.titleChars * list.focusSize;
