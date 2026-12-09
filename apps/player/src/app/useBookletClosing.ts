@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOTION } from '../config/motion';
-import { useStable } from '../components/arc-list/useStable';
+import { useStable } from '../hooks/useLatest';
 import { prefersReducedMotion } from '../utils/motion';
 
 type Timer = ReturnType<typeof setTimeout>;

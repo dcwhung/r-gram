@@ -9,8 +9,8 @@
  * listener 一直掛住（唔跟 open 變）：收咗字母盤之後嗰下 click 都要截到。
  */
 import { useEffect } from 'react';
+import { useLatest } from '../../hooks/useLatest';
 import { DIAL_PARTS_SELECTOR } from './dialParts';
-import { useLatest } from './useLatest';
 
 export interface OutsideTap {
     /** 字母盤開住未 */

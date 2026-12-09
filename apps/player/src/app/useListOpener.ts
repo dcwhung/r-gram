@@ -1,6 +1,7 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { MOTION } from '../config/motion';
+import { useLatest } from '../hooks/useLatest';
 import { prefersReducedMotion } from '../utils/motion';
 import { isButtonNow } from './useSpindleFocus';
 
@@ -17,12 +18,9 @@ interface ListOpening {
  *（佢睇最新嘅狀態：例如期間開咗字母盤就唔開）；場景冇咗就唔開
  */
 const useCollapseThenOpen = ({ hasColumn, onOpenList }: ListOpening) => {
-    const latest = useRef(onOpenList);
+    const latest = useLatest(onOpenList);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [collapsing, setCollapsing] = useState(false);
-    useEffect(() => {
-        latest.current = onOpenList;
-    }, [onOpenList]);
     useEffect(
         () => () => {
             if (timer.current !== null) clearTimeout(timer.current);
@@ -41,7 +39,7 @@ const useCollapseThenOpen = ({ hasColumn, onOpenList }: ListOpening) => {
             setCollapsing(false);
             latest.current();
         }, MOTION.scene.columnCollapseMs);
-    }, [hasColumn]);
+    }, [hasColumn, latest]);
     return { openList, collapsing };
 };
 

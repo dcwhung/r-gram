@@ -4,10 +4,10 @@
  * 唔再頭尾相接：指針、方向鍵、碟疊到刻度頭尾（第一隻碟、♥ 或者冇收藏時最後一隻真碟）就停（T-110 嘅 useSeamJump 拎走）。
  */
 import { type KeyboardEvent, type RefObject, useEffect } from 'react';
+import { useLatest } from '../../hooks/useLatest';
 import { keyTarget } from './knobTurn';
 import type { KnobTurnOptions } from './knobTurnOptions';
 import { useKnobGesture } from './useKnobGesture';
-import { useLatest } from './useLatest';
 import { useOutsideTap } from './useOutsideTap';
 
 export type { KnobTurnOptions } from './knobTurnOptions';

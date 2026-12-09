@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { ArcListView } from '../../app/listView';
+import { useStable } from '../../hooks/useLatest';
 import { arcRowPitch, arcRowSpec } from '../../stage/arcRows';
 import { bleedSpan } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
@@ -11,7 +12,6 @@ import { ArcEmpty, ArcVeil } from './ArcParts';
 import { ArcListbox } from './ArcListbox';
 import { useArcScroll } from './useArcScroll';
 import { useListFocus } from './useListFocus';
-import { useStable } from './useStable';
 
 interface ArcTrackListProps {
     layout: StageLayout;
