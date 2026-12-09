@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
+import { withFavourites } from '../favourites/favouritesAlbum';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { estimateTextWidth } from '../utils/textMeasure';
 import { HomeScene } from './HomeScene';
@@ -152,5 +154,44 @@ describe('HomeScene booklet', () => {
         act(() => vi.runAllTimers());
         expect(part(container, 'booklet')).toBeNull();
         vi.useRealTimers();
+    });
+});
+
+/** 第 1 首係有簡介、有曲詞編監、有歌詞嘅單曲 */
+const withNote = () => {
+    const document = withLyrics();
+    const first = document.albums[0]?.tracks[0];
+    if (!first) throw new Error('fixture changed');
+    first.note = '單曲簡介佔位';
+    first.credits = { composer: '甲', lyricist: '乙', arranger: '丙', producer: '丁' };
+    return document;
+};
+
+/** 經 BookletLayer 畫出嚟嘅第一行曲詞編監嘅基線 */
+const firstCreditY = (view: ReturnType<typeof homeView>) => {
+    const { container } = render(
+        <HomeScene view={view} handlers={handlers()} measure={estimateTextWidth} />,
+    );
+    return container.querySelector('.booklet-credit-label')?.getAttribute('y');
+};
+
+/* D203（B-129、W-096）：左上同時有簡介同原本嗰隻碟先將曲詞編監向下移一行 */
+describe('HomeScene booklet credits', () => {
+    beforeEach(() => stubReducedMotion(true));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('should lower the credits for a Favourites single with a note', () => {
+        const document = withFavourites(withNote(), [{ trackId: 'apollo-18-01', addedAt: 1 }]);
+        const favourites = { ...stage('booklet'), viewAlbumId: FAVOURITES_ALBUM_ID };
+        const playing = { ...PLAYING, albumId: FAVOURITES_ALBUM_ID };
+        const view = homeView(document, favourites, playing);
+        expect(view.origin).not.toBeNull();
+        expect(firstCreditY(view)).toBe('494');
+    });
+
+    it('should keep the credits in place for a single with a note on its own disc', () => {
+        const view = homeView(withNote(), stage('booklet'), PLAYING);
+        expect(view.origin).toBeNull();
+        expect(firstCreditY(view)).toBe('446');
     });
 });
