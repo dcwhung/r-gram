@@ -42,7 +42,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-120 | CR-018（Functional Spec R-36） | 碟面上下撥冇任何提示（冇掣、冇說明），新用戶未必知道。可以考慮第一次載入歌時碟面輕輕上下郁一下，或者喺弧線歌單加一句提示；要設計稿 | 用戶覺得要先做 |
 | B-121 | CR-018 補一（Functional Spec D169、Implementation Plan U-33） | 重開 app（續播，D135）唔記隨機播放嘅歷史同之後會播：重開之後第一次向下撥（3 秒內）= 無反應。要記就加入 `rgram.resume.v1`（歷史幾首 id），同 Favourites 收藏有變時一齊清走冇咗嘅歌 | 用戶覺得唔啱先做 |
 | B-127 | Review CR-023（S-687） | `apps/player/src/components/disc/labelWord.ts`：有量字函數時圓標字快取 key 只係 `measure`，唔包 `layout`；而家得 `PHONE_LAYOUT` 冇事，加第二個裝置版面就會攞錯排版。key 加埋 layout（例如兩層 `Map<layout, …>`） | 加第二個裝置版面時 |
-| B-131 | Review U-37 直線（S-695） | 歌單欄簡介 fill／stroke 分開淡（0.55），字底下嗰半白邊會透出，字色比設計稿（成組 opacity）淺少少；同歌名（T-118）一樣嘅已接受取捨。iPhone 實機睇一次，冇問題就刪 | 用戶 iPhone 覆檢（U-37）時 |
 | B-132 | Review U-37 直線（S-696） | `heldTracks.css` 嘅 `held-row-in`／`held-collapse`／`held-ghost-out` 喺 `<g>` 做 `opacity` 動畫，動畫期間 WebKit 會開層，可能短暫見到邊（靜止時冇）。（註釋部分已做，`8fe7ac9`） | U-37 時留意；見到先改 |
 | B-133 | Review 後端 backlog 批次（S-698） | `apps/admin/src/covers/sourceSize.ts`：`headerSize` 讀成個 blob（最多 20 MB）再交 decode，多一份 copy；可以先 `source.slice(0, N)` 讀檔頭，唔夠先讀全檔（同 Worker `IMAGE_HEADER_BYTES` 做法）⚠️W | 下次改 `apps/admin/src/covers` |
 | B-134 | Review 後端 backlog 批次（S-701） | 部署次序：Workers Builds 行 `migrate:remote && deploy`，`deploy` 先 build 管理端（CSP plugin 失敗會令 build 失敗）。有 migration 嘅批次如果 build 或者 deploy 失敗，會出現「migration 已套用、Worker 未更新」（Technical Spec v1.32「技術風險（S-701）」）。可以改做先 build 再 migrate，或者有 migration 嘅批次 push 前本機先跑 `npm run build -w apps/admin` | 下一個有 migration 嘅批次之前 |
