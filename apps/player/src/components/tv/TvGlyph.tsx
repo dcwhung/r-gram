@@ -1,7 +1,5 @@
 import type { TvLayout } from '../../stage/layouts';
 
-/* 設計稿 tvSet()：兩粒旋鈕下面嘅 icon（白色、78%） */
-const GLYPH_OPACITY = 0.78;
 /** 喇叭身（音量、靜音共用） */
 const SPEAKER = 'M-15 -4h6l8 -6v20l-8 -6h-6z';
 /** 喇叭嘅兩條聲波 */
@@ -27,7 +25,7 @@ export const TvGlyph = ({ tv, y, kind }: TvGlyphProps) => (
         data-muted={kind === 'muted' || undefined}
         transform={`translate(${tv.knobs.x} ${y + tv.knobs.dialR + tv.knobs.glyphGap})`}
         fill="#fff"
-        opacity={GLYPH_OPACITY}
+        opacity={tv.knobs.glyphOpacity}
         aria-hidden="true"
     >
         {kind === 'seek' && <path d={SEEK} />}

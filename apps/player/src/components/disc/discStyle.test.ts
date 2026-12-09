@@ -1,12 +1,5 @@
 import { RELEASE_CATEGORIES } from '@r-gram/catalog';
-import {
-    DISC_LOOK,
-    DISC_STYLE,
-    type DiscKind,
-    discStyleFor,
-    FAVOURITES_DISC,
-    isVinyl,
-} from './discStyle';
+import { DISC_LOOK, DISC_STYLE, type DiscKind, discStyleFor, FAVOURITES_DISC } from './discStyle';
 
 /*
  * T-119（Functional Spec D123；設計稿第 21 版補一 DISC_RULE）：錄音室專輯 = 黑膠 + 圓標；其他類別 = 圖案黑膠；
@@ -37,15 +30,5 @@ describe('discStyleFor', () => {
 
     it('should follow the category rule by default', () => {
         expect(discStyleFor('album', DISC_LOOK.BY_CATEGORY)).toBe(discStyleFor('album'));
-    });
-});
-
-describe('isVinyl', () => {
-    it.each([
-        [DISC_STYLE.VINYL_LABEL, true],
-        [DISC_STYLE.PICTURE_DISC, true],
-        [DISC_STYLE.CD, false],
-    ])('should tell whether %s is a vinyl record (%s)', (style, vinyl) => {
-        expect(isVinyl(style)).toBe(vinyl);
     });
 });

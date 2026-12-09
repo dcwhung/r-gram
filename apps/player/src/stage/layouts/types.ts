@@ -388,6 +388,8 @@ export interface StageLayout {
         r: number;
         ringGap: number;
         ringWidth: number;
+        /** 著燈外圈嘅柔光（模糊嗰圈）嘅線粗 */
+        glowHaloWidth: number;
         iconSize: number;
         items: readonly (Point & { id: ButtonId })[];
     };

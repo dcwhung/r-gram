@@ -5,8 +5,6 @@ import { pressable } from '../pressable';
 import { ButtonDisabledVeil, RealButtonFace } from './RealButtonFace';
 import './metalButton.css';
 
-const GLOW_HALO_WIDTH = 9;
-
 interface MetalButtonProps {
     x: number;
     y: number;
@@ -34,12 +32,14 @@ const GlowRing = ({
     y,
     r,
     width,
+    haloWidth,
     glow,
 }: {
     x: number;
     y: number;
     r: number;
     width: number;
+    haloWidth: number;
     glow: string;
 }) => (
     <>
@@ -49,7 +49,7 @@ const GlowRing = ({
             r={r}
             fill="none"
             stroke={glow}
-            strokeWidth={GLOW_HALO_WIDTH}
+            strokeWidth={haloWidth}
             opacity=".7"
             filter={ref(DEF.glow)}
         />
@@ -83,7 +83,16 @@ export const MetalButton = (props: MetalButtonProps) => {
             {...pressable(props.onPress, disabled || covered, !covered)}
         >
             <circle data-part="hit" cx={x} cy={y} r={hitRadius} fill="transparent" />
-            {lit && <GlowRing x={x} y={y} r={ringRadius} width={metrics.ringWidth} glow={glow} />}
+            {lit && (
+                <GlowRing
+                    x={x}
+                    y={y}
+                    r={ringRadius}
+                    width={metrics.ringWidth}
+                    haloWidth={metrics.glowHaloWidth}
+                    glow={glow}
+                />
+            )}
             <RealButtonFace x={x} y={y} icon={icon} lit={lit} glow={glow} metrics={metrics} />
             {disabled && <ButtonDisabledVeil x={x} y={y} r={metrics.r} />}
         </g>

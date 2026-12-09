@@ -30,6 +30,8 @@ export interface TvLayout {
         rim: number;
         ticks: number;
         glyphGap: number;
+        /** 旋鈕下面 icon（白色）嘅不透明度 */
+        glyphOpacity: number;
         /** 音量把手由靜（左下）到最大（右下）扭幾多度（T-061） */
         sweepDeg: number;
         /** 快轉／倒轉：每扭幾多度算一格；把手開始時嘅角度（設計稿 −63°） */
