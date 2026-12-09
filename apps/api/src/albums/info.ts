@@ -83,12 +83,12 @@ const writeAndSync = async (
     text: string,
     etag: string | null,
 ) => {
-    const folder = await resolveAlbumFolder(c.env, album.folder, album.id);
-    if (typeof folder === 'string') return syncError(c, folder);
-    const key = infoKeyOf(folder.folder, await listFolder(c.env.MEDIA, folder.folder));
+    const resolved = await resolveAlbumFolder(c.env, album.folder, album.id);
+    if (typeof resolved === 'string') return syncError(c, resolved);
+    const key = infoKeyOf(resolved.folder, await listFolder(c.env.MEDIA, resolved.folder));
     if (key === 'stale' || key === 'fileTooLarge') return albumError(c, key);
-    const media = { kind: 'info' as const, folder: folder.folder, key };
-    const write = { folder, media, text, etag, from: TRACK_NO_MIN };
+    const media = { kind: 'info' as const, folder: resolved.folder, key };
+    const write = { folder: resolved, media, text, etag, from: TRACK_NO_MIN };
     const written = await writeBackAndSync(c, write, () => albumError(c, 'stale'));
     if (written instanceof Response) return written;
     return c.json({ key, etag: written.etag, ...written.sync });
