@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { ROTATE_NOTICE_LAYOUT } from '../../stage/layouts/rotateNotice';
 import { BrandLabel } from '../disc/BrandLabel';
 import { type BrandFace, brandFaceFor, discLookOf } from '../disc/discFace';
 import type { RotateView } from './rotateView';
@@ -13,6 +14,12 @@ export type RotateCoverView = Pick<
 const HALF = 100;
 const SIDE = HALF * 2;
 
+/** 專輯圖用嘅圓標版面：同碟面一樣，淨係 logo 放正中間 */
+const COVER_BRAND_LAYOUT = {
+    ...PHONE_LAYOUT.brandLabel,
+    logo: { ...PHONE_LAYOUT.brandLabel.logo, centreY: ROTATE_NOTICE_LAYOUT.coverLogoCentreY },
+};
+
 /** 冇封面／失敗嘅碟面，同碟上面嘅圓標一樣；Favourites 碟或者有封面 = null */
 const brandOf = (view: RotateCoverView, failed: boolean): BrandFace | null =>
     brandFaceFor({
@@ -23,7 +30,7 @@ const brandOf = (view: RotateCoverView, failed: boolean): BrandFace | null =>
         discStyles: PHONE_LAYOUT.discStyles,
     });
 
-/** 正方版圓標：底色鋪滿（圖案黑膠 = 碟色，圓標喺中間），logo 同字同碟上面一樣 */
+/** 正方版圓標：底色鋪滿（圖案黑膠 = 碟色，圓標喺中間），字同碟上面一樣，logo 放正中間 */
 const BrandSquare = ({ brand }: { brand: BrandFace }) => (
     <svg viewBox={`${-HALF} ${-HALF} ${SIDE} ${SIDE}`} aria-hidden="true" focusable="false">
         <rect
@@ -33,11 +40,7 @@ const BrandSquare = ({ brand }: { brand: BrandFace }) => (
             height={SIDE}
             fill={brand.disc ?? brand.label.fill}
         />
-        <BrandLabel
-            r={HALF * brand.labelScale}
-            face={brand.label}
-            layout={PHONE_LAYOUT.brandLabel}
-        />
+        <BrandLabel r={HALF * brand.labelScale} face={brand.label} layout={COVER_BRAND_LAYOUT} />
     </svg>
 );
 
