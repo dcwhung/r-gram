@@ -22,5 +22,12 @@ __pycache__/
 *.woff
 *.woff2
 *.eot
+# 大楷副檔名（Linux / CI 分大細楷）
+*.OTF
+*.TTF
+*.TTC
+*.WOFF
+*.WOFF2
+*.EOT
 !apps/player/src/assets/fonts/rokkitt-extrabold-latin1.woff2
 !apps/player/src/assets/fonts/rokkitt-light-latin1.woff2

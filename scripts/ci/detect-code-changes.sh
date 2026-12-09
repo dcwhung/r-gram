@@ -17,6 +17,8 @@ readonly BASE_REF='origin/main'
 # 「淨文件」= 冇任何 CI 檢查會驗嘅路徑（同 .prettierignore / eslint ignores 一致）。
 # 其他 .md（README、.claude/CLAUDE.md）有 `prettier --check`，淨改佢哋都要跑
 readonly DOCS_ONLY_PATTERN='^(\.proj-docs/|_mockups_/|_design_/)|^LICENSE$'
+# 例外：內容資料 script 同佢讀嘅來源檔有 Python 測試（ci.yml 會跑），淨改佢哋都要跑
+readonly CHECKED_DESIGN_PATTERN='^_design_/(tools/|rubberband-)'
 readonly EXIT_USAGE=2
 
 if [[ -z "${GITHUB_SHA:-}" || -z "${GITHUB_OUTPUT:-}" ]]; then
@@ -28,7 +30,8 @@ base="$(git merge-base "$BASE_REF" "$GITHUB_SHA" 2>/dev/null || true)"
 code=true
 if [[ -n "$base" ]]; then
     changed="$(git -c core.quotePath=false diff --name-only --no-renames "$base" "$GITHUB_SHA" || true)"
-    if [[ -n "$changed" ]] && ! grep -qvE "$DOCS_ONLY_PATTERN" <<<"$changed"; then
+    if [[ -n "$changed" ]] && ! grep -qvE "$DOCS_ONLY_PATTERN" <<<"$changed" \
+        && ! grep -qE "$CHECKED_DESIGN_PATTERN" <<<"$changed"; then
         code=false
     fi
 fi

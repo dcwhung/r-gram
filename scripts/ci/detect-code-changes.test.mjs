@@ -4,6 +4,7 @@
  *   「code push 之後跟一個淨文件 push」仍然係 code=true
  * - 「淨文件」= 只掂冇任何 CI 檢查會驗嘅路徑（.proj-docs/、_mockups_/、_design_/、LICENSE）。
  *   其他 `.md`（README、.claude/CLAUDE.md）有 `prettier --check`，所以當 code
+ * - `_design_/tools/` 同佢讀嘅 `_design_/rubberband-*.html` 有 Python 測試（CI 會跑），所以當 code
  * - `--no-renames`：source 檔 `git mv` 入文件路徑唔可以當淨文件
  * - 判斷唔到（冇 merge-base、冇 origin/main、diff 係空）一律 code=true
  */
@@ -133,6 +134,8 @@ describe('detect-code-changes', () => {
         '.github/workflows/ci.yml',
         'package.json',
         'src/工具 a.ts',
+        '_design_/tools/parse_credits.py',
+        '_design_/rubberband-credits.html',
     ])('should report code=true when the branch touches %s', (path) => {
         const repo = createRepo();
         commitFile(repo, '.proj-docs/guide.md', '# guide v2\n', 'docs');
