@@ -1,0 +1,6 @@
+# Vercel 上載前拎走嘅檔（backlog B-003）：播放端 build（npm ci → npm run build -w apps/player）唔讀呢啲資料夾。
+# 設計稿同設計來源（_design_/tools 生成嘅 seed 喺 apps/api/seed，唔受影響）
+/_mockups_/
+/_design_/
+# 項目文件
+/.proj-docs/
