@@ -100,3 +100,45 @@ handoff-receipt:
   next_action: developer 修 W-097（fix: W-097 | ...）後 re-review，或者入 backlog；然後 QA S1（上面嘅 chain）
   context: "B-088 ③ ended 狀態讀屏名同 pressSpindle 唔一致；其餘十項 OK；Worker 0.1.6 已升"
 ```
+
+## Re-review（`git diff 3ad9b80..19adf74`）
+
+- 範圍：只核對 W-097 同 S-716 嘅修正（`cc9b9b7` test、`0d023a0` fix、`19adf74` refactor）
+- Hard gates：全部通過。`npm run lint`、`npm run typecheck`；`npx vitest related --run`（`homeView.ts`、`fontSource.ts`、`vite.config.ts`）：367 個檔、4702 個測試通過；`npm run build -w apps/player`：成功，precache 17 項。TDD 次序正確：`test:` commit 只改 `homeView.test.ts`
+
+### W-097：已修正
+
+- `spindleTrackId`：歌單（`scene === 'list'`）照用框入面嗰首，同原本 `mode === 'list'` 等價；碟已載入而且係 `ended` 時，用 `albumTracks(...).find(isPlayable)`；其他情況照用 `listFocusTrackId`
+- 同 controller 一致：`resume()` 喺 `ended` 時用 `firstTrack(queue)`，即係 `trackIds[0]`。queue 嘅來源 `playbackSource` 係 `playableTracks(album.tracks)`，次序同碟一樣；Favourites 碟用 `useFavouritesQueue` 加 `playbackSource(document, FAVOURITES_ALBUM_ID)`，次序同收藏一樣。所以兩邊攞到嘅都係同一首
+- 新測試覆蓋普通碟（播完第 3 首之後，讀屏名講第 1 首）同 Favourites 碟（收藏第一首，`no` 係重新編號後嘅 1）
+
+### S-716：已修正
+
+- `remoteFontRejection` 放咗喺 `fontSource.ts`，同 `remoteFontUrl` 共用 `ALLOWED_PROTOCOL`、`BACKSLASH`；`remoteFontUrl` 收唔收完全由佢決定，反斜線都有明確嘅分支，唔再靠「其他情況就係反斜線」嚟推斷。`vite.config.ts` 只負責砌警告句子。`fontUrlWarning.node.test` 嘅 4 個原因同 4 個「唔警告」嘅值都通過，行為冇變
+
+### 最終評分
+
+| 維度     | 得分    | 滿分    |
+| -------- | ------- | ------- |
+| 正確性   | 25      | 25      |
+| 安全性   | 20      | 20      |
+| 可維護性 | 20      | 20      |
+| 測試覆蓋 | 15      | 15      |
+| 性能     | 10      | 10      |
+| 代碼風格 | 10      | 10      |
+| **總分** | **100** | **100** |
+
+**結果：pass**。S-717、S-718 未處理，屬 🟢，入 backlog，唔阻擋今次合併
+
+QA chain 範圍更新：`player-home`（`homeView`，連同 `homeView.test`）、`player-fonts`（`src/styles/fontSource`）、`player-pwa`（`vite.config.ts`）；其餘同第一輪一樣
+
+```yaml
+handoff-receipt:
+  agent: code-reviewer
+  task: backlog-category3 re-review (3ad9b80..19adf74)
+  status: pass
+  score: 100
+  hard_gates: { lint: pass, typecheck: pass, tests: pass, coverage: pass, no_critical: pass, security_scan: pass }
+  findings: { resolved: [W-097, S-716], open_suggestions: [S-717, S-718] }
+  next_action: QA S1（第一輪列出嘅 chain；今次重改咗 player-home、player-fonts、player-pwa）
+```
