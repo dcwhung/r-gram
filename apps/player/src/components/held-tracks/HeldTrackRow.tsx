@@ -44,7 +44,8 @@ const RowNote = ({
             x={px(note.x)}
             y={px(y)}
             fontSize={column.note.size}
-            opacity={column.note.opacity}
+            fillOpacity={column.note.opacity}
+            strokeOpacity={column.note.opacity}
             {...haloProps(column.halo, haloId)}
         >
             {note.text}
