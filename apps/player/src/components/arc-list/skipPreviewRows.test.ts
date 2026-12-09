@@ -11,6 +11,7 @@ const ROWS: TrackRow[] = [1, 2, 3, 4, 5, 6].map((no) => ({
     number: String(no).padStart(2, '0'),
     title: `佔位歌名${no}`,
     playable: true,
+    note: null,
 }));
 const TITLES = ROWS.map((row) => row.title);
 const RESTART = '重頭播起';

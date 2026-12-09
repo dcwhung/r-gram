@@ -10,6 +10,7 @@ const row = (no: number, playable = true, title = `歌 ${no}`): HeldTrackRow => 
     number: String(no).padStart(2, '0'),
     title,
     playable,
+    note: null,
 });
 
 const held = (rows: readonly HeldTrackRow[], dialOpen = false): TrackColumnView => ({

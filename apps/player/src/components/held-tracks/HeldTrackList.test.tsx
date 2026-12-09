@@ -11,12 +11,18 @@ const { top, pitch, dragThresholdPx } = PHONE_LAYOUT.heldTracks;
 /** 測試冇 <Stage>：1 設計單位 = 1 px */
 const UNIT = 1;
 
-const row = (no: number, playable = true, title = `歌 ${no}`): HeldTrackRow => ({
+const row = (
+    no: number,
+    playable = true,
+    title = `歌 ${no}`,
+    note: string | null = null,
+): HeldTrackRow => ({
     id: `room-${String(no).padStart(2, '0')}`,
     no,
     number: String(no).padStart(2, '0'),
     title,
     playable,
+    note,
 });
 
 const held = (rows: readonly HeldTrackRow[], overrides: Partial<TrackColumnView> = {}) => ({

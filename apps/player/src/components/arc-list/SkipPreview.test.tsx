@@ -13,6 +13,7 @@ const ROWS: TrackRow[] = [1, 2, 3, 4, 5].map((no) => ({
     number: String(no).padStart(2, '0'),
     title: `佔位歌名${no}`,
     playable: true,
+    note: null,
 }));
 const SKIP = { rows: ROWS, index: 2, accent: '#2b4c7e' };
 const NEXT: SkipDrag = { step: 1, target: { kind: 'track', trackId: 't4' } };

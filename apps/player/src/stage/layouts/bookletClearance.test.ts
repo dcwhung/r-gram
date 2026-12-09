@@ -66,6 +66,14 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             expect(column.bottom).toBeLessThan(layout.knob.y - layout.scale.long);
         });
 
+        // T-159（D201）：歌書左上有簡介時「第 nn 首」行下移一行，都要喺第一行曲詞編監上面
+        it('should keep the moved track line above the first credit line', () => {
+            const { track, note } = layout.info;
+            const { credits } = layout.booklet;
+            const firstTop = credits.y - Math.max(credits.label, credits.value);
+            expect(track.y + note.pitch).toBeLessThan(firstTop);
+        });
+
         it('should start the plain column below the last credit line', () => {
             const rows = creditRows(FOUR_CREDITS, layout, perChar);
             const last = rows.at(-1);

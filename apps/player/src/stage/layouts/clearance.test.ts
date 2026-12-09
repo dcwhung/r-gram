@@ -100,6 +100,14 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         expect(info.song.secondRight).toBeLessThan(info.song.maxRight);
     });
 
+    // T-159（D201）：簡介喺歌名（兩行時第二行）下面，「第 nn 首」行下移之後喺簡介下面
+    it('should fit the single note between the song title and the moved track line', () => {
+        const { song, track, note } = layout.info;
+        expect(song.y - song.lift + song.pitch).toBeLessThan(note.y - note.size);
+        expect(note.y).toBeLessThan(track.y + note.pitch - track.size);
+        expect(note.x).toBe(track.x);
+    });
+
     it('should keep the track line where it is when the song title takes two lines', () => {
         const { song, track } = layout.info;
         expect(song.y - song.lift + song.pitch).toBeLessThan(track.y - track.size);

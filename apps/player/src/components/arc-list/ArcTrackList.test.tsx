@@ -18,6 +18,7 @@ const row = (no: number, playable = true, title = `歌 ${no}`): TrackRow => ({
     number: String(no).padStart(2, '0'),
     title,
     playable,
+    note: null,
 });
 
 const view = (rows: readonly TrackRow[], focusIndex = 0): ArcListView => ({

@@ -60,6 +60,20 @@ describe('trackColumnView', () => {
         expect(view?.rows.map((row) => row.number)).toEqual(['03', '12']);
     });
 
+    // T-159（D201）：單曲簡介跟行；冇、空白 = null（舊 catalog 冇 note 欄都得）
+    it('should carry the single note of each row', () => {
+        const album = makeAlbum('singles', ['a.m4a', 'b.m4a', 'c.m4a']);
+        album.tracks = album.tracks.map((track, index) =>
+            index === 0
+                ? { ...track, note: ' 電影主題曲 ' }
+                : index === 1
+                  ? { ...track, note: '  ' }
+                  : track,
+        );
+        const view = trackColumnView(makeDocument([album]), stageOn('singles'), IDLE_PLAYBACK);
+        expect(view?.rows.map((row) => row.note)).toEqual(['電影主題曲', null, null]);
+    });
+
     it('should tell whether the dial is open', () => {
         const document = sampleDocument();
         expect(trackColumnView(document, stageOn('room'), IDLE_PLAYBACK)).toMatchObject({

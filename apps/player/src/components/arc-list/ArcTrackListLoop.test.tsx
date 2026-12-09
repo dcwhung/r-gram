@@ -16,6 +16,7 @@ const row = (no: number, playable = true): TrackRow => ({
     number: String(no).padStart(2, '0'),
     title: `歌 ${no}`,
     playable,
+    note: null,
 });
 const tracks = (count: number) => Array.from({ length: count }, (_, index) => row(index + 1));
 

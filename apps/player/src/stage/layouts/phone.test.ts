@@ -91,7 +91,14 @@ describe('PHONE_LAYOUT', () => {
             entrance: { dx: 170, dy: -62 },
             // 第 25 版 TITLE_HALO.fade50、gTitleHalo50（D179）
             halo: { width: 6, colour: '#ffffff', opacity: 0.5 },
+            // T-159：第 26 版補一 COLUMN_NOTE = { size: 22, gap: 16, opacity: 0.55 }；fitNote 剩位 > size × 3 先出
+            note: { size: 22, gap: 16, opacity: 0.55, minChars: 3 },
         });
+    });
+
+    // T-159：第 26 版補一 NOTE = { y: 368, pitch: 38, size: 24 }；infoParts() 嘅 x 74、letter-spacing 1
+    it('should carry the single note line of mockup version 26 addendum 1', () => {
+        expect(PHONE_LAYOUT.info.note).toEqual({ x: 74, y: 368, size: 24, spacing: 1, pitch: 38 });
     });
 
     // 設計稿 info()：拎住另一隻碟時碟名闊度到 MINI.x − MINI.r − 20
