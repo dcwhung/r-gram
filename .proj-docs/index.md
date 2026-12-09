@@ -51,6 +51,7 @@
 | 2026-12-09 | [reviews/2026-12-09_09-40_review_U-37-line.md](reviews/2026-12-09_09-40_review_U-37-line.md) | pass 100 / 100 | U-37 歌單欄簡介右邊直線（`3cab731`、`b3c83fa`）；S-695、S-696 → B-131、B-132 |
 | 2026-12-09 | [reviews/2026-12-09_10-52_review_backend-backlog-batch.md](reviews/2026-12-09_10-52_review_backend-backlog-batch.md) | pass 100 / 100 | 後端 backlog 批次（`23736bb..78ff7c9` + `8d1bc88` lockfile；Worker 0.1.5）：B-016、B-018、B-039、B-047、B-060 ⑤、B-066 ⑤、B-082 ①②、B-092 ④⑤、B-098 ④、B-117、B-123、B-126；S-697（測試已搬去 `packages/catalog`）、S-699（Technical Spec v1.32）、S-700（backlog 已整理）；S-698、S-701 → B-133、B-134 |
 | 2026-12-09 | [reviews/2026-12-09_10-59_review_player-backlog-batch.md](reviews/2026-12-09_10-59_review_player-backlog-batch.md) | pass 100 / 100 | 播放端 backlog 批次（`23736bb..8fe7ac9`）：B-025、B-027、B-037、B-056、B-064 ①②③、B-072 ⑤、B-075、B-085 ①、B-088 ⑤、B-092 ①、B-093 ①、B-095 ①、B-099、B-109、B-110 ①、B-115、B-128、B-132（註釋）；S-702–S-704 → B-135–B-137；S-705（backlog 已整理） |
+| 2026-12-09 | [reviews/2026-12-09_11-59_review_U-37-line-2.md](reviews/2026-12-09_11-59_review_U-37-line-2.md) | pass 100 / 100 | U-37 直線第二次（`99cffad`、`402466d`）：歌單欄每行撐到舞台邊嘅透明 rect、入場動畫 fill-mode `backwards`；S-706、S-707 → B-139、B-140 |
 
 ## QA
 
@@ -89,6 +90,7 @@
 | 2026-12-09 | [qa/2026-12-09_08-21_qa_B-129.md](qa/2026-12-09_08-21_qa_B-129.md) | S1 pass（冇阻擋性問題） | B-129／D203 歌書 Favourites 單曲有簡介時曲詞編監移低一行（`d83c9f1..d58a6a3`）；W-096、S-693 已修並驗；S-694 → B-130；`player-booklet` 凍結 |
 | 2026-12-09 | [qa/2026-12-09_09-41_qa_U-37-line.md](qa/2026-12-09_09-41_qa_U-37-line.md) | S1 pass（冇阻擋性問題） | U-37 歌單欄簡介右邊直線：`held-note` 改用 `fill-opacity`／`stroke-opacity` 0.55（`4e45e6f..7814db3`）；Chromium 驗屬性，畫面等用戶 iPhone 覆檢；S-695、S-696 → B-131、B-132；凍結 `player-holding` |
 | 2026-12-09 | [qa/2026-12-09_11-15_qa_backlog-batches.md](qa/2026-12-09_11-15_qa_backlog-batches.md) | S1 pass（冇阻擋性問題） | 三個 backlog 批次（`23736bb..114ecdd`：audit fix、後端 Worker 0.1.5、播放端、docs／repo）：21 條鏈 + `api-tracks` 重新 freeze；PNG／JPEG parser 同測試由 `api-assets` 改屬 `catalog-core`（AC-21）；瀏覽器 smoke（主畫面、轉碟、歌單、歌書、Preload 重試焦點）、`sw.js` 規則、管理端 `_headers` CSP |
+| 2026-12-09 | [qa/2026-12-09_12-04_qa_U-37-line-2.md](qa/2026-12-09_12-04_qa_U-37-line-2.md) | S1 pass（冇阻擋性問題） | U-37 直線第二次（`b0307ec..d7ecc3e`）：`held-row-span`、`held-row-in` `backwards`；Chromium 驗 DOM、動畫結束狀態、hit-testing、碟面開弧線歌單、拖欄；畫面等用戶 iPhone 覆檢（B-139）；凍結 `player-holding` |
 
 Backlog：[backlog.md](backlog.md)（2026-12-09 整理：104 → 45 行；刪走已完成／過時嘅行同 CR-003 至 CR-021 歷史段落，新增 B-133–B-138）
 
