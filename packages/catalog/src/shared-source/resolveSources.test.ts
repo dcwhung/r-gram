@@ -280,7 +280,7 @@ describe('resolveSources: report (D188)', () => {
     });
 });
 
-describe('resolveSources: MV follows the audio source (CR-023)', () => {
+describe('resolveSources: MV follows the audio source (CR-024)', () => {
     const mvOf = (tracks: SourceTrack[], id: string) => sourcesOf(tracks, id)?.mv;
 
     it('should take the MV of the song whose audio it borrows', () => {

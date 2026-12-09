@@ -1,6 +1,6 @@
 /*
  * 單一來源（T-153；Functional Spec CR-021 D183–D186、D188；Technical Spec「CR-021 對技術設計的影響」、API-063）：
- * - 生成 catalog 時，冇自己音檔嘅歌用其他碟同歌名、同類、有音檔嘅歌嘅音檔、歌詞、曲詞編監；MV 跟音檔來源（CR-023），自己有 MV 就用自己嘅，現場歌唔跟
+ * - 生成 catalog 時，冇自己音檔嘅歌用其他碟同歌名、同類、有音檔嘅歌嘅音檔、歌詞、曲詞編監；MV 跟音檔來源（CR-024），自己有 MV 就用自己嘅，現場歌唔跟
  * - 現場歌嘅歌詞（有時間標記）出 `<name>.plain.json`
  * - GET /api/catalog/sources：引用、搵唔到、多個來源
  */
@@ -193,7 +193,7 @@ describe('GET /api/catalog/sources (API-063, D188)', () => {
     });
 });
 
-describe('rebuildCatalog: MV follows the audio source (CR-023)', () => {
+describe('rebuildCatalog: MV follows the audio source (CR-024)', () => {
     it('should keep a song’s own MV instead of the source’s', async () => {
         await seed();
         await insertTrack('beaming-08', 'beaming', 8, { title: 'Tears', mv_key: 'x/08 Tears.mp4' });

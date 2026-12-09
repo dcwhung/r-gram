@@ -1,7 +1,7 @@
 /*
  * 單一來源（Functional Spec CR-021 D183、D185、D188；Technical Spec「CR-021 對技術設計的影響」）：
  * 冇自己音檔嘅歌引用其他碟同歌名、同類、有自己音檔嘅第一首歌（候選次序見 candidates.ts）；
- * 歌詞同曲詞編監自己冇就搵後備；現場歌、或者借咗唔係音檔來源嘅現場歌歌詞 = 純文字（D186、D189）。
+ * 歌詞同曲詞編監自己冇就搵後備；MV 自己有用自己，借咗音檔嘅非現場歌跟音檔來源（CR-024）；現場歌、或者借咗唔係音檔來源嘅現場歌歌詞 = 純文字（D186、D189）。
  * 生成 catalog 時由成個 D1 計，所以同步次序冇影響
  */
 import { audioCandidates, groupByKey, songsOf, textSource, type Song } from './candidates';
@@ -38,7 +38,7 @@ const refOf = ({ track }: Song): SourceRef => ({
 const isPlain = (song: Song, audio: Song, lyrics: Song | null): boolean =>
     song.live || (lyrics !== null && lyrics !== audio && lyrics.live);
 
-/** CR-023：自己有 MV 就用自己嘅；借咗音檔嘅非現場歌跟音檔來源（來源冇 MV = 冇）；現場歌唔跟 */
+/** CR-024：自己有 MV 就用自己嘅；借咗音檔嘅非現場歌跟音檔來源（來源冇 MV = 冇）；現場歌唔跟 */
 const mvSourceOf = (song: Song, audio: Song): string | null => {
     if (song.track.hasMv) return song.track.id;
     const follows = audio !== song && !song.live && audio.track.hasMv;
