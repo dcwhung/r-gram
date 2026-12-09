@@ -443,7 +443,7 @@ POST /api/albums/:id/scan/apply（body = 管理員確認咗嘅項目）
 - **認證**：Required（session + same-origin）
 - **Request**：binary body；`Content-Type: image/webp`（管理端已經喺瀏覽器裁成正方形並轉 WebP）。⚠️ CR-004 回寫（T-024）：`image/jpeg`、`image/png` 都收；宣稱嘅類型一定要同檔案內容（檔頭）一致；圖一定係正方形，邊長係 1200（大封面）或者 320（縮圖），每個尺寸各上載一次。~~大封面嘅尺寸規則 Functional Spec D48 建議放寬為 640 至 1200~~ ⚠️ CR-005（D50）：尺寸規則**不變**；來源圖細過 1200 由管理端放大。呢個 endpoint 唔分第一、第二張封面（位喺 API-013 揀）
 - **Response（200）**：`{ "name": "9f2c1a7b3d4e5f60.webp", "bytes": 184320 }`（同內容重複上載回同一個檔名）。檔名 = 內容 sha256 頭 16 個 hex + 跟內容嘅副檔名（`.webp`／`.jpg`／`.png`）。上載本身唔生成 catalog（冇 `catalog` 欄）
-- **檢查次序**：Content-Type（415）→ 大細（413；有 `Content-Length` 就唔讀 body）→ 檔頭格式同宣稱一致（415）→ 結構同尺寸（400）
+- **檢查次序**：Content-Type（415）→ 大細（413；有 `Content-Length` 就唔讀 body）→ 檔頭格式同宣稱一致（415）→ 結構同尺寸（400）。⚠️ 2026-12-09（backlog B-050，用戶接受照現狀）：「結構」**只睇檔頭**（PNG 簽名同 IHDR、JPEG SOI 同 SOF、WebP VP8／VP8L／VP8X），唔行勻成個檔：尾部多餘資料、VP8X 畫布同入面嘅圖唔對、動畫 WebP 都會收；存低後以 `image/*` 加 `nosniff` 回，只有已登入管理員上載到
 - **Error Cases**：
     | Status | Code | 描述 |
     | --- | --- | --- |
