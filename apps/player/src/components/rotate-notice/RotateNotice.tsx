@@ -27,7 +27,7 @@ const layoutVars = {
 export const RotateNotice = ({ view: target }: { view: RotateView | null }) => {
     const { outer, inner, box } = useRotateBox();
     const { view, pose, slot, textOut } = useRotateChoreo(target);
-    const fit = rotateFit(box.safe, L.frame);
+    const fit = rotateFit(box, L.frame);
     return (
         <div className="rotate-notice" ref={outer} style={layoutVars}>
             <RotateSvg

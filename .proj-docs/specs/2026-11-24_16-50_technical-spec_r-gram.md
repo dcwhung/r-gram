@@ -3295,7 +3295,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 
 **版面表**：`stage/layouts/rotateNotice.ts`（`ROTATE_NOTICE_LAYOUT`）：設計框 844 × 390、機身縮放 0.321、碟心 (68, 306)、唱臂軸心 (1608, 512)、反轉後再轉 40°、泊位 154°、碟滑走距離 1700、機身右邊界 310（碟邊之外、封面之前）、專輯圖 150、螺絲離邊 62（單位）同換算 `390 / 1080`。元件只讀表。
 
-**縮放**：`rotateFit(box, frame)`（純函數）等比例縮放置中；`useRotateBox` 用 `ResizeObserver` 量安全區入面嘅框（冇 `ResizeObserver` 就用 `window.innerWidth/innerHeight`）。SVG 以螢幕做畫布，底色同碟畫到螢幕邊；只有資訊（HTML）縮放置中。螢幕邊離開設計框之外嘅位唔裁碟。
+**縮放**：`rotateFit({ screen, safe }, frame)`（純函數）：設計框要放得入畫面，但只有右邊資訊（專輯圖起）同底部提示（`CONTENT`）要喺安全區入面；唱片機係裝飾，可以伸入安全區（用戶 2026-12-09 真機：成個框塞入安全區會縮到 0.87）。唔使縮就唔縮，喺畫面置中，資訊撞安全區先推返入去；`useRotateBox` 用 `ResizeObserver` 量安全區入面嘅框（冇 `ResizeObserver` 就用 `window.innerWidth/innerHeight`）。SVG 以螢幕做畫布，底色同碟畫到螢幕邊；只有資訊（HTML）縮放置中。螢幕邊離開設計框之外嘅位唔裁碟。
 
 **零件**：重用 `Platter`、`Disc`、`HubCap`、`Tonearm`、`Screws`、`SvgDefs`、`StageGrain`、`PAPER`；唱臂用 `{ ...layout.arm, x: 0, y: 0, parkDeg: 154 }` 喺 `translate(軸心) rotate(40) scale(-1 1)` 入面畫（落影因而向右下，接受）。提示頁自己帶一份 `SvgDefs`（同一個元件，同 id、同內容；R-43）。
 
