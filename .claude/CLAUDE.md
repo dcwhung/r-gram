@@ -39,6 +39,8 @@
 
 加 app（`apps/player`、`apps/admin`、`apps/api`）時：喺根 `tsconfig.json` 嘅 `references`、根 `vitest.config.ts` 嘅 `projects`、`.github/workflows/ci.yml` 各加一行，並更新呢個表。
 
+播放端 Vercel project 嘅 Root Directory 係 `apps/player`（用戶 2026-12-09 確認）：`_mockups_/`、`_design_/`、`.proj-docs/` 喺 Root Directory 外面，唔使亦唔可以用 `.vercelignore` 排除；ai-dev-team「部署 ignore 檔要包括設計資料夾」嘅要求由呢個設定滿足（review S-723）。
+
 ## Branch 同 commit
 
 - Production branch 係 `main`（冇 `develop`）：`feature/` / `fix/` / `refactor/` branch → PR → `main`。
