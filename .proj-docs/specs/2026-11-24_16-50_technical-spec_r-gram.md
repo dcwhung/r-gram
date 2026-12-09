@@ -3286,6 +3286,24 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | D201 | `info.note`、`heldTracks.note`、`fitNote`、`SongLines`、`ListSongLines`、`HeldTrackRow` |
 | D202 | 載入中照舊、兩張都失敗才算、共用失敗記錄、Favourites 位置 |
 
+## CR-024 對技術設計的影響（橫向提示頁；T-160）
+
+> 對應 Functional Spec §CR-024（D204–D209）。只改播放端 `apps/player`；冇 Worker、冇 migration、冇 catalog 改動。
+
+**資料**：`MiniView`（`app/miniView.ts`，載入嘅碟）加四個欄：`trackId`、`trackNo`、`albumTitle`、`albumYear`（`findTrack()` 搵到嘅真專輯同歌；搵唔到 = `null` / 碟名）。`HomeView` 已有 `progress`、`durationSec`、`positionSec`、`timeText`，唔加。純函數 `rotateView(view: HomeView | null): RotateView | null`（`components/rotate-notice/rotateView.ts`）：冇 `mini`（冇歌載入）= `null`；其餘攞碟面（`discStyle`、`identity`、`coverUrl`、`thumbUrl`、`accent`、`glow`）、唱臂姿勢（`mini.armPose`）、狀態字（`captionKeys(mini).label`）、`第 NN 首 · 已播 / 全長`（載入失敗只出「未能播放」，冇時間）。
+
+**版面表**：`stage/layouts/rotateNotice.ts`（`ROTATE_NOTICE_LAYOUT`）：設計框 844 × 390、機身縮放 0.321、碟心 (38, 306)、唱臂軸心 (1608, 512)、反轉後再轉 40°、泊位 154°、碟滑走距離 1700、機身右邊界 392、專輯圖 150、螺絲離邊 62（單位）同換算 `390 / 1080`。元件只讀表。
+
+**縮放**：`rotateFit(box, frame)`（純函數）等比例縮放置中；`useRotateBox` 用 `ResizeObserver` 量安全區入面嘅框（冇 `ResizeObserver` 就用 `window.innerWidth/innerHeight`）。SVG 以螢幕做畫布，底色同碟畫到螢幕邊；只有資訊（HTML）縮放置中。螢幕邊離開設計框之外嘅位唔裁碟。
+
+**零件**：重用 `Platter`、`Disc`、`HubCap`、`Tonearm`、`Screws`、`SvgDefs`、`StageGrain`、`PAPER`；唱臂用 `{ ...layout.arm, x: 0, y: 0, parkDeg: 154 }` 喺 `translate(軸心) rotate(40) scale(-1 1)` 入面畫（落影因而向右下，接受）。提示頁自己帶一份 `SvgDefs`（同一個元件，同 id、同內容；R-43）。
+
+**轉歌**：`rotateChoreo.ts`（純函數）由「舊 → 新」計步驟（`at`、`pose`、`slot`、`textOut`、`swap`），時長用 `MOTION.scene.needleDropMs`、`tonearmMs`、`discChangeMs`、`MOTION.feedback.fadeMs`；`useRotateChoreo(target)` 按步驟 `setTimeout`，轉歌中途再轉就由頭計；減少動態效果 = 即時。唱臂泊位 → 播放用 `useArmLeadIn`（swing → drop），碟等放針完先轉。顯示用資料 = 碟身份欄（`key`、歌名、碟名、年份、歌號、碟面）跟「已顯示」嗰份，進度同狀態跟「最新」嗰份。
+
+**語言檔**：`rotate.reason`「本應用程式不支援橫向操作」、`rotate.action`「請將裝置轉回直向，繼續使用」；`rotate.notice` 取消（`role="alert"` 讀兩行）；「R Gram」用 `app.name`；播放狀態字重用 `miniTurntable.*`、`track.failed`。
+
+**測試**：`rotateView.test.ts`、`rotateFit.test.ts`、`rotateChoreo.test.ts`、`useRotateChoreo.test.tsx`、`RotateNotice.test.tsx`（播放、暫停、播完、失敗、冇歌、轉歌、螺絲、字句、無障礙）、`miniView.test.ts`（新欄）、`AppPwa.test.tsx`（字句）。
+
 ## 2026-12-09 實作對齊（backlog 回寫；不是新決定）
 
 本節把開發時已定、已上線的細節寫回 spec（backlog B-037、B-041、B-044、B-056 ⑥、B-058、B-060 ④，review S-699）。與前文不一致時以本節為準。Worker 目前版本：`apps/api` **0.1.5**（`/api/health` 的 `version`；後端 backlog 批次，review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md`）。
@@ -3409,3 +3427,4 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | v1.29 | 2026-12-08 | 跟 Functional Spec v1.33（**CR-022**）：加「CR-022 對技術設計的影響」：single 檔名與 `info.txt` 解析、以年份 + 序號認歌、改歌號兩步寫、migration 0004、內容檔可選 `year`、`note`、422 `INFO_REQUIRED` |
 | v1.31 | 2026-12-09 | 跟 Functional Spec v1.34（**CR-023**）：加「CR-023 對技術設計的影響」：碟面（`coverFailures`、`discFaceOf`、`faceStyleFor`、`inkOn`、`labelWordLines`、`BrandLabel`、版面表 `brandLabel`、黑色 logo 不在碟疊用濾鏡）同單曲簡介（`info.note`、`heldTracks.note`、`fitNote`、`SongLines`、`ListSongLines`、`HeldTrackRow`）；QA 鏈；冇 API、D1 改動 |
 | v1.32 | 2026-12-09 | 實作對齊（backlog B-037、B-041、B-044、B-056 ⑥、B-058、B-060 ④；review S-699、S-701）：加「2026-12-09 實作對齊」：`parseSongText()` 細節與錯誤碼、API-012 回應形狀、`/catalog/v1/*` header／HEAD／304／ETag、hash 不計 `generatedAt`、`NOT_READY` 不即場生成、並發演算法、502 範圍、`CatalogStatus`、不生成的寫入、歌詞檔何時刪；`readBoundedJsonObject` 的 `Content-Length` 前置檢查、API-035 413（約 801 KiB）；管理端 build 時收窄 `connect-src`、封面來源 20 MB／8000 px 先驗；`CATALOG_FETCH_TIMEOUT_MS` 8 秒；左上碟名／歌名上限；部署次序風險。API-035、「安全設計 → Header」、API-070 加註。Worker 0.1.5。今次冇改 code |
+| v1.33 | 2026-12-09 | **CR-024**（Functional Spec v1.36）：加「CR-024 對技術設計的影響」（橫向提示頁、`MiniView` 加欄、版面表 `rotateNotice`、`rotateFit`、`rotateChoreo`、語言檔；T-160） |
