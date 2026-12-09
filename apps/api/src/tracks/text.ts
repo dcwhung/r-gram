@@ -6,7 +6,7 @@
  *  （同 API-034；id 唔係呢張碟 = 409 FOLDER_MISMATCH）→ 冇音檔 409 NO_AUDIO → 衝突 409 TEXT_CONFLICT →
  *   已有嘅檔大過上限 409 FILE_TOO_LARGE（S-181）→ 歌號唔喺曲目表（待確認移除）409 TRACK_NOT_LISTED（S-183）→
  *   會清走現有歌詞而冇 ?force=1 → 409 LYRICS_REMOVED（D30）
- *   → putMediaText()（已有 = 嗰個檔；冇 = `NN 歌名.txt`；版本唔啱 = 409 STALE）→ 同步呢個資料夾（runFolderSync，
+ *   → writeBackAndSync()（media/writeBack.ts：已有 = 嗰個檔；冇 = `NN 歌名.txt`；版本唔啱 = 409 STALE → 同步呢個資料夾，
  *   由呢首歌起；credit、歌詞、歌詞 JSON 由同步照 `.txt` 寫）→ `{ trackId, key, etag, text, track, checks, hints, sync }`；
  *   `sync` = API-034 嘅回應加 `skippedBefore`（前面嘅歌今次冇同步，要再掃描；S-182）。
  *   任何一步擋住都乜都唔寫；寫咗檔而同步出錯 = 500，下次同步會補返
@@ -26,11 +26,11 @@ import { FORCE_CONFIRMED } from '../config';
 import { listFolder, type FolderListing } from '../media/listing';
 import { readMediaText } from '../media/readText';
 import { readTextRequest } from '../media/textBody';
-import { normalizeText, putMediaText } from '../media/writeText';
+import { writeBackAndSync, type WrittenBack } from '../media/writeBack';
+import { normalizeText } from '../media/writeText';
 import { syncError } from '../sync/errors';
 import { resolveAlbumFolder, type FolderTarget } from '../sync/folderTarget';
 import { listedNumbersOf } from '../sync/removalContext';
-import { runFolderSync } from '../sync/syncFolder';
 import { trackError, trackValidationError } from './errors';
 import { trackOf } from './rows';
 import { parseText, type ReadSong } from './songText';
@@ -128,19 +128,18 @@ const lyricsRefusal = (c: Context<AppEnv>, row: TrackTextRow, body: SongBody): R
     return trackError(c, 'lyricsRemoved', details);
 };
 
-const syncedResponse = async (
-    c: Context<AppEnv>,
-    row: TrackTextRow,
-    folder: FolderTarget,
-    written: { key: string; etag: string; body: SongBody; skippedBefore: boolean },
-) => {
-    const result = await runFolderSync(c, folder, row.no);
-    if (typeof result === 'string') return syncError(c, result);
-    const { key, etag, body, skippedBefore } = written;
+interface Saved extends WrittenBack {
+    key: string;
+    body: SongBody;
+    skippedBefore: boolean;
+}
+
+const syncedResponse = async (c: Context<AppEnv>, row: TrackTextRow, saved: Saved) => {
+    const { key, etag, body, skippedBefore, sync } = saved;
     const track = await trackOf(c.env.DB, row.id);
-    const checks = result.checks.filter(({ no }) => no === row.no);
+    const checks = sync.checks.filter(({ no }) => no === row.no);
     const reply = { trackId: row.id, key, etag, text: body.text, track, checks };
-    return c.json({ ...reply, hints: body.read.hints, sync: { ...result, skippedBefore } });
+    return c.json({ ...reply, hints: body.read.hints, sync: { ...sync, skippedBefore } });
 };
 
 interface Located {
@@ -176,10 +175,11 @@ const writeAndSync = async (c: Context<AppEnv>, row: TrackTextRow, body: SongBod
         no: row.no,
         single: singleOf(row),
     };
-    const etag = await putMediaText(c.env.MEDIA, media, body.text, body.etag);
-    if (etag === null) return trackError(c, 'stale');
+    const write = { folder, media, text: body.text, etag: body.etag, from: row.no };
+    const written = await writeBackAndSync(c, write, () => trackError(c, 'stale'));
+    if (written instanceof Response) return written;
     const skippedBefore = skipsEarlier(row.no, listed);
-    return syncedResponse(c, row, folder, { key: target.key, etag, body, skippedBefore });
+    return syncedResponse(c, row, { ...written, key: target.key, body, skippedBefore });
 };
 
 export const putTrackText = async (c: Context<AppEnv>) => {

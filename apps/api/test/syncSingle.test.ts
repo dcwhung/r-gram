@@ -237,4 +237,17 @@ describe('single folders: writing back (CR-022)', () => {
         expect(response.status).toBe(200);
         expect((await json<Loose>(response)).key).toBe(mediaKey('2014 01心照一生.txt', FOLDER));
     });
+
+    // B-081 ⑤：寫咗檔而同步擋住 = 同步嘅錯誤回應，檔照留喺 bucket（下次同步會補返）
+    it('should keep a written song text and answer the sync error when the sync refuses it', async () => {
+        await putSingles();
+        await sync();
+        await put('info.txt', NOT_UTF8);
+        const text = '心照一生\n曲：丙\n\n改過';
+        const response = await saveSongText('singles-03', text);
+        expect(response.status).toBe(422);
+        expect((await json<Loose>(response)).error).toMatchObject({ code: 'INFO_REQUIRED' });
+        const key = mediaKey('2014 01心照一生.txt', FOLDER);
+        expect(await (await env.MEDIA.get(key))?.text()).toBe(text);
+    });
 });

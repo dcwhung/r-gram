@@ -20,6 +20,7 @@ export {
 export {
     classifyFile,
     fileNameOf,
+    INFO_FILE_NAME,
     type NumberOf,
     trackNoOf,
     type CoverKind,
