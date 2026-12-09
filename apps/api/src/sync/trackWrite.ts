@@ -32,7 +32,7 @@ export interface TrackJob {
 interface Prepared {
     links: TrackLinks;
     song: SongText | null;
-    etag: string | null;
+    sourceTag: string | null;
 }
 
 /** 同步之後嘅歌名 */
@@ -49,7 +49,7 @@ const prepare = (job: TrackJob): Prepared => {
     return {
         links: { title, audioKey, mvKey, textKey, year, seq, note },
         song: fresh ? { ...song, title } : null,
-        etag: fresh ? tag : null,
+        sourceTag: fresh ? tag : null,
     };
 };
 
@@ -68,12 +68,12 @@ const insertNew = async (
     prepared: Prepared,
     lyrics: StoredLyrics | null,
 ) => {
-    const { links, song, etag } = prepared;
+    const { links, song, sourceTag } = prepared;
     const files = {
         audioKey: links.audioKey,
         mvKey: links.mvKey,
         textKey: links.textKey,
-        textSourceEtag: etag,
+        textSourceEtag: sourceTag,
         year: links.year,
         seq: links.seq,
         note: links.note,
@@ -95,9 +95,9 @@ const updateStored = async (
     prepared: Prepared,
     lyrics: StoredLyrics | null,
 ) => {
-    const { links, song, etag } = prepared;
+    const { links, song, sourceTag } = prepared;
     const content: TextContent | null =
-        song && etag ? { credits: song.credits, lyrics, etag } : null;
+        song && sourceTag ? { credits: song.credits, lyrics, sourceTag } : null;
     const written = await updateSyncedTrack(c.env.DB, stored, links, content);
     // 舊歌詞檔等 catalog 生成成功先刪（W-021）
     if (written && content && stored.jsonName !== lyrics?.jsonName)

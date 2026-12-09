@@ -109,7 +109,10 @@ export interface TrackFiles {
     mvKey: string | null;
     /** 嗰首歌嘅 `.txt` key（內容有錯都記，文字框要開得返） */
     textKey: string | null;
-    /** 匯入咗嘅 `.txt` 嘅 ETag（Technical Spec「tracks.text_source_etag」） */
+    /**
+     * 匯入咗嘅 `.txt` 嘅來源標記（Technical Spec「tracks.text_source_etag」）：songTextSourceTag()，
+     * 即 R2 ETag + 歌曲文字規則版本，唔係淨 ETag；名跟欄名
+     */
     textSourceEtag: string | null;
     /** CR-022：單曲嘅年份、序號、簡介（冇 = null） */
     year?: number | null;

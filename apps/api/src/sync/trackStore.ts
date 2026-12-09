@@ -18,11 +18,12 @@ export interface TrackLinks {
     note: string | null;
 }
 
-/** `.txt` 嘅新內容（有效、ETag 同上次匯入唔同） */
+/** `.txt` 嘅新內容（有效、來源標記同上次匯入唔同） */
 export interface TextContent {
     credits: TrackCredits | null;
     lyrics: StoredLyrics | null;
-    etag: string;
+    /** 寫入 text_source_etag 嘅值：songTextSourceTag()（R2 ETag + 歌曲文字規則版本），唔係淨 ETag */
+    sourceTag: string;
 }
 
 const LINKS_SQL = `title = ?1, audio_key = ?2, mv_key = ?3, text_key = ?4, year = ?5, seq = ?6,
@@ -39,9 +40,9 @@ const linkValues = ({ title, audioKey, mvKey, textKey, year, seq, note }: TrackL
     note,
 ];
 
-const contentValues = ({ credits, etag }: TextContent) => [
+const contentValues = ({ credits, sourceTag }: TextContent) => [
     ...CREDIT_FIELDS.map((field) => credits?.[field] ?? null),
-    etag,
+    sourceTag,
 ];
 
 /** 寫入後嘅 updated_at；冇改到 → null */
