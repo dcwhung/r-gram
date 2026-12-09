@@ -17,5 +17,6 @@
 - 淨係 `package-lock.json` 或者加 workspace 嗰一行改咗：跑上面三條指令就夠；改到嘅 workspace 由佢自己條鏈驗
 - 2026-11-26（T-116、T-113）：`node scripts/dev/build-test-catalog.mjs --out=<scratch>` 同 committed 檔比較
 - 2026-11-27（T-115）：AC-3 撤回：根 `vitest.config.ts` coverage `exclude` 冇 `**/src/spike/**`（`src/spike` 已刪）；`npx vitest run --project @r-gram/repo-scripts` 照跑
+- 2026-12-09（npm audit fix `8d1bc88`、docs 批次 B-065 ①、B-066 ③，`1574375`、`b5096c6`）：lockfile（wrangler 4.172.1、workerd、miniflare 正式版；`npm audit --omit=dev` 0，dev 淨 B-008 嗰 4 個）；CI 加 Python 內容測試（`setup-python` 3.13 + `unittest discover -s _design_/tools`）；`detect-code-changes.sh` 例外 `_design_/(tools/|rubberband-)` 當 code；`.gitignore` 大楷字體副檔名。驗：`npm run coverage`（repo-scripts）、`python3 -m unittest discover -s _design_/tools` 18 OK；scratch repo：`_design_/notes.md` false、`tools/x.py` true、`rubberband-a.html` true、`toolsX/a.py` false
 - PWA gate: no。Security / Data gate: no。Performance gate: no
 - Out of scope: 各 workspace 入面嘅 code 同設定（`catalog-core`、`player-foundation`、`api-auth`）；`deploy-api.yml`（T-028）；`vercel.json`（T-041）

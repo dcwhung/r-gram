@@ -19,6 +19,7 @@
     - AC-16 字母盤標記 = 第一個字（CR-014，T-130；FS v1.17 D146；Plan v1.14 T-130 A1–A3）：跳過開頭空白（`\s`，同 `trim()`）、隱藏字元（`hiddenCharacters.ts`）同單獨附加符號，NFC 之後第一個 code point，字母、數字、中文字、符號照用；拉丁字母大楷、只取第一個 code point（`ß` → `S`）；冇字 = `?`；結果永遠過 validator（1 個 code point、冇頭尾空白）；seed 21 個標記寫死（`seed.node.test.ts`：`A … K ¿ 呢 在 橡 W R R 電 終 讓`，同之前比淨係 `¿Frank?` F → ¿）
     - AC-18 單一來源（CR-021，T-152；FS §CR-021 D183–D186；TS「CR-021 對技術設計的影響」`packages/catalog/src/shared-source/`）：`songTagOf()` 只認歌名尾「(Live)」「(Bonus Track)」（半形全形括號、大細楷、括號內外空格；淨係標記 = 冇標記，S-678；「Alive」唔算）；`isLiveSong()`：live 標記 → 係、bonus → 唔係、否則類別 `live`；`sourceKey()` = `titleKey(base)`；`resolveSources()`：音檔候選 = 其他碟、同 key、同類、自己有音檔，按 `albumOrder()` 再歌號揀第一個（≥ 2 個 → `report.multiple`，冇 → `unresolved`，三項 null）；歌詞／曲詞編監：自己 → 音檔來源 → 同 key 其他歌（同碟都得），錄音室先；`plainLyricsJson()`：`synced: true` → `{ synced: false, lines: [{ text }] }`，空白行同 spacer 併做一個分段、頭尾拎走（S-680），`synced: false` 原樣；`index.ts` export
     - AC-19 純文字歌詞旗標（B-122；FS v1.32 D186、D189）：`TrackSources.plainLyrics` = 自己係現場歌，或者歌詞來源係現場歌而且唔係音檔來源；灰色行 `false`；Bonus Track（自己或者跟音檔一齊借）`false`；錄音室歌嘅歌詞嚟自另一首錄音室歌 `false`；錄音室歌嘅音檔來源永遠唔係現場歌（S-682）
+    - AC-21 圖檔頭 parser（B-092 ④，2026-12-09 由 `api-assets` AC-4、AC-6 搬嚟；TS API-050）：PNG（IHDR）、JPEG（第一個 SOF）闊高；截短、壞 chunk／segment、闊高 0 → `InvalidImageError`，唔會 throw 其他錯誤；純邏輯
     - AC-20 歌嘅年份同簡介（CR-022，T-155；FS D195；TS v1.30 `schema`）：`CatalogTrack.year`、`note` 可選；有就驗（年份 1900–2100、非空文字），冇照樣有效（舊副本、其他類別）
 - Scope files:
     - `packages/catalog/`：`src/**`（`src/song-text/**` 除外，屬 `catalog-song-text`；`src/{sync,album-info,text,scan}/**` 除外，屬 `api-sync`，CR-007）、`package.json`、`tsconfig.json`、`tsconfig.src.json`、`tsconfig.node.json`、`vitest.config.ts`
@@ -35,6 +36,7 @@
 - 2026-12-08（B-122）：`qa-b122/probe2.ts`（esbuild bundle）：seed 21 張碟兩個情景：A（FS 例子，淨係錄音室有歌詞）現場歌 62 首全 `true`、錄音室 229 首全 `false`；B（淨係 live 碟有歌詞）291 首對 D186 + D189 公式全中、48 首自己有音檔嘅錄音室歌拎現場歌詞 = `true`、發現號跟 Bonus Track 音檔 = `false`、錄音室歌音檔來源冇一首係現場歌
 - 2026-12-08（T-155–T-157，CR-022）：`parseCatalogDocument.trackFields.test.ts`（經 `npm run coverage`）
 - 2026-12-09（CR-023，`d9b90e9`）：`schema/types.ts` 只改 `note` 嘅註解（播放端顯示簡介，D201）；冇改型別、validator，unit test 照過
+- 2026-12-09（後端 backlog 批次 B-039、B-092 ④、S-697，`3ceb60a`、`1489e00`、`189c8e0`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：AC-21 圖檔頭 parser（由 `api-assets` 搬嚟；TS API-050）：`src/image-size/{png,jpeg,invalidImage}.ts` 純邏輯（淨 `Uint8Array`），`index.ts` export `parsePng`、`parseJpeg`、`PNG_SIGNATURE`、`InvalidImageError`、`ImageSize`；唔合規淨 throw `InvalidImageError`；Worker 同管理端共用。Scope 加 `src/image-size/**`（連 `testing/imageBytes.ts`、`{png,jpeg}.test.ts`）；`parseLrc.test` 加邊界。驗：`npm run coverage`；fuzz 20 萬次 × 2（PNG／JPEG 隨機 / 截短）淨 `InvalidImageError` 或者合法結果（scratchpad `qa-bb/fuzz.ts`）
 - PWA gate: no。Performance gate: no
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）

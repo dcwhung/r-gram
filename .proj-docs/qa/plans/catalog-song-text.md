@@ -21,5 +21,6 @@
 - Probe（scratchpad，唔入 repo）：esbuild bundle `packages/catalog/src/index.ts`，Node 22 逐條輸入對 AC-1 – AC-7（預期由 spec 寫，唔抄 developer 嘅 test）；seed 262 首 × 4 種歌詞（冇、同步、純文字、似標籤嘅純文字）round trip 兩轉
 - 2026-11-27（song-text-credit-gap）：AC-9 probe 17 條（擁有人格式、多個空行、歌詞入面標籤、副作用、隱藏字元、縮排、CRLF／BOM 行號、round trip）；新舊 parser 對 seed 291 首 × 5 種歌詞（1455 個）只喺「歌詞第一行似標籤」嗰種唔同
 - 2026-12-03（T-136）：AC-3 同步歌詞入面嘅空行跟 `catalog-core` AC-17（spacer）；`source` 原文照留（`parseSongText.test`）
+- 2026-12-09（後端 backlog 批次 B-117、B-098 ④，`3ceb60a`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：淨加 `parseSongText.test` 邊界，parser 冇改。驗：`npm run coverage`
 - PWA gate: no。Performance gate: no（冇 API）。Security / Data gate: yes（外來文字輸入：AC-4、AC-5）
 - Out of scope: `parseLrc()` 本身（`catalog-core` AC-4）；API-041 儲存流程同 400 回應（T-022 起）；管理端即時檢查 UI 同錯誤文字（T-023）；S-049 – S-052（backlog）

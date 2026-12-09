@@ -27,5 +27,6 @@
 - 2026-11-27（song-text-credit-gap）：本機 S2：舊 code（`4bde20b`）同步擁有人格式佔位檔 → `wrangler d1 migrations apply --local` 套 0002 → 新 code 同步 → 再同步；共用 `--persist-to` state（scratchpad `qa-songtext/`）
 - 2026-12-03（T-136）：AC-12 同樣適用 migration 0003；本機 S2：舊 code（`d7aa9c1`）同步 → `migrate:local` 套 0003 → 新 code 同步 → 再同步；媒體 bucket 前後 object／blob 一樣（scratchpad `qa-t136/`）
 - 2026-12-08（T-155–T-157，CR-022）：`npm run coverage` + workerd probe（臨時 `test/zzQaProbeCr022.test.ts`，跑完搬去 scratchpad `qa-cr022/`）P1–P7：已同步單曲冇咗／壞 `info.txt` → 422、D1 行同 catalog ETag 不變；`2009 1-`、`2010_01` 配對；三首輪換；刪中間一行 → 改號 + 移除 + 確認成功；年份改 → 確認成功；半形「\|」、重複、200／201 字；ep 冇 `info.txt` 照同步、album 冇 `year`／`note`
+- 2026-12-09（後端 backlog 批次 B-047 ②、B-082 ②、B-123、B-126，`090d443` → `67341cc`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：API-035 body 有上限（`SYNC_REMOVALS_BODY_MAX_CHARS` ≈ 801 KiB → 413 `TOO_LARGE`，`errors.ts` 加 `bodyTooLarge`）；`assemblePlan` 單曲 parked 嘅待移除項 `no` 報改歌號之後嘅號；`syncSingle.test` 加 CR-022 probe。Scope 加 `test/syncTrackStore.test.ts`。驗：`npm run coverage`
 - PWA gate: no。Performance gate: yes（操作數，AC-10）。Security / Data gate: yes（AC-6、AC-7、AC-10）
 - Out of scope: 寫返 bucket（`api-writeback`）；API-017 封面結果（`api-albums`）；管理端畫面同瀏覽器封面處理（T-055）；`COVER_FAILED` 儲存（S-185 未建）；真 R2 行為（B-060 ②、T-028）

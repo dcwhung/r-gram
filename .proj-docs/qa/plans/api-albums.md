@@ -19,5 +19,6 @@
 - Probe（scratchpad，唔入 repo）：workerd vitest，經 `src/index.ts` 打真 session cookie；API-050 上載真 WebP；D1 proxy 喺 `UPDATE albums SET cover` 之前改 `updated_at`／`checks`（S-187）；R2 proxy 記低 `get` 嘅 `range`（S-186）；Sanity mutant（W-048 嘅 N19、N21、N30、N31）
 - 2026-11-26（T-116）：`albumCover.test.ts` + 本機 Worker 收管理端出嘅 1200／320 WebP（`/tmp/…/scratchpad/qa-t038-t116/``t116/`）
 - 2026-12-03（T-130，CR-014）：AC-2 `wheelKey` 跟新規則（`¿Frank?` → `¿`，`albumsList.test`）；本機 Worker `GET /api/albums` 新 code 即刻係 `¿`（標記唔儲存，冇 migration）
+- 2026-12-09（後端 backlog 批次 B-060 ⑤、B-092 ④，`5f0ae05`、`1489e00`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：`afterWrite.ts` 只搬 JSDoc；`albums/cover.ts` 改由 `@r-gram/catalog` import PNG／JPEG parser（行為不變，`albumCover.test` 照過）。驗：`npm run coverage` + `wrangler deploy --dry-run` bundle
 - PWA gate: no。Performance gate: no（API-017 約 11 個操作）。Security / Data gate: yes（AC-1、AC-4）
 - Out of scope: 同步本身（`api-sync`）；`info.txt` 文字框（`api-writeback`）；`COVER_FAILED` 儲存（S-185 未建）；D80 統計等用戶確認（U-8）

@@ -17,5 +17,6 @@
 - Probe（scratchpad，唔入 repo）：經 `api-sync`／`api-writeback` 嘅 workerd probe 行呢條鏈（同步建立歌、寫歌詞 JSON、確認移除清歌詞檔）
 - 2026-11-27（song-text-credit-gap）：本機 Worker API-041 儲存擁有人格式 = `hints: []`、credit 四項；有 `副題：` = 只有 `SUBTITLE_IGNORED`
 - 2026-12-08（T-155–T-157，CR-022）：`store.ts` 讀 `category`、`year`、`seq`（API-041 single 檔名用）；經 `syncSingle.test` writing back + `npm run coverage`
+- 2026-12-09（後端 backlog 批次 B-082 ①，`73022fc`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：淨加 `test/insertNumbered.test.ts`（隨機後備歌 id），`src/tracks` 冇改。驗：`npm run coverage`
 - PWA gate: no。Performance gate: no。Security / Data gate: yes（AC-3、AC-4）
 - Out of scope: `ids.ts` 隨機後備 id 而家冇 test 行到（同步唔會撞 `<albumId>-<NN>`；backlog S-195）；`/catalog/v1/lyrics/*` 公開讀取（`api-catalog`）；管理端 UI

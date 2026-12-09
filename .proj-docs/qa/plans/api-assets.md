@@ -13,8 +13,8 @@
     - AC-9 訊息（CLAUDE.md 介面文字）：全部 `message` / `details[].message` 係中文書面語，冇未填 `{…}`
     - AC-10（T-116）：只改註解（bucket 名 `rb-discography-catalog`）；冇行為改動（T0）
 - Scope files:
-    - `apps/api/src/assets/**`（`src/catalog/**` 由 T-026 起屬 `api-catalog`）
-    - `apps/api/test/{webp,png,jpeg,assetsUpload,catalogImage}.test.ts`、`test/imageFixtures.ts`
+    - `apps/api/src/assets/**`（PNG／JPEG parser 2026-12-09 搬去 `packages/catalog/src/image-size`，屬 `catalog-core`；`src/catalog/**` 由 T-026 起屬 `api-catalog`）
+    - `apps/api/test/{webp,assetsUpload,catalogImage}.test.ts`（`png`／`jpeg` 2026-12-09 搬去 `catalog-core`）、`test/imageFixtures.ts`
     - 1-hop 依賴（唔喺呢條鏈 freeze）：`src/catalog/{routes,serve}.ts`（公開圖 route，屬 `api-catalog`）；`src/config.ts`、`src/app.ts`、`src/index.ts`、`src/api/routes.ts`、`src/i18n/zh-Hant.ts`、`src/lib/{env,http}.ts`（屬 `api-auth`）；`src/api/{afterWrite,errors}.ts`、`src/lib/fields.ts`、`src/i18n/fillMessage.ts`、`src/albums/cover.ts`（屬 `api-albums`；`validate.ts` CR-007 刪走）；`test/messageParams.test.ts`（屬 `api-tracks`）
 - Commands:
     - `npm run lint`
@@ -23,5 +23,6 @@
 - Probe（scratchpad，唔入 repo）：workerd vitest project，用 repo 嘅 `wrangler.toml`、`migrations/`、`test/applyMigrations.ts`；經 `src/index.ts` 打真 session cookie；本機 R2 / D1。圖由 QA 自己用 Pillow 生成（漸變 / 雜訊，唔用下載或者真封面），截短 / 改 byte 喺 probe 做。後置步驟：scratch app 照 `src/api/routes.ts` 接線，hook 換做計數器。預期由 spec 寫，唔抄 developer 嘅 test
 - HTTP smoke：唔使（route 經 workerd 打 `src/index.ts`；只喺改到 `wrangler.toml` 或者 middleware 次序先做）
 - 2026-11-26（T-116）：T0（註解），引用同一個 SHA 嘅 gate；本機 Worker 收到 API-050 上載（`admin-sync` 嘅同步）
+- 2026-12-09（後端 backlog 批次 B-092 ④，`1489e00`、`189c8e0`；review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md` 100）：`png.ts`、`jpeg.ts`、`invalidImage.ts` 同佢哋嘅測試（`test/{png,jpeg}.test.ts`）搬去 `packages/catalog/src/image-size`，**改屬 `catalog-core`**（AC-21）；呢條鏈淨留 `webp.ts`、`imageHeader.ts`、`routes.ts`（改 import，行為不變）同 `test/{webp,assetsUpload,catalogImage}.test.ts`、`test/imageFixtures.ts`（PNG／JPEG bytes 由 `image-size/testing/imageBytes.ts` 嚟）。驗：`npm run coverage`（`assetsUpload.test` PNG／JPEG 上載照過）
 - PWA gate: no。Performance gate: no（parser 只行檔頭，一個 R2 put + 一句 D1）。Security / Data gate: yes（AC-1、AC-3、AC-5、AC-7）
 - Out of scope: 管理端裁切 / 轉 WebP / 抽色（T-052）；`catalog.json`、歌詞公開讀取（T-026）；seed 封面（T-027、B-053）；`assets` 冇尺寸欄（B-052 ①）；HEAD 用 `get()`、CSP sandbox（B-051）；完整結構檢查（B-050）

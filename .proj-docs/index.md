@@ -88,6 +88,7 @@
 | 2026-12-09 | [qa/2026-12-09_15-51_qa_T-158_T-159.md](qa/2026-12-09_15-51_qa_T-158_T-159.md) | S1 pass（冇阻擋性問題） | CR-023 冇封面／封面失敗碟面、單曲簡介（`fd049ed..d9b90e9`）；W-095 已修並驗；S-687／S-689／S-692 → B-127–B-129；8 條鏈凍結 |
 | 2026-12-09 | [qa/2026-12-09_08-21_qa_B-129.md](qa/2026-12-09_08-21_qa_B-129.md) | S1 pass（冇阻擋性問題） | B-129／D203 歌書 Favourites 單曲有簡介時曲詞編監移低一行（`d83c9f1..d58a6a3`）；W-096、S-693 已修並驗；S-694 → B-130；`player-booklet` 凍結 |
 | 2026-12-09 | [qa/2026-12-09_09-41_qa_U-37-line.md](qa/2026-12-09_09-41_qa_U-37-line.md) | S1 pass（冇阻擋性問題） | U-37 歌單欄簡介右邊直線：`held-note` 改用 `fill-opacity`／`stroke-opacity` 0.55（`4e45e6f..7814db3`）；Chromium 驗屬性，畫面等用戶 iPhone 覆檢；S-695、S-696 → B-131、B-132；凍結 `player-holding` |
+| 2026-12-09 | [qa/2026-12-09_11-15_qa_backlog-batches.md](qa/2026-12-09_11-15_qa_backlog-batches.md) | S1 pass（冇阻擋性問題） | 三個 backlog 批次（`23736bb..114ecdd`：audit fix、後端 Worker 0.1.5、播放端、docs／repo）：21 條鏈 + `api-tracks` 重新 freeze；PNG／JPEG parser 同測試由 `api-assets` 改屬 `catalog-core`（AC-21）；瀏覽器 smoke（主畫面、轉碟、歌單、歌書、Preload 重試焦點）、`sw.js` 規則、管理端 `_headers` CSP |
 
 Backlog：[backlog.md](backlog.md)（2026-12-09 整理：104 → 45 行；刪走已完成／過時嘅行同 CR-003 至 CR-021 歷史段落，新增 B-133–B-138）
 
