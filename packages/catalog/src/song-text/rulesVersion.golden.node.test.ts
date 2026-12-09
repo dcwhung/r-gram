@@ -23,7 +23,10 @@ const SAMPLES: readonly string[] = [
     '歌名\n\n[offset:abc]\n[00:01.00]a',
 ];
 
-/** 改規則之後：升 SONG_TEXT_RULES_VERSION（連 apps/api patch version），再將呢兩個值改成新嘅 */
+/**
+ * 改規則之後：升 SONG_TEXT_RULES_VERSION（連 apps/api patch version），再將呢兩個值改成新嘅。
+ * 淨係增減 SAMPLES（規則冇改）：只更新 hash，唔好升版本（升版本會令下次同步重讀全部歌曲文字）
+ */
 const GOLDEN = {
     version: 3,
     hash: 'd159705e877f4a6eb569d81f8c51c023f87873d3c646f787266372707c6d5a9c',
