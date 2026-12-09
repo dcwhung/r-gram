@@ -7,7 +7,8 @@
  * - CR-006（Functional Spec D63、D44）：專輯只有年份（直接輸入嘅值），冇發行日期、冇自由文字類型
  * - audio / mv 係媒體 bucket（rb-discography）嘅 key 原文，cover / thumb / lyrics 係檔名：播放端用 mediaUrl(base, key) 逐段 encode
  * - CR-005（D55）：第二張封面 cover2 / thumb2 一律出（冇 = null，同第一張一樣嘅寫法；validator 亦收冇呢兩個欄嘅舊 document）
- * - CR-021（D183、D185、D186）：音檔、歌詞、曲詞編監用 resolveSources() 揀嘅來源歌（自己有 = 自己）；MV 只用自己嘅；
+ * - CR-021（D183、D185、D186）：音檔、歌詞、曲詞編監用 resolveSources() 揀嘅來源歌（自己有 = 自己）；
+ *   CR-023：MV 自己有用自己，借咗音檔嘅非現場歌跟音檔來源；
  *   歌詞要純文字（現場歌 D186；借咗唔係音檔來源嘅現場歌歌詞 D189）而有時間標記 → `<name>.plain.json`
  * 呢度唔驗證：rebuild.ts 寫入之前一定行 parseCatalogDocument()
  */
@@ -85,7 +86,7 @@ const toTrack = (track: TrackSnapshot, context: TrackContext): CatalogTrack => {
         ...ids,
         credits: creditsOf(sourceOf(context, sources.credits)),
         audio: orNull(audioSource.audio_key),
-        mv: audioSource === track ? orNull(track.mv_key) : null,
+        mv: orNull(sourceOf(context, sources.mv)?.mv_key ?? null),
         lyrics: lyricsOf(sourceOf(context, sources.lyrics), sources.plainLyrics),
     };
 };

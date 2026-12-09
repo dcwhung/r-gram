@@ -16,7 +16,13 @@ import type {
 
 export type { SourceAlbum, SourceTrack } from './types';
 
-const NO_SOURCES: TrackSources = { audio: null, lyrics: null, credits: null, plainLyrics: false };
+const NO_SOURCES: TrackSources = {
+    audio: null,
+    lyrics: null,
+    credits: null,
+    mv: null,
+    plainLyrics: false,
+};
 
 const refOf = ({ track }: Song): SourceRef => ({
     trackId: track.id,
@@ -32,12 +38,20 @@ const refOf = ({ track }: Song): SourceRef => ({
 const isPlain = (song: Song, audio: Song, lyrics: Song | null): boolean =>
     song.live || (lyrics !== null && lyrics !== audio && lyrics.live);
 
+/** CR-023：自己有 MV 就用自己嘅；借咗音檔嘅非現場歌跟音檔來源（來源冇 MV = 冇）；現場歌唔跟 */
+const mvSourceOf = (song: Song, audio: Song): string | null => {
+    if (song.track.hasMv) return song.track.id;
+    const follows = audio !== song && !song.live && audio.track.hasMv;
+    return follows ? audio.track.id : null;
+};
+
 const sourcesOf = (song: Song, audio: Song, group: readonly Song[]): TrackSources => {
     const lyrics = textSource(song, audio, group, 'hasLyrics');
     return {
         audio: audio.track.id,
         lyrics: lyrics?.track.id ?? null,
         credits: textSource(song, audio, group, 'hasCredits')?.track.id ?? null,
+        mv: mvSourceOf(song, audio),
         plainLyrics: isPlain(song, audio, lyrics),
     };
 };

@@ -16,6 +16,8 @@ export interface SourceTrack {
     hasAudio: boolean;
     hasLyrics: boolean;
     hasCredits: boolean;
+    /** D1：mv_key（CR-023） */
+    hasMv: boolean;
 }
 
 /** 每項 = 提供嗰樣嘢嘅歌 id（自己有 = 自己）；冇 = null。冇音檔（搵唔到來源）= 三項都 null */
@@ -23,6 +25,8 @@ export interface TrackSources {
     audio: string | null;
     lyrics: string | null;
     credits: string | null;
+    /** MV（CR-023）：自己有 = 自己；借咗音檔嘅非現場歌跟音檔來源嘅；其他 = null */
+    mv: string | null;
     /**
      * 歌詞唔用時間標記（純文字顯示）：自己係現場歌（D186），或者歌詞嚟自一首現場歌、又唔係音檔來源（D189）。
      * 歌詞本身冇時間標記就冇分別
