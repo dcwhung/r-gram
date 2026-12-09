@@ -46,7 +46,7 @@ const result = await build({
 });
 const js = result.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');
 const css = result.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
-const fonts = FONT_FACES.map(([f, w, file]) => `@font-face{font-family:'${f}';font-weight:${w};src:url(data:font/woff2;base64,${b64(join(APP_FONTS, file))}) format('woff2')}`).join('\n');
+const fonts = FONT_FACES.map(([f, w, file]) => `@font-face{font-family:'${f}';font-weight:100 900;src:local('ITC Lubalin Graph Std Book'),local('LubalinGraphStd-Book'),local('ITC Lubalin Graph Std'),url(data:font/woff2;base64,${b64(join(APP_FONTS, file))}) format('woff2')}`).join('\n');
 const html = readFileSync(join(SRC, 'template.html'), 'utf8').replace('/*__FONTS__*/', () => fonts).replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
 writeFileSync(join(SRC, '../index.html'), html);
 console.log(`built index.html (${Math.round(html.length / 1024)} KB)`);
