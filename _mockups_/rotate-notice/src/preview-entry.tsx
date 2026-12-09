@@ -26,8 +26,8 @@ import '../../../apps/player/src/styles/tokens.css';
 const layout = PHONE_LAYOUT;
 const FRAME = { w: 844, h: 390 };
 const K = 0.321; // 整部機縮細 10%（0.357 → 0.321），唱臂頂同畫面頂留空位
-const CENTRE = { x: 38, y: 306 }; // 碟心：左下，碟被左邊同下邊切走一部分
-const MACHINE_RIGHT = 392; // 機嘅右邊界（右邊訊息由呢度起）：碟滑入滑出喺呢度裁走 // 碟心喺畫面嘅位置
+const CENTRE = { x: 68, y: 306 }; // 碟心：左下，碟被左邊同下邊切走一部分
+const MACHINE_RIGHT = 310; // 機嘅右邊界（右邊訊息由呢度起）：碟滑入滑出喺呢度裁走 // 碟心喺畫面嘅位置
 /* 螺絲大細同位置跟 player app：1 設計單位 = 手機闊 390pt ÷ 1080；離邊 62 單位（SCREW_INSET） */
 const UNIT = 390 / 1080;
 const SCREW_INSET = 62 * UNIT;
