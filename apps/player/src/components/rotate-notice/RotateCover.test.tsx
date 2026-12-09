@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
+import { isCoverFailed, markCoverFailed, resetCoverFailures } from '../disc/coverFailures';
 import { DISC_STYLE } from '../disc/discStyle';
 import { RotateCover, type RotateCoverView } from './RotateCover';
 
@@ -14,6 +15,9 @@ const view = (overrides: Partial<RotateCoverView> = {}): RotateCoverView => ({
 });
 
 const labelOf = (container: HTMLElement) => container.querySelector('[data-part="brand-label"]');
+
+// 封面失敗係全 app 共用記錄（D202）：每個測試之後清走，唔好影響下一個
+afterEach(resetCoverFailures);
 
 // 用戶 2026-12-09 真機：冇封面時專輯圖要跟碟嘅圓標樣式，唔係淨係一塊色
 describe('RotateCover without cover art', () => {
@@ -76,5 +80,43 @@ describe('RotateCover with cover art', () => {
             'https://img.example/cover.webp',
         );
         expect(labelOf(container)).toBeNull();
+    });
+});
+
+const COVER = 'https://img.example/cover.webp';
+const THUMB = 'https://img.example/thumb.webp';
+
+const coverView = (overrides: Partial<RotateCoverView> = {}): RotateCoverView =>
+    view({
+        coverUrl: COVER,
+        identity: { category: 'album', title: 'Apollo 18', hasCover: true },
+        ...overrides,
+    });
+
+// 審計 A-001／A-024：正方圖要跟共用嘅封面失敗記錄（D202「一處失敗，全部同時換」），同碟一樣
+describe('RotateCover with the shared cover failures', () => {
+    it('should switch to the label when the cover failed elsewhere', () => {
+        const { container } = render(<RotateCover view={coverView()} />);
+        act(() => markCoverFailed(COVER));
+        expect(labelOf(container)).not.toBeNull();
+        expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('should show the thumbnail when only the full cover fails', () => {
+        const { container } = render(<RotateCover view={coverView({ thumbUrl: THUMB })} />);
+        act(() => markCoverFailed(COVER));
+        expect(labelOf(container)).toBeNull();
+        expect(container.querySelector('img')).toHaveAttribute('src', THUMB);
+    });
+
+    it('should record its own load failure in the shared record', () => {
+        const { container } = render(<RotateCover view={coverView()} />);
+        fireEvent.error(container.querySelector('img') as HTMLImageElement);
+        expect(isCoverFailed(COVER)).toBe(true);
+    });
+
+    it('should load the cover in CORS mode like the disc does', () => {
+        const { container } = render(<RotateCover view={coverView()} />);
+        expect(container.querySelector('img')).toHaveAttribute('crossorigin', 'anonymous');
     });
 });
