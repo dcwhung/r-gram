@@ -1,8 +1,9 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { isButtonNow } from '../components/focusTrap';
 import { MOTION } from '../config/motion';
-import { prefersReducedMotion } from '../utils/motion';
-import { isButtonNow } from './useSpindleFocus';
+import { useDelayedAction } from '../hooks/useDelayedAction';
+import { useLatest } from '../hooks/useLatest';
 
 interface ListOpening {
     /** 碟名下面有歌單欄（未揀歌、拎住另一隻碟；heldTracksView） */
@@ -17,31 +18,12 @@ interface ListOpening {
  *（佢睇最新嘅狀態：例如期間開咗字母盤就唔開）；場景冇咗就唔開
  */
 const useCollapseThenOpen = ({ hasColumn, onOpenList }: ListOpening) => {
-    const latest = useRef(onOpenList);
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const [collapsing, setCollapsing] = useState(false);
-    useEffect(() => {
-        latest.current = onOpenList;
-    }, [onOpenList]);
-    useEffect(
-        () => () => {
-            if (timer.current !== null) clearTimeout(timer.current);
-        },
-        [],
+    const latest = useLatest(onOpenList);
+    const { pending: collapsing, run } = useDelayedAction(MOTION.scene.columnCollapseMs);
+    const openList = useCallback(
+        () => run(() => latest.current(), hasColumn),
+        [hasColumn, latest, run],
     );
-    const openList = useCallback(() => {
-        if (timer.current !== null) return;
-        if (!hasColumn || prefersReducedMotion()) {
-            latest.current();
-            return;
-        }
-        setCollapsing(true);
-        timer.current = setTimeout(() => {
-            timer.current = null;
-            setCollapsing(false);
-            latest.current();
-        }, MOTION.scene.columnCollapseMs);
-    }, [hasColumn]);
     return { openList, collapsing };
 };
 

@@ -1,4 +1,4 @@
-import { pointerAngle, seekStepsFor, turnDelta, volumeAfterTurn, volumeTurn } from './knobAngle';
+import { seekStepsFor, volumeAfterTurn, volumeTurn } from './knobAngle';
 
 const SWEEP = 270;
 
@@ -8,19 +8,6 @@ describe('knobAngle', () => {
         expect(volumeTurn(0, SWEEP)).toBe(-135);
         expect(volumeTurn(0.5, SWEEP)).toBe(0);
         expect(volumeTurn(1, SWEEP)).toBe(135);
-    });
-
-    it('should measure the angle of a pointer around the centre', () => {
-        const centre = { x: 50, y: 50 };
-        expect(pointerAngle(centre, { x: 100, y: 50 })).toBeCloseTo(0);
-        expect(pointerAngle(centre, { x: 50, y: 100 })).toBeCloseTo(90);
-        expect(pointerAngle(centre, { x: 50, y: 0 })).toBeCloseTo(-90);
-    });
-
-    it('should take the short way round between two angles', () => {
-        expect(turnDelta(-90, 0)).toBe(90);
-        expect(turnDelta(170, -170)).toBe(20);
-        expect(turnDelta(-170, 170)).toBe(-20);
     });
 
     it('should turn the volume by the angle over the sweep and keep it between 0 and 1', () => {

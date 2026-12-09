@@ -1,6 +1,6 @@
 import { CATALOG_FETCH_TIMEOUT_MS } from '../config/limits';
 import { CATALOG_STORAGE_KEY } from '../config/storageKeys';
-import { browserStorage, defaultCatalogDeps, readCatalogUrl } from './defaultDeps';
+import { defaultCatalogDeps, readCatalogUrl } from './defaultDeps';
 import { loadCatalog } from './loader';
 import { FIXTURE_CATALOG_URL, jsonResponse, sampleDocument } from './testing/catalogFixtures';
 
@@ -17,21 +17,6 @@ describe('readCatalogUrl', () => {
 
     it.each([undefined, '', '   '])('should return null for %j', (value) => {
         expect(readCatalogUrl({ VITE_CATALOG_URL: value })).toBeNull();
-    });
-});
-
-describe('browserStorage', () => {
-    afterEach(() => vi.restoreAllMocks());
-
-    it('should return localStorage when it is available', () => {
-        expect(browserStorage()).toBe(globalThis.localStorage);
-    });
-
-    it('should return null when reading localStorage throws (blocked site data)', () => {
-        vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
-            throw new DOMException('denied', 'SecurityError');
-        });
-        expect(browserStorage()).toBeNull();
     });
 });
 

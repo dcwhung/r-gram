@@ -8,6 +8,7 @@
 import { leadInMs } from '../components/tonearm/armPose';
 import { PREVIOUS_RESTART_S } from '../config/limits';
 import { prefersReducedMotion } from '../utils/motion';
+import { browserStorage } from '../utils/storage';
 import type { AudioEngine, EngineErrorReason, EngineEvent, EngineTrack } from './audioEngine';
 import { createMediaSession, type MediaSessionPort } from './mediaSession';
 import {
@@ -160,14 +161,6 @@ export type PlayerStorage = ModeStorage & ResumeStorage;
 
 const browserHidden = () =>
     typeof document !== 'undefined' && document.visibilityState === 'hidden';
-
-const browserStorage = (): PlayerStorage | null => {
-    try {
-        return globalThis.localStorage ?? null;
-    } catch {
-        return null;
-    }
-};
 
 class Controller implements PlaybackController {
     private snapshot: PlayerSnapshot;

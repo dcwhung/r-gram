@@ -9,6 +9,7 @@
  * `max-age=60` + ETag 嘅重新驗證交畀瀏覽器 HTTP cache 做（佢自己帶 ETag，304 會變返 200 畀我哋）。
  */
 import { type CatalogDocument, parseCatalogDocument } from '@r-gram/catalog';
+import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 import type { CachedCatalog, CatalogStore } from './catalogStore';
 
 /** 點解冇用到網絡嗰份 */
@@ -55,19 +56,16 @@ const readDocument = async (response: Response): Promise<FetchOutcome> => {
 };
 
 /** 請求 + 讀 body，超時就 abort；abort 引致嘅錯一律當 timeout（包括 body 讀到一半） */
-const fetchDocument = async (url: string, deps: CatalogLoaderDeps): Promise<FetchOutcome> => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), deps.timeoutMs);
-    try {
-        const outcome = await readDocument(await deps.fetch(url, { signal: controller.signal }));
-        // body 讀到一半超時：`json()` 會失敗，readDocument 分唔到，喺呢度改返做 timeout
-        return !outcome.ok && controller.signal.aborted ? fail('timeout') : outcome;
-    } catch {
-        return fail(controller.signal.aborted ? 'timeout' : 'network');
-    } finally {
-        clearTimeout(timer);
-    }
-};
+const fetchDocument = (url: string, deps: CatalogLoaderDeps): Promise<FetchOutcome> =>
+    fetchWithTimeout(async (signal) => {
+        try {
+            const outcome = await readDocument(await deps.fetch(url, { signal }));
+            // body 讀到一半超時：`json()` 會失敗，readDocument 分唔到，喺呢度改返做 timeout
+            return !outcome.ok && signal.aborted ? fail('timeout') : outcome;
+        } catch {
+            return fail(signal.aborted ? 'timeout' : 'network');
+        }
+    }, deps);
 
 /** 讀本機副本；注入嘅 store 就算 throw 都當冇（B-037：loadCatalog 永遠 resolve） */
 const readCached = (store: CatalogStore): CachedCatalog | null => {

@@ -6,6 +6,7 @@
  * IO 由外面注入（fetch、超時），可以直接 unit test。
  */
 import type { LyricsJson } from '@r-gram/catalog';
+import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 import { parseLyricsJson } from './lyricsJson';
 
 export type LyricsFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -32,17 +33,11 @@ const read = async (response: Response): Promise<LyricsLoadResult> => {
     return lyrics ? { status: 'ready', lyrics } : FAILED;
 };
 
-export const loadLyrics = async (url: string, deps: LyricsLoadDeps): Promise<LyricsLoadResult> => {
-    const controller = new AbortController();
-    const abort = () => controller.abort();
-    const timer = setTimeout(abort, deps.timeoutMs);
-    deps.signal?.addEventListener('abort', abort);
-    try {
-        return await read(await deps.fetch(url, { mode: 'cors', signal: controller.signal }));
-    } catch {
-        return FAILED;
-    } finally {
-        clearTimeout(timer);
-        deps.signal?.removeEventListener('abort', abort);
-    }
-};
+export const loadLyrics = (url: string, deps: LyricsLoadDeps): Promise<LyricsLoadResult> =>
+    fetchWithTimeout(async (signal) => {
+        try {
+            return await read(await deps.fetch(url, { mode: 'cors', signal }));
+        } catch {
+            return FAILED;
+        }
+    }, deps);

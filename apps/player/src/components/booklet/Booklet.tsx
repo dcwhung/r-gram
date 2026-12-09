@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import type { BookletView } from '../../app/bookletView';
 import { t } from '../../i18n/t';
+import { useStable } from '../../hooks/useLatest';
 import { bleedSpan } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { useStable } from '../arc-list/useStable';
 import { px } from '../svgNumber';
 import './booklet.css';
 import { BookletCredits } from './BookletCredits';

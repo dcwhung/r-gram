@@ -7,6 +7,7 @@
 import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
 import { RESUME_SAVE_INTERVAL_S } from '../config/limits';
 import { RESUME_STORAGE_KEY } from '../config/storageKeys';
+import { readJson, type RemovableStorage, writeJson } from '../utils/storage';
 import type { PlaybackState, PlaybackStatus } from './playbackState';
 
 /** `favourites` = 由 Favourites 碟載入（隊列係收藏，唔係首歌原本嗰隻碟） */
@@ -21,7 +22,7 @@ export interface ResumeRecord {
     source: ResumeSource;
 }
 
-export type ResumeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export type ResumeStorage = RemovableStorage;
 
 const SOURCES: readonly unknown[] = ['album', 'favourites'];
 
@@ -41,23 +42,14 @@ const isRecord = (value: unknown): value is ResumeRecord => {
 };
 
 /** 冇記錄、壞咗（shape 唔啱）、或者讀唔到 = null */
-export const readResume = (storage: ResumeStorage | null): ResumeRecord | null => {
-    try {
-        const raw = storage?.getItem(RESUME_STORAGE_KEY);
-        const value: unknown = raw ? JSON.parse(raw) : null;
-        return isRecord(value) ? value : null;
-    } catch {
-        return null;
-    }
-};
+const toRecord = (value: unknown): ResumeRecord | null => (isRecord(value) ? value : null);
 
-const writeResume = (storage: ResumeStorage | null, record: ResumeRecord): void => {
-    try {
-        storage?.setItem(RESUME_STORAGE_KEY, JSON.stringify(record));
-    } catch {
-        // 私密瀏覽或者空間滿：今次照播，只係下次開 app 唔記得
-    }
-};
+export const readResume = (storage: ResumeStorage | null): ResumeRecord | null =>
+    readJson(storage, RESUME_STORAGE_KEY, toRecord, null);
+
+/** 私密瀏覽或者空間滿：今次照播，只係下次開 app 唔記得 */
+const writeResume = (storage: ResumeStorage | null, record: ResumeRecord): void =>
+    writeJson(storage, RESUME_STORAGE_KEY, record);
 
 export const clearResume = (storage: ResumeStorage | null): void => {
     try {

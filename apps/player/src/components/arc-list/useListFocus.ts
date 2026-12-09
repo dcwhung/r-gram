@@ -8,7 +8,7 @@
  * 收返之後 focus 交返打開歌單嗰粒掣，係外面（HomeScene）嘅事。
  */
 import { type RefObject, useEffect } from 'react';
-import { trapTab } from '../focusTrap';
+import { useModalKeys } from '../focusTrap';
 
 /** 開歌單時 focus 落去嘅嘢：歌單；冇歌（冇 listbox）就暗層 */
 const FIRST_STOPS = ['[role="listbox"]', '[data-part="arc-veil"]'];
@@ -19,16 +19,5 @@ export const useListFocus = (root: RefObject<SVGGElement | null>, onClose: () =>
         const stops = FIRST_STOPS.map((selector) => element?.querySelector<SVGElement>(selector));
         stops.find(Boolean)?.focus();
     }, [root]);
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose();
-            } else if (event.key === 'Tab') {
-                trapTab(root.current, event);
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => document.removeEventListener('keydown', onKeyDown);
-    }, [root, onClose]);
+    useModalKeys(root, onClose);
 };

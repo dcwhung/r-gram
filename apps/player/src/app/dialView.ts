@@ -3,14 +3,10 @@
  * Technical Spec「刻度同字母盤」、「CR-013 → 冇收藏就冇 ♥ 碟」：格數 = 專輯數（+ 1 ♥），唔寫死；
  * 冇 ♥ 時真碟鋪滿成條刻度弧（D141，設計稿第 22 版補一 wheelRow、stAngle）。
  */
-import {
-    type CatalogAlbum,
-    type CatalogDocument,
-    FAVOURITES_ALBUM_ID,
-    mediaUrl,
-} from '@r-gram/catalog';
-import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
-import { albumArt, albumTracks, dialAlbums } from '../catalog/selectors';
+import { type CatalogAlbum, type CatalogDocument, FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
+import { albumCoverUrls } from '../catalog/albumCoverUrls';
+import { type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
+import { albumTracks, dialAlbums } from '../catalog/selectors';
 import type { DiscIdentity } from '../components/disc/discFace';
 import { type DiscStyle, discStyleFor, FAVOURITES_DISC } from '../components/disc/discStyle';
 import {
@@ -66,22 +62,17 @@ const albumEntry = (
     album: CatalogAlbum,
     covers: CoverVariants,
 ): DialEntry => {
-    const art = albumArt(album, coverVariantOf(covers, album.id));
-    const url = (file: string | null) => (file ? mediaUrl(document.imageBase, file) : null);
+    const { coverUrl, thumbUrl, hasCover } = albumCoverUrls(document, album, covers);
     return {
         albumId: album.id,
         key: album.wheelKey,
         title: album.title,
         accent: album.accent,
-        coverUrl: url(art.cover),
-        thumbUrl: url(art.thumb),
+        coverUrl,
+        thumbUrl,
         face: 'cover',
         discStyle: discStyleFor(album.category),
-        identity: {
-            category: album.category,
-            title: album.title,
-            hasCover: art.cover !== null || art.thumb !== null,
-        },
+        identity: { category: album.category, title: album.title, hasCover },
     };
 };
 

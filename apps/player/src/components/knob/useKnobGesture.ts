@@ -12,18 +12,22 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { MOTION } from '../../config/motion';
 import { scaleAngle } from '../../stage/geometry';
+import type { Point } from '../../stage/layouts';
+import {
+    distanceBetween,
+    hitCircle,
+    MAIN_BUTTON,
+    movedBeyond,
+    pointerAngle,
+    pointOf,
+} from '../../utils/pointer';
 import { isOnDialHit } from './dialParts';
 import { type KnobTurn, moveTurn, nearestIndex, startTurn, type TurnRange } from './knobTurn';
 import type { KnobTurnOptions } from './knobTurnOptions';
 
-const RAD_TO_DEG = 180 / Math.PI;
-/** 滑鼠左掣；手指同筆㩒落都係呢個值 */
-const PRIMARY_BUTTON = 0;
-
 /** 旋鈕喺螢幕上嘅圓心同死區半徑（px）：由感應圈量 */
 interface KnobOnScreen {
-    x: number;
-    y: number;
+    centre: Point;
     deadPx: number;
 }
 
@@ -36,8 +40,7 @@ interface Drag {
     /** 上一次報咗邊格（冇變就唔再報） */
     reported: number;
     /** 㩒落嘅位置（CSS px）：郁過 turnThresholdPx 就當開始擰 */
-    startX: number;
-    startY: number;
+    start: Point;
     /** 㩒住夠時間 */
     held: boolean;
     /** 郁過門檻（開始擰） */
@@ -53,19 +56,16 @@ type DragRef = RefObject<Drag | null>;
 
 const measure = (hit: Element | null, deadZone: number): KnobOnScreen | null => {
     if (!hit) return null;
-    const box = hit.getBoundingClientRect();
-    return {
-        x: box.left + box.width / 2,
-        y: box.top + box.height / 2,
-        deadPx: (box.width / 2) * deadZone,
-    };
+    const { centre, radius } = hitCircle(hit);
+    return { centre, deadPx: radius * deadZone };
 };
 
 /** pointer 喺旋鈕中心嘅角度；太近中心 = null（角度會亂跳） */
 const angleOf = (knob: KnobOnScreen, event: PointerEvent) => {
-    const dx = event.clientX - knob.x;
-    const dy = event.clientY - knob.y;
-    return Math.hypot(dx, dy) < knob.deadPx ? null : Math.atan2(dy, dx) * RAD_TO_DEG;
+    const point = pointOf(event);
+    return distanceBetween(knob.centre, point) < knob.deadPx
+        ? null
+        : pointerAngle(knob.centre, point);
 };
 
 /** 刻度由第一隻碟去最後一格（♥；冇收藏時最後一隻真碟，D141）嘅角度 */
@@ -76,7 +76,7 @@ export const rangeOf = ({ layout, positions }: KnobTurnOptions): TurnRange => ({
 
 /** 㩒落：主掣先開始；記低 pointerId，攞 pointer capture */
 const grab = (event: PointerEvent<SVGGElement>, hit: Element | null, options: KnobTurnOptions) => {
-    if (event.button !== PRIMARY_BUTTON) return null;
+    if (event.button !== MAIN_BUTTON) return null;
     const knob = measure(hit, options.layout.knob.turnDeadZone);
     if (!knob) return null;
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -84,9 +84,9 @@ const grab = (event: PointerEvent<SVGGElement>, hit: Element | null, options: Kn
     const start = startTurn(scaleAngle(layout, current, positions));
     const range = rangeOf(options);
     const turn = moveTurn(start, angleOf(knob, event), range);
-    const { pointerId, clientX: startX, clientY: startY } = event;
     const flags = { held: false, moved: false, opened: false, fromRing: isOnDialHit(event.target) };
-    return { pointerId, knob, range, turn, reported: current, startX, startY, ...flags };
+    const { pointerId } = event;
+    return { pointerId, knob, range, turn, reported: current, start: pointOf(event), ...flags };
 };
 
 /** 呢個手勢未開就開（字母盤閂埋先開） */
@@ -98,9 +98,7 @@ const openOnce = (drag: Drag, latest: Latest) => {
 
 /** 郁過門檻未（未郁過先要量） */
 const beyondThreshold = (drag: Drag, event: PointerEvent, options: KnobTurnOptions) =>
-    drag.moved ||
-    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >=
-        options.layout.knob.turnThresholdPx;
+    drag.moved || movedBeyond(drag.start, pointOf(event), options.layout.knob.turnThresholdPx);
 
 /** 擰：指針跟手指；最近嗰隻碟變咗先報。回傳指針角度；唔係擰緊 = null */
 const turnBy = (drag: Drag, event: PointerEvent, latest: Latest): number | null => {

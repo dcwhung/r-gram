@@ -7,10 +7,10 @@
  */
 import { type PointerEvent, useEffect, useRef } from 'react';
 import { MOTION } from '../../config/motion';
+import { MAIN_BUTTON, movedBeyond, pointOf } from '../../utils/pointer';
 
 /** 電視機身（Tv.tsx 嘅 `<g data-part="tv-set">`）：入面任何嘢都唔算外面 */
 const TV_SET = '[data-part="tv-set"]';
-const MAIN_BUTTON = 0;
 
 const outsideSet = (target: EventTarget): boolean =>
     !(target instanceof Element) || target.closest(TV_SET) === null;
@@ -46,7 +46,7 @@ const useArmed = () => {
 const isTap = (press: Press | null, event: PointerEvent, slopPx: number): boolean =>
     press !== null &&
     press.pointerId === event.pointerId &&
-    Math.hypot(event.clientX - press.x, event.clientY - press.y) < slopPx &&
+    !movedBeyond(press, pointOf(event), slopPx) &&
     outsideSet(event.target);
 
 export const useVeilTap = ({ locked, slopPx, onStop }: VeilTapOptions) => {

@@ -7,22 +7,11 @@
  * 收返之後 focus 交返 i 掣，係外面（BookletLayer）嘅事。
  */
 import { type RefObject, useEffect } from 'react';
-import { trapTab } from '../focusTrap';
+import { useModalKeys } from '../focusTrap';
 
 export const useBookletFocus = (root: RefObject<SVGGElement | null>, onClose: () => void) => {
     useEffect(() => {
         root.current?.focus({ preventScroll: true });
     }, [root]);
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose();
-            } else if (event.key === 'Tab') {
-                trapTab(root.current, event);
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => document.removeEventListener('keydown', onKeyDown);
-    }, [root, onClose]);
+    useModalKeys(root, onClose);
 };

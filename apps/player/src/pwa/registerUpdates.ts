@@ -3,6 +3,7 @@
  * 要喺 main.tsx 一開始同步叫：controlledAtLoad、controllerchange listener 要趕喺 SW 狀態變之前（同 903-player）。
  */
 import { registerSW } from 'virtual:pwa-register';
+import type { KeyValueStorage } from '../utils/storage';
 import { createReloadGuard } from './reloadGuard';
 import { isHardReload, startUpdateChecks } from './updateChecks';
 import { UpdateManager } from './updateManager';
@@ -12,7 +13,7 @@ export interface BrowserUpdateEnv {
     document: Document;
     navigator: Pick<Navigator, 'onLine' | 'serviceWorker'>;
     reload: () => void;
-    storage: Pick<Storage, 'getItem' | 'setItem'> | undefined;
+    storage: KeyValueStorage | undefined;
 }
 
 /** 瀏覽器唔支援 Service Worker（或者唔係 secure context）時係 undefined */
