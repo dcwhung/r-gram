@@ -25,8 +25,8 @@ import '../../../apps/player/src/styles/tokens.css';
 
 const layout = PHONE_LAYOUT;
 const FRAME = { w: 844, h: 390 };
-const K = 0.212; // 整部機（design 單位）縮落橫向畫面嘅比例
-const CENTRE = { x: 184, y: 224 };
+const K = 0.357; // 整部機（design 單位）縮落橫向畫面嘅比例：碟放大放左下，切邊（跟 C 款）
+const CENTRE = { x: 40, y: 300 }; // 碟心：左下，碟被左邊同下邊切走一部分
 const MACHINE_RIGHT = 392; // 機嘅右邊界（右邊訊息由呢度起）：碟滑入滑出喺呢度裁走 // 碟心喺畫面嘅位置
 /* 螺絲大細同位置跟 player app：1 設計單位 = 手機闊 390pt ÷ 1080；離邊 62 單位（SCREW_INSET） */
 const UNIT = 390 / 1080;
