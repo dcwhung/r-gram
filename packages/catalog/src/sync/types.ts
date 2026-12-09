@@ -17,7 +17,7 @@ export interface SyncTrackState {
     mvKey: string | null;
     /** 嗰首歌嘅 `.txt` key（就算內容有錯都記，文字框要開得返嚟改） */
     textKey: string | null;
-    /** 上次成功匯入嘅 `.txt` 版本；NULL = 未匯入過 */
+    /** 上次成功匯入嘅 `.txt` 版本（songTextSourceTag()：ETag + 規則版本）；NULL = 未匯入過 */
     textSourceEtag: string | null;
     /** CR-022（D193、D195）：單曲嘅年份、序號（認歌用）同簡介；其他類別 = null（冇畀 = null） */
     year?: number | null;

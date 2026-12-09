@@ -4,7 +4,7 @@
  * 冇音檔 409 NO_AUDIO → 會清走現有歌詞要 ?force=1（409 LYRICS_REMOVED，D30）→ 條件寫入（409 STALE）→
  * 同步呢個資料夾（同 API-034 一樣：credit、歌詞、歌詞 JSON 由同步寫）
  */
-import { SONG_TEXT_MAX_BYTES, SONG_TEXT_MAX_LINES } from '@r-gram/catalog';
+import { SONG_TEXT_MAX_BYTES, SONG_TEXT_MAX_LINES, songTextSourceTag } from '@r-gram/catalog';
 import { env } from 'cloudflare:test';
 import { zhHant } from '../src/i18n/zh-Hant';
 import { api, json } from './albumFixtures';
@@ -119,7 +119,10 @@ describe('PUT /api/tracks/:id/text: saving', () => {
             sync: { album: { id: ALBUM_ID }, updated: [{ no: 5 }], pendingRemovals: [] },
             catalog: { ok: true },
         });
-        expect((await trackRow('komorebi-05'))?.text_source_etag).toBe(body.etag);
+        // text_source_etag = 寫入後嘅 ETag + 歌曲文字規則版本（W-076 方案 A）
+        expect((await trackRow('komorebi-05'))?.text_source_etag).toBe(
+            songTextSourceTag(body.etag),
+        );
     });
 
     it('should create a file named after the title for a track that has none', async () => {

@@ -1,5 +1,6 @@
 import { parseAlbumInfo } from '../album-info/parseAlbumInfo';
 import type { ScanFile } from '../scan/scanFiles';
+import { SONG_TEXT_RULES_VERSION, songTextSourceTag } from '../song-text/rulesVersion';
 import { checkOf, type Check } from './checks';
 import { planFolderSync } from './planFolderSync';
 import type { SyncAlbumState, SyncInfo, SyncInput, SyncTrackState } from './types';
@@ -150,7 +151,7 @@ describe('planFolderSync', () => {
                     title: '太平門（現場）',
                     audioKey: key('05 太平門.mp3'),
                     textKey: key('05 太平門.txt'),
-                    textSourceEtag: '"t5"',
+                    textSourceEtag: songTextSourceTag('"t5"'),
                 }),
             ];
             const [, fifth] = plan({
@@ -168,7 +169,7 @@ describe('planFolderSync', () => {
                     title: '太平門',
                     audioKey: key('05 太平門 (Live).mp3'),
                     textKey: key('05 太平門.txt'),
-                    textSourceEtag: '"t5"',
+                    textSourceEtag: songTextSourceTag('"t5"'),
                 }),
             ];
             const result = plan({ files, info: { kind: 'none' }, tracks, album: album() });
@@ -415,7 +416,7 @@ describe('planFolderSync', () => {
                 title: '下一位參賽者',
                 audioKey: key('01 a.m4a'),
                 textKey: key('01 a.txt'),
-                textSourceEtag: '"t1"',
+                textSourceEtag: songTextSourceTag('"t1"'),
             }),
             track(2, { title: '跟住去邊度' }),
             track(3, { title: '搲撈HK' }),
@@ -454,6 +455,35 @@ describe('planFolderSync', () => {
             });
             expect(retitled.tracks[0]).toMatchObject({ title: '下一位', changed: true });
             expect(retitled.tracks[0]?.read).not.toBeNull();
+        });
+
+        // W-076 方案 A（B-098 ①）：text_source_etag = ETag + 規則版本；舊值（冇版本）或者舊版本 = 重新讀一次
+        it('should read song text again when it was imported before the rules version was recorded', () => {
+            const tracks = stored().map((row) => ({
+                ...row,
+                textSourceEtag: row.textSourceEtag && '"t1"',
+            }));
+            const result = plan({
+                files: [file('01 a.m4a'), file('01 a.txt', '"t1"')],
+                tracks,
+                album: album(),
+            });
+            expect(result.tracks[0]?.read).toMatchObject({ key: key('01 a.txt'), etag: '"t1"' });
+            expect(result.tracks[0]?.changed).toBe(false);
+        });
+
+        it('should read song text again when it was imported under older song text rules', () => {
+            const older = songTextSourceTag('"t1"', SONG_TEXT_RULES_VERSION - 1);
+            const tracks = stored().map((row) => ({
+                ...row,
+                textSourceEtag: row.textSourceEtag && older,
+            }));
+            const result = plan({
+                files: [file('01 a.m4a'), file('01 a.txt', '"t1"')],
+                tracks,
+                album: album(),
+            });
+            expect(result.tracks[0]?.read).toMatchObject({ etag: '"t1"' });
         });
 
         it('should follow a new audio file and a renamed one', () => {
@@ -569,7 +599,7 @@ describe('planFolderSync', () => {
                     audioKey: key('01 a.m4a'),
                     mvKey: key('01 a.mp4'),
                     textKey: key('01 a.txt'),
-                    textSourceEtag: '"t1"',
+                    textSourceEtag: songTextSourceTag('"t1"'),
                 }),
             ];
             const files = [file('01 a.mp4'), file('01 a.txt', '"t9"')];

@@ -1568,7 +1568,7 @@ T-026（catalog 生成同公開 route）嘅 code 已交（commit `aad0d81`、`83
 | year | 不變（來源改） | `info.txt` 嘅年份；冇 = NULL |
 | accent | 不變（來源改） | 第一張封面抽出嘅色；冇封面 = 中性灰（`DEFAULT_ACCENT`，同 API-011 之前嘅預設） |
 | cover、thumb、cover2、thumb2、cover_source_etag、cover2_source_etag | 不變 | 只由 API-017 寫（同步嘅封面結果）；`*_source_etag` = 處理過嘅來源檔版本 |
-| `info_etag` | **新** `TEXT` | 上次讀到嘅 `info.txt` 嘅 R2 `httpEtag`；NULL = 資料夾冇 `info.txt` |
+| `info_etag` | **新** `TEXT` | 上次讀到嘅 `info.txt` 嘅 R2 `httpEtag`；NULL = 資料夾冇 `info.txt`。⚠️ 2026-12-09：`parseAlbumInfo()` 規則改動有同一問題（0004 就是為此清 single 專輯的 `info_etag`），但這次**未改**：仍是純 ETag；日後若再改 `info.txt` 規則，可照 `text_source_etag` 的做法加規則版本 |
 | `checks` | **新** `TEXT NOT NULL DEFAULT '[]'` | 最近一次同步呢個資料夾嘅檢查結果（JSON array：`{ level, code, key?, line?, no?, params }`；最多 `CHECKS_MAX` 條，100） |
 | label、wheel_key、sort_order | **刪** | 唱片公司刪走；字母盤標記同次序由計（`wheelKeyFor()`、`albumOrder()`）；`albums_sort_order` index 刪 |
 
@@ -1579,7 +1579,7 @@ T-026（catalog 生成同公開 route）嘅 code 已交（commit `aad0d81`、`83
 | id、album_id、no、title | 不變 | id 建立時 `trackIdFor(albumId, no)`，撞咗用隨機（D61）；`no` 由 `info.txt`；`title` 由 `info.txt`（冇 `info.txt` 先用 `.txt` 第一行或者檔名） |
 | audio_key、mv_key | 不變 | NULL = 冇（灰色／冇 MV） |
 | composer、lyricist、arranger、producer | 不變 | 由 `.txt` |
-| text_source_etag | 不變（意思改） | 上次匯入嘅 `.txt` 版本 |
+| text_source_etag | 不變（意思改） | 上次匯入嘅 `.txt` 版本。⚠️ 2026-12-09（backlog B-098 ①、review W-076 方案 A）：值改為 `songTextSourceTag(etag)` = `<R2 httpEtag>#r<SONG_TEXT_RULES_VERSION>`（`packages/catalog/src/song-text/rulesVersion.ts`，現為 3）；同步只在與「現在的 ETag + 現在的規則版本」相同時才不讀。parser 規則一改（同一個檔會解析出不同的 credit、歌詞或歌詞 JSON）就把版本加 1 並升 `apps/api` patch version，**不再加 migration 清 ETag**（0002、0003 的做法）；Workers Build 先 migrate 後 deploy 期間舊 Worker 寫下的是舊版本，新 Worker 仍會重讀。2026-12-09 之前寫下的值（純 ETag，無後綴）一律當過期：`apps/api` 0.1.7 上線後第一次同步會逐首重讀一次（內容相同的話 credit、歌詞與歌詞 JSON 不變，只是同步頁列為「已更新」、`updated_at` 改變），同時修正任何曾以舊規則匯入的列；之後照舊只讀改過的檔 |
 | `text_key` | **新** `TEXT` | 嗰首歌嘅 `.txt` key（文字框讀寫用）；NULL = 冇 |
 | subtitle、audio_manual、mv_manual、lyrics_source_url、note、youtube_id、video_kind | **刪** | D71 |
 
@@ -1608,7 +1608,7 @@ T-026（catalog 生成同公開 route）嘅 code 已交（commit `aad0d81`、`83
 | 1 | 分類資料夾第一層嘅檔（`classifyFile()`，加 `info.txt`） |
 | 2 | 曲目表：有 `info.txt`（而且讀得到）= 佢嘅曲目；冇 = 音檔歌號（後備，檢查結果 `NO_INFO`） |
 | 3 | 每首曲目：音檔 = 同歌號啱啱好一個 `.m4a｜.mp3`（多過一個 = `AUDIO_CONFLICT`，用返而家連住而仲喺度嗰個，否則冇）；冇音檔 = 灰色，同歌號嘅 `.txt`、MV 唔用（提示 `NO_AUDIO`）；有音檔 = 同歌號嘅 MV、`.txt` |
-| 4 | 對 D1：新歌號 → `upserts`（新歌）；有嘅歌號 → 只更新有變嘅欄（歌名、音檔、MV、`.txt`）；`.txt` 嘅 ETag 同 `text_source_etag` 唔同先放入 `textReads` |
+| 4 | 對 D1：新歌號 → `upserts`（新歌）；有嘅歌號 → 只更新有變嘅欄（歌名、音檔、MV、`.txt`）；`.txt` 嘅 ETag 同 `text_source_etag` 唔同先放入 `textReads`（⚠️ 2026-12-09：比較的是 `songTextSourceTag(ETag)`，即連同歌曲文字規則版本，見上表 `text_source_etag`） |
 | 5 | 移除：D1 有而曲目表冇嘅歌、音檔／MV／`.txt` 冇咗嘅連結、封面來源冇咗 → `pendingRemovals`（**唔改 D1**） |
 | 6 | 封面：`cover`／`cover2` 來源嘅 ETag 同 `*_source_etag` 唔同 → `coverJobs`（`cover2` 冇第一張 = `NO_FIRST_COVER`） |
 | 7 | 檢查結果（Functional Spec D77）：歌號唔喺 `info.txt` 嘅音檔、冇曲目嘅 `.txt`／MV、歌名唔吻合（`titleKey()` 唔同）、衝突、`info.txt` 嘅檢查 |
@@ -2545,7 +2545,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 | `formatSongText()` | 輸出不變（歌名、`曲：`、`詞：`、`編：`、`監：`、空行、歌詞原文）；`parseSongText(formatSongText(x)) = x` 的**例外**：歌詞第一行以「曲：」等開頭時回填後讀成 credit（接受；production 只用於冇歌詞的情況）。輸出欄的 `subtitle` 已由 CR-007 拿走 |
 | 已有資料 | `apps/api/migrations/0002_reread_song_texts.sql`：`UPDATE tracks SET text_source_etag = NULL`（冪等、不改 `updated_at`），令下次同步重讀全部歌曲文字。這是 D1 部署後第一個資料 migration（取代「CR-004 → Migration」的「唔加 `0002`」） |
 | Worker 版本 | `apps/api` 0.1.1；`/api/health` 的 `version` 確認新 Worker 已上線才同步（review W-076 的擁有人安全步驟） |
-| 之後 | 規則再改時建議 `text_source_etag` 記規則版本，不再靠 migration（backlog B-098 ①） |
+| 之後 | 規則再改時建議 `text_source_etag` 記規則版本，不再靠 migration（backlog B-098 ①）。⚠️ 2026-12-09：已做（`SONG_TEXT_RULES_VERSION`，見「CR-007 → 資料模型」`text_source_etag`） |
 
 ### 主畫面 App 的舞台高度（D137）
 
@@ -2868,7 +2868,7 @@ review `reviews/2026-12-03_17-06_review_T-136.md` 100；QA `qa/2026-12-03_17-35_
 | Worker | `apps/api` 0.1.2（backlog B-104）；`/api/health` 見到 0.1.2 先好同步（擁有人安全步驟同 0002 一樣，見 review） |
 | 歌詞 JSON 檔名 | 有空行嘅同步歌詞內容 hash 變、檔名變；舊檔喺 catalog 生成之後經 `dropUnusedLyrics` 刪（查 D1 仲有冇人用）。冇空行嘅同純文字歌詞唔變 |
 | `line_count` | = JSON `lines` 數（連 spacer）；見「數據庫設計」`lyrics` 表（S-338） |
-| 之後 | parser 規則再改之前，建議做 `text_source_etag` 記規則版本（W-076 方案 A，backlog B-098 ①；S-337） |
+| 之後 | parser 規則再改之前，建議做 `text_source_etag` 記規則版本（W-076 方案 A，backlog B-098 ①；S-337）。⚠️ 2026-12-09：已做，規則再改只需把 `SONG_TEXT_RULES_VERSION` 加 1 |
 
 ### T-137 Preload 不顯示百分比（補錄；合併 `2e66d62`）
 

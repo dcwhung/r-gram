@@ -1,11 +1,13 @@
 /*
  * 同步：曲目表入面一首歌嘅計劃（Technical Spec「同步嘅設計」步驟 3–5、7）。檔嘅揀法見 trackFiles.ts；
- * `.txt` 要讀：未匯入過、ETag 或者 key 唔同上次，或者比較第一行嘅對象改咗（info 模式 = 歌名；冇 `info.txt` = 音檔，S-163）；
+ * `.txt` 要讀：未匯入過、ETag 或者 key 唔同上次、上次用舊規則解析（text_source_etag = ETag + 規則版本，W-076 方案 A），
+ * 或者比較第一行嘅對象改咗（info 模式 = 歌名；冇 `info.txt` = 音檔，S-163）；
  * info 模式：`info.txt` 嘅歌名同音檔檔名唔吻合 = TITLE_MISMATCH（只係提示，唔擋）
  */
 import type { NumberedFile } from '../scan/scanFiles';
 import { titleFromSingleFileName } from '../scan/singleCode';
 import { titleFromFileName } from '../scan/titleFromFileName';
+import { songTextSourceTag } from '../song-text/rulesVersion';
 import { checkOf, type Check } from './checks';
 import { titleKey } from './titleKey';
 import {
@@ -65,7 +67,10 @@ const compareSourceChanged = (
 ) => (list.mode === 'info' ? title !== stored.title : audioKey !== stored.audioKey);
 
 const needsRead = (text: NumberedFile, stored: SyncTrackState | undefined, changed: boolean) =>
-    !stored || text.etag !== stored.textSourceEtag || text.key !== stored.textKey || changed;
+    !stored ||
+    songTextSourceTag(text.etag) !== stored.textSourceEtag ||
+    text.key !== stored.textKey ||
+    changed;
 
 /** CR-022：單曲嘅年份、序號、簡介（其他類別兩邊都係 null） */
 const extrasChanged = (track: Omit<PlannedTrack, 'changed'>, stored: SyncTrackState) =>
