@@ -49,17 +49,36 @@ const injectAppText = (): Plugin => ({
 const FONTS_CSS = '/src/styles/fonts.css';
 const APP_DIR = fileURLToPath(new URL('.', import.meta.url));
 
+/** 遠端字體只收 https（同 fontSource 一致） */
+const HTTPS_PROTOCOL = 'https:';
+const fontUrlRejection = (value: string): string => {
+    if (!URL.canParse(value)) return 'not an absolute URL';
+    const url = new URL(value);
+    if (url.protocol !== HTTPS_PROTOCOL) return 'not https';
+    if (url.username || url.password) return 'contains a username or password';
+    return 'contains a backslash';
+};
+
+/**
+ * B-137：`VITE_FONT_URL` 設咗但 remoteFontUrl 唔收嘅原因（build 警告用）；冇設定或者用得 = null。
+ * 收唔收只由 remoteFontUrl 決定，呢度淨係揀講法：帳號密碼同反斜線都係 https 網址，唔可以講「唔係 https」
+ */
+export const remoteFontWarning = (value: string | undefined): string | null => {
+    const trimmed = value?.trim();
+    if (!trimmed || remoteFontUrl(trimmed)) return null;
+    return `VITE_FONT_URL is not a usable https URL (${fontUrlRejection(trimmed)}); using the bundled font only.`;
+};
+
 /**
  * T-044：將 `VITE_FONT_URL`（媒體 bucket 嘅字體檔）寫入 fonts.css 嘅 `src`。CSS 讀唔到 env，所以喺 build 時換；
- * `pre`：要喺 Vite 處理 CSS（解析 url()、hash 檔名）之前。設咗但唔係 https 網址就警告兼當冇設定。
+ * `pre`：要喺 Vite 處理 CSS（解析 url()、hash 檔名）之前。設咗但用唔到（remoteFontWarning）就警告兼當冇設定。
  */
 const remoteFont = (value: string | undefined): Plugin => ({
     name: 'remote-font',
     enforce: 'pre',
     configResolved: (config) => {
-        if (value?.trim() && !remoteFontUrl(value)) {
-            config.logger.warn(`VITE_FONT_URL is not an https URL; using the bundled font only.`);
-        }
+        const warning = remoteFontWarning(value);
+        if (warning) config.logger.warn(warning);
     },
     transform: (code, id) =>
         id.split('?')[0]?.endsWith(FONTS_CSS)
