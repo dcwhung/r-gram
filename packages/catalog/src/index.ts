@@ -104,6 +104,7 @@ export {
     TITLE_MAX_CHARS,
 } from './song-text/limits';
 export { parseSongText, songOf } from './song-text/parseSongText';
+export { SONG_TEXT_RULES_VERSION, songTextSourceTag } from './song-text/rulesVersion';
 export type {
     SongLyrics,
     SongText,

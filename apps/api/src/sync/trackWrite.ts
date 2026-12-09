@@ -2,11 +2,12 @@
  * 同步：寫一首歌（Technical Spec「同步嘅設計」API-034；Functional Spec D70、D72）。
  * - 歌名：info 模式 = `info.txt` 嘅；冇 `info.txt` = 讀到有效嘅 `.txt` 第一行，否則計劃嘅歌名（D1 已有或者音檔檔名）
  * - `.txt` 有效而 ETag 同上次匯入唔同 → credit + 歌詞（R2 先寫歌詞 JSON，同 API-041 一樣）+ text_source_etag；
+ *   text_source_etag 記 songTextSourceTag()（ETag + 歌曲文字規則版本，W-076 方案 A）：規則一改，舊值就唔等於，下次同步再讀；
  *   有錯 → 保留上一次成功匯入嘅內容（D72），只係更新 text_key
  * - 新歌：insertNumbered()（`<albumId>-<NN>`，撞咗用隨機 id，D61）；已有：updateSyncedTrack()
  * - 寫唔到（同時另一個同步先改咗、專輯冇咗）→ STALE，啱啱寫嘅歌詞檔即刻收返
  */
-import type { PlannedTrack, SongText } from '@r-gram/catalog';
+import { songTextSourceTag, type PlannedTrack, type SongText } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import type { AppEnv } from '../app';
 import { dropLyricsOnThrow } from '../media/applyGuard';
@@ -43,11 +44,12 @@ const prepare = (job: TrackJob): Prepared => {
     const song = read?.song ?? null;
     const title = titleOf(job);
     const { audioKey, mvKey, textKey, year, seq, note } = planned;
-    const fresh = song !== null && read?.etag && read.etag !== stored?.textSourceEtag;
+    const tag = read?.etag ? songTextSourceTag(read.etag) : null;
+    const fresh = song !== null && tag !== null && tag !== stored?.textSourceEtag;
     return {
         links: { title, audioKey, mvKey, textKey, year, seq, note },
         song: fresh ? { ...song, title } : null,
-        etag: fresh ? (read?.etag ?? null) : null,
+        etag: fresh ? tag : null,
     };
 };
 
