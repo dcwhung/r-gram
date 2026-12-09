@@ -382,7 +382,11 @@ describe('App home scene with motion', () => {
     });
 });
 
-/** canvas 量字（每個字 = 字級 × 比例）：真字體（載入完）比後備字體闊 */
+/**
+ * canvas 量字（每個字 = 字級 × 比例）：真字體（載入完）比後備字體闊。
+ * 字體狀態喺建 canvas（= 建量字函數）嗰陣定死，好似真嘅量字函數記住咗字體（B-064 ④）：
+ * 字體載入完唔換新嘅量字函數，就會一直用後備字體嘅闊度
+ */
 const FALLBACK_EM = 0.45;
 const LOADED_EM = 0.7;
 const stubCanvas = (isLoaded: () => boolean) =>
@@ -390,13 +394,12 @@ const stubCanvas = (isLoaded: () => boolean) =>
         'OffscreenCanvas',
         class {
             getContext() {
+                const em = isLoaded() ? LOADED_EM : FALLBACK_EM;
                 return {
                     font: '',
                     measureText(this: { font: string }, text: string) {
                         const size = Number(/([\d.]+)px/.exec(this.font)?.[1] ?? 0);
-                        return {
-                            width: text.length * size * (isLoaded() ? LOADED_EM : FALLBACK_EM),
-                        };
+                        return { width: text.length * size * em };
                     },
                 };
             }
