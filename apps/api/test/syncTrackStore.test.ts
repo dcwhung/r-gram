@@ -22,7 +22,11 @@ const LINKS: TrackLinks = {
 
 const NEW_LYRICS = { source: '[00:02.00]新', synced: true, jsonName: 'new.json', lineCount: 1 };
 
-const content = (lyrics: typeof NEW_LYRICS | null) => ({ credits: null, lyrics, etag: '"e"' });
+const content = (lyrics: typeof NEW_LYRICS | null) => ({
+    credits: null,
+    lyrics,
+    sourceTag: '"e"#r3',
+});
 
 beforeEach(async () => {
     await insertAlbum('apollo-18', 0);
