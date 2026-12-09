@@ -20,6 +20,12 @@ export const MINI_ICON = {
 
 export type MiniIcon = (typeof MINI_ICON)[keyof typeof MINI_ICON];
 
+/** 一隻碟嘅封面資料（封面、縮圖、專輯色、碟款、冇封面時嘅圓標） */
+export type AlbumLook = Pick<
+    DialEntry,
+    'accent' | 'coverUrl' | 'thumbUrl' | 'discStyle' | 'identity'
+>;
+
 export interface MiniView {
     /** 拎住另一隻碟先顯示；唔顯示時照畫（淡出），但唔接受 pointer、唔入 Tab 次序 */
     shown: boolean;
@@ -50,6 +56,11 @@ export interface MiniView {
     discStyle: DiscStyle;
     /** 冇封面／失敗碟面（T-158），同轉盤嗰格一樣 */
     identity: DiscIdentity | null;
+    /**
+     * 載入嘅歌原本嗰隻碟嘅封面資料（橫向提示頁嘅專輯圖，用戶 2026-12-09）：Favourites 碟嘅歌 = 真專輯；
+     * catalog 搵唔到 = 載入嘅碟
+     */
+    origin: AlbumLook;
     /** 字前面嘅 icon；「未能播放」冇（U-28 🅰️：設計稿只畫三種） */
     icon: MiniIcon | null;
     /** icon 嘅顏色：同左上音量條（D139；W-080）：碟嘅專輯色，Favourites 碟 = FAVOURITES_ACCENT */
@@ -84,6 +95,25 @@ const loadedSong = (document: CatalogDocument, { trackId }: PlaybackState) => {
     };
 };
 
+const lookOf = ({ accent, coverUrl, thumbUrl, discStyle, identity }: DialEntry): AlbumLook => ({
+    accent,
+    coverUrl,
+    thumbUrl,
+    discStyle,
+    identity,
+});
+
+/** 歌原本嗰隻碟（Favourites 碟嘅歌搵返真專輯）；搵唔到 = 載入嘅碟 */
+const originLook = (
+    document: CatalogDocument,
+    { trackId }: PlaybackState,
+    entries: readonly DialEntry[],
+    disc: DialEntry,
+): AlbumLook => {
+    const albumId = trackId ? findTrack(document, trackId)?.album.id : undefined;
+    return lookOf(entries.find((entry) => entry.albumId === albumId) ?? disc);
+};
+
 /** 冇歌載入 = null；碟面用轉盤嗰格（Favourites 碟係 ♥ 格），所以封面同開 app 揀中嗰張一致 */
 export const miniView = (
     document: CatalogDocument,
@@ -109,6 +139,7 @@ export const miniView = (
         face: disc.face,
         discStyle: disc.discStyle,
         identity: disc.identity,
+        origin: originLook(document, playback, entries, disc),
         icon: iconOf(playback),
         iconColour: disc.accent,
     };
