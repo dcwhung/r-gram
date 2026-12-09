@@ -3137,13 +3137,14 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | 檔 | 內容 |
 | --- | --- |
 | `songTag.ts` | `songTagOf(title)` → `{ base, tag: 'live' \| 'bonus' \| null }`：歌名尾嘅「(Live)」「(Bonus Track)」（半形全形括號、大細楷、括號內外空格），只認最尾一個；淨係標記、冇歌名唔算（S-678）；`isLiveSong(category, title)`：`live` 標記 → true；`bonus` → false；否則 `category === 'live'`；`sourceKey(title)` = `titleKey(base)` |
-| `resolveSources.ts` | `resolveSources(albums, tracks)`：輸入每張碟 `{ id, category, categoryNo }`、每首歌 `{ id, albumId, no, title, hasAudio, hasLyrics, hasCredits }`；輸出 `Map<trackId, { audio, lyrics, credits }>`（每項 = 來源歌 id，自己有 = 自己，冇 = null）同 `report`（D188） |
+| `resolveSources.ts` | `resolveSources(albums, tracks)`：輸入每張碟 `{ id, category, categoryNo }`、每首歌 `{ id, albumId, no, title, hasAudio, hasLyrics, hasCredits, hasMv }`；輸出 `Map<trackId, { audio, lyrics, credits, mv, plainLyrics }>`（每項 = 來源歌 id，自己有 = 自己，冇 = null）同 `report`（D188） |
 | `plainLyrics.ts` | `plainLyricsJson(json)`：API-072 嘅 `{ synced: true, lines: [{ t, text }] }` → `{ synced: false, lines: [{ text }] }`（次序不變；空白行同 spacer 變分段，連續幾個當一個，頭尾嘅拎走，同純文字歌詞規則一樣（S-680））；`synced: false` 原樣 |
 
 **規則**（D183、D185）：
 
 - 音檔候選 = 其他專輯、`sourceKey` 一樣、`isLiveSong` 一樣、`hasAudio` 嘅歌（自己有音檔先算，所以唔會引用引用返嚟嘅歌）；按 `albumOrder()`（類別 → 序號 → id）再按歌號，揀第一個；兩個或以上 = `report.multiple`；冇 = `report.unresolved`
 - 歌詞：自己 `hasLyrics` = 自己；否則音檔來源 `hasLyrics` = 佢；否則候選 = 全部 `hasLyrics`、`sourceKey` 一樣嘅其他歌（同碟都得），錄音室先（`isLiveSong` false），再按上面次序。曲詞編監（`hasCredits`）同一規則。冇音檔（自己冇、搵唔到來源）嘅歌三項都係 null（灰色行，D70）
+- MV（CR-024、D204）：自己 `hasMv` = 自己；否則借咗音檔（音檔來源唔係自己）、歌唔係現場歌（`live` false）而音檔來源 `hasMv` = 佢；其他 = null
 - 純文字（`TrackSources.plainLyrics`）：自己係現場歌（D186），或者歌詞來源係現場歌而唔係音檔來源（D189，B-122）
 - `report`：`linked`（引用咗音檔嘅歌 + 來源）、`unresolved`、`multiple`（連候選數同用咗邊個）；每項帶碟 id、歌號、歌名；按專輯次序、歌號排
 
@@ -3152,7 +3153,7 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | 位置 | 改動 |
 | --- | --- |
 | `catalog/snapshot.ts` | `TRACKS_SQL` 加 `l.synced` |
-| `catalog/buildDocument.ts` | `buildContent` 先 `resolveSources()`，`toTrack` 用來源歌嘅 `audio_key`、`json_name`、曲詞編監；`mv` 只用自己嘅（引用音檔 = null）。歌詞名：`plainLyrics`（D186、D189）而來源歌詞 `synced = 1` → `<16 hex>.plain.json` |
+| `catalog/buildDocument.ts` | `buildContent` 先 `resolveSources()`，`toTrack` 用來源歌嘅 `audio_key`、`json_name`、曲詞編監；`mv` 用 `sources.mv`（CR-024：自己有用自己；引用音檔嘅非現場歌跟音檔來源；現場歌唔跟）。歌詞名：`plainLyrics`（D186、D189）而來源歌詞 `synced = 1` → `<16 hex>.plain.json` |
 | `catalog/serve.ts`（API-072） | 收 `<16 hex>.json` 同 `<16 hex>.plain.json`；後者讀同一個 R2 object，`plainLyricsJson()` 之後出（`immutable` 照舊；ETag = R2 etag 加 `-plain`；HEAD 照用 `head()`）；檔名唔啱 → 404。⚠️ review S-679：`.plain.json` 係 immutable，名只跟原檔 hash；**將來改純文字規則要同時改尾（例如 `.plain2.json`）**，舊 cache 先會更新 |
 | `catalog/sources.ts`（新，**API-063** `GET /api/catalog/sources`，session） | 讀同一個 snapshot，回 `{ linked, unresolved, multiple }`（D188），每項加碟名；唔寫任何嘢 |
 

@@ -28,6 +28,7 @@ const sourceTrackOf = (track: TrackSnapshot): SourceTrack => ({
     title: track.title,
     hasAudio: orNull(track.audio_key) !== null,
     hasLyrics: orNull(track.json_name) !== null,
+    hasMv: orNull(track.mv_key) !== null,
     hasCredits: CREDIT_FIELDS.some((field) => orNull(track[field]) !== null),
 });
 

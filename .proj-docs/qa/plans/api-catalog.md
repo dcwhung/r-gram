@@ -16,9 +16,10 @@
     - AC-8 公開路由（TS API-070、API-072、「安全設計」公開路由 / Header）：content type、`Cache-Control`（60 秒 / immutable）、ETag、`If-None-Match`（strong、weak、list、`*`）→ 304 冇 body、`HEAD`；CORS 只回 `PLAYER_ORIGINS`、`Vary: Origin`、expose `ETag`、preflight `GET,HEAD`；`nosniff`、CSP `default-src 'none'; sandbox`、冇 cookie；歌詞名唔合規 / traversal → 404
     - AC-9 訊息（CLAUDE.md 介面文字）：`catalog` 錯誤訊息係中文書面語，冇未填 `{…}`
     - AC-10（T-116）：只改註解（bucket 名 `rb-discography-catalog`）；冇行為改動（T0）
-    - AC-11 單一來源同現場歌純文字歌詞（CR-021，T-153；FS D183、D185、D186、D188；TS「CR-021 對技術設計的影響」Worker 表、API-063、API-072）：冇自己音檔嘅歌用 `resolveSources()` 來源歌嘅 `audio_key`、`json_name`、曲詞編監；MV 只用自己（引用音檔 = `null`）；冇來源 = 灰色行；現場歌（`isLiveSong(碟類別, 自己歌名)`）而來源歌詞 `synced = 1` → `<16 hex>.plain.json`；API-072 收 `.plain.json`（同一個 R2 object、`plainLyricsJson()`、`immutable`、ETag 加 `-plain`、304、HEAD 用 `head()`、唔啱名 404）；API-063 `GET /api/catalog/sources` 要 session（401），回 `{ linked, unresolved, multiple }` 帶碟名，唔寫嘢、唔生成 catalog
+    - AC-11 單一來源同現場歌純文字歌詞（CR-021，T-153；FS D183、D185、D186、D188；TS「CR-021 對技術設計的影響」Worker 表、API-063、API-072）：冇自己音檔嘅歌用 `resolveSources()` 來源歌嘅 `audio_key`、`json_name`、曲詞編監；MV 照 AC-14（CR-024 取代「MV 只用自己」）；冇來源 = 灰色行；現場歌（`isLiveSong(碟類別, 自己歌名)`）而來源歌詞 `synced = 1` → `<16 hex>.plain.json`；API-072 收 `.plain.json`（同一個 R2 object、`plainLyricsJson()`、`immutable`、ETag 加 `-plain`、304、HEAD 用 `head()`、唔啱名 404）；API-063 `GET /api/catalog/sources` 要 session（401），回 `{ linked, unresolved, multiple }` 帶碟名，唔寫嘢、唔生成 catalog
     - AC-12 錄音室歌借現場歌詞（B-122；FS v1.32 D189）：`buildDocument` 用 `TrackSources.plainLyrics`（唔再自己計 `isLiveSong`）：錄音室歌自己有音檔、歌詞嚟自現場歌而 `synced = 1` → `<name>.plain.json`；`synced = 0` 永遠用原名；歌詞同音檔一齊借（Bonus Track）照 `.json`；API-063 回應形狀不變（唔出 `plainLyrics`）
     - AC-13 單曲年份同簡介（CR-022，T-156；FS D195；TS v1.30 Worker 表 `snapshot`、`buildDocument`）：`single` 嘅歌出 `year`、`note`（冇 = `null`）；其他類別嘅歌冇呢兩個 key；播放端唔改
+    - AC-14 MV 跟音檔來源（CR-024，D204，修訂 D183「MV 不帶」；FS v1.36）：`buildDocument` 用 `TrackSources.mv`（`sourceOf(context, sources.mv)?.mv_key`）：自己有 `mv_key` = 用自己（包括借咗音檔、現場歌）；自己冇 MV、借咗音檔嘅非現場歌 = 音檔來源嘅 `mv_key`（來源冇 = `null`）；現場歌（D184：現場專輯嘅歌、`(Live)` 歌）唔跟；`(Bonus Track)` 可以被錄音室歌跟；自己有音檔 = 只用自己嘅 MV（冇 = `null`）；灰色行（冇來源）`mv` = `null`；`SourceTrack.hasMv` 由 `sharedSources.ts` 填；`apps/api` 升 0.1.8
 - Scope files:
     - `apps/api/src/catalog/**`（`buildDocument`、`conditional`、`errors`、`issues`、`rebuild`、`rebuildRoute`、`routes`、`serve`、`snapshot`、`state`）
     - CR-021 加：`src/catalog/{lyricsName,sharedSources,sources}.ts`、`test/catalogSources.test.ts`
@@ -37,3 +38,4 @@
 - 2026-12-08（T-155–T-157，CR-022）：`syncSingle.test`（屬 `api-sync`）+ workerd probe P2、P6、P7（scratchpad `qa-cr022/`）：輪換後 catalog 次序跟歌號；簡介改／刪 → `note` 新值／`null`；ep、album 歌冇 `year`／`note`
 - PWA gate: no。Performance gate: no（每個寫入讀兩句 D1 + head / put 一個 R2 object；291 首歌估計 < 170 KB）。Security / Data gate: yes（AC-4、AC-5、AC-8）
 - Out of scope: 管理端提示同重試掣（T-051 起）；~~seed 之後生成~~（CR-007 取消 seed）；Worker 中途被中止嘅窄位（`rebuild.ts` 註解已記）；共用歌詞檔同時寫入嘅窄位（`lyricsCleanup.ts` 註解已記）
+- 2026-12-09（CR-024，`74d102c`、`75baa64`、`f347fc9`、`2540286`；review 100）：`catalogSources.test` 13 條 + workerd probe（臨時 `test/zzQaProbeCr024.test.ts`，跑完刪）：Bonus Track MV 被錄音室歌跟、`(Live)` 歌拎來源音檔但 `mv` null、灰色行自己有 MV = `mv` null + `audio` null、現場專輯自己有音檔 + MV 用自己、錄音室歌唔可以借現場專輯歌（D183 同類）。S-724（AC-11 同新行為矛盾）已修：AC-11 改指 AC-14

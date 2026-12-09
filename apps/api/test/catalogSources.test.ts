@@ -1,6 +1,6 @@
 /*
  * 單一來源（T-153；Functional Spec CR-021 D183–D186、D188；Technical Spec「CR-021 對技術設計的影響」、API-063）：
- * - 生成 catalog 時，冇自己音檔嘅歌用其他碟同歌名、同類、有音檔嘅歌嘅音檔、歌詞、曲詞編監；MV 只用自己嘅
+ * - 生成 catalog 時，冇自己音檔嘅歌用其他碟同歌名、同類、有音檔嘅歌嘅音檔、歌詞、曲詞編監；MV 跟音檔來源（CR-024），自己有 MV 就用自己嘅，現場歌唔跟
  * - 現場歌嘅歌詞（有時間標記）出 `<name>.plain.json`
  * - GET /api/catalog/sources：引用、搵唔到、多個來源
  */
@@ -32,7 +32,7 @@ const seed = async () => {
         composer: '阿正',
     });
     await insertLyrics('apollo-18-05');
-    await insertTrack('beaming-07', 'beaming', 7, { title: 'Tears', mv_key: 'x/07 Tears.mp4' });
+    await insertTrack('beaming-07', 'beaming', 7, { title: 'Tears' });
     await insertTrack('concert-19', 'concert', 19, {
         title: 'Tears',
         audio_key: 'live-01-concert/19 Tears.m4a',
@@ -47,7 +47,7 @@ const seed = async () => {
 };
 
 describe('rebuildCatalog: shared sources (D183, D185)', () => {
-    it('should give a song without audio the studio song’s audio, lyrics and credits, but no MV', async () => {
+    it('should give a song without audio the studio song’s audio, lyrics, credits and MV', async () => {
         await seed();
         await rebuild();
         expect(await trackOf('beaming', 'beaming-07')).toEqual({
@@ -56,7 +56,7 @@ describe('rebuildCatalog: shared sources (D183, D185)', () => {
             title: 'Tears',
             credits: { composer: '阿正', lyricist: null, arranger: null, producer: null },
             audio: 'album-01-apollo-18/05 Tears.m4a',
-            mv: null,
+            mv: 'album-01-apollo-18/05 Tears.mp4',
             lyrics: 'apollo-18-05.json',
         });
     });
@@ -190,5 +190,20 @@ describe('GET /api/catalog/sources (API-063, D188)', () => {
         await seed();
         await api('GET', SOURCES);
         expect(await liveDocument()).toBeNull();
+    });
+});
+
+describe('rebuildCatalog: MV follows the audio source (CR-024)', () => {
+    it('should keep a song’s own MV instead of the source’s', async () => {
+        await seed();
+        await insertTrack('beaming-08', 'beaming', 8, { title: 'Tears', mv_key: 'x/08 Tears.mp4' });
+        await rebuild();
+        expect((await trackOf('beaming', 'beaming-08'))?.mv).toBe('x/08 Tears.mp4');
+    });
+
+    it('should not give a live song the studio song’s MV', async () => {
+        await seed();
+        await rebuild();
+        expect((await trackOf('concert', 'concert-19'))?.mv).toBeNull();
     });
 });
