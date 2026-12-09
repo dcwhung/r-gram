@@ -155,6 +155,7 @@ export {
     type CheckCode,
     type CheckLevel,
 } from './sync/checks';
+export { isCheck } from './sync/isCheck';
 export { planFolderSync } from './sync/planFolderSync';
 export {
     SONG_TEXT_NAME_MAX_CHARS,

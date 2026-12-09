@@ -4,6 +4,7 @@
  */
 import type { SyncAlbumState, SyncTrackState } from '@r-gram/catalog';
 import { ALBUM_COLUMNS, checksOf, type AlbumRow } from '../albums/rows';
+import { rowsOf } from '../lib/d1';
 
 export interface StoredTrack extends SyncTrackState {
     updatedAt: string;
@@ -58,10 +59,10 @@ export const readFolderState = async (db: D1Database, albumId: string): Promise<
         db.prepare(`SELECT ${ALBUM_COLUMNS} FROM albums WHERE id = ?`).bind(albumId),
         db.prepare(TRACKS_SQL).bind(albumId),
     ]);
-    const [row] = (album?.results ?? []) as AlbumRow[];
+    const [row] = rowsOf<AlbumRow>(album);
     return {
         album: row ?? null,
-        tracks: ((tracks?.results ?? []) as TrackStateRow[]).map(toStoredTrack),
+        tracks: rowsOf<TrackStateRow>(tracks).map(toStoredTrack),
     };
 };
 

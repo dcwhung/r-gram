@@ -4,6 +4,7 @@
  * folder、來源 ETag、info_etag、info_used、檢查結果、text_key 係管理用，唔入 catalog，唔讀
  */
 import { CREDIT_FIELDS, type ReleaseCategory } from '@r-gram/catalog';
+import { rowsOf } from '../lib/d1';
 
 export interface AlbumSnapshot {
     id: string;
@@ -54,7 +55,7 @@ const TRACKS_SQL = `
 export const readCatalogSnapshot = async (db: D1Database): Promise<CatalogSnapshot> => {
     const [albums, tracks] = await db.batch([db.prepare(ALBUMS_SQL), db.prepare(TRACKS_SQL)]);
     return {
-        albums: (albums?.results ?? []) as AlbumSnapshot[],
-        tracks: (tracks?.results ?? []) as TrackSnapshot[],
+        albums: rowsOf<AlbumSnapshot>(albums),
+        tracks: rowsOf<TrackSnapshot>(tracks),
     };
 };

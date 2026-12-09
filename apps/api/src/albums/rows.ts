@@ -5,6 +5,7 @@
  */
 import {
     albumOrder,
+    isCheck,
     wheelKeyFor,
     type ApiAlbum,
     type Check,
@@ -51,11 +52,14 @@ const folderOf = (row: FolderColumns) => ({
 export const byAlbumOrder = (a: FolderColumns, b: FolderColumns): number =>
     albumOrder(folderOf(a), folderOf(b));
 
-/** albums.checks（JSON array）；讀唔到或者唔係 array 當冇（D1 CHECK 已經擋，呢度係最後一道） */
+/**
+ * albums.checks（JSON array）；讀唔到或者唔係 array 當冇（D1 CHECK 已經擋，呢度係最後一道）。
+ * A-019：逐項驗（isCheck），形狀唔啱嘅項唔要（未知 code 去到 withCheckMessages 會冇句子）
+ */
 export const checksOf = (row: Pick<AlbumRow, 'checks'>): Check[] => {
     try {
         const parsed: unknown = JSON.parse(row.checks);
-        return Array.isArray(parsed) ? (parsed as Check[]) : [];
+        return Array.isArray(parsed) ? parsed.filter(isCheck) : [];
     } catch {
         return [];
     }
