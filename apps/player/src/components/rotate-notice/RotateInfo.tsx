@@ -34,7 +34,7 @@ const AlbumLine = ({ view }: { view: RotateView }) => (
         <span>{view.albumTitle}</span>
         {view.year === null ? null : (
             <>
-                <i> · </i>
+                <i aria-hidden="true"> · </i>
                 {view.year}
             </>
         )}

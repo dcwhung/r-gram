@@ -8,6 +8,8 @@ export interface RotateBox {
     safe: Box;
 }
 
+const RESIZE_EVENTS = ['resize', 'orientationchange'] as const;
+
 const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
 
 const measure = (outer: HTMLElement | null, inner: HTMLElement | null): RotateBox => {
@@ -30,10 +32,14 @@ export const useRotateBox = () => {
     useLayoutEffect(() => {
         const update = () => setBox(measure(outer.current, inner.current));
         update();
-        if (typeof ResizeObserver === 'undefined' || !outer.current) return undefined;
-        const observer = new ResizeObserver(update);
-        observer.observe(outer.current);
-        return () => observer.disconnect();
+        // 打橫左右對調（安全區換邊）尺寸唔變，ResizeObserver 唔會觸發：另外聽 resize／orientationchange（W-098）
+        RESIZE_EVENTS.forEach((type) => window.addEventListener(type, update));
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+        if (outer.current) observer?.observe(outer.current);
+        return () => {
+            RESIZE_EVENTS.forEach((type) => window.removeEventListener(type, update));
+            observer?.disconnect();
+        };
     }, []);
     return { outer, inner, box };
 };

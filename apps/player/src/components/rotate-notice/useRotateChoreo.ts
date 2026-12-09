@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../utils/motion';
 import type { ArmPose } from '../tonearm/armPose';
-import { type ChoreoStep, changeSteps, type Slot, unloadSteps } from './rotateChoreo';
+import { type ChoreoStep, changeSteps, restoreSteps, type Slot, unloadSteps } from './rotateChoreo';
 import type { RotateView } from './rotateView';
 
 interface ChoreoState {
@@ -36,21 +36,31 @@ export const useRotateChoreo = (target: RotateView | null) => {
     const [state, setState] = useState<ChoreoState>(REST);
     const latest = useRef(target);
     const shownKey = useRef<string | null>(null);
+    /** 編排行緊（未行到最後一步）：被打斷先會留低 true */
+    const unfinished = useRef(false);
     useEffect(() => {
         latest.current = target;
     });
     const key = target?.key ?? null;
     useEffect(() => {
-        if (key === shownKey.current) return undefined;
-        const steps = changeOrUnload(key, shownKey.current !== null, latest.current);
+        const settled = key === shownKey.current && !unfinished.current;
+        if (settled) return undefined;
+        const steps = planSteps(key, shownKey.current, latest.current);
         const timers = steps.map((step, index) =>
             setTimeout(() => {
+                const last = index === steps.length - 1;
                 shownKey.current = step.clear ? null : step.swap ? key : shownKey.current;
-                setState((s) => apply(s, step, index === steps.length - 1, latest.current));
+                unfinished.current = !last;
+                setState((s) => apply(s, step, last, latest.current));
             }, step.at),
         );
         return () => timers.forEach(clearTimeout);
     }, [key]);
+    return outputOf(state, target);
+};
+
+/** 編排進行緊跟編排；完咗跟最新載入嘅歌（同一首歌嘅時間、狀態、暫停升針即時跟） */
+const outputOf = (state: ChoreoState, target: RotateView | null) => {
     const view = target && state.shown?.key === target.key ? target : state.shown;
     if (state.busy) return { view, pose: state.pose, slot: state.slot, textOut: state.textOut };
     return {
@@ -61,9 +71,10 @@ export const useRotateChoreo = (target: RotateView | null) => {
     };
 };
 
-const changeOrUnload = (key: string | null, hasPrevious: boolean, target: RotateView | null) => {
+/** 揀編排：冇歌 = 退場；轉返已顯示嗰首（途中被打斷）= 回位；否則換碟 */
+const planSteps = (key: string | null, shownKey: string | null, target: RotateView | null) => {
     const reduceMotion = prefersReducedMotion();
-    return key === null || !target
-        ? unloadSteps(reduceMotion)
-        : changeSteps({ hasPrevious, reduceMotion, pose: target.armPose });
+    if (key === null || !target) return unloadSteps(reduceMotion);
+    if (key === shownKey) return restoreSteps({ reduceMotion, pose: target.armPose });
+    return changeSteps({ hasPrevious: shownKey !== null, reduceMotion, pose: target.armPose });
 };

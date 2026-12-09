@@ -8,9 +8,6 @@ import type { ArmPose } from '../tonearm/armPose';
 /** 碟嘅位置：centre 喺轉盤上；left 滑走咗；right 喺轉盤右邊等住（即時擺位、冇過場） */
 export type Slot = 'centre' | 'left' | 'right';
 
-/** 新碟擺到右邊之後等一格先滑入（令瀏覽器先畫出起點，過場先行得到） */
-export const SLOT_FRAME_MS = 50;
-
 export interface ChoreoPatch {
     pose?: ArmPose;
     slot?: Slot;
@@ -32,7 +29,7 @@ interface ChangeInput {
     pose: ArmPose;
 }
 
-const { needleDropMs, tonearmMs, discChangeMs } = MOTION.scene;
+const { needleDropMs, tonearmMs, discChangeMs, rotateSlotFrameMs } = MOTION.scene;
 
 /** 新碟滑入，完咗字淡入、唱臂去目標姿勢 */
 const slideIn = (from: number, pose: ArmPose): ChoreoStep[] => [
@@ -60,14 +57,14 @@ export const changeSteps = ({ hasPrevious, reduceMotion, pose }: ChangeInput): C
     if (!hasPrevious) {
         return [
             { at: 0, patch: { slot: 'right', textOut: true }, swap: true },
-            ...slideIn(SLOT_FRAME_MS, pose),
+            ...slideIn(rotateSlotFrameMs, pose),
         ];
     }
     const { steps, end } = slideOut();
     return [
         ...steps,
         { at: end, patch: { slot: 'right' }, swap: true },
-        ...slideIn(end + SLOT_FRAME_MS, pose),
+        ...slideIn(end + rotateSlotFrameMs, pose),
     ];
 };
 
@@ -78,4 +75,19 @@ export const unloadSteps = (reduceMotion: boolean): ChoreoStep[] => {
     }
     const { steps, end } = slideOut();
     return [...steps, { at: end, patch: { textOut: false }, clear: true }];
+};
+
+/**
+ * 轉歌途中載入嘅歌又變返而家顯示緊嗰首（舊碟未滑走，或者剛開始退場）：碟滑返嚟、字淡入、
+ * 再按目標姿勢放針；唔可以留低半截編排（C-004）
+ */
+export const restoreSteps = ({
+    reduceMotion,
+    pose,
+}: Pick<ChangeInput, 'reduceMotion' | 'pose'>): ChoreoStep[] => {
+    if (reduceMotion) return [{ at: 0, patch: { pose, slot: 'centre', textOut: false } }];
+    return [
+        { at: 0, patch: { slot: 'centre', textOut: false } },
+        { at: discChangeMs, patch: { pose } },
+    ];
 };

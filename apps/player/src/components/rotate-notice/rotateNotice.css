@@ -3,10 +3,6 @@
  * 設計畫面（HTML 資訊 + 提示），按安全區 contain 縮放置中。減少動態效果時冇過場、冇跳動。
  */
 .rotate-notice {
-    --rotate-cover: 150px;
-    --rotate-info-left: 372px;
-    --rotate-info-right: 44px;
-    --rotate-hint-bottom: 22px;
     --rotate-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
     position: fixed;
@@ -26,15 +22,13 @@
     display: block;
 }
 
-/* 安全區量度用（唔畫出嚟）：padding = 安全區，量個內框就知可用範圍 */
+/* 安全區量度用（唔畫出嚟）：inset = 安全區，量佢嘅框就知可用範圍（W-098） */
 .rotate-notice__safe {
     position: absolute;
-    inset: 0;
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     pointer-events: none;
     visibility: hidden;
-    box-sizing: border-box;
 }
 
 .rotate-notice__frame {
@@ -89,8 +83,19 @@
     border-radius: 3px;
     overflow: hidden;
     box-shadow:
+        0 1px 0 rgb(255 255 255 / 60%) inset,
         0 0 0 1px rgb(0 0 0 / 12%),
         0 14px 24px rgb(60 45 20 / 35%);
+}
+
+/* 斜光澤（設計稿 .cover::after）：蓋喺圖上面，唔接觸控 */
+.rotate-notice__cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgb(255 255 255 / 22%), transparent 40%, rgb(0 0 0 / 14%));
+    pointer-events: none;
 }
 
 .rotate-notice__cover img {

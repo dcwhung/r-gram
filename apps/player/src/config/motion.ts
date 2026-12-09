@@ -25,6 +25,8 @@ export const MOTION = {
     scene: {
         /** 轉碟：字母盤底盤、其他碟滑入、指針轉動 */
         discChangeMs: 500,
+        /** 橫向提示頁：新碟擺到右邊之後等一格先滑入，令瀏覽器先畫出起點（T-160、W-101） */
+        rotateSlotFrameMs: 50,
         /** 字母盤每個字母彈出 */
         dialKeyMs: 260,
         /** 打開時每個字母遲幾耐（順時針逐個出） */

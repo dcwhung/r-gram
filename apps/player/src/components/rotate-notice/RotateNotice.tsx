@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ROTATE_NOTICE_LAYOUT as L } from '../../stage/layouts/rotateNotice';
 import { RotateCover } from './RotateCover';
 import { RotateHint } from './RotateHint';
@@ -10,6 +11,14 @@ import { useRotateBox } from './useRotateBox';
 import { useRotateChoreo } from './useRotateChoreo';
 import './rotateNotice.css';
 
+/** 封面大細、資訊欄邊距、提示離底：版面表係唯一來源，CSS 讀呢幾個變數（W-100） */
+const layoutVars = {
+    '--rotate-cover': `${L.cover}px`,
+    '--rotate-info-left': `${L.info.left}px`,
+    '--rotate-info-right': `${L.info.right}px`,
+    '--rotate-hint-bottom': `${L.info.hintBottom}px`,
+} as CSSProperties;
+
 /**
  * 橫向提示頁（T-039、T-160；Functional Spec US-015、FR-018、CR-024）。蓋住成個 viewport；舞台同時 `inert` +
  * `aria-hidden`（App），所以讀屏同 Tab 只會去到呢度。左邊係用 app 真零件砌嘅唱片機（碟貼住畫面左下邊），
@@ -20,7 +29,7 @@ export const RotateNotice = ({ view: target }: { view: RotateView | null }) => {
     const { view, pose, slot, textOut } = useRotateChoreo(target);
     const fit = rotateFit(box.safe, L.frame);
     return (
-        <div className="rotate-notice" ref={outer}>
+        <div className="rotate-notice" ref={outer} style={layoutVars}>
             <RotateSvg
                 width={box.screen.width}
                 height={box.screen.height}
@@ -44,7 +53,7 @@ export const RotateNotice = ({ view: target }: { view: RotateView | null }) => {
                             <RotateCover view={view} />
                             <RotateInfo view={view} />
                         </>
-                    ) : (
+                    ) : target ? null : (
                         <RotateIdle />
                     )}
                 </div>
