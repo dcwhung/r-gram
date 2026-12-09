@@ -25,6 +25,7 @@ import {
 import { byAlbumOrder } from '../albums/rows';
 import { IMAGE_PUBLIC_PATH, LYRICS_PUBLIC_PATH } from '../config';
 import type { Env } from '../env';
+import { creditsOf } from '../lib/credits';
 import { plainLyricsName } from './lyricsName';
 import { orNull, resolveSnapshot } from './sharedSources';
 import type { AlbumSnapshot, CatalogSnapshot, TrackSnapshot } from './snapshot';
@@ -52,11 +53,9 @@ const sourceOf = (context: TrackContext, id: string | null | undefined) =>
     id ? context.byId.get(id) : undefined;
 
 /** 四個欄都冇（或者冇來源）→ null */
-const creditsOf = (track: TrackSnapshot | undefined): TrackCredits | null => {
+const catalogCreditsOf = (track: TrackSnapshot | undefined): TrackCredits | null => {
     if (!track) return null;
-    const credits = Object.fromEntries(
-        CREDIT_FIELDS.map((field) => [field, orNull(track[field])]),
-    ) as unknown as TrackCredits;
+    const credits = creditsOf(track, orNull);
     return CREDIT_FIELDS.some((field) => credits[field] !== null) ? credits : null;
 };
 
@@ -84,7 +83,7 @@ const toTrack = (track: TrackSnapshot, context: TrackContext): CatalogTrack => {
     if (!sources || !audioSource) return { ...ids, ...GREY_ROW, audio: null };
     return {
         ...ids,
-        credits: creditsOf(sourceOf(context, sources.credits)),
+        credits: catalogCreditsOf(sourceOf(context, sources.credits)),
         audio: orNull(audioSource.audio_key),
         mv: orNull(sourceOf(context, sources.mv)?.mv_key ?? null),
         lyrics: lyricsOf(sourceOf(context, sources.lyrics), sources.plainLyrics),

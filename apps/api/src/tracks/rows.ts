@@ -3,9 +3,10 @@
  * 唔包歌詞原文：lyrics 表只拎 synced 同行數。CR-007（D71）：冇副題、手動指定、參考欄；
  * `audio` = null 係 info.txt 列咗而冇音檔嘅歌（灰色行，D70）；`textKey` = 嗰首歌嘅歌曲文字檔
  */
-import { CREDIT_FIELDS, type TrackCredits } from '@r-gram/catalog';
+import type { CreditField } from '@r-gram/catalog';
+import { creditsOf } from '../lib/credits';
 
-export interface TrackRow extends Record<(typeof CREDIT_FIELDS)[number], string | null> {
+export interface TrackRow extends Record<CreditField, string | null> {
     id: string;
     no: number;
     title: string;
@@ -45,11 +46,6 @@ const TRACKS_SQL = `
     LEFT JOIN lyrics l ON l.track_id = t.id
     WHERE t.album_id = ?
     ORDER BY t."no", t.id`;
-
-const creditsOf = (row: TrackRow): TrackCredits =>
-    Object.fromEntries(
-        CREDIT_FIELDS.map((field) => [field, row[field]]),
-    ) as unknown as TrackCredits;
 
 export const toTrack = (row: TrackRow) => ({
     id: row.id,
