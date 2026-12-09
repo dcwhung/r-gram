@@ -6,11 +6,11 @@ import {
     type CatalogAlbum,
     type CatalogDocument,
     type CatalogTrack,
-    mediaUrl,
     NEUTRAL_ACCENT,
 } from '@r-gram/catalog';
-import { coverVariantOf, type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
-import { albumArt, albumTracks, findAlbum, isPlayable } from '../catalog/selectors';
+import { albumCoverUrls } from '../catalog/albumCoverUrls';
+import { type CoverVariants, NO_COVER_PICKS } from '../catalog/coverVariants';
+import { albumTracks, findAlbum, isPlayable } from '../catalog/selectors';
 import type { ArmPose } from '../components/tonearm/armPose';
 import type { SpindleMode, SpindleTarget } from '../components/spindle/Spindle';
 import { t } from '../i18n/t';
@@ -158,8 +158,7 @@ const loadedTrack = (album: CatalogAlbum | null, stage: StageState, playback: Pl
 /** 封面用開 app 時揀中嗰張（CR-005 D56）；專輯色永遠跟第一張 */
 const colours = (document: CatalogDocument, album: CatalogAlbum | null, covers: CoverVariants) => {
     const accent = album?.accent ?? NEUTRAL_ACCENT;
-    const cover = album ? albumArt(album, coverVariantOf(covers, album.id)).cover : null;
-    const coverUrl = cover ? mediaUrl(document.imageBase, cover) : null;
+    const coverUrl = album ? albumCoverUrls(document, album, covers).coverUrl : null;
     return { accent, glow: discGlow(album?.id ?? null, accent), coverUrl };
 };
 
