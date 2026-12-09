@@ -17,7 +17,7 @@ import {
     STEP_DEG,
     tap,
     TO_DEG,
-} from './knobTesting';
+} from './testing/knobTesting';
 
 /** 滑鼠右掣 */
 const SECONDARY_BUTTON = 2;

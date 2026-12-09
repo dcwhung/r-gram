@@ -1,6 +1,6 @@
 import { act, fireEvent } from '@testing-library/react';
 import { MOTION } from '../../config/motion';
-import { at, DEG_DIGITS, pointerDeg, renderKnob, TO_DEG } from './knobTesting';
+import { at, DEG_DIGITS, pointerDeg, renderKnob, TO_DEG } from './testing/knobTesting';
 
 /** 冇收藏：21 隻真碟（冇 ♥ 格） */
 const REAL_DISCS = 21;

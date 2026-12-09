@@ -3,9 +3,9 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MOTION } from '../../config/motion';
-import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
-import { Knob } from './Knob';
+import { MOTION } from '../../../config/motion';
+import { PHONE_LAYOUT as LAYOUT } from '../../../stage/layouts';
+import { Knob } from '../Knob';
 
 export const POSITIONS = 22;
 export const FROM_DEG = 185;

@@ -11,7 +11,7 @@ import {
     STEP_DEG,
     tap,
     TO_DEG,
-} from './knobTesting';
+} from './testing/knobTesting';
 
 /** 字母盤圈上面一點：旋鈕感應圈 50 px = 旋鈕半徑，圈喺 186–288（設計單位）之間 */
 const RING_PX = (RADIUS_PX * (LAYOUT.dial.inner + LAYOUT.dial.outer)) / 2 / LAYOUT.knob.r;

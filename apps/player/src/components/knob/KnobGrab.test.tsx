@@ -1,6 +1,14 @@
 import { act, fireEvent } from '@testing-library/react';
 import { PHONE_LAYOUT as LAYOUT } from '../../stage/layouts';
-import { angleOf, at, dialHoldMs, RADIUS_PX, renderKnob, STEP_DEG, tap } from './knobTesting';
+import {
+    angleOf,
+    at,
+    dialHoldMs,
+    RADIUS_PX,
+    renderKnob,
+    STEP_DEG,
+    tap,
+} from './testing/knobTesting';
 
 /** 字母盤圈上面一點（同 KnobRing.test） */
 const RING_PX = (RADIUS_PX * (LAYOUT.dial.inner + LAYOUT.dial.outer)) / 2 / LAYOUT.knob.r;
