@@ -27,15 +27,24 @@ const HTTP_OK = 200;
 const BACKSLASH = '\\';
 
 /**
- * 設定值 → 正規化咗嘅網址（引號等會 percent-encode）；冇設定、唔係 https 絕對網址、有反斜線，
- * 或者帶帳號密碼（會原樣寫入公開嘅 CSS，B-064 ①）= null
+ * 已 trim 嘅設定值唔收嘅原因（build 警告用，英文；S-716）；收得 = null。remoteFontUrl 用同一套規則，
+ * 所以收唔收同講嘅原因唔會各自走樣：唔係 https 絕對網址、帶帳號密碼（會原樣寫入公開嘅 CSS，B-064 ①）、
+ * 正規化之後有反斜線
  */
+export const remoteFontRejection = (value: string): string | null => {
+    if (!URL.canParse(value)) return 'not an absolute URL';
+    const url = new URL(value);
+    if (url.protocol !== ALLOWED_PROTOCOL) return 'not https';
+    if (url.username || url.password) return 'contains a username or password';
+    if (url.href.includes(BACKSLASH)) return 'contains a backslash';
+    return null;
+};
+
+/** 設定值 → 正規化咗嘅網址（引號等會 percent-encode）；冇設定或者 remoteFontRejection 唔收 = null */
 export const remoteFontUrl = (value: string | undefined): string | null => {
     const trimmed = value?.trim();
-    if (!trimmed || !URL.canParse(trimmed)) return null;
-    const url = new URL(trimmed);
-    if (url.protocol !== ALLOWED_PROTOCOL || url.username || url.password) return null;
-    return url.href.includes(BACKSLASH) ? null : url.href;
+    if (!trimmed || remoteFontRejection(trimmed) !== null) return null;
+    return new URL(trimmed).href;
 };
 
 /** `src` 入面遠端嗰項（連後面逗號）；冇就空字串，唔會出空嘅 `url()` */

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 import { zhHant } from './src/i18n/zh-Hant.ts';
 import { catalogCaching, catalogWorkerOrigin } from './src/pwa/catalogCaching.ts';
 import { appManifest, iconLinks, NAVIGATE_FALLBACK_DENYLIST } from './src/pwa/manifest.ts';
-import { remoteFontCaching, remoteFontUrl, withRemoteFont } from './src/styles/fontSource.ts';
+import { remoteFontCaching, remoteFontRejection, withRemoteFont } from './src/styles/fontSource.ts';
 
 // package.json 係版本嘅唯一來源；build 時注入，唔使 runtime fetch
 const PACKAGE_JSON = new URL('./package.json', import.meta.url);
@@ -49,24 +49,16 @@ const injectAppText = (): Plugin => ({
 const FONTS_CSS = '/src/styles/fonts.css';
 const APP_DIR = fileURLToPath(new URL('.', import.meta.url));
 
-/** 遠端字體只收 https（同 fontSource 一致） */
-const HTTPS_PROTOCOL = 'https:';
-const fontUrlRejection = (value: string): string => {
-    if (!URL.canParse(value)) return 'not an absolute URL';
-    const url = new URL(value);
-    if (url.protocol !== HTTPS_PROTOCOL) return 'not https';
-    if (url.username || url.password) return 'contains a username or password';
-    return 'contains a backslash';
-};
-
 /**
- * B-137：`VITE_FONT_URL` 設咗但 remoteFontUrl 唔收嘅原因（build 警告用）；冇設定或者用得 = null。
- * 收唔收只由 remoteFontUrl 決定，呢度淨係揀講法：帳號密碼同反斜線都係 https 網址，唔可以講「唔係 https」
+ * B-137：`VITE_FONT_URL` 設咗但用唔到嘅 build 警告；冇設定或者用得 = null。
+ * 原因同收唔收都由 fontSource 嘅 remoteFontRejection 決定（S-716：同 remoteFontUrl 共用規則同常數）
  */
 export const remoteFontWarning = (value: string | undefined): string | null => {
     const trimmed = value?.trim();
-    if (!trimmed || remoteFontUrl(trimmed)) return null;
-    return `VITE_FONT_URL is not a usable https URL (${fontUrlRejection(trimmed)}); using the bundled font only.`;
+    const reason = trimmed ? remoteFontRejection(trimmed) : null;
+    return reason
+        ? `VITE_FONT_URL is not a usable https URL (${reason}); using the bundled font only.`
+        : null;
 };
 
 /**
