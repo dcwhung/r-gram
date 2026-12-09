@@ -9,23 +9,31 @@ import { ClampFace } from './ClampFace';
 import { HUB_KIND, type HubKind, hubKindFor, hubRadius } from './hubKind';
 import { RecordWeight } from './RecordWeight';
 import './spindle.css';
-import type { SpindleMode } from './spindleMode';
+import type { SpindleMode, SpindleTarget } from './spindleMode';
 import { SPINDLE_SHAPE } from './spindleShape';
 import { WeightFace } from './WeightFace';
 
-export type { SpindleMode } from './spindleMode';
+export type { SpindleMode, SpindleTarget } from './spindleMode';
 
 /** 㩒落去會做乜，亦即係畀讀屏嘅名（未揀歌 = 播第一首有音檔嘅歌，B-086 ③） */
-const LABEL: Readonly<Record<SpindleMode, MessageKey & `playback.${string}`>> = {
+const LABEL: Readonly<
+    Record<SpindleMode, Extract<MessageKey, 'playback.play' | 'playback.pause'>>
+> = {
     idle: 'playback.play',
     list: 'playback.play',
     playing: 'playback.pause',
     paused: 'playback.play',
 };
 
+/** play 時講埋會播邊首（B-088 ③）；暫停、唔知播邊首就只講動作 */
+const labelOf = (mode: SpindleMode, target: SpindleTarget | null): string =>
+    LABEL[mode] === 'playback.play' && target ? t('playback.playTrack', target) : t(LABEL[mode]);
+
 interface SpindleProps {
     layout: StageLayout;
     mode: SpindleMode;
+    /** 㩒落會播嘅歌（讀屏名；homeView.spindleTarget） */
+    target: SpindleTarget | null;
     /** 播放進度 0–1 */
     progress: number;
     accent: string;
@@ -87,13 +95,13 @@ export const SpindleArt = (props: SpindleArtProps) => {
  * 設計稿第 21 版補一 spindle()）。黑膠係中軸上嘅唱片壓碟，CD 開關係唱片夾；感應範圍同 focus 兩款一樣
  */
 export const Spindle = (props: SpindleProps) => {
-    const { layout, mode, disabled = false, onPress, ref } = props;
+    const { layout, mode, target, disabled = false, onPress, ref } = props;
     const { concealed = false, sliding = false, faded = false } = props;
     return (
         <g
             ref={ref}
             className="spindle"
-            aria-label={t(LABEL[mode])}
+            aria-label={labelOf(mode, target)}
             // 平時唔出呢啲屬性（同設計稿移植嘅 markup 一致）
             aria-disabled={disabled || undefined}
             data-concealed={concealed || undefined}
