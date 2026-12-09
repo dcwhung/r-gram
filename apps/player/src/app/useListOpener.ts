@@ -1,8 +1,8 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { MOTION } from '../config/motion';
+import { useDelayedAction } from '../hooks/useDelayedAction';
 import { useLatest } from '../hooks/useLatest';
-import { prefersReducedMotion } from '../utils/motion';
 import { isButtonNow } from './useSpindleFocus';
 
 interface ListOpening {
@@ -19,27 +19,11 @@ interface ListOpening {
  */
 const useCollapseThenOpen = ({ hasColumn, onOpenList }: ListOpening) => {
     const latest = useLatest(onOpenList);
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const [collapsing, setCollapsing] = useState(false);
-    useEffect(
-        () => () => {
-            if (timer.current !== null) clearTimeout(timer.current);
-        },
-        [],
+    const { pending: collapsing, run } = useDelayedAction(MOTION.scene.columnCollapseMs);
+    const openList = useCallback(
+        () => run(() => latest.current(), hasColumn),
+        [hasColumn, latest, run],
     );
-    const openList = useCallback(() => {
-        if (timer.current !== null) return;
-        if (!hasColumn || prefersReducedMotion()) {
-            latest.current();
-            return;
-        }
-        setCollapsing(true);
-        timer.current = setTimeout(() => {
-            timer.current = null;
-            setCollapsing(false);
-            latest.current();
-        }, MOTION.scene.columnCollapseMs);
-    }, [hasColumn, latest]);
     return { openList, collapsing };
 };
 
