@@ -58,5 +58,12 @@ jobs:
             # 播放端 production build（tsc + vite + Service Worker）
             - run: npm run build -w apps/player
 
+            # 內容資料 script（_design_/tools）嘅 Python 測試：seed 要同 script 重新生成嘅結果一致
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: '3.13'
+
+            - run: python3 -m unittest discover -s _design_/tools
+
             # 管理端 build（apps/api 嘅 wrangler dev / deploy 由 Worker 以 static assets 出 apps/admin/dist）
             - run: npm run build -w apps/admin
