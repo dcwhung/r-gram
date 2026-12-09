@@ -81,6 +81,7 @@
 | 2026-12-08 | [qa/2026-12-08_15-25_qa_T-152_T-153_T-154.md](qa/2026-12-08_15-25_qa_T-152_T-153_T-154.md) | S1 pass（冇阻擋性問題） | CR-021 單一來源：T-152 `shared-source` 純函數、T-153 生成 catalog／`.plain.json`／API-063、T-154 管理端記錄（`1d8e092..7d5b862`）；seed probe 重現 FS 全部例子（44 / 44）、workerd probe；`catalog-core`、`api-catalog`、`admin-sync`、`api-auth`、`repo-scaffold` FROZEN；S-681（TS 記錄字眼）入 backlog |
 | 2026-12-08 | [qa/2026-12-08_15-50_qa_B-122.md](qa/2026-12-08_15-50_qa_B-122.md) | S1 pass（冇阻擋性問題） | B-122／D189 錄音室歌借現場歌詞 = 純文字（`59d576c..2965985`）；seed probe（D186 不變、D189 公式 291 / 291）、workerd probe（`.plain.json`、冇時間標記照 `.json`、API-063 形狀不變）；`catalog-core`、`api-catalog` FROZEN |
 | 2026-12-08 | [qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md](qa/2026-12-08_16-47_qa_T-155_T-156_T-157.md) | S1 pass（冇阻擋性問題） | CR-022 single 同步（`666fa3b..383b98c`）；8 條鏈凍結 |
+| 2026-12-09 | [qa/2026-12-09_15-51_qa_T-158_T-159.md](qa/2026-12-09_15-51_qa_T-158_T-159.md) | S1 pass（冇阻擋性問題） | CR-023 冇封面／封面失敗碟面、單曲簡介（`fd049ed..d9b90e9`）；W-095 已修並驗；S-687／S-689／S-692 → B-127–B-129；8 條鏈凍結 |
 
 Backlog：[backlog.md](backlog.md)
 

@@ -34,6 +34,7 @@
 - 2026-12-08（T-152）：`probe1.ts`（esbuild bundle，scratchpad `qa-cr021/`）：songTag 14 條 + `plainLyricsJson` 2 條 + seed 21 張碟套 FS CR-021 例子（Beaming 7–17、橡芽 2–21、We Are RubberBand 冇音檔；Concert #1 第 25 首改 `發現號 (Bonus Track)`）全部同 FS 例子一樣 + 類別／序號次序、歌詞錄音室先
 - 2026-12-08（B-122）：`qa-b122/probe2.ts`（esbuild bundle）：seed 21 張碟兩個情景：A（FS 例子，淨係錄音室有歌詞）現場歌 62 首全 `true`、錄音室 229 首全 `false`；B（淨係 live 碟有歌詞）291 首對 D186 + D189 公式全中、48 首自己有音檔嘅錄音室歌拎現場歌詞 = `true`、發現號跟 Bonus Track 音檔 = `false`、錄音室歌音檔來源冇一首係現場歌
 - 2026-12-08（T-155–T-157，CR-022）：`parseCatalogDocument.trackFields.test.ts`（經 `npm run coverage`）
+- 2026-12-09（CR-023，`d9b90e9`）：`schema/types.ts` 只改 `note` 嘅註解（播放端顯示簡介，D201）；冇改型別、validator，unit test 照過
 - PWA gate: no。Performance gate: no
 - Security / Data gate: yes（validator 同 LRC parser 處理外來輸入；由上面嘅 unit test 覆蓋）
 - Out of scope: 根設定同 CI（`repo-scaffold`）；`apps/*`；API body 嘅長度上限（backlog B-006）；~~seed 匯入 script 同 `seed/albums.sql`~~（CR-007 刪走）；同步、`info.txt`、掃描分類（`api-sync`）
