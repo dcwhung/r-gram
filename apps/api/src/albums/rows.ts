@@ -3,7 +3,13 @@
  * CR-007（Technical Spec「API 一覽嘅變化」）：唯讀；字母盤標記由碟名計（wheelKeyFor），唔儲存；
  * 檢查結果（albums.checks）喺專輯頁逐項列出，列表只係數目
  */
-import { albumOrder, wheelKeyFor, type Check, type ReleaseCategory } from '@r-gram/catalog';
+import {
+    albumOrder,
+    wheelKeyFor,
+    type ApiAlbum,
+    type Check,
+    type ReleaseCategory,
+} from '@r-gram/catalog';
 
 export interface AlbumRow {
     id: string;
@@ -56,7 +62,7 @@ export const checksOf = (row: Pick<AlbumRow, 'checks'>): Check[] => {
 };
 
 /** API-010 同 API-012 共用嘅欄（唔包檢查結果） */
-export const toAlbum = (row: AlbumRow) => ({
+export const toAlbum = (row: AlbumRow): ApiAlbum => ({
     id: row.id,
     title: row.title,
     wheelKey: wheelKeyFor(row.title),
@@ -78,4 +84,4 @@ export const toAlbum = (row: AlbumRow) => ({
     updatedAt: row.updated_at,
 });
 
-export type Album = ReturnType<typeof toAlbum>;
+export type Album = ApiAlbum;

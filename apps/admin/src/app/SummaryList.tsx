@@ -1,5 +1,5 @@
 /* 同步完嘅總結：全站統計（API-010）+ 今次處理咗嘅封面、檢查結果、待確認移除 + 單一來源（API-063，CR-021） */
-import type { SiteStats } from '../api/types';
+import type { SiteStats } from '@r-gram/catalog';
 import { t } from '../i18n/t';
 import type { zhHant } from '../i18n/zh-Hant';
 import type { SyncSummary } from '../sync/events';

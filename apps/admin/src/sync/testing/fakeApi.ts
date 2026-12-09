@@ -1,7 +1,13 @@
 /* 同步 runner 測試用嘅假 API：資料夾回應按次序回；任何一步都可以換做 throw */
-import type { CoverJob } from '@r-gram/catalog';
+import type {
+    CoverJob,
+    CoverResponse,
+    FolderSyncResult,
+    SiteStats,
+    SourcesReport,
+    SyncOverview,
+} from '@r-gram/catalog';
 import type { AdminApi } from '../../api/adminApi';
-import type { FolderSyncResult, SiteStats, SourcesReport, SyncOverview } from '../../api/types';
 import type { ProcessedCover } from '../../covers/processCover';
 import type { SyncDeps } from '../runSync';
 
@@ -13,6 +19,9 @@ export const STATS: SiteStats = {
     tracksWithMv: 1,
     albumsWithCover: 1,
 };
+
+/** API-017 嘅回應（測試唔睇專輯欄） */
+export const COVER_STORED = { album: {}, checks: [] } as unknown as CoverResponse;
 
 export const NO_SOURCES: SourcesReport = { linked: [], unresolved: [], multiple: [] };
 
@@ -36,7 +45,15 @@ export const folderResult = (
     folder: string,
     extra: Partial<FolderSyncResult> = {},
 ): FolderSyncResult => ({
-    album: { id: folder.split('-').slice(2).join('-'), folder, title: folder, created: true },
+    album: {
+        id: folder.split('-').slice(2).join('-'),
+        folder,
+        title: folder,
+        year: null,
+        category: 'album',
+        categoryNo: 1,
+        created: true,
+    },
     added: [],
     updated: [],
     unchanged: 0,
@@ -49,6 +66,9 @@ export const folderResult = (
     truncated: false,
     ...extra,
 });
+
+/** API-034 回應入面嘅一首歌 */
+export const syncedTrack = (no: number) => ({ trackId: `song-${no}`, no, title: `Song ${no}` });
 
 export const coverJob = (folder: string, slot: CoverJob['slot'] = 'cover'): CoverJob => ({
     slot,
@@ -80,7 +100,7 @@ export interface FakeSetup {
     folders?: Record<string, Step<FolderSyncResult>[]>;
     prepare?: (job: CoverJob) => Promise<ProcessedCover>;
     uploads?: Step<{ name: string }>[];
-    putCover?: Step<unknown>[];
+    putCover?: Step<CoverResponse>[];
     stats?: Step<SiteStats>;
     sources?: Step<SourcesReport>;
 }
@@ -96,7 +116,7 @@ export const fakeDeps = (setup: FakeSetup) => {
         syncOverview: vi.fn(() => settle(setup.overview)),
         syncFolder: vi.fn((folder: string) => settle(queues[folder]?.shift())),
         uploadImage: vi.fn(() => settle(uploads.shift() ?? { name: `img-${++uploaded}.webp` })),
-        putCover: vi.fn(() => settle(covers.shift() ?? {})),
+        putCover: vi.fn(() => settle(covers.shift() ?? COVER_STORED)),
         stats: vi.fn(() => settle(setup.stats ?? STATS)),
         sources: vi.fn(() => settle(setup.sources ?? NO_SOURCES)),
     } satisfies Omit<AdminApi, 'me' | 'logout'>;

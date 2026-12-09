@@ -3,6 +3,27 @@
  * 唔掂 DOM、唔用 Vite / Worker API；播放端、管理端、Backend 共用，保證「管理端驗得過 = 播放端讀得到」。
  */
 export { formatAlbumInfo } from './album-info/formatAlbumInfo';
+// 管理端 ↔ Worker 嘅契約（audit A-005）：Worker route 用 `satisfies`，管理端直接 import
+export type {
+    ApiAlbum,
+    CoverRequestBody,
+    CoverResponse,
+    SiteStats,
+    UploadedImage,
+} from './api-contract/albums';
+export type { CheckItem } from './api-contract/checkItem';
+export { API_ERROR_CODE, type ApiErrorCode } from './api-contract/errorCodes';
+export type { SourceItem, SourceLink, SourcesReport } from './api-contract/sources';
+export type {
+    FailedTrack,
+    FolderSyncResult,
+    MissingAlbum,
+    SyncedAlbum,
+    SyncedTrack,
+    SyncFolderItem,
+    SyncFolderStatus,
+    SyncOverview,
+} from './api-contract/sync';
 export { INFO_TEXT_MAX_BYTES, INFO_TEXT_MAX_LINES, NOTE_MAX_CHARS } from './album-info/limits';
 export { infoTooLarge, parseAlbumInfo } from './album-info/parseAlbumInfo';
 export type { AlbumInfo, AlbumInfoFields, AlbumInfoTrack, InfoFormat } from './album-info/types';
