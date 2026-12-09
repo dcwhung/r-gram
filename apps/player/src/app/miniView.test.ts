@@ -1,4 +1,5 @@
 import { FAVOURITES_ALBUM_ID } from '@r-gram/catalog';
+import { findTrack } from '../catalog/selectors';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { DISC_STYLE } from '../components/disc/discStyle';
 import { FAVOURITES_ACCENT, FAVOURITES_GLOW, withFavourites } from '../favourites/favouritesAlbum';
@@ -73,5 +74,24 @@ describe('miniView state icon', () => {
         const bars = homeView(document, stage(FAVOURITES_ALBUM_ID), playback).accent;
         const held = homeView(document, stage('apollo-18'), playback);
         expect(held.mini?.iconColour).toBe(bars);
+    });
+});
+
+/* T-160（CR-024；D205）：橫向提示頁要顯示載入嘅歌嘅歌號、碟名同年份 */
+describe('miniView loaded song info', () => {
+    it('should carry the track id, number, album title and year of the loaded song', () => {
+        const found = findTrack(sampleDocument(), 'apollo-18-01');
+        const view = viewOf(loaded());
+        expect(view?.trackId).toBe('apollo-18-01');
+        expect(view?.trackNo).toBe(found?.track.no);
+        expect(view?.albumTitle).toBe(found?.album.title);
+        expect(view?.albumYear).toBe(found?.album.year);
+    });
+
+    it('should leave the song fields empty when the song is no longer in the catalog', () => {
+        const view = viewOf(loaded({ trackId: 'gone' }));
+        expect(view?.trackNo).toBeNull();
+        expect(view?.albumYear).toBeNull();
+        expect(view?.title).toBe('');
     });
 });

@@ -148,7 +148,7 @@ describe('App on a phone turned sideways', () => {
             setViewport(852, 393);
             window.dispatchEvent(new Event('resize'));
         });
-        expect(screen.getByRole('alert')).toHaveTextContent('請將裝置轉為直向');
+        expect(screen.getByRole('alert')).toHaveTextContent('請將裝置轉回直向，繼續使用');
         expect(screen.getByTestId('stage')).toHaveAttribute('aria-hidden', 'true');
         expect(screen.queryByRole('button', { name: '開啟歌單' })).toBeNull();
     });
@@ -174,7 +174,7 @@ describe('App on a phone turned sideways', () => {
             });
         turn(852, 393);
         set('waiting');
-        expect(screen.getByRole('alert')).toHaveTextContent('請將裝置轉為直向');
+        expect(screen.getByRole('alert')).toHaveTextContent('請將裝置轉回直向，繼續使用');
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
         turn(393, 852);
         expect(screen.getByRole('status')).toHaveTextContent('已有新版本');
