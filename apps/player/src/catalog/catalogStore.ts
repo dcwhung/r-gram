@@ -3,7 +3,7 @@
  * 讀出嚟嗰份照樣行 `parseCatalogDocument()`：壞咗、舊版 app 留低嘅、被人改過嘅，一律當冇。
  * Storage 拋錯（私隱模式、封鎖網站資料、爆 quota）都唔會傳出去：最多係冇 fallback。
  */
-import { type CatalogDocument, parseCatalogDocument } from '@r-gram/catalog';
+import { type CatalogDocument, isRecord, parseCatalogDocument } from '@r-gram/catalog';
 import { CATALOG_STORAGE_KEY } from '../config/storageKeys';
 import { type KeyValueStorage, readJson, writeJson } from '../utils/storage';
 
@@ -17,9 +17,6 @@ export interface CatalogStore {
     read(): CachedCatalog | null;
     write(entry: CachedCatalog): void;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 驗 `{ etag, document }` 嘅 shape，document 經 validator */
 const toCachedCatalog = (value: unknown): CachedCatalog | null => {

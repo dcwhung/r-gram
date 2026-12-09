@@ -6,7 +6,7 @@
  * - missingAlbums：D1 有而 bucket 冇呢個 id 嘅資料夾 = 專輯移除候選（list 唔齊就唔列）
  * - mediaBase：媒體 bucket 公開網址（T-116）：管理端由 mediaBase + coverJobs 嘅 key 攞封面來源
  */
-import { albumOrder } from '@r-gram/catalog';
+import { albumOrder, type SyncFolderStatus, type SyncOverview } from '@r-gram/catalog';
 import type { Context } from 'hono';
 import type { AppEnv } from '../app';
 import { checkMessage } from './checkMessages';
@@ -30,7 +30,7 @@ const statusOf = (
     item: BucketFolder,
     groups: Map<string, string[]>,
     stored: Map<string, StoredAlbum>,
-) => {
+): SyncFolderStatus => {
     const storedFolder = stored.get(item.id)?.folder;
     if ((groups.get(item.id) ?? []).length > 1)
         return storedFolder === item.folder ? 'known' : 'duplicate';
@@ -70,5 +70,5 @@ export const syncOverview = async (c: Context<AppEnv>) => {
         })),
         truncated: listed.truncated,
         mediaBase: c.env.MEDIA_BASE,
-    });
+    } satisfies SyncOverview);
 };

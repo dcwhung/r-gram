@@ -1,5 +1,5 @@
 /* 語言檔句子嘅 `{name}` 參數 */
-import { fillMessage } from '../src/i18n/fillMessage';
+import { fillMessage } from './fillMessage';
 
 describe('fillMessage', () => {
     it('should replace every placeholder that has a parameter', () => {

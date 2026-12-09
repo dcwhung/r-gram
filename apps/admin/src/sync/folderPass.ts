@@ -2,7 +2,7 @@
  * 一個資料夾（API-034）：`more` 就由 `nextFrom` 再叫，直到做完（大碟分批，Technical Spec「每個請求嘅操作上限」）。
  * 每次叫都會重新計劃成個資料夾，所以檢查結果、封面工作、待確認移除用最後一次嘅回應；新增、更新逐批加埋
  */
-import type { FolderSyncResult } from '../api/types';
+import type { FolderSyncResult } from '@r-gram/catalog';
 import type { SyncContext } from './context';
 import { PagesExhaustedError } from './pagesExhausted';
 import { withRetry } from './retry';

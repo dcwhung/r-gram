@@ -15,6 +15,7 @@ import {
     sortChecks,
     TRACK_NO_MIN,
     type FolderPlan,
+    type FolderSyncResult,
     type SyncInfo,
 } from '@r-gram/catalog';
 import type { Context } from 'hono';
@@ -85,7 +86,14 @@ interface Synced {
     truncated: boolean;
 }
 
-const responseOf = ({ target, plan, created, outcome, checks, truncated }: Synced) => ({
+const responseOf = ({
+    target,
+    plan,
+    created,
+    outcome,
+    checks,
+    truncated,
+}: Synced): FolderSyncResult => ({
     album: {
         id: target.id,
         folder: target.folder,
@@ -133,7 +141,8 @@ const planTarget = async (
     return { state, info, plan, truncated: listing.truncated };
 };
 
-export type FolderSyncResult = ReturnType<typeof responseOf>;
+/** API-034 嘅回應 body：契約喺 @r-gram/catalog（audit A-005） */
+export type { FolderSyncResult };
 
 /**
  * 同步一個資料夾（API-034；T-106 嘅 API-019、API-041 寫完檔之後都行呢條路）：回 API-034 嘅回應 body；

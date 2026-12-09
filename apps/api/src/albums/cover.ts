@@ -13,6 +13,7 @@ import {
     type Check,
     type CheckCode,
     type CoverKind,
+    type CoverResponse,
     type ImageSize,
 } from '@r-gram/catalog';
 import type { Context } from 'hono';
@@ -137,5 +138,6 @@ export const putAlbumCover = async (c: Context<AppEnv>) => {
     const checks = coverChecks(checksOf(album), body);
     const row = await storeCover(c.env.DB, album, body, checks);
     if (!row) return albumError(c, await missedCover(c.env.DB, album.id, body.slot));
-    return c.json({ album: toAlbum(row), checks: withCheckMessages(checksOf(row)) });
+    const response = { album: toAlbum(row), checks: withCheckMessages(checksOf(row)) };
+    return c.json(response satisfies CoverResponse);
 };

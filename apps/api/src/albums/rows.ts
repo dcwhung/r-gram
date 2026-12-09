@@ -3,7 +3,14 @@
  * CR-007（Technical Spec「API 一覽嘅變化」）：唯讀；字母盤標記由碟名計（wheelKeyFor），唔儲存；
  * 檢查結果（albums.checks）喺專輯頁逐項列出，列表只係數目
  */
-import { albumOrder, wheelKeyFor, type Check, type ReleaseCategory } from '@r-gram/catalog';
+import {
+    albumOrder,
+    isCheck,
+    wheelKeyFor,
+    type ApiAlbum,
+    type Check,
+    type ReleaseCategory,
+} from '@r-gram/catalog';
 
 export interface AlbumRow {
     id: string;
@@ -45,18 +52,21 @@ const folderOf = (row: FolderColumns) => ({
 export const byAlbumOrder = (a: FolderColumns, b: FolderColumns): number =>
     albumOrder(folderOf(a), folderOf(b));
 
-/** albums.checks（JSON array）；讀唔到或者唔係 array 當冇（D1 CHECK 已經擋，呢度係最後一道） */
+/**
+ * albums.checks（JSON array）；讀唔到或者唔係 array 當冇（D1 CHECK 已經擋，呢度係最後一道）。
+ * A-019：逐項驗（isCheck），形狀唔啱嘅項唔要（未知 code 去到 withCheckMessages 會冇句子）
+ */
 export const checksOf = (row: Pick<AlbumRow, 'checks'>): Check[] => {
     try {
         const parsed: unknown = JSON.parse(row.checks);
-        return Array.isArray(parsed) ? (parsed as Check[]) : [];
+        return Array.isArray(parsed) ? parsed.filter(isCheck) : [];
     } catch {
         return [];
     }
 };
 
 /** API-010 同 API-012 共用嘅欄（唔包檢查結果） */
-export const toAlbum = (row: AlbumRow) => ({
+export const toAlbum = (row: AlbumRow): ApiAlbum => ({
     id: row.id,
     title: row.title,
     wheelKey: wheelKeyFor(row.title),
@@ -78,4 +88,4 @@ export const toAlbum = (row: AlbumRow) => ({
     updatedAt: row.updated_at,
 });
 
-export type Album = ReturnType<typeof toAlbum>;
+export type Album = ApiAlbum;

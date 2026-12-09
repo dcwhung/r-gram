@@ -4,6 +4,7 @@
  * 管理端可以直接顯示，亦可以按 code / reason 用自己嘅語言檔出字。
  * 另外：JSON body 嘅讀法（內容 API 共用）
  */
+import { isRecord } from '@r-gram/catalog';
 import type { Context, ErrorHandler, NotFoundHandler } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { ERROR_CODE, HTTP_STATUS, type ErrorCode } from '../config';
@@ -33,8 +34,8 @@ export const handleError: ErrorHandler = (error, c) => {
 
 export type JsonObject = Record<string, unknown>;
 
-export const isJsonObject = (value: unknown): value is JsonObject =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
+/** 共用 @r-gram/catalog 嘅 isRecord（audit A-013） */
+export const isJsonObject: (value: unknown) => value is JsonObject = isRecord;
 
 /** body 太大：唔 parse，直接 413 */
 export const BODY_TOO_LARGE = Symbol('body too large');

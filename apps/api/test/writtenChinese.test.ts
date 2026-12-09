@@ -1,7 +1,6 @@
-/* Worker 出嘅頁面文字：書面語，唔可以有口語字（FR-037；同管理端 / 播放端嘅 writtenChinese.test 同一張字表） */
+/* Worker 出嘅頁面文字：書面語，唔可以有口語字（FR-037；同管理端 / 播放端共用 @r-gram/catalog 嘅字表，audit A-006） */
+import { COLLOQUIAL } from '@r-gram/catalog';
 import { zhHant } from '../src/i18n/zh-Hant';
-
-const COLLOQUIAL = /[嘅咗唔喺嚟啲佢冇睇嗰咁啱俾嘢揾搵乜咩撳㩒㗎囉嘞噉]/u;
 
 const stringsOf = (value: unknown): string[] =>
     typeof value === 'string' ? [value] : Object.values(value as object).flatMap(stringsOf);

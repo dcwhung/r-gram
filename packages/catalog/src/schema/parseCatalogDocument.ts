@@ -1,3 +1,4 @@
+import { isHexColour } from '../color/hexColour';
 import { isAlbumId, isTrackId } from './ids';
 import { isReleaseCategory } from './releaseCategory';
 import { isAlbumYear } from './year';
@@ -7,7 +8,6 @@ import { CATALOG_VERSION, CREDIT_FIELDS, type CatalogDocument } from './types';
 export type CatalogParseResult =
     { ok: true; document: CatalogDocument } | { ok: false; errors: CatalogError[] };
 
-const ACCENT = /^#[0-9a-f]{6}$/i;
 /** 完整嘅 ISO 8601 時刻（有時間同時區），例如 `2026-11-24T16:50:00.000Z` */
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
 /** `https://host/` 或者 `https://host/path/`：之後會直接駁 R2 key，所以唔可以有 query、fragment、userinfo、空格 */
@@ -116,7 +116,7 @@ const checkAlbumFields = (issues: Issues, album: Fields, path: string): void => 
     // CR-006（D63）：只有年份；舊 document 嘅 releaseDate、type 唔再睇
     issues.check(album.year === null || isAlbumYear(album.year), `${path}.year`, 'INVALID_NUMBER');
     checkCategory(issues, album, path);
-    const validAccent = typeof album.accent === 'string' && ACCENT.test(album.accent);
+    const validAccent = isHexColour(album.accent);
     issues.check(validAccent, `${path}.accent`, 'INVALID_COLOUR');
     issues.text(album.cover, `${path}.cover`, { nullable: true });
     issues.text(album.thumb, `${path}.thumb`, { nullable: true });

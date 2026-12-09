@@ -5,28 +5,21 @@
  * accent（#rrggbb）只收第一張（D69：專輯色只跟第一張封面）；notSquare = 管理端置中裁切咗（COVER_NOT_SQUARE 提示）。
  * 其他欄 = NOT_EDITABLE；錯誤一次過列晒
  */
-import type { CoverKind } from '@r-gram/catalog';
+import { isHexColour, type CoverRequestBody } from '@r-gram/catalog';
 import { formatOfImageName } from '../assets/imageName';
 import { ok, parseFieldsWith, type FieldIssue, type Rule } from '../lib/fields';
 import type { JsonObject } from '../lib/http';
 import { MEDIA_ETAG } from '../media/writeText';
 import type { AlbumReason } from './errors';
 
-export interface CoverBody {
-    slot: CoverKind;
-    cover: string;
-    thumb: string;
-    sourceKey: string;
-    sourceEtag: string;
-    /** 冇 = 專輯色唔郁 */
+/** 讀入後嘅 body：wire 形狀（`CoverRequestBody`，同管理端共用）嘅 accent 由「可以冇」變 null（冇 = 專輯色唔郁） */
+export interface CoverBody extends Omit<CoverRequestBody, 'accent'> {
     accent: string | null;
-    notSquare: boolean;
 }
 
 type Field = 'slot' | 'cover' | 'thumb' | 'sourceKey' | 'sourceEtag' | 'accent' | 'notSquare';
 
 const SLOTS: readonly unknown[] = ['cover', 'cover2'];
-const ACCENT = /^#[0-9a-f]{6}$/i;
 /** key 長度上限（R2 key 最長 1024 bytes） */
 const SOURCE_KEY_MAX_CHARS = 1024;
 const REQUIRED: readonly Field[] = ['slot', 'cover', 'thumb', 'sourceKey', 'sourceEtag'];
@@ -46,7 +39,7 @@ const RULES: Readonly<Record<Field, Rule<AlbumReason>>> = {
         (value) => isText(value) && value !== '' && value.length <= SOURCE_KEY_MAX_CHARS,
     ),
     sourceEtag: when((value) => isText(value) && MEDIA_ETAG.test(value)),
-    accent: when((value) => isText(value) && ACCENT.test(value)),
+    accent: when(isHexColour),
     notSquare: when((value) => typeof value === 'boolean'),
 };
 

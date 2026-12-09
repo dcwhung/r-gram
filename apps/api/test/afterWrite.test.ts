@@ -3,11 +3,15 @@
  * T-022 只做接口；T-026 接上 rebuildCatalog()，回應 JSON 加 `catalog`（同 GET /api/albums 嘅 `catalog` 同一個形狀，backlog B-046 ②）
  */
 import { Hono } from 'hono';
-import { afterWrite, noPostWrite, skipPostWrite, type PostWriteHook } from '../src/api/afterWrite';
+import { afterWrite, skipPostWrite, type PostWriteHook } from '../src/api/afterWrite';
+
 import type { AppEnv } from '../src/app';
 import type { CatalogStatus } from '../src/catalog/state';
 import { insertAlbum, insertTrack } from './albumFixtures';
 import { mirrorAlbumToMedia, saveSongText } from './trackFixtures';
+
+/** 乜都唔做嘅 hook（淨測試用，audit A-020） */
+const noPostWrite: PostWriteHook = async () => undefined;
 
 const STATUS: CatalogStatus = {
     ok: false,

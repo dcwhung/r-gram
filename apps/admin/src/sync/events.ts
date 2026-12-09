@@ -1,6 +1,6 @@
 /* 同步 runner 發出嘅事件（頁面逐條變成記錄）同最後嘅總結 */
 import type { CoverKind, PendingRemoval } from '@r-gram/catalog';
-import type { CheckItem, FailedTrack, SiteStats, SourcesReport } from '../api/types';
+import type { CheckItem, FailedTrack, SiteStats, SourcesReport } from '@r-gram/catalog';
 
 export type SyncEvent =
     | { type: 'started'; folders: number }
