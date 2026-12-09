@@ -105,7 +105,7 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-126 | QA CR-022（observation） | `syncSingle.test` 可以補三個 QA probe 做過嘅情況：非 UTF-8 `info.txt` = 422、三行輪換 id 不變、刪中間一行之後確認移除成功 | 開住 |
 | B-127 | Review CR-023（S-687） | `apps/player/src/components/disc/labelWord.ts`：有量字函數時圓標字快取 key 只係 `measure`，唔包 `layout`；而家得 `PHONE_LAYOUT` 冇事，加第二個裝置版面就會攞錯排版。key 加埋 layout（例如兩層 `Map<layout, …>`） | 加第二個裝置版面時 |
 | B-128 | Review CR-023（S-689） | `StackDisc` 白紗碟孔跟 `look.style`（單曲封面失敗由圖案黑膠變黑膠，R-41）冇測試蓋住；補一條「單曲縮圖失敗 → 白紗碟孔 = 黑膠孔」（QA 2026-12-09 喺瀏覽器見到單曲失敗 = `vinyl-label`，但冇鎖住白紗嗰一行） | 下次改碟疊時 |
-| B-129 | Review CR-023（S-692）／QA CR-023 | 歌書 + Favourites 碟嘅單曲有簡介：「第 NN 首」406，原本嘅碟基線 **442**（字頂約 423）撞第一行曲詞編監（基線 446，字頂約 424）；QA 2026-12-09 瀏覽器重現（`qa-note-booklet-fav.png`）。等用戶揀：A 歌書唔顯示原本嘅碟一行／B 曲詞編監向下移／C 歌書唔顯示簡介。定咗之後 `bookletClearance.test` 加 Favourites 一條 | 用戶揀設計之後 |
+| B-129 | Review CR-023（S-692）／QA CR-023 | 歌書 + Favourites 碟嘅單曲有簡介：「第 NN 首」406，原本嘅碟基線 **442**（字頂約 423）撞第一行曲詞編監（基線 446，字頂約 424）；QA 2026-12-09 瀏覽器重現（`qa-note-booklet-fav.png`）。等用戶揀：A 歌書唔顯示原本嘅碟一行／B 曲詞編監向下移／C 歌書唔顯示簡介。定咗之後 `bookletClearance.test` 加 Favourites 一條 | ✅ 用戶 2026-12-09 揀 B（D203）；T-159 補充修正 |
 
 ## CR-021（2026-12-08；下次整理可以刪走呢段）
 
