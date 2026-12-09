@@ -6,8 +6,8 @@
  */
 import type { BrandLabelLayout } from '../../stage/layouts';
 import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
-import type { TextMeasure } from '../../utils/textMeasure';
 import { isCjk } from '../../utils/script';
+import type { TextMeasure } from '../../utils/textMeasure';
 
 export type LabelWordLayout = Pick<BrandLabelLayout, 'word' | 'wrap'>;
 

@@ -6,10 +6,10 @@
  * 第 20 版頭尾相接（LIST_LOOP、loopWindow()）：圈 = 全部歌 + 一格接駁位（位置 = 歌數，最後一首之後）；
  * 捲動位置喺圈上（任何數都摺返），每首歌同一時間只畫一次。
  */
+import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 import { mod } from '../utils/ring';
 import { polar } from './geometry';
 import type { ArcListLayout, Point, StageLayout } from './layouts';
-import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 
 /** 揀中嗰行嘅角度：碟心正左面 */
 const FOCUS_DEG = 180;

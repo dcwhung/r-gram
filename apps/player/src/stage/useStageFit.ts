@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { fitStage, type StageFit } from './fitStage';
-import { viewportKey } from './viewportHeight';
 import { listenViewport } from './viewportEvents';
+import { viewportKey } from './viewportHeight';
 
 /**
  * 跟住 viewport 大細同安全區計舞台縮放。快照係字串（viewportKey），再計返 fit；

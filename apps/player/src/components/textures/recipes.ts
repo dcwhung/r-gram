@@ -1,3 +1,4 @@
+import { FULL_TURN_DEG, HALF_TURN_DEG } from '../../utils/math';
 import { repeatStops } from './repeatStops';
 import {
     ARM_BASE_R,
@@ -26,7 +27,6 @@ import {
     VINYL_LIP,
     VINYL_PX,
 } from './stops';
-import { FULL_TURN_DEG, HALF_TURN_DEG } from '../../utils/math';
 
 /** 錐形漸變：`from` = CSS conic-gradient 起點（度）；色標位置 0–1；`clip` = 只畫喺呢個半徑入面 */
 export interface ConicLayer {

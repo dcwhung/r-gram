@@ -2,13 +2,13 @@ import { polar } from '../../stage/geometry';
 import type { TvLayout } from '../../stage/layouts';
 import { tvSkinK } from '../../stage/layouts/skin/tv';
 import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
+import { FULL_TURN_DEG } from '../../utils/math';
 import { RealDrop, RealFace, RealRing } from '../metal/RealFace';
 import { REAL_DEF, realRef } from '../metal/realDefIds';
 import { ratio } from '../svgNumber';
 import { RealTex } from '../textures/RealTex';
 import { ShadowOf } from './TvEffects';
 import { TV_DEF, tvRef } from './tvDefIds';
-import { FULL_TURN_DEG } from '../../utils/math';
 
 /* 設計稿第 25 版 tvKnobReal()：黑色刻度盤 + 滾花銀帽 + 拉絲鋁面 + 凸起把手（預覽 px，原點 = 旋鈕中心） */
 const { dial } = TV_PARTS;

@@ -4,13 +4,13 @@
  * 以半徑 ART 畫，原點喺碟心。黑膠 + 圓標款（第 25 版，T-146）改用 T-143 嘅 `vinyl` 紋理，唔再用呢層
  */
 import type { DiscStylesLayout, StageLayout } from '../../stage/layouts';
+import { lerp } from '../../utils/math';
 import { px } from '../svgNumber';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import { DISC_STYLE } from './discStyle';
 import { ringPath } from './ringPath';
 import { sectorPath } from './sectorPath';
 import { opacityOf, VINYL_SHAPE } from './vinylShape';
-import { lerp } from '../../utils/math';
 
 /**
  * 光柵最大幾多 px 見方（iPhone 3x 上主頁碟直徑約 1528 px）、大細向上取到幾多 px 嘅倍數（S-307：跟裝置，

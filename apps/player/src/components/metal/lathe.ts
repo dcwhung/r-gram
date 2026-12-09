@@ -3,8 +3,8 @@
  * 喺單位圓上面畫一次，用 <use> 加 transform 放大去任何半徑。
  */
 import { polar } from '../../stage/geometry';
-import { ratio } from '../svgNumber';
 import { DEG_TO_RAD, FULL_TURN_DEG } from '../../utils/math';
+import { ratio } from '../svgNumber';
 
 export const LATHE_WEDGES = 96;
 

@@ -2,9 +2,9 @@
  * 幾何計算（純函數）：由幾何表計位置同量度淨空。元件同 clearance.test.ts 共用，
  * 量度方法同設計稿嘅量度表一致（_mockups_/home-turntable/src/template.html「量度」一節）。
  */
+import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 import { DESIGN_WIDTH } from './fitStage';
 import type { Point, StageLayout } from './layouts/types';
-import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 

@@ -1,3 +1,4 @@
+import { BLUR_PER_DEVIATION } from '../../config/units';
 import { px } from '../svgNumber';
 import {
     type FilterRegistry,
@@ -5,7 +6,6 @@ import {
     SHARED_FILTERS,
     useRealFilters,
 } from './realFilters';
-import { BLUR_PER_DEVIATION } from '../../config/units';
 
 /** 模糊濾鏡嘅範圍：形狀四邊各加 50%（設計稿 realBlur） */
 const BLUR_REGION = { at: '-50%', size: '200%' } as const;

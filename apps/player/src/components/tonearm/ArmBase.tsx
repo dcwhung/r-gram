@@ -1,3 +1,4 @@
+import { BLUR_PER_DEVIATION } from '../../config/units';
 import type { StageLayout } from '../../stage/layouts';
 import { ARM_SKIN, type ArmDrop } from '../../stage/layouts/skin/tonearm';
 import { px } from '../svgNumber';
@@ -7,7 +8,6 @@ import { ARM_BASE_R } from '../textures/stops';
 import { screenFrame } from './armFrame';
 import { BASE_SCREW } from './armParts';
 import { Shapes } from './Shapes';
-import { BLUR_PER_DEVIATION } from '../../config/units';
 
 const { pivot } = ARM_SKIN;
 

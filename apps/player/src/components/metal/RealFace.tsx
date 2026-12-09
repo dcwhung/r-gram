@@ -1,10 +1,10 @@
+import { BLUR_PER_DEVIATION } from '../../config/units';
 import { type DropSpec, REAL_FACE } from '../../stage/layouts/skin/metalParts';
 import { px, ratio } from '../svgNumber';
 import { RealTex } from '../textures/RealTex';
 import { useBlurFilter } from '../textures/realFilters';
 import { shadowX } from './light';
 import { REAL_DEF, realRef } from './realDefIds';
-import { BLUR_PER_DEVIATION } from '../../config/units';
 
 interface Circle {
     cx: number;

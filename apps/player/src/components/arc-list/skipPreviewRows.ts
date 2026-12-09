@@ -9,8 +9,8 @@ import type { PlaySequence } from '../../playback/playbackController';
 import type { SkipStep } from '../../playback/skipTarget';
 import { polar } from '../../stage/geometry';
 import type { SkipPreviewLayout, StageLayout } from '../../stage/layouts';
-import type { SkipDrag } from './skipMotion';
 import { clamp01, lerp } from '../../utils/math';
+import type { SkipDrag } from './skipMotion';
 
 /** 碟心正左面 = 中心位置 */
 const FOCUS_DEG = 180;

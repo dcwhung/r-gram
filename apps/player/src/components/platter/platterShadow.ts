@@ -4,12 +4,12 @@
  * 逐格畫轉緊嘅圓標），就要喺 raster 再模糊一次 stdDeviation 約 47 嘅大圓（Chromium 4 倍減速量到每格約 30 ms）。
  * 圖以唱盤中心為原點；影好柔，解像度用碟面光柵嘅 rasterScale 倍
  */
+import { BLUR_PER_DEVIATION } from '../../config/units';
 import type { StageLayout } from '../../stage/layouts';
 import { PLATTER_REAL, type PlatterDrop } from '../../stage/layouts/skin/platter';
 import type { VinylLayerRequest } from '../disc/vinylLayer';
 import { px } from '../svgNumber';
 import { PLATTER_R } from '../textures/stops';
-import { BLUR_PER_DEVIATION } from '../../config/units';
 
 /** 高斯尾巴取 3 σ */
 const TAIL_SIGMAS = 3;

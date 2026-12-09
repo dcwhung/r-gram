@@ -2,8 +2,8 @@ import type { TrackCredits } from '@r-gram/catalog';
 import { useMemo } from 'react';
 import { t } from '../../i18n/t';
 import type { StageLayout } from '../../stage/layouts';
-import type { TextMeasure } from '../../utils/textMeasure';
 import { cssVars } from '../../utils/cssVars';
+import type { TextMeasure } from '../../utils/textMeasure';
 import { type CreditRow, creditRows } from './creditRows';
 
 interface CreditsProps {

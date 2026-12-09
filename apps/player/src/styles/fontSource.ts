@@ -3,8 +3,8 @@
  * 用戶嘅商業字體永遠唔入 repo。網址係 build 變數 `VITE_FONT_URL`，build 時由 vite.config.ts 寫入 fonts.css
  *（CSS 讀唔到 env）。純函數：唔掂 DOM，vite.config.ts（Node）同測試都用。
  */
-import { escapeRegExp } from '../utils/escapeRegExp.ts';
 import { HTTP_OK } from '../config/units.ts';
+import { escapeRegExp } from '../utils/escapeRegExp.ts';
 
 /** fonts.css 入面遠端來源嘅位置：喺 local() 之後、隨 app 嘅檔案之前 */
 export const REMOTE_FONT_MARKER = '/* remote-font */';

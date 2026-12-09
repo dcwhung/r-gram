@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { MS_PER_SECOND } from '../../config/units';
 import type { RollItem } from '../../lyrics/rollLayout';
 import {
     nextStopTime,
@@ -12,7 +13,6 @@ import {
 } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import { applyRoll, collectRollNodes } from './rollDom';
-import { MS_PER_SECOND } from '../../config/units';
 
 export interface RollModel {
     /** 每句（空白格都算一項）嘅分列同格 */
