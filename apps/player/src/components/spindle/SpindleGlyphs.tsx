@@ -1,5 +1,6 @@
 import { px } from '../svgNumber';
 import { SPINDLE_SHAPE } from './spindleShape';
+import { clamp01 } from '../../utils/math';
 
 /** play 三角（以原點為中心）：左邊上下兩點，右邊一個尖 */
 export const PlayGlyph = ({ size }: { size: number }) => {
@@ -53,7 +54,7 @@ interface ProgressArcProps {
 /** 進度嘅專輯色弧（由 12 點鐘開始，順時針）；超出 0–1 或者唔係數字就夾返 */
 export const ProgressArc = ({ r, width, progress, accent }: ProgressArcProps) => {
     const circumference = 2 * Math.PI * r;
-    const share = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
+    const share = Number.isFinite(progress) ? clamp01(progress) : 0;
     return (
         <circle
             data-part="progress"

@@ -3,7 +3,7 @@
  * 喺單位圓上面畫一次，用 <use> 加 transform 放大去任何半徑。
  */
 import { polar } from '../../stage/geometry';
-import { DEG_TO_RAD, FULL_TURN_DEG } from '../../utils/math';
+import { clamp01, DEG_TO_RAD, FULL_TURN_DEG } from '../../utils/math';
 import { ratio } from '../svgNumber';
 
 export const LATHE_WEDGES = 96;
@@ -28,7 +28,7 @@ export const latheWedges = (): LatheWedge[] => {
     const step = FULL_TURN_DEG / LATHE_WEDGES;
     return Array.from({ length: LATHE_WEDGES }, (_, index) => {
         const a = index * step;
-        const level = Math.round(Math.max(0, Math.min(1, brightnessAt(a))) * CHANNEL_MAX);
+        const level = Math.round(clamp01(brightnessAt(a)) * CHANNEL_MAX);
         const from = polar(ORIGIN, 1, a - OVERLAP_DEG);
         const to = polar(ORIGIN, 1, a + step + OVERLAP_DEG);
         return {

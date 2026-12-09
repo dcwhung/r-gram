@@ -3,13 +3,14 @@
  * 方向鍵上／右 = 加、下／左 = 減；Home／End = 最細／最大。
  */
 import { SEEK_STEP_S, VOLUME_KEY_STEP } from '../../mv/mvConfig';
+import { clamp01 } from '../../utils/math';
 
 const UP = new Set(['ArrowUp', 'ArrowRight']);
 const DOWN = new Set(['ArrowDown', 'ArrowLeft']);
 /** 百分比兩位小數就夠（0.5 + 0.05 唔好變成 0.55000000000000004） */
 const PERCENT = 100;
 
-const tidy = (level: number) => Math.round(Math.min(1, Math.max(0, level)) * PERCENT) / PERCENT;
+const tidy = (level: number) => Math.round(clamp01(level) * PERCENT) / PERCENT;
 
 /** 音量旋鈕：新音量；唔關事嘅鍵 = null */
 export const volumeForKey = (key: string, volume: number): number | null => {

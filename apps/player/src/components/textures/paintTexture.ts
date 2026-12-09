@@ -10,6 +10,7 @@ import {
     type TextureSpec,
 } from './recipes';
 import type { Stops } from './stops';
+import { clamp01 } from '../../utils/math';
 
 /** 畫紋理用到嘅 2D context 部分（測試用假嘅記低動作） */
 export type TextureContext = Pick<
@@ -34,9 +35,7 @@ const SOLID = '#000';
 
 /** 預乘色標加落漸變（位置夾喺 0–1） */
 const addStops = (gradient: CanvasGradient, stops: Stops) =>
-    premulStops(stops).forEach(([color, at]) =>
-        gradient.addColorStop(Math.max(0, Math.min(1, at)), color),
-    );
+    premulStops(stops).forEach(([color, at]) => gradient.addColorStop(clamp01(at), color));
 
 const circlePath = (ctx: TextureContext, centre: number, r: number) => {
     ctx.beginPath();

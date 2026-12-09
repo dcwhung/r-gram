@@ -7,6 +7,7 @@
  * 開電視嘅手勢入面，有 `navigator.audioSession` 就設 `playback`（🅰️ Q2：側邊靜音撥掣開咗 MV 照有聲；唱片唔掂）。
  */
 import { DEFAULT_MV_VOLUME, MV_GAIN_RAMP_S } from './mvConfig';
+import { clamp01 } from '../utils/math';
 
 type AudioContextClass = typeof AudioContext;
 
@@ -50,7 +51,7 @@ export const browserMvAudioEnv = (): MvAudioEnv => {
     };
 };
 
-const clampLevel = (level: number) => Math.min(1, Math.max(0, level));
+const clampLevel = (level: number) => clamp01(level);
 
 interface Graph {
     context: AudioContext;

@@ -3,6 +3,7 @@ import { PHONE_LAYOUT } from '../../stage/layouts';
 import { cssVars } from '../../utils/cssVars';
 import { RotateTitle } from './RotateTitle';
 import { type RotateView, trackLine } from './rotateView';
+import { clamp01 } from '../../utils/math';
 
 const { bars } = PHONE_LAYOUT.info;
 const PERCENT = 100;
@@ -61,7 +62,7 @@ export const RotateInfo = ({ view }: { view: RotateView }) => (
         <div className="rotate-notice__progress" data-part="rotate-progress">
             <div
                 data-part="rotate-progress-fill"
-                style={{ width: `${Math.min(1, Math.max(0, view.progress)) * PERCENT}%` }}
+                style={{ width: `${clamp01(view.progress) * PERCENT}%` }}
             />
         </div>
     </div>
