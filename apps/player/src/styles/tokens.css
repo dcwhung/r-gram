@@ -98,8 +98,6 @@
     --motion-scene-disc-rotation: 5400ms;
     --motion-scene-tonearm: 650ms;
     --motion-scene-needle-drop: 160ms;
-    --motion-scene-booklet-open: 400ms;
-    --motion-scene-booklet-close: 240ms;
     /* 歌書各部分（T-072；設計稿第 18 版 book-in／book-out） */
     --motion-scene-booklet-veil-in: 300ms;
     --motion-scene-booklet-credit-in: 240ms;
@@ -114,7 +112,6 @@
     --motion-scene-booklet-plain-in: 300ms;
     --motion-scene-booklet-plain-in-delay: 80ms;
     --motion-scene-booklet-plain-out: 200ms;
-    --motion-scene-lyric-advance: 300ms;
     --motion-scene-tv-rise: 800ms;
     --motion-scene-crt-on: 220ms;
     --motion-scene-crt-off: 150ms;

@@ -373,8 +373,10 @@ describe('nextStopTime', () => {
     });
 });
 
-/* 跳位：seekGlideMs（= lyricAdvanceMs）快速滑過去，緩出（設計稿 1 − (1 − k)³）；拖住進度 = 每次跳都由而家嘅位置再滑 */
+/* 跳位：seekGlideMs（= 設計稿 lyricAdvanceMs）快速滑過去，緩出（設計稿 1 − (1 − k)³）；拖住進度 = 每次跳都由而家嘅位置再滑 */
 describe('rollGlide', () => {
+    /** 設計稿第 23 版 lyricAdvanceMs（播放端冇呢個 token，B-138） */
+    const LINE_CHANGE_MS = 300;
     const glideMs = MOTION.scene.lyricSeekGlideMs;
     const clock = (overrides: Partial<RollClock> = {}): RollClock => ({
         t: 10,
@@ -385,8 +387,8 @@ describe('rollGlide', () => {
         ...overrides,
     });
 
-    it('should use the same time as the line change', () => {
-        expect(glideMs).toBe(MOTION.scene.lyricAdvanceMs);
+    it('should use the same time as the line change of the mockup', () => {
+        expect(glideMs).toBe(LINE_CHANGE_MS);
     });
 
     it('should not glide while the clock runs on', () => {

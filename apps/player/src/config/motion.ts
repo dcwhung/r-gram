@@ -70,8 +70,7 @@ export const MOTION = {
         tonearmMs: 650,
         /** 唱針放低 / 升起（開場第二段、暫停、繼續）；設計稿第 17 版 ARM_IN.dropMs */
         needleDropMs: NEEDLE_DROP_MS,
-        /** 歌書成個打開／收返（最長嗰部分完咗；收返完先轉場景狀態，期間鎖住 i 掣） */
-        bookletOpenMs: 400,
+        /** 歌書成個收返（最長嗰部分完咗；收返完先轉場景狀態，期間鎖住 i 掣；useBookletClosing） */
         bookletCloseMs: 240,
         /*
          * 歌書嘅各部分（設計稿第 18 版 book-in／book-out；Technical Spec「歌書過場」；T-072）。
@@ -87,7 +86,7 @@ export const MOTION = {
         /*
          * 歌書歌詞（T-082；設計稿 book-in／book-out）：打開時弧線歌詞由而家嗰行沿弧線展開 340（遲 60）、
          * 純文字欄淡入 300（遲 80）；收返時歌詞收返 220、純文字欄淡出 200。
-         * 唱到下一行：成組沿弧線移去新位置（設計稿冇定時長，T-082 定 300：一行通常唱幾秒，0.3 秒移完唔會追唔切）
+         * 唱到下一行嘅移位用 lyricSeekGlideMs（T-135 連續捲動；原本嘅 lyricAdvanceMs 冇人用，B-138 刪咗）
          */
         bookletLineFanMs: 340,
         bookletLineFanDelayMs: 60,
@@ -95,8 +94,7 @@ export const MOTION = {
         bookletPlainInMs: 300,
         bookletPlainInDelayMs: 80,
         bookletPlainOutMs: 200,
-        lyricAdvanceMs: GLIDE_MS,
-        /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs）：跳位時快速滑去新位置 */
+        /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs = 300）：跳位時快速滑去新位置 */
         lyricSeekGlideMs: GLIDE_MS,
         /*
          * 碟面上下撥（T-140；設計稿第 24 版 SWIPE.settleMs = ROLL.seekGlideMs、SWIPE.fadeMs）：放手之後行埋／彈返，
