@@ -77,4 +77,15 @@ describe('HomeScene stack while the knob turns', () => {
         expect(disc()?.style.transform).toBe(orbitTransform(LAYOUT, orbit.startDeg, 1));
         expect(disc()).toHaveAttribute('data-live', 'false');
     });
+
+    // B-109（S-322）：DiscStack 鬆手嘅 onSnap 要接到壓碟層（useHubLayer）：吸附期間當碟滑緊（focus 框唔畫）
+    it('should tell the hub layer that the stack is snapping back after the finger lets go', () => {
+        const { container, knob } = renderOpen();
+        const spindle = () => container.querySelector('.spindle');
+        fireEvent.pointerDown(knob, at(0));
+        fireEvent.pointerMove(knob, at(step * 0.25));
+        expect(spindle()).not.toHaveAttribute('data-sliding');
+        fireEvent.pointerUp(knob, at(step * 0.25));
+        expect(spindle()).toHaveAttribute('data-sliding', 'true');
+    });
 });

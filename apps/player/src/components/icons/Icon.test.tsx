@@ -33,6 +33,22 @@ describe('Icon', () => {
         },
     );
 
+    // B-025（S-039）：「有 path」對調兩個 icon 都過：每個名嘅圖用 snapshot 鎖住（設計稿 ICONS），而且兩兩唔同
+    const drawing = (name: (typeof ICON_NAMES)[number]) =>
+        render(
+            <svg>
+                <Icon name={name} cx={0} cy={0} size={48} color="#000" />
+            </svg>,
+        ).container.querySelector('[data-part="icon"]')?.innerHTML;
+
+    it.each(ICON_NAMES)('should draw the %s picture of the design', (name) => {
+        expect(drawing(name)).toMatchSnapshot();
+    });
+
+    it('should draw a different picture for every icon name', () => {
+        expect(new Set(ICON_NAMES.map(drawing)).size).toBe(ICON_NAMES.length);
+    });
+
     // T-140（設計稿第 24 版 ICONS.skipNext／skipBack，用戶 2026-12-04：「icon 要用實心」）：實心雙三角
     it.each([
         ['skipNext', 'M7 12l16 12-16 12zM25 12l16 12-16 12z'],

@@ -6,6 +6,7 @@ const GLOBAL = readFileSync(
     fileURLToPath(new URL('../styles/global.css', import.meta.url)),
     'utf8',
 );
+const PROBE = readFileSync(fileURLToPath(new URL('./viewportHeight.css', import.meta.url)), 'utf8');
 
 /** 拎走註解同所有空白：唔理 Prettier 點斷行 */
 const squash = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, '');
@@ -30,5 +31,18 @@ describe('page height', () => {
 
     it('should be the full screen (100lvh, 100vh fallback) in the home-screen app', () => {
         expect(standaloneBlock(GLOBAL)).toBe('html,body{height:100vh;height:100lvh;}');
+    });
+});
+
+/*
+ * B-099 ①（S-291）：viewportHeight.ts 量全螢幕高度嘅 probe：要 fixed 先唔受頁面高度影響；
+ * 100lvh（舊瀏覽器 100vh）同頁面一致；唔佔位、睇唔見、㩒唔到
+ */
+describe('full-height probe', () => {
+    it('should be a fixed, hidden, untouchable box as tall as the full screen', () => {
+        expect(squash(PROBE)).toBe(
+            '.full-height-probe{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;' +
+                'visibility:hidden;pointer-events:none;}',
+        );
     });
 });
