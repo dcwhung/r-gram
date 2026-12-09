@@ -112,8 +112,9 @@ export const recordFailure = async (
         )
         .bind(updatedAt, actor, error)
         .first<StateRow>();
-    // RETURNING 一定有一行（INSERT 或者 UPDATE）
-    return toStatus(row as StateRow);
+    // RETURNING 一定有一行（INSERT 或者 UPDATE）；萬一冇 = D1 出錯，唔好當 StateRow 用
+    if (!row) throw new Error('catalog_state upsert returned no row');
+    return toStatus(row);
 };
 
 /**

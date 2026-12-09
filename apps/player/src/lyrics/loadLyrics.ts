@@ -5,9 +5,8 @@
  * 用 cors（同圖片一樣，backlog B-071 ②）：Worker 對播放端 origin 回 CORS header，Service Worker 先 cache 得（CacheFirst）。
  * IO 由外面注入（fetch、超時），可以直接 unit test。
  */
-import type { LyricsJson } from '@r-gram/catalog';
+import { parseLyricsJson, type LyricsJson } from '@r-gram/catalog';
 import { fetchWithTimeout } from '../utils/fetchWithTimeout';
-import { parseLyricsJson } from './lyricsJson';
 
 export type LyricsFetch = (url: string, init: RequestInit) => Promise<Response>;
 

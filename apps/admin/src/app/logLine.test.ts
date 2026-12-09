@@ -32,9 +32,9 @@ describe('logLines', () => {
             ...done,
             failed: [{ no: 4, trackId: null, code: 'STALE', message: '' }],
             checks: [
-                { level: 'warning', code: 'NO_AUDIO', message: '' },
-                { level: 'warning', code: 'NO_AUDIO', message: '' },
-                { level: 'error', code: 'TEXT_INVALID', message: '' },
+                { level: 'warning', code: 'NO_AUDIO', params: {}, message: '' },
+                { level: 'warning', code: 'NO_AUDIO', params: {}, message: '' },
+                { level: 'error', code: 'TEXT_INVALID', params: {}, message: '' },
             ],
         });
         expect(lines.slice(1)).toEqual([

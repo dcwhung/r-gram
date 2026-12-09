@@ -2080,7 +2080,7 @@ D95–D100 係用戶決定嘅直接落點（✅）；數值照設計稿第 20 �
 | 4 | **MV 音量同靜音**：電視音量旋鈕同靜音只經 Web Audio 嘅 gain（靜音 = gain 0，記住之前嘅音量）；唔用 `video.volume`、`video.muted`（spike：接咗 Web Audio 之後 `video.muted` 冇效）。只喺 MV 嗰條路設 `navigator.audioSession.type = 'playback'`。iPhone 側邊靜音撥掣開咗時 MV 有冇聲：用戶未報，照 🅰️ 假設做（有聲） | D104；US-007、FR-026；R-8 |
 | 5 | **模糊背景**：用 CSS `filter: blur()`（真機兩種做法都係 60 fps，揀同 Technical Spec 一致嘅一種） | D105 |
 | 6 | **Preload 旗幟太慢**：iPhone 上約 5 fps（每格約 200 ms），開 app 第一個畫面卡、載入都被拖慢。新任務：旗幟改用 WebGL 畫，冇 WebGL 時畫一格靜止（同減少動態效果一樣）。目標：平均 ≥ 30 fps、最慢一格 ≤ 50 ms、掉格 ≤ 10 %，用 spike 5a 喺用戶 iPhone 重新量。🅰️ 用 WebGL（報告方案 B、Q1）係 Architect 建議，主 session 照做，已話畀用戶知 | D106；US-001、FR-001；R-5 |
-| 7 | **臨時測試 catalog**（用戶想喺管理端做好之前就喺手機試播放端；已做）：由參考資料生成一份靜態 catalog（21 張專輯、291 首歌、冇封面、音檔網址跟資料夾規則），Vercel 經 `VITE_CATALOG_URL=/test-catalog/catalog.json` 用。**臨時**：第一次正式部署播放端（T-041）之前一定要拎走 | D107 |
+| 7 | **臨時測試 catalog**（用戶想喺管理端做好之前就喺手機試播放端；已做）：由參考資料生成一份靜態 catalog（21 張專輯、291 首歌、冇封面、音檔網址跟資料夾規則），Vercel 經 `VITE_CATALOG_URL=/test-catalog/catalog.json` 用。**臨時**：第一次正式部署播放端（T-041）之前一定要拎走。⚠️ A-003（2026-12-09，v1.0.0 audit）：測試 catalog 同生成 script 已經拎走；`VITE_CATALOG_URL` 指 Worker `/catalog/v1/catalog.json` | D107 |
 | 8 | **先做後端，管理端介面後做**（用戶 2026-11-26：先試晒成個播放端；揀「兩樣都做」：而家用測試 catalog，同時開通真資料嘅路）：而家部署 Worker，加一頁**冇設計**嘅同步頁（登入 → 一粒掣 → 成個 bucket 同步，連喺瀏覽器處理封面 → 文字記錄結果），令 bucket 嘅真內容去到播放端，唔使等有設計嘅管理端。佢係管理端（`apps/admin`）嘅骨架加掃描畫面嘅邏輯部分；有設計嘅畫面（管理端設計稿第 4 版，仍然等確認，U-8）之後先做、重用呢啲邏輯。冇設計稿：用戶明確話而家唔做介面設計，呢頁係臨時工具（Preview-First 例外，記錄喺度）。白名單 email（`ADMIN_EMAILS`）唔可以入公開 repo，改做 Worker secret。Cloudflare 同 Google 嘅設定用戶同日做完（U-3 ✅：D1 `r-gram`、private bucket 叫 **`rb-discography-catalog`**（唔係 `r-gram-catalog`）；U-4 ✅：Google OAuth client）；Worker 網址 `https://r-gram-api.dcwhung.workers.dev`、播放端 `https://rgram.vercel.app`；部署由用戶喺自己電腦行我哋畀嘅指令（agent 唔部署）；`deploy-api.yml`（T-028）之後先做 | D108；US-105 嘅臨時入口；T-116 |
 | 9 | **報告 Q1–Q6 嘅預設**（🅰️；主 session 照做，等用戶確認，唔阻）：Q1 旗幟用 WebGL — 係；Q2 側邊靜音撥掣開咗 MV 照有聲 — 係；Q3 鎖機（畫面隱藏）時自動下一首載入失敗：跳過一次再試下一首，唔係停 — 係；Q4 鎖屏「上一首」：播咗超過 3 秒 = 由頭播 — 係；Q5 spike 頁留到旗幟重新量完先拆 — 係；Q6 發佈前喺一部 Android 手機同一部較舊嘅 iPhone 行一次真機核對清單 — 有就做 | D104、D106、D109、D110；Implementation Plan U-25 |
 
@@ -2160,7 +2160,7 @@ D95–D100 係用戶決定嘅直接落點（✅）；數值照設計稿第 20 �
 | 內容 | 由參考資料（`apps/api/seed/discography.json`、`credits.json`）生成：21 張專輯、291 首歌；冇封面（畫佔位碟）、冇歌詞；每首歌都當有音檔，網址跟資料夾規則（`<類別>-<NN>-<id>/<NN> <歌名>.m4a`），bucket 冇嗰個檔就係「載入失敗」 |
 | 檔 | `apps/player/public/test-catalog/catalog.json`，由 `scripts/dev/build-test-catalog.mjs` 生成（唔人手改；有測試鎖住同生成結果一樣） |
 | 點用 | Vercel 環境變數 `VITE_CATALOG_URL=/test-catalog/catalog.json`；唔入離線預載 |
-| 幾時拎走 | 第一次正式部署播放端（T-041）之前：刪檔、刪 script、`VITE_CATALOG_URL` 改指 Worker |
+| 幾時拎走 | ⚠️ A-003（2026-12-09，v1.0.0 audit）：測試 catalog 同生成 script 已經拎走；`VITE_CATALOG_URL` 指 Worker `/catalog/v1/catalog.json`。原定：第一次正式部署播放端（T-041）之前：刪檔、刪 script、`VITE_CATALOG_URL` 改指 Worker |
 
 #### 先做後端：冇設計嘅同步頁（決定 8；D108）
 

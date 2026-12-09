@@ -2,8 +2,13 @@
  * 同步事件 → 記錄行（純文字，經語言檔）。一個資料夾一行（新增／更新／沒有改動），
  * 另外每首未能同步嘅歌、檢查結果、封面、問題（連錯誤碼同資料夾）各一行；總結喺另一區
  */
-import { COVER_SIDE_PX, type PendingRemoval } from '@r-gram/catalog';
-import type { CheckItem, SourceItem, SourcesReport } from '../api/types';
+import {
+    COVER_SIDE_PX,
+    type CheckItem,
+    type PendingRemoval,
+    type SourceItem,
+    type SourcesReport,
+} from '@r-gram/catalog';
 import { t } from '../i18n/t';
 import type { SyncEvent } from '../sync/events';
 

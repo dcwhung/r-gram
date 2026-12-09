@@ -71,8 +71,9 @@ describe('createAdminApi', () => {
     });
 
     it('should store a cover result for an album', async () => {
+        const stored = { album: { id: 'komorebi' }, checks: [] };
         const { api, calls } = fakeWorker({
-            'PUT /api/albums/komorebi/cover': [200, { album: {}, checks: [] }],
+            'PUT /api/albums/komorebi/cover': [200, stored],
         });
         const body = {
             slot: 'cover' as const,
@@ -83,7 +84,8 @@ describe('createAdminApi', () => {
             accent: '#123456',
             notSquare: false,
         };
-        await api.putCover('komorebi', body);
+        // B-092 ⑦：回應嘅 { album, checks } 交返畀 caller（之前係 Promise<unknown>）
+        await expect(api.putCover('komorebi', body)).resolves.toEqual(stored);
         expect(JSON.parse(String(calls[0]?.body))).toEqual(body);
     });
 

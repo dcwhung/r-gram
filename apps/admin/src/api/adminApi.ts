@@ -4,15 +4,16 @@
  * 刻意冇 API-035（確認移除）：移除要管理員逐項剔選、確認先做（Functional Spec D73、D76），
  * 呢個暫用頁冇確認畫面，只喺記錄列出（設計好嘅掃描畫面 T-055 先加）
  */
-import { ApiError, createClient, type Fetch } from './client';
 import type {
-    CoverResultBody,
+    CoverRequestBody,
+    CoverResponse,
     FolderSyncResult,
     SiteStats,
     SourcesReport,
     SyncOverview,
     UploadedImage,
-} from './types';
+} from '@r-gram/catalog';
+import { ApiError, createClient, type Fetch } from './client';
 
 const HTTP_UNAUTHORIZED = 401;
 
@@ -23,7 +24,8 @@ export interface AdminApi {
     syncOverview: () => Promise<SyncOverview>;
     syncFolder: (folder: string, from?: number) => Promise<FolderSyncResult>;
     uploadImage: (image: Blob) => Promise<UploadedImage>;
-    putCover: (albumId: string, body: CoverResultBody) => Promise<unknown>;
+    /** B-092 ⑦：回寫入後嘅專輯同全部檢查結果（`checks`） */
+    putCover: (albumId: string, body: CoverRequestBody) => Promise<CoverResponse>;
     stats: () => Promise<SiteStats>;
     sources: () => Promise<SourcesReport>;
 }
@@ -53,7 +55,7 @@ export const createAdminApi = (fetchImpl?: Fetch): AdminApi => {
         uploadImage: (image) =>
             request<UploadedImage>('/api/assets', { method: 'PUT', body: image }),
         putCover: (albumId, body) =>
-            request(`/api/albums/${encodeURIComponent(albumId)}/cover`, {
+            request<CoverResponse>(`/api/albums/${encodeURIComponent(albumId)}/cover`, {
                 method: 'PUT',
                 json: body,
             }),

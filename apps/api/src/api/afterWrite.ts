@@ -15,8 +15,6 @@ import { isJsonObject, type JsonObject } from '../lib/http';
 
 export type PostWriteHook = (c: Context<AppEnv>) => Promise<CatalogStatus | undefined>;
 
-export const noPostWrite: PostWriteHook = async () => undefined;
-
 /** route 級 middleware：呢個寫入唔使行後置步驟 */
 export const skipPostWrite = createMiddleware<AppEnv>(async (c, next) => {
     c.set('skipPostWrite', true);

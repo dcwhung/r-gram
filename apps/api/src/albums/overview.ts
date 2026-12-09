@@ -4,6 +4,7 @@
  *（同寫入回應嘅 `catalog` 同一個形狀，backlog B-046 ②；未生成過係 null）。
  * 次序固定（CR-007 D69）：albumOrder()（類別 → 序號 → id），同 catalog 一樣
  */
+import type { SiteStats } from '@r-gram/catalog';
 import { readCatalogStatus } from '../catalog/state';
 import { ALBUM_COLUMNS, byAlbumOrder, checksOf, toAlbum, type AlbumRow } from './rows';
 
@@ -48,7 +49,7 @@ const sum = (items: readonly ListItem[], pick: (item: ListItem) => number) =>
     items.reduce((total, item) => total + pick(item), 0);
 
 /** D35、D80：全站專輯數、歌曲數（連冇音檔嘅灰色行）；有音檔 / 歌詞 / MV 嘅歌數；有封面嘅專輯數 */
-export const siteStats = (items: readonly ListItem[]) => ({
+export const siteStats = (items: readonly ListItem[]): SiteStats => ({
     albums: items.length,
     tracks: sum(items, (item) => item.completeness.tracks),
     tracksWithAudio: sum(items, (item) => item.completeness.audio),

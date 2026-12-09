@@ -21,10 +21,7 @@ export interface CatalogError {
     code: CatalogErrorCode;
 }
 
-export type Fields = Record<string, unknown>;
-
-export const isRecord = (value: unknown): value is Fields =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
+export { isRecord, type Fields } from './isRecord';
 
 export const isNonEmptyString = (value: unknown): value is string =>
     typeof value === 'string' && value.trim() !== '';

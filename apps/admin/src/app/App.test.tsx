@@ -2,7 +2,14 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '../api/client';
 import type { AdminApi } from '../api/adminApi';
-import { coverJob, fakeDeps, folderResult, overviewOf, STATS } from '../sync/testing/fakeApi';
+import {
+    coverJob,
+    fakeDeps,
+    folderResult,
+    overviewOf,
+    STATS,
+    syncedTrack,
+} from '../sync/testing/fakeApi';
 import { App } from './App';
 
 const A = 'album-11-komorebi';
@@ -10,7 +17,7 @@ const A = 'album-11-komorebi';
 const setup = (me: () => Promise<string | null>) => {
     const fake = fakeDeps({
         overview: overviewOf([A]),
-        folders: { [A]: [folderResult(A, { added: [{ no: 1 }] })] },
+        folders: { [A]: [folderResult(A, { added: [syncedTrack(1)] })] },
     });
     const logout = vi.fn(async () => undefined);
     const api: AdminApi = { ...fake.api, me: vi.fn(me), logout };

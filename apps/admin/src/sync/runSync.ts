@@ -6,8 +6,7 @@
  * 中途閂頁：做完嘅資料夾已經生效；再㩒一次 = 由頭再同步，冇改嘅資料夾好快過。
  * 最後讀統計（API-010）同單一來源總結（API-063，CR-021 D188）；讀唔到唔算失敗
  */
-import type { PendingRemoval } from '@r-gram/catalog';
-import type { SyncOverview } from '../api/types';
+import type { PendingRemoval, SyncOverview } from '@r-gram/catalog';
 import { contextOf, type SyncContext, type SyncDeps } from './context';
 import { runCoverJobs, type CoverTally } from './coverPass';
 import type { Emit, SyncSummary } from './events';

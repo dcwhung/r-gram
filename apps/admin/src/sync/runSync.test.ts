@@ -10,6 +10,7 @@ import {
     overviewOf,
     processed,
     STATS,
+    syncedTrack,
     type FakeSetup,
 } from './testing/fakeApi';
 
@@ -40,8 +41,8 @@ describe('runSync', () => {
             folders: {
                 [A]: [
                     folderResult(A, {
-                        added: [{ no: 1 }, { no: 2 }],
-                        checks: [{ level: 'warning', code: 'NO_AUDIO', message: '' }],
+                        added: [syncedTrack(1), syncedTrack(2)],
+                        checks: [{ level: 'warning', code: 'NO_AUDIO', params: {}, message: '' }],
                         pendingRemovals: [removal],
                         coverJobs: [coverJob(A, 'cover2'), coverJob(A, 'cover')],
                     }),
@@ -116,8 +117,12 @@ describe('runSync', () => {
             overview: overviewOf([A]),
             folders: {
                 [A]: [
-                    folderResult(A, { added: [{ no: 1 }], more: true, nextFrom: 101 }),
-                    folderResult(A, { added: [{ no: 101 }], updated: [{ no: 102 }], unchanged: 5 }),
+                    folderResult(A, { added: [syncedTrack(1)], more: true, nextFrom: 101 }),
+                    folderResult(A, {
+                        added: [syncedTrack(101)],
+                        updated: [syncedTrack(102)],
+                        unchanged: 5,
+                    }),
                 ],
             },
         });

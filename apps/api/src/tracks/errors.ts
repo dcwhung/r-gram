@@ -14,7 +14,7 @@ import { errorResponder, messageBuilder, withMessages, type ErrorKind } from '..
 import { ERROR_CODE, HTTP_STATUS } from '../config';
 import type { MessageParams } from '../i18n/fillMessage';
 import { zhHant } from '../i18n/zh-Hant';
-import { BODY_PATH, UNKNOWN_FIELDS_MAX } from '../lib/fields';
+import { UNKNOWN_FIELDS_MAX } from '../lib/fields';
 export type TrackReason = keyof typeof zhHant.tracks.reasons;
 export type TrackSituation = keyof typeof zhHant.tracks.errors;
 export type HintReason = keyof typeof zhHant.tracks.hints;
@@ -63,6 +63,3 @@ export interface TrackDetail {
 /** 400 VALIDATION_ERROR：每項加書面語 message */
 export const trackValidationError = (c: Context, issues: readonly TrackDetail[]) =>
     trackError(c, 'invalid', withMessages(issues, trackReasonMessage));
-
-export const trackNotAnObject = (c: Context) =>
-    trackValidationError(c, [{ path: BODY_PATH, reason: 'NOT_AN_OBJECT' }]);

@@ -735,7 +735,7 @@ Key 名集中喺 `config/storageKeys.ts`；讀取時驗 shape，壞咗就當冇�
 | Worker | `wrangler deploy`；admin SPA 係 Worker 嘅 static assets（`[assets] directory = "../admin/dist"`、`not_found_handling = "single-page-application"`、`run_worker_first = ["/api/*", "/auth/*", "/catalog/*"]`） |
 | Bindings | `DB`（D1 `r-gram`）、`CATALOG`（R2 ~~`r-gram-catalog`~~ **`rb-discography-catalog`**，⚠️ CR-010：用戶 2026-11-26 開嘅名；binding 名不變）、`MEDIA`（R2 `rb-discography`；⚠️ CR-004：bucket 改名，binding 名不變。`apps/api/wrangler.toml` 仲寫 `r-gram-media`，由 T-098 改） |
 | `[vars]` | `GOOGLE_CLIENT_ID`、`ADMIN_EMAILS`、`PLAYER_ORIGINS`、`WORKER_ORIGIN`、`MEDIA_BASE`（只改 `wrangler.toml`，每次 deploy 會蓋走 dashboard 改動，同 903-player）。⚠️ CR-010：`ADMIN_EMAILS` 搬去 secret；值：`WORKER_ORIGIN` = `https://r-gram-api.dcwhung.workers.dev`、`PLAYER_ORIGINS` = `https://rgram.vercel.app`（T-116） |
-| 播放端 build 變數 | `VITE_CATALOG_URL`（Worker 嘅 `catalog.json` 網址）；⚠️ CR-004（T-044 已定案）：`VITE_FONT_URL`（可選：媒體 bucket 嘅 slab 字體檔網址，一定要係 https；只有一個網址，冇另外嘅粗體檔設定）。⚠️ CR-010：Worker 部署之前暫時 `/test-catalog/catalog.json`（T-113）；部署之後 `https://r-gram-api.dcwhung.workers.dev/catalog/v1/catalog.json` |
+| 播放端 build 變數 | `VITE_CATALOG_URL`（Worker 嘅 `catalog.json` 網址）；⚠️ CR-004（T-044 已定案）：`VITE_FONT_URL`（可選：媒體 bucket 嘅 slab 字體檔網址，一定要係 https；只有一個網址，冇另外嘅粗體檔設定）。⚠️ CR-010：Worker 部署之前暫時 `/test-catalog/catalog.json`（T-113）；部署之後 `https://r-gram-api.dcwhung.workers.dev/catalog/v1/catalog.json`。⚠️ A-003（2026-12-09，v1.0.0 audit）：測試 catalog 同生成 script 已經拎走；`VITE_CATALOG_URL` 指 Worker `/catalog/v1/catalog.json` |
 | CI：`ci.yml` | 非 production branch push：lint、`tsc -b`、unit、build、e2e；淨改 docs 用 job 層 `if:` 跳過（SK-025） |
 | CI：`deploy-api.yml` | production branch 改到 `apps/api`、`apps/admin`、`packages/catalog` 先跑：build job（冇 secret：lint + test + build admin）→ deploy job（有 secret：apply D1 migration → `wrangler deploy`）。⚠️ CR-010：第一次部署由用戶喺自己電腦手動行（T-116 指引）；workflow 之後喺 T-028 做。⚠️ CR-011：作廢；Cloudflare Workers Builds：production branch 每次 push 行 `npm ci` → `npm run migrate:remote -w apps/api && npm run deploy -w apps/api`（見「CR-011 → 正式部署」） |
 | 版本 | 播放端：`apps/player/package.json` version，build time 注入（Vite `define` + `index.html` placeholder）；管理端顯示 `apps/api/package.json` version |
@@ -753,7 +753,7 @@ Key 名集中喺 `config/storageKeys.ts`；讀取時驗 shape，壞咗就當冇�
 | 4 | Google Cloud：開 OAuth client，redirect URI = `<WORKER_ORIGIN>/auth/google/callback` 同 `https://localhost:8787/auth/google/callback` |✅ 用戶 2026-11-26 已開（U-4）；redirect URI = `https://r-gram-api.dcwhung.workers.dev/auth/google/callback`（用戶確認已登記） |
 | 5 | Worker secret：`GOOGLE_CLIENT_SECRET`、`SESSION_SECRET` |⚠️ CR-010：加 `ADMIN_EMAILS`；部署時由用戶入（T-116） |
 | 6 | GitHub secret：`CLOUDFLARE_API_TOKEN`（Workers Scripts / D1 / R2 Edit）、`CLOUDFLARE_ACCOUNT_ID` |⚠️ CR-010：手動部署唔使；`deploy-api.yml`（T-028）先要⚠️ CR-011：唔再需要（Workers Builds） |
-| 7 | Vercel：開 project 連 repo，設 `VITE_CATALOG_URL` |✅ project 已開（U-7）；⚠️ CR-010：暫時 `/test-catalog/catalog.json`，Worker 部署之後改指 Worker |
+| 7 | Vercel：開 project 連 repo，設 `VITE_CATALOG_URL` |✅ project 已開（U-7）；⚠️ CR-010：暫時 `/test-catalog/catalog.json`，Worker 部署之後改指 Worker。⚠️ A-003（2026-12-09，v1.0.0 audit）：測試 catalog 同生成 script 已經拎走；`VITE_CATALOG_URL` 指 Worker `/catalog/v1/catalog.json` |
 
 ---
 
@@ -2281,7 +2281,7 @@ export interface MvAudio {
 | 檔 | `apps/player/public/test-catalog/catalog.json`（連 `README.md`）；唔入 precache（`precache.node.test.ts` 鎖住） |
 | 用法 | Vercel 環境變數 `VITE_CATALOG_URL=/test-catalog/catalog.json`（root-relative，`catalog/defaultDeps.test.ts` 鎖住） |
 | 測試 | `scripts/dev/build-test-catalog.test.mjs`（vitest project `@r-gram/repo-scripts`）：committed 檔 = 生成結果、播放端 parser 讀得到、21／291 |
-| 拎走（T-041 之前） | 刪 `public/test-catalog/`、`scripts/dev/build-test-catalog.*`、`precache.node.test.ts` 嗰段、`defaultDeps.test.ts` 嘅 root-relative 測試（如果正式網址唔再需要）；`VITE_CATALOG_URL` 改指 Worker 嘅 `/catalog/v1/catalog.json` |
+| 拎走（T-041 之前） | ⚠️ A-003（2026-12-09，v1.0.0 audit）：測試 catalog 同生成 script 已經拎走；`VITE_CATALOG_URL` 指 Worker `/catalog/v1/catalog.json`。原定做法：刪 `public/test-catalog/`、`scripts/dev/build-test-catalog.*`、`precache.node.test.ts` 嗰段、`defaultDeps.test.ts` 嘅 root-relative 測試（如果正式網址唔再需要）；`VITE_CATALOG_URL` 改指 Worker 嘅 `/catalog/v1/catalog.json` |
 | QA 鏈 | 未有：`scripts/dev/` 唔喺任何鏈（`repo-scaffold` 只包 `scripts/ci`）。建議歸 `repo-scaffold`，`public/test-catalog` 歸 `player-catalog`（`.claude/CLAUDE.md` 由主 session 改） |
 
 ### 冇設計嘅同步頁同部署準備（D108；T-116）

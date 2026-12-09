@@ -1,7 +1,7 @@
 {
     "name": "@r-gram/api",
     "private": true,
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "module",
     "scripts": {
         "build:admin": "npm run build -w @r-gram/admin",
