@@ -4,13 +4,9 @@
  */
 import { DESIGN_WIDTH } from './fitStage';
 import type { Point, StageLayout } from './layouts/types';
-
-const DEG_TO_RAD = Math.PI / 180;
-/** 一個圈（度）：將零件平均分佈喺一圈時用 */
-export const FULL_TURN_DEG = 360;
+import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** 極座標 → 舞台座標：0° 向右，順時針為正（y 向下） */
 export const polar = (centre: Point, radius: number, deg: number): Point => ({
@@ -80,7 +76,6 @@ export interface DiscPose {
     veil: number;
 }
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 /** orbitTransform 嘅小數位（同 components/svgNumber 嘅 px、ratio 一樣；角度兩位，同設計稿） */
 const PLACES = { length: 10, angle: 100, ratio: 10_000 } as const;
 /** 對稱咁四捨五入（正負一樣）：rotate(θ) 同 rotate(−θ) 永遠剛好相反，碟停定時唔會有偏差 */

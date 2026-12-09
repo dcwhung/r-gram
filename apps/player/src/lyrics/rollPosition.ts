@@ -11,12 +11,10 @@
 import type { LyricLine } from '@r-gram/catalog';
 import { CLOCK_EXTRAPOLATE_MAX_S, SEEK_JUMP_S } from '../config/limits';
 import { MOTION } from '../config/motion';
+import { MS_PER_SECOND } from '../config/units';
+import { clamp01, easeOutCubic, lerp } from '../utils/math';
 
-const MS_PER_SECOND = 1000;
 const NONE = -1;
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** 第一格上面嗰格：第一句之前框入面空 */
 const BEFORE_FIRST = -1;
@@ -199,6 +197,6 @@ export const rollGlide = (
     const glide = jumped(last, t, now) ? glideStart(last.shown, now) : last.glide;
     if (!glide) return { t, now, playing, shown: target, glide: null };
     const k = clamp01((now - glide.at) / MOTION.scene.lyricSeekGlideMs);
-    const shown = k >= 1 ? target : lerp(glide.from, target, 1 - (1 - k) ** 3);
+    const shown = k >= 1 ? target : lerp(glide.from, target, easeOutCubic(k));
     return { t, now, playing, shown, glide: k >= 1 ? null : glide };
 };

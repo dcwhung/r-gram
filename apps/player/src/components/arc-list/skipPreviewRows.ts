@@ -10,6 +10,7 @@ import type { SkipStep } from '../../playback/skipTarget';
 import { polar } from '../../stage/geometry';
 import type { SkipPreviewLayout, StageLayout } from '../../stage/layouts';
 import type { SkipDrag } from './skipMotion';
+import { clamp01, lerp } from '../../utils/math';
 
 /** 碟心正左面 = 中心位置 */
 const FOCUS_DEG = 180;
@@ -17,9 +18,6 @@ const FOCUS_DEG = 180;
 const BOLD_ABOVE = 0.5;
 /** icon 盒 = 字級 × iconCap × 2（48 格入面線條佔中間 24） */
 const ICON_BOX_PER_CAP = 2;
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** 目標行喺中心嘅邊面：下一首 = 下面（1），上一首、重頭播起 = 上面（−1） */
 export const skipSide = (step: SkipStep): 1 | -1 => step;

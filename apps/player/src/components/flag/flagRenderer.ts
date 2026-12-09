@@ -16,6 +16,7 @@ import {
 } from './flagMesh';
 import { FLAG_BLACK, type LogoImage, paintCloth } from './flagCloth';
 import type { FlagScene } from './flagScene';
+import { MS_PER_SECOND } from '../../config/units';
 
 /** `document.createElement('canvas')` 用到嘅部分（測試用假嘅） */
 export interface FlagCanvas {
@@ -24,7 +25,6 @@ export interface FlagCanvas {
     getContext(type: '2d'): CanvasRenderingContext2D | null;
 }
 
-const MS_PER_SECOND = 1000;
 const RGBA = 4;
 const OPAQUE = 255;
 const WHITE = 255;

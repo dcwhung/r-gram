@@ -7,9 +7,7 @@ import { ARM_BASE_R } from '../textures/stops';
 import { screenFrame } from './armFrame';
 import { BASE_SCREW } from './armParts';
 import { Shapes } from './Shapes';
-
-/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍 */
-const BLUR_PER_DEVIATION = 2;
+import { BLUR_PER_DEVIATION } from '../../config/units';
 
 const { pivot } = ARM_SKIN;
 

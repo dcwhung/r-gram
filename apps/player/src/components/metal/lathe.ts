@@ -4,11 +4,10 @@
  */
 import { polar } from '../../stage/geometry';
 import { ratio } from '../svgNumber';
+import { DEG_TO_RAD, FULL_TURN_DEG } from '../../utils/math';
 
 export const LATHE_WEDGES = 96;
 
-const FULL_TURN = 360;
-const DEG_TO_RAD = Math.PI / 180;
 const CHANNEL_MAX = 255;
 /** 扇形之間重疊少少，唔好見到罅 */
 const OVERLAP_DEG = 0.2;
@@ -26,7 +25,7 @@ export interface LatheWedge {
 }
 
 export const latheWedges = (): LatheWedge[] => {
-    const step = FULL_TURN / LATHE_WEDGES;
+    const step = FULL_TURN_DEG / LATHE_WEDGES;
     return Array.from({ length: LATHE_WEDGES }, (_, index) => {
         const a = index * step;
         const level = Math.round(Math.max(0, Math.min(1, brightnessAt(a))) * CHANNEL_MAX);

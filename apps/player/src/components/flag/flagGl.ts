@@ -13,6 +13,7 @@ import { gustAt, projectCloth, WAVES } from './flagMesh';
 import type { FlagCanvas } from './flagRenderer';
 import type { FlagScene } from './flagScene';
 import { FLAG_ATTRIBUTE, FLAG_UNIFORM, waveShifts } from './flagShader';
+import { MS_PER_SECOND } from '../../config/units';
 
 type Gl = WebGLRenderingContext;
 
@@ -25,7 +26,6 @@ export interface FlagGl {
     dispose: () => void;
 }
 
-const MS_PER_SECOND = 1000;
 const HALF = 2;
 const UV_SIZE = 2;
 const OPAQUE = 1;

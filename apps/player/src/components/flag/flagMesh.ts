@@ -5,6 +5,7 @@
  */
 import { MOTION } from '../../config/motion';
 import type { PreloadLayout } from '../../stage/layouts';
+import { easeOutCubic } from '../../utils/math';
 
 export type Cloth = PreloadLayout['flag'];
 
@@ -84,7 +85,7 @@ export const flagWave = (
 /** 開場風力：GUST_START → 1，用 flagGustMs、ease-out（v16 lerp(0.7, 1, easeOut(seg(t, 0, 1)))） */
 export const gustAt = (elapsedMs: number): number => {
     const progress = Math.min(1, Math.max(0, elapsedMs / MOTION.scene.flagGustMs));
-    const eased = 1 - (1 - progress) ** 3;
+    const eased = easeOutCubic(progress);
     return GUST_START + (1 - GUST_START) * eased;
 };
 

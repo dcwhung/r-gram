@@ -9,9 +9,9 @@ import { PLATTER_REAL, type PlatterDrop } from '../../stage/layouts/skin/platter
 import type { VinylLayerRequest } from '../disc/vinylLayer';
 import { px } from '../svgNumber';
 import { PLATTER_R } from '../textures/stops';
+import { BLUR_PER_DEVIATION } from '../../config/units';
 
-/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍；高斯尾巴取 3 σ */
-const BLUR_PER_DEVIATION = 2;
+/** 高斯尾巴取 3 σ */
 const TAIL_SIGMAS = 3;
 
 /** rasterScale = 碟面光柵嘅幾多倍；濾鏡範圍向外多 filterMargin %（≥ 3 σ ／ 直徑） */

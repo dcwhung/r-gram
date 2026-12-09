@@ -12,8 +12,7 @@ import {
 } from '../../lyrics/rollPosition';
 import type { StageLayout } from '../../stage/layouts';
 import { applyRoll, collectRollNodes } from './rollDom';
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from '../../config/units';
 
 export interface RollModel {
     /** 每句（空白格都算一項）嘅分列同格 */

@@ -26,6 +26,7 @@ import {
     VINYL_LIP,
     VINYL_PX,
 } from './stops';
+import { FULL_TURN_DEG, HALF_TURN_DEG } from '../../utils/math';
 
 /** 錐形漸變：`from` = CSS conic-gradient 起點（度）；色標位置 0–1；`clip` = 只畫喺呢個半徑入面 */
 export interface ConicLayer {
@@ -60,8 +61,6 @@ export interface GrainTexture {
 
 export type TextureSpec = DiscTexture | GrainTexture;
 
-const FULL_TURN_DEG = 360;
-const HALF_TURN_DEG = 180;
 const QUARTER_TURN_DEG = 90;
 /** 冇放射層嘅紋理唔使半徑 */
 const NO_RADIUS = 1;

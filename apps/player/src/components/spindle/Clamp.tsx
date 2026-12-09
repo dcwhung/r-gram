@@ -1,4 +1,5 @@
-import { FULL_TURN_DEG, polar } from '../../stage/geometry';
+import { polar } from '../../stage/geometry';
+import { FULL_TURN_DEG } from '../../utils/math';
 import { DEF, ref } from '../metal/defIds';
 import { px } from '../svgNumber';
 

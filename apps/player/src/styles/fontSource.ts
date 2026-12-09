@@ -4,6 +4,7 @@
  *（CSS 讀唔到 env）。純函數：唔掂 DOM，vite.config.ts（Node）同測試都用。
  */
 import { escapeRegExp } from '../utils/escapeRegExp.ts';
+import { HTTP_OK } from '../config/units.ts';
 
 /** fonts.css 入面遠端來源嘅位置：喺 local() 之後、隨 app 嘅檔案之前 */
 export const REMOTE_FONT_MARKER = '/* remote-font */';
@@ -21,7 +22,6 @@ const FORMAT_BY_EXTENSION: Readonly<Record<string, string>> = {
 
 /** 只收 https：app 係 https，http 字體會俾瀏覽器當混合內容擋 */
 const ALLOWED_PROTOCOL = 'https:';
-const HTTP_OK = 200;
 
 /** query／fragment 入面嘅反斜線唔會 encode，喺 CSS 字串入面會 escape 走後面嘅引號（B-064 ①） */
 const BACKSLASH = '\\';

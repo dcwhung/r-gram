@@ -3,6 +3,8 @@
  * 瀏覽器用 OffscreenCanvas 嘅 measureText（字體由 tokens.css 嘅 `--font-*` 讀，同 SVG 文字一致）；
  * 冇 canvas（測試、舊瀏覽器）就用設計稿 textWidth() 嘅估算。字距 SVG 會加喺每個字後面，所以兩種都逐字加。
  */
+import { isCjk } from './script';
+
 export type FontFamily = 'slab' | 'cjk' | 'mixed';
 
 export interface TextFont {
@@ -16,16 +18,12 @@ export interface TextFont {
 export type TextMeasure = (text: string, font: TextFont) => number;
 
 /** 設計稿 textWidth()：U+2E80 之後（中日韓）當一個字級，其他當 0.56 個字級 */
-const CJK_FROM = 0x2e80;
 const NARROW_EM = 0.56;
 
 const charCount = (text: string) => Array.from(text).length;
 
 export const estimateTextWidth: TextMeasure = (text, { size, spacing }) =>
-    Array.from(text).reduce(
-        (sum, char) => sum + ((char.codePointAt(0) ?? 0) >= CJK_FROM ? size : size * NARROW_EM),
-        0,
-    ) +
+    Array.from(text).reduce((sum, char) => sum + (isCjk(char) ? size : size * NARROW_EM), 0) +
     spacing * charCount(text);
 
 type MeasureContext = Pick<OffscreenCanvasRenderingContext2D, 'font' | 'measureText'>;

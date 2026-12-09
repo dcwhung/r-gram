@@ -6,6 +6,7 @@
  */
 import type { BrandLabelLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
+import { isCjk } from '../../utils/script';
 
 export type LabelWordLayout = Pick<BrandLabelLayout, 'word' | 'wrap'>;
 
@@ -18,8 +19,6 @@ export interface LabelWordLines {
     size: number;
 }
 
-/** 中日韓字由 U+2E80 起（同 textMeasure 嘅估算一樣）：估算時當一個字高闊 */
-const CJK_FROM = 0x2e80;
 /** 量字用嘅字級（canvas 太細會有取整誤差，量大啲再除返） */
 const MEASURE_SIZE = 100;
 /** 圓標字嘅字重（Lubalin Graph Book） */
@@ -68,10 +67,7 @@ export const labelWordLines = (
 export const estimateLabelEm =
     (charWidth: number): EmWidth =>
     (line) =>
-        Array.from(line).reduce(
-            (sum, char) => sum + ((char.codePointAt(0) ?? 0) >= CJK_FROM ? 1 : charWidth),
-            0,
-        );
+        Array.from(line).reduce((sum, char) => sum + (isCjk(char) ? 1 : charWidth), 0);
 
 /** 用真字體量（`RB Slab`，即係 Lubalin；冇就 Rokkitt） */
 export const measuredLabelEm =

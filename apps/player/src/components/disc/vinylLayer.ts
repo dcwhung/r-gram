@@ -10,6 +10,7 @@ import { DISC_STYLE } from './discStyle';
 import { ringPath } from './ringPath';
 import { sectorPath } from './sectorPath';
 import { opacityOf, VINYL_SHAPE } from './vinylShape';
+import { lerp } from '../../utils/math';
 
 /**
  * 光柵最大幾多 px 見方（iPhone 3x 上主頁碟直徑約 1528 px）、大細向上取到幾多 px 嘅倍數（S-307：跟裝置，
@@ -46,7 +47,6 @@ export const rasterPxFor = (diameter: number, unit: number, dpr: number): number
     return Math.min(maxRasterPx, steps * rasterStepPx);
 };
 
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 const ring = (r: number, stroke: string, opacity: number, width: number) =>
     `<circle r="${px(r)}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${px(width)}"/>`;
 

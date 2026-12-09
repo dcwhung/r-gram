@@ -5,13 +5,12 @@ import {
     SHARED_FILTERS,
     useRealFilters,
 } from './realFilters';
+import { BLUR_PER_DEVIATION } from '../../config/units';
 
 /** 模糊濾鏡嘅範圍：形狀四邊各加 50%（設計稿 realBlur） */
 const BLUR_REGION = { at: '-50%', size: '200%' } as const;
 /** 內陰影只喺形狀入面，四邊各加 10%（設計稿 realInset） */
 const INSET_REGION = { at: '-10%', size: '120%' } as const;
-/** CSS box-shadow 嘅 blur 係 stdDeviation 兩倍 */
-const BLUR_PER_DEVIATION = 2;
 
 const BlurFilter = ({ id, std }: Extract<RealFilter, { kind: 'blur' }>) => (
     <filter

@@ -9,8 +9,8 @@
 import { mod } from '../utils/ring';
 import { polar } from './geometry';
 import type { ArcListLayout, Point, StageLayout } from './layouts';
+import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
 
-const DEG_TO_RAD = Math.PI / 180;
 /** 揀中嗰行嘅角度：碟心正左面 */
 const FOCUS_DEG = 180;
 /** 感應範圍上下邊：前後半行 */
@@ -67,9 +67,6 @@ export const arcRowSpec = ({ disc, arc, list }: StageLayout): ArcRowSpec => ({
 
 /** 捲一行喺弧線上行幾遠（設計單位）：拖動、滾輪換算用 */
 export const arcRowPitch = ({ r, stepDeg }: ArcRowSpec): number => r * stepDeg * DEG_TO_RAD;
-
-const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** 離框 k 行（可以有小數）嘅高度 */
 const rowY = (spec: ArcRowSpec, k: number) =>
