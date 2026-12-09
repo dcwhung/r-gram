@@ -33,13 +33,13 @@ r-gram-handoff/
 │       ├── tools/template.html     ← 頁面外殼：字體、時間軸、封面載入、封面抽色
 │       ├── tools/build_html.js     ← 將上面兩樣砌成 ../index.html
 │       ├── tools/prep.py           ← 處理 logo 圖（放大、銳化）
-│       ├── tools/extract_discography.py ← 由歌單頁抽出 data/discography.json
+│       ├── tools/extract_discography.py ← 由歌單頁抽出 data/discography.json（已由 _design_/tools/parse_discography.py 取代）
 │       ├── assets/logo.png         ← 處理過嘅 logo（旗幟貼圖）
 │       └── package.json
 ├── _design_/
 │   ├── storyboard-sketch.png       ← 用戶最初手繪嘅 5 格分鏡
 │   └── rubberband-logo-supplied.png← 用戶提供嘅樂隊 logo 原圖（572×536）
-└── data/
+└── data/                           ← ⚠️ 已搬：JSON 而家喺 apps/api/seed/，來源檔係 _design_/rubberband-*.html（見 §9）
     ├── discography.json            ← 17 張專輯、262 首歌、YouTube ID（結構化）
     └── rubberband-discography.html ← 用戶提供嘅原始歌單頁（資料來源）
 ```
@@ -204,7 +204,7 @@ r-gram-handoff/
 
 ---
 
-## 9. 資料（`data/discography.json`）
+## 9. 資料（交接時：`data/discography.json`；而家：`apps/api/seed/`）
 
 > ⚠️ **已由 CR-004 取代（2026-11-25）**：資料而家喺 `apps/api/seed/discography.json`、`credits.json`，由 `_design_/tools/parse_discography.py`、`parse_credits.py` 由新版來源檔生成（唔人手改）：21 個發行、291 首歌，每個發行加 `category`、`categoryNo`；假專輯 `singles` 已取消（佢嗰首 Ciao 係迷你專輯《在一起》第 1 首）。下面係交接時嘅舊版樣本同數字，只作參考。
 

@@ -45,6 +45,9 @@
 - Claude Code 雲端 session 只可以 push 去 session 指定嘅 `claude/…` branch：喺嗰條 branch 做，每個任務（T-xxx）一組 commit，review 同 QA 照做。
 - Conventional commits：`feat` / `fix` / `refactor` / `chore` / `test` / `docs`。
 - TDD：先 commit 會 fail 嘅測試（`test:`），再 commit 實作（`feat:` / `fix:`）。
+    - `test:` commit 之前要過 `npm run lint`（連 Prettier）：測試檔嘅格式改動屬於 `test:` commit，`feat:` / `fix:` commit 唔好夾測試檔嘅格式修正（backlog B-130）。
+    - 被測模組未存在時，`test:` commit 嘅 `npm run typecheck` 可以失敗（import 唔到）；照樣保留「`test:` 然後 `feat:` / `fix:`」嘅次序，唔好為咗過 typecheck 將兩個 commit 合併。
+- 改 Worker 行為（`apps/api/src`，或者會入 Worker bundle 嘅 `packages/catalog` 改動）嘅批次：升 `apps/api/package.json` 嘅 patch version（連 `package-lock.json`），等 `/api/health` 嘅 `version` 分得出新舊 Worker；review checklist 要核對（backlog B-104）。淨改測試、文件或者註解唔使升。
 
 ## 寫 code 嘅規則
 
