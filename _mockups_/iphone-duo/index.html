@@ -417,6 +417,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         // 機蓋入面嘅歌單欄：用盡闊度分欄（8 行 × 最多 4 欄 = 32 首）；字 24（612 px 闊時約 13.6 px，比手機 28 嘅 10.1 px 大）
         TRACKLIST: { x: 74, right: 1006, top: 290, topAway: 360, bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33, size: 24, pitch: 46, numberW: 46, gridRows: 8, gridCols: 4, colGap: 16 },
         // 播緊時機蓋嘅歌資訊（跟手機橫向提示頁 CR-025；612 px 闊 1 px ≈ 1.76 單位）：專輯圖 300（≈ 170 px）、歌名 66（≈ 37 px）
+        MV_CARD: { x: 74, right: 1006, centreY: 1160, cover: 280, gap: 44, titleDown: 70, badgeW: 66, badgeH: 40, badgeText: 24, badgeGap: 16, title: 50, titleMin: 32, metaGap: 50, meta: 26, barGap: 36, buttonsDown: 92, buttonPitch: 136 }, // MV 資訊卡（唱盤嗰半）
         NOW_CARD: { x: 74, right: 1006, centreY: 480, cover: 280, coverCorner: 6, coverArt: 0.72, gap: 44, blockUp: 52, label: 21, labelSpacing: 4, labelLineGap: 14, labelLine: 56, labelLineGlyph: '────', songGap: 86, song: 66, songMin: 44, eqW: 10, eqPitch: 16, eqH: 44, eqGap: 18, heartGap: 46, heartRoom: 80, metaGap: 54, meta: 28, barGap: 40, bar: 5, progress: 0.15 },
         LIST: { r: 330, step: 15.5 }, // 弧線歌單（全畫面，用戶揀）：沿唱盤嘅碟排；碟細，弧線比碟闊少少，歌名先唔會咁快撞唱片夾；行距同手機一樣（約 89）
         ARC: { r: 233, step: 21.9 },
@@ -428,16 +429,22 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 打開・直「第二層喺機蓋」方案：機蓋自己嘅 1080 × 773 座標。弧線圓心喺左邊遠處（同打開・橫右欄一樣），行距收窄到 72 先放得落；
      * 碟名留喺頂（白字）；曲詞編監放右邊，唔撞弧線。電視掣喺機蓋入面會細過 44pt，所以兩個方案電視都係全畫面
      */
-    const LID_ARC = { r: 1000, centreRowX: 130, centreY: 580, step: 3.1 }; // 歌書：歌名同歌號時間（y 318、368）下面先開始（第一行 ≈ 420），行距 54
+    const LID_FADE_Y = 680; // 歌書暗底由呢度開始漸變返白（用戶 2026-12-10 黃線）
+    const LID_TV_SCALE = 0.56; // 電視連天線放得入機蓋；細過 44pt 嘅 ▶ ❚❚ ■ 喺唱盤嘅 MV 資訊卡再有一套
+    const LID_ARC = { r: 1000, centreRowX: 130, centreY: 510, step: 2.3 }; // 歌書：歌資訊同歌詞縮細 25%（用戶 2026-12-10）：第一行 ≈ 390，行距 40，喺漸變（680）之前完
     const LID_PANEL = {
         ...DUO_OPEN_PORTRAIT, name: '打開・直機蓋', H: OPEN_FOLD_Y, PX_H: DUO_PX.openPortrait[1] / 2, PANEL_INFO: true,
         DISC: { x: LID_ARC.centreRowX - LID_ARC.r, y: LID_ARC.centreY, r: 350 },
         ARC_BASE: 0, ARC_DIR: 1,
         LIST: { r: LID_ARC.r, step: LID_ARC.step, visible: 3.3 },
-        ARC: { r: LID_ARC.r, step: LID_ARC.step },
-        CREDITS: { x: 620, y: 300 },
-        SONG_FIT: { right: 590 }, // 歌書：歌名唔好伸入右邊嘅曲詞編監
-        PLAIN_LAYOUT: { x: 130, right: 1000, top: 480, bottom: OPEN_FOLD_Y - 20 }, // 喺曲詞編監（右邊 300–444）下面先開始
+        // 歌書：歌資訊、曲詞編監、歌詞全部縮細 25%（用戶 2026-12-10）
+        CREDITS: { x: 620, y: 296, pitch: 36, label: 18, value: 20 },
+        SONG_FIT: { x: 110, y: 300, size: 33, min: 24, right: 590, pitch: 28 }, // 歌名唔好伸入右邊嘅曲詞編監
+        EQ: { pitch: 10, w: 6, h: 22 },
+        NOTE: { y: 340, pitch: 28, size: 18 },
+        ARC: { r: LID_ARC.r, step: LID_ARC.step, now: 33, other: 24 },
+        PLAIN_LAYOUT: { x: 130, right: 1000, top: 430, bottom: LID_FADE_Y, size: 22 }, // 喺曲詞編監（右邊 296–404）下面先開始；漸變之前完
+        TV_FIT: { x: (UNIT_W - UNIT_W * LID_TV_SCALE) / 2, y: OPEN_FOLD_Y - 20 - TV_BOX.body * LID_TV_SCALE, scale: LID_TV_SCALE }, // MV：電視喺機蓋（用戶 2026-12-10）
     };
     /**
      * 打開・橫 876 × 612 → 1080 × 755。兩欄各係一個闔上・直畫面（1080 × 1552 座標）縮 PANE_SCALE；中間 HINGE 唔放內容。
@@ -481,7 +488,9 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 畫圖引擎：由手機稿抄過嚟嘅零件（只抄用得着嘅），版面數字由 L 嚟。
      * 每個姿勢（同打開・橫右欄）各開一個；scene(st, fid) 砌一格畫面，fid 要全頁唯一。
      */
+    let ENGINE_COUNT = 0; // 每個引擎自己嘅 id 前綴：幾個引擎嘅 SVG 喺同一頁，mask／clipPath id 唔可以撞（撞咗會用錯第一個，例如歌書冇時間標記嘅遮罩）
     const makeEngine = (L) => {
+        const EID = `e${(ENGINE_COUNT += 1)}`;
         /* ---------- 常數：版面數字由 L（DUO_LAYOUTS 其中一個）嚟；其餘同手機稿一樣 ---------- */
         const W = L.W;
         const H = L.H;
@@ -1514,7 +1523,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const pitch = trackPitch();
             const size = TRACKLIST.size;
             const offset = hidden * (st.listScroll ?? 0);
-            const id = `panel-${(panelSeq += 1)}`;
+            const id = `${EID}-panel-${(panelSeq += 1)}`;
             const textX = TRACKLIST.x + TRACKLIST.numberW;
             const titleRoom = TRACKLIST.right - textX;
             if (!rows.length) {
@@ -1582,7 +1591,7 @@ body:not(.show-fold) .fold-guide { display: none; }
          * 歌號 / 時間嗰行位置不變）；第二行短啲（secondRight），因為唱臂喺泊位時喺嗰個高度橫過；兩行都放唔落先用「…」。
          */
         /** 第 21 版：歌名前面嘅音量條。levels = 靜止時嘅高度（同第 20 版一樣）；跳動時每條喺 low 至 high（相對最高 h）之間 */
-        const EQ = { x: 74, pitch: 13, w: 8, h: 30, levels: [0.72, 1, 0.5], low: 0.28, high: 1, phase: [0, 170, 300] };
+        const EQ = { x: 74, pitch: 13, w: 8, h: 30, levels: [0.72, 1, 0.5], low: 0.28, high: 1, phase: [0, 170, 300], ...L.EQ };
         const SONG_FIT = { x: 128, y: 318, size: 44, min: 32, step: 2, right: ARM.x - ARM.base - 36, heart: 71, heartRise: 0.364, pitch: 38, lift: 22, secondRight: 470, ...L.SONG_FIT };
         const isWordChar = (ch) => Boolean(ch) && ch !== ' ' && ch !== '\u3000' && ch.charCodeAt(0) <= 0x2e7f;
         /** 喺 width 之內斬開一行：英文字、數字、括號唔喺中間斬 */
@@ -1647,7 +1656,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const coverY = C.centreY - C.cover / 2;
             const textX = C.x + C.cover + C.gap;
             const room = C.right - textX;
-            const id = `cover-${(panelSeq += 1)}`;
+            const id = `${EID}-cover-${(panelSeq += 1)}`;
             const art = COVERS[ALBUMS[st.album].cover] ?? COVERS.none;
             let out = `<clipPath id="${id}"><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="${C.coverCorner}"/></clipPath>`;
             out += `<rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="${C.coverCorner}" fill="#000" opacity=".28" filter="url(#fShadowL)" transform="translate(-8 18)"/>`;
@@ -1958,7 +1967,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const room = layout.bottom - layout.top;
             const hidden = Math.max(0, rows.length * pitch - room);
             const offset = hidden * (st.plainScroll ?? 0);
-            const id = `plain-${(plainSeq += 1)}`;
+            const id = `${EID}-plain-${(plainSeq += 1)}`;
             let text = '';
             rows.forEach(([line, indent], i) => {
                 const y = layout.top + pitch * (i + 0.5) - offset;
@@ -2003,7 +2012,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const layout = PLAIN_LAYOUT;
             const { rows, pitch, hidden, auto } = columnRange(items, current);
             const offset = Math.min(hidden, Math.max(0, auto + scroll));
-            const id = `pcol-${(columnSeq += 1)}`;
+            const id = `${EID}-pcol-${(columnSeq += 1)}`;
             let text = '';
             rows.forEach(([line, indent, item], r) => {
                 const y = layout.top + pitch * (r + 0.5) - offset;
@@ -2041,7 +2050,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 const dy = Math.sign(k) * (height / 2 + LONG.gap + LONG.otherPitch * (Math.abs(k) - 0.5));
                 const x = DISC.x - Math.sqrt(ARC.r ** 2 - dy ** 2);
                 const limit = Math.abs(dy) < CLAMP_BAND ? PLAIN_RIGHT : LONG.edge;
-                const id = `long-${(longSeq += 1)}`;
+                const id = `${EID}-long-${(longSeq += 1)}`;
                 const cut = x + textWidth(text, LONG.other) > limit;
                 if (cut) out += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(limit - LONG.fade)}" y1="0" x2="${n(limit)}" y2="0"><stop offset="0" stop-color="${PAPER}"/><stop offset="1" stop-color="${PAPER}" stop-opacity="0"/></linearGradient><clipPath id="${id}-c"><rect x="0" y="${n(DISC.y + dy - LONG.otherPitch / 2)}" width="${n(limit)}" height="${LONG.otherPitch}"/></clipPath>`;
                 out += `<text x="${n(x)}" y="${n(DISC.y + dy)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${LONG.other}" fill="${cut ? `url(#${id})` : PAPER}"${cut ? ` clip-path="url(#${id}-c)"` : ''} opacity="${n(0.74 - (Math.abs(k) - 1) * 0.22)}">${esc(text)}</text>`;
@@ -2587,6 +2596,56 @@ body:not(.show-fold) .fold-guide { display: none; }
             if (st.list) return `${bg}${listLayer(st)}${head}`;
             if (st.booklet) return `${bg}${booklet(st)}${head}`;
             return `${bg}<g data-swap="panel">${trackPanel({ ...st, song: false, noColumn: false, panelBottom: TRACKLIST.bottomOpen })}</g>`;
+        };
+
+        /**
+         * Duo 打開・直 MV（用戶 2026-12-10）：電視喺機蓋，唱盤嗰半改做 MV 資訊卡（同機蓋嘅歌資訊卡一樣排法）：
+         * 專輯圖、MV 標記 + 歌名、「播放中／已暫停：0:07 / 4:31」、進度線，下面 ▶ ❚❚ ■（電視縮細咗，掣喺度先夠 44pt）
+         */
+        const MV_ICON = {
+            tvplay: '<path d="M-8 -12L13 0L-8 12z"/>',
+            tvpause: '<rect x="-10" y="-11" width="7" height="22" rx="1.5"/><rect x="3" y="-11" width="7" height="22" rx="1.5"/>',
+            tvstop: '<rect x="-10" y="-10" width="20" height="20" rx="2.5"/>',
+        };
+        const MV_LABEL = { tvplay: T.tvPlay, tvpause: T.tvPause, tvstop: T.tvStop };
+        const mvDeck = (st, fid) => {
+            const C = L.MV_CARD;
+            const { accent, glow } = ALBUMS[st.album];
+            const faint = isReal() ? REAL_INK.faint : '#777';
+            const coverY = C.centreY - C.cover / 2;
+            const textX = C.x + C.cover + C.gap;
+            const room = C.right - textX;
+            const id = `${EID}-mvcover-${fid}`;
+            const art = COVERS[ALBUMS[st.album].cover] ?? COVERS.none;
+            let out = stageBg() + screws();
+            out += `<clipPath id="${id}"><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="6"/></clipPath>`;
+            out += `<rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="6" fill="#000" opacity=".28" filter="url(#fShadowL)" transform="translate(-8 18)"/>`;
+            out += `<g clip-path="url(#${id})"><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" fill="#77777a"/><g transform="translate(${n(C.x + C.cover / 2)} ${n(C.centreY)})">${art(C.cover * 0.72)}</g><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" fill="url(#gSheen)"/></g>`;
+            const titleY = coverY + C.titleDown;
+            out += `<rect x="${textX}" y="${n(titleY - C.badgeH + 4)}" width="${C.badgeW}" height="${C.badgeH}" rx="6" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+            out += `<text x="${n(textX + C.badgeW / 2)}" y="${n(titleY - 6)}" text-anchor="middle" font-family="${SLAB}" font-size="${C.badgeText}" fill="${INK}">MV</text>`;
+            const title = st.songTitle ?? SONG.title;
+            const titleX = textX + C.badgeW + C.badgeGap;
+            let size = C.title;
+            while (size > C.titleMin && textWidth(title, size) > C.right - titleX) size -= 2;
+            out += `<text x="${titleX}" y="${n(titleY)}" font-family="${CJK}" font-weight="700" font-size="${size}" fill="${INK}">${esc(title)}</text>`;
+            const metaY = titleY + C.metaGap;
+            out += `<text x="${textX}" y="${n(metaY)}" font-family="${MIXED}" font-size="${C.meta}" fill="${faint}" letter-spacing="1">${esc(`${st.mvPaused ? T.loadedPaused : T.nowPlaying}：${T.elapsedTotal(MV.time, SONG.total)}`)}</text>`;
+            const barY = metaY + C.barGap;
+            out += `<rect x="${textX}" y="${n(barY)}" width="${n(room)}" height="5" rx="2.5" fill="#000" opacity=".07"/><rect x="${textX}" y="${n(barY)}" width="${n(room * MV.progress)}" height="5" rx="2.5" fill="${glow}"/>`;
+            const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
+            const by = barY + C.buttonsDown;
+            Object.keys(MV_ICON).forEach((name, i) => {
+                const bx = textX + BTN_OUTER + i * C.buttonPitch;
+                const lit = name === active;
+                let b = hitRect(bx, by);
+                if (lit) b += `<circle cx="${n(bx)}" cy="${n(by)}" r="${BTN.r + BTN.ringGap}" fill="none" stroke="${glow}" stroke-width="8" opacity=".7" filter="url(#fGlow)"/>`;
+                b += `<circle cx="${n(bx)}" cy="${n(by)}" r="${BTN.r + BTN.ringGap}" fill="none" stroke="${lit ? glow : '#9a9ca2'}" stroke-width="${BTN.ringWidth}"/>`;
+                b += metal(bx, by, BTN.r, { rot: 24, bevel: 0.12 });
+                b += `<g transform="translate(${n(bx)} ${n(by)}) scale(1.4)" fill="${lit ? glow : '#2c2e34'}">${MV_ICON[name]}</g>`;
+                out += `<g data-act="${name}" role="button" aria-label="${MV_LABEL[name]}" aria-pressed="${lit}">${b}</g>`;
+            });
+            return out;
         };
 
         /** 版面檢查（同手機稿「量度」一樣嘅規則）：[項目, 數值, 要求下限]；下限 null = 只列數值 */
@@ -3309,7 +3368,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
 
 
-        return { W, H, L, MOTION, TRACKS, MODES, KNOB, SCALE, stAngle, wheelRow, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
+        return { mvDeck, W, H, L, MOTION, TRACKS, MODES, KNOB, SCALE, stAngle, wheelRow, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
     };
 
     /* ================================================================================================
@@ -3390,13 +3449,18 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 打開・直：上機蓋、下唱盤（用戶 2026-12-10 揀定）：
      * 機蓋淨係分區（摺位一條幼線 + 陰影）；歌書喺機蓋出，暗底過摺位向下漸變返白（LID_FADE）；弧線歌單同電視全畫面（同闔上・直一樣）
      */
-    const LID_FADE = { height: 160, dim: 0.8 }; // 歌書暗層過摺位後向下淡走嘅距離；dim = 暗層（同 dimLayer 一樣 0.8）
+    /*
+     * 歌書暗底漸變（用戶 2026-12-10：再早啲）：由機蓋 LID_FADE_Y 開始，蓋一層底色慢慢變淺，到摺位大約剩一半暗；
+     * 過咗摺位再向下 below 淡走。lighten = 摺位時蓋幾多底色（令暗度由 0.8 跌到約 0.4，同下面嗰段接得上）
+     */
+    const LID_FADE = { from: LID_FADE_Y, lighten: 0.49, paper: '#f2ede3', below: 100, dimAtFold: 0.41 };
     const lidLook = (W, foldY) =>
         `<g pointer-events="none"><linearGradient id="lidShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
         `<rect y="${foldY}" width="${W}" height="28" fill="url(#lidShade)"/><rect y="${foldY - 1}" width="${W}" height="2" fill="#000" opacity=".14"/></g>`;
     const lidFade = (W, foldY, fid) =>
-        `<g class="book-dim" pointer-events="none"><linearGradient id="lidFade-${fid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="${LID_FADE.dim}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
-        `<rect y="${foldY}" width="${W}" height="${LID_FADE.height}" fill="url(#lidFade-${fid})"/></g>`;
+        `<g class="book-dim" pointer-events="none"><linearGradient id="lidLift-${fid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LID_FADE.paper}" stop-opacity="0"/><stop offset="1" stop-color="${LID_FADE.paper}" stop-opacity="${LID_FADE.lighten}"/></linearGradient>` +
+        `<linearGradient id="lidFade-${fid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="${LID_FADE.dimAtFold}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
+        `<rect y="${LID_FADE.from}" width="${W}" height="${foldY - LID_FADE.from}" fill="url(#lidLift-${fid})"/><rect y="${foldY}" width="${W}" height="${LID_FADE.below}" fill="url(#lidFade-${fid})"/></g>`;
     const openPortraitInner = (engine, st, fid) => {
         const foldY = engine.L.FOLD_Y;
         if (st.booklet && !st.list && !st.mv) {
@@ -3404,7 +3468,11 @@ body:not(.show-fold) .fold-guide { display: none; }
             const lid = `<svg x="0" y="0" width="${engine.W}" height="${foldY}" viewBox="0 0 ${engines.lidPanel.W} ${engines.lidPanel.H}">${engines.lidPanel.splitPanel(st, `${fid}-lid`)}</svg>`;
             return machine + `<g class="${st.bookClosing ? 'book-out' : st.bookFresh ? 'book-in' : ''}">${lid}${lidFade(engine.W, foldY, fid)}</g>`;
         }
-        return engine.scene(st, fid) + (st.mv ? '' : lidLook(engine.W, foldY));
+        if (st.mv) {
+            const lid = `<svg x="0" y="0" width="${engine.W}" height="${foldY}" viewBox="0 0 ${engines.lidPanel.W} ${engines.lidPanel.H}">${engines.lidPanel.splitPanel(st, `${fid}-lid`)}</svg>`;
+            return engine.mvDeck(st, fid) + lid + lidLook(engine.W, foldY);
+        }
+        return engine.scene(st, fid) + lidLook(engine.W, foldY);
     };
     const portraitMarkup = (key, st, fid) => {
         const engine = engines[key];
