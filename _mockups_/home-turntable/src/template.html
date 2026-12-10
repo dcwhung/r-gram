@@ -335,6 +335,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 27 版（2026-12-10，草稿，等你確認）：細唱片機嘅唱臂。</b>主頁大唱片機唔變（J 頭向右）。細唱片機（拎住另一隻碟時右上角）改用同橫向提示頁一樣嘅唱臂：軸心喺碟嘅右上、碟外面，成隻臂左右反轉（J 頭向左）再轉 40°，泊位 154°。成部細唱片機向左移 32 單位（MINI.x 930 → 898），播完唱臂泊喺唱盤右邊，唔出畫面、唔疊住唱盤；歌名可用闊度跟住少 32。落影照舊向左下（光源右上）。示範見「拎住另一隻碟」嗰幾格。</p>
     <p class="lede"><b>第 26 版（2026-12-09，用戶已確認，第 5 稿連補一）：冇封面同封面載入唔到嘅碟。</b>圓標一律係「logo 喺壓碟上面、一行字喺壓碟下面（Lubalin）」，logo 同字只分黑白。單曲（冇封面或者載入唔到）：黑膠 + 米白圓標，黑 logo，字 = 「Single」（用戶揀 B）。錄音室專輯冇封面：黑膠 + 米白圓標，黑 logo、黑字（碟名）；其他類別冇封面：米白碟 + 黑色圓標，白 logo、白字。錄音室專輯封面載入唔到：黑膠 + 專輯色圓標，logo 同字按對比揀黑或白；其他類別封面載入唔到：專輯色碟 + 黑色圓標，白 logo、白字。碟名太長先縮細，再唔夠就喺空格分兩行，兩邊留位。示範見頁尾「第 26 版」。</p>
     <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D179），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
     <p class="lede"><b>第 24 版 補一（2026-12-04，已確認）：</b>你喺 iPhone 試咗隨機播放，話：「隨機模式下『上一首』，應該係跟歷史（即跟之前播過嘅個首），如果係第一首播而『上一首』咁就應該無反應，『下一首』就係隨機」；同埋「暫停時歌書歌詞：直排」。見下面「隨機播放嘅上一首／下一首」同「暫停時歌書歌詞」兩節。</p>
@@ -1559,7 +1560,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 唱片機縮細去右上角照播（碟照轉、唱針喺碟上面），旁邊寫住播緊邊首；㩒佢 = 返去唱片機。
      */
     const MINI_LABEL_SPACING = 4;
-    const MINI = { x: 930, y: 322, r: 120, labelGap: 28, hitPad: 300, label: 24, title: 36, titleMin: 24, titleStep: 2, labelDy: -62, titleDy: -14, titleLeft: 330 }; // 兩行字喺歌單第一行上面（歌單頂 330），所以歌名可以向左用到 titleLeft
+    const MINI = { x: 898, y: 322, r: 120, labelGap: 28, hitPad: 300, label: 24, title: 36, titleMin: 24, titleStep: 2, labelDy: -62, titleDy: -14, titleLeft: 330 }; // 第 27 版：x 930 → 898（成部細唱片機向左移，留位俾泊位嘅唱臂喺右邊）。兩行字喺歌單第一行上面（歌單頂 330），所以歌名可以向左用到 titleLeft
     const ghostOnly = (html) => html.replace(/ data-(swap|anim|act|follow)=/g, ' data-ghost-$1='); // 只係畫面，唔參與互動格嘅動畫配對
     /**
      * 細唱片機旁邊嘅「播放中」同歌名推上咗，成行喺歌單第一行上面、年份嗰行下面，所以歌名可以向左用到
@@ -1616,6 +1617,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const art = discArt(ALBUMS[st.heldGhost].cover, `clip-${fid}-held`, { style: discStyleFor(st, st.heldGhost) });
         return `<g class="held-away" style="--from: ${from}; --to: ${to}; transform: ${to}; opacity: 0" pointer-events="none">${art}</g>`;
     };
+    /*
+     * 第 27 版：細唱片機嘅唱臂同橫向提示頁一樣（ROTATE_NOTICE_LAYOUT.arm）：軸心喺碟右上、碟外面，
+     * 成隻臂左右反轉（J 頭向左）再轉 turnDeg；泊位 parkDeg。落影照舊向左下。主頁大唱片機唔變
+     */
+    const MINI_ARM = { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 };
+    const miniArm = (machine) => {
+        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
+        return `<g transform="translate(${MINI_ARM.pivot.x} ${MINI_ARM.pivot.y}) rotate(${MINI_ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})">${arm}</g>`;
+    };
     const miniTurntable = (st, fid) => {
         if (!st.loaded) return '';
         const k = MINI.r / PLATTER.r;
@@ -1630,7 +1640,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<g data-act="back" role="button" aria-label="${T.backToPlaying}：${esc(st.loadedTitle ?? SONG.title)}">${hitRect(MINI.x - MINI.hitPad / 2, MINI.y, MINI.r * 2 + MINI.hitPad, MINI.r * 2)}` +
             `<g transform="translate(${n(MINI.x - DISC.x * k)} ${n(MINI.y - DISC.y * k)}) scale(${k.toFixed(4)})">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${art}</g>` +
-            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(tonearm(machine))}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(miniArm(machine))}</g>` +
             `<text x="${labelX}" y="${MINI.y + MINI.labelDy}" text-anchor="end" font-family="${CJK}" font-size="${MINI.label}" fill="#777" letter-spacing="${MINI_LABEL_SPACING}">${miniLabel}</text>` +
             miniStateIcon(ended ? 'ended' : paused ? 'paused' : 'playing', labelX - textWidth(miniLabel, MINI.label, MINI_LABEL_SPACING) - MINI_ICON.gap, MINI.y + MINI.labelDy - MINI.label * MINI_ICON.rise, ALBUMS[st.loaded].accent) +
             `<text x="${labelX}" y="${MINI.y + MINI.titleDy}" text-anchor="end" font-family="${CJK}" font-weight="700" font-size="${loadedTitle.size}" fill="${INK}">${esc(loadedTitle.text)}</text></g>`
