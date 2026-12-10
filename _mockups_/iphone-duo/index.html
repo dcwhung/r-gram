@@ -494,18 +494,22 @@ body:not(.show-fold) .fold-guide { display: none; }
      */
     const SPLIT_DECK = {
         ...DUO_CLOSED, name: '打開・橫右屏（唱機）',
-        // 用戶 2026-12-10：唱機放大、可以跨摺位（左邊伸入摺位同左屏少少），成個橫向畫面似一部唱機
-        MACHINE_K: 0.714, // 碟 500 ÷ 手機 700
-        DISC: { x: 385, y: 776, r: 500 }, // 左邊去到 −115（摺位闊 75 + 伸入左屏 40）；右邊留畀唱臂
-        PLATTER: { r: 512 },
-        // 唱臂：HomeView 比例 × 500 / 350：軸心相對碟心 (579, −443)，唱臂 × 0.857；底座右邊去到 1043（屏邊 1080 內）
-        ARM: { x: 964, y: 333, len: 549, base: 79, park: 131.5, play: 99.2, turnDeg: 39.2 },
+        // 用戶 2026-12-10：唱機放大、可以跨摺位（伸入左屏），成個橫向畫面似一部唱機；第 2 輪：再放大到黃線（轉盤頂 193、底 1417），唱臂向左移
+        MACHINE_K: 0.857, // 碟 600 ÷ 手機 700
+        DISC: { x: 355, y: 805, r: 600 }, // 轉盤左邊去到 −257（摺位 75 + 伸入左屏 182，左屏歌單欄右邊 860 之外）
+        PLATTER: { r: 612 },
+        // 唱臂大細同上一版一樣（× 0.857），軸心相對碟心仍然 (579, −443)，底座右邊 = 355 + 579 + 79 = 1013（黃線）
+        // 碟大咗，唱針落喺碟半徑約 0.5 嘅位；收埋時要再向右擺多啲（park 139.2：臂向下偏右 10°），唔好壓住轉盤邊
+        ARM: { x: 934, y: 362, len: 549, base: 79, park: 139.2, play: 99.2, turnDeg: 39.2 },
         ARM_SCALE: 0.857,
-        ORBIT: { r: 1310, a0: -90, step: 29.5 }, // 碟疊喺兩邊；鄰碟中心距 ≈ 667 ≥ 碟 + 圓標
-        MINI_ARM: { pivot: { x: 862, y: 287 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.714
+        ORBIT: { r: 1572, a0: -90, step: 29.5 }, // 碟疊喺兩邊；鄰碟中心距 ≈ 800 ≥ 碟 + 圓標
+        MINI_ARM: { pivot: { x: 927, y: 219 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.857
         SCREWS: [[UNIT_W - 62, 62], [UNIT_W - 62, 1552 - 62]], // 淨係右邊兩角（中間嗰四粒唔要）
-        DIM_SPILL: 140, // 暗層向左伸過摺位（裁剪範圍只係轉盤個圓）
-        LIST: { r: 397, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794，行距約 106）
+        DIM_SPILL: 300, // 暗層向左伸過摺位（只喺轉盤個圓入面見到）
+        // 跨摺位：轉盤個圓全部顯示；字母盤旁邊嘅碟可以伸過摺位，喺左屏 x = 855 → 955 淡出（右屏座標 −300 → −200）
+        SPILL_FADE: { from: -300, to: -200 },
+        LIST: { r: 476, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794）
+        MINI: { ...DUO_CLOSED.MINI, y: 190 }, // 拎住另一隻碟：碟大咗，細唱片機同「播放中」歌名要向上移，唔好俾手上隻碟蓋住
     };
     const SPLIT_CONTROLS = {
         ...DUO_CLOSED, name: '打開・橫左屏（控件）',
@@ -513,8 +517,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         SCREWS: [[62, 62], [62, 1552 - 62]], // 淨係左邊兩角（中間嗰四粒唔要）
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 }, // 冇唱臂，碟名同歌名用盡闊度
         COLUMN_ALWAYS: true, // 歌單欄一直喺左屏
-        // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；播緊時喺歌名下面（topSong），未揀歌時貼住年份
-        TRACKLIST: { x: 74, right: 1006, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 28, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16 },
+        // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；右邊 860 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
+        TRACKLIST: { x: 74, right: 860, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 26, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16 },
     };
     /** 打開・橫嘅 Preload：成個畫面一個（唔分欄），logo 細啲 */
     const SPLIT_STAGE = {
@@ -2155,9 +2159,12 @@ body:not(.show-fold) .fold-guide { display: none; }
         const dimLayer = (st, act) => {
             if (L.PANEL_BARE && st.booklet) return ''; // Duo 打開・直機蓋歌書：暗層係外面嗰塊連續漸變
             const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
-            const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截
+            const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截（只限轉盤個圓入面）
             const d = `M${left} 0H${W}V${H}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
-            return `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
+            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
+            if (!L.DIM_SPILL) return path;
+            const clipId = `${EID}-dimspill`;
+            return `<clipPath id="${clipId}"><rect width="${W}" height="${H}"/><circle cx="${DISC.x}" cy="${DISC.y}" r="${PLATTER.r}"/></clipPath><g clip-path="url(#${clipId})">${path}</g>`;
         };
 
         /*
@@ -3875,15 +3882,20 @@ body:not(.show-fold) .fold-guide { display: none; }
         const fold = key === 'openPortrait' ? foldLine(0, engine.H / 2, engine.W, engine.H / 2) : '';
         return { viewBox: `0 0 ${engine.W} ${engine.H}`, inner: inner + fold };
     };
-    /** 右屏唱機跨摺位：轉盤外圈伸出屏邊嘅留位（右屏座標）*/
+    /** 右屏唱機跨摺位：轉盤外圈嘅留位（右屏座標）*/
     const DECK_SPILL_PAD = 6;
     const pane = (x, content, spillId = null) => {
         const { w, h } = SPLIT.pane;
         if (!spillId) return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="hidden">${content}</svg>`;
-        // 跨摺位：裁剪範圍 = 右屏本身 ∪ 轉盤嗰個圓。轉盤同碟可以伸過摺位入左屏；字母盤開咗時旁邊嘅碟就喺屏邊（x = 0）下面滑出嚟，唔會蓋住左屏
+        // 跨摺位：遮罩 = 轉盤個圓（全部見到）∪ 由 SPILL_FADE.from 到 .to 漸變嘅長方（字母盤旁邊嘅碟伸過摺位，喺左屏歌單欄外面淡出）
         const { x: cx, y: cy } = SPLIT_DECK.DISC;
-        const clip = `<clipPath id="${spillId}"><rect x="0" y="0" width="${DUO_CLOSED.W}" height="${DUO_CLOSED.H}"/><circle cx="${cx}" cy="${cy}" r="${SPLIT_DECK.PLATTER.r + DECK_SPILL_PAD}"/></clipPath>`;
-        return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="visible">${clip}<g clip-path="url(#${spillId})">${content}</g></svg>`;
+        const { from, to } = SPLIT_DECK.SPILL_FADE;
+        const mask =
+            `<linearGradient id="${spillId}-g" gradientUnits="userSpaceOnUse" x1="${from}" y1="0" x2="${to}" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>` +
+            `<mask id="${spillId}" maskUnits="userSpaceOnUse" x="${from}" y="0" width="${DUO_CLOSED.W - from}" height="${DUO_CLOSED.H}">` +
+            `<rect x="${from}" y="0" width="${DUO_CLOSED.W - from}" height="${DUO_CLOSED.H}" fill="url(#${spillId}-g)"/>` +
+            `<circle cx="${cx}" cy="${cy}" r="${SPLIT_DECK.PLATTER.r + DECK_SPILL_PAD}" fill="#fff"/></mask>`;
+        return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="visible">${mask}<g mask="url(#${spillId})">${content}</g></svg>`;
     };
     const splitMarkup = (st, fid) => {
         if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid) };
