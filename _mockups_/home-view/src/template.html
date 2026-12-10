@@ -391,7 +391,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_SCREW_INSET = 40;
     const HV_INFO_DY = -72; // 左上資訊（碟名、歌名、歌號）整組向上移：手機版 y 192 / 244 / 318 / 368 → 120 / 172 / 246 / 296
     const HV_SONG_RIGHT = 790; // 歌名（連心形）右邊上限：唱臂泊位喺歌名嗰行橫過嘅位置左邊
-    const HV_MINI = { x: 940, y: 250, r: 100 };
+    const HV_MINI = { x: 900, y: 250, r: 100 }; // 第 27 版：成部細唱片機向左移（手機 930 → 898），泊位嘅反向唱臂喺右邊唔出畫面、唔疊唱盤
+    /** 手機稿第 27 版細唱片機唱臂（= rotateNotice.ts 嘅 arm）；playDeg = 手機唱臂播放角度（反向臂用返手機嘅角度，因為軸心同碟嘅相對位置一樣） */
+    const HV_PHONE_DISC = { x: 940, y: 1196 };
+    const HV_PHONE_MINI_ARM = { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154, playDeg: 99.2 };
     /*
      * 弧線歌單、歌書歌詞、撥碟預覽（同碟心）：半徑收細到弧線最左（碟心 x − r = 210）喺細掣右邊、相隔 ≥ CONTROL_GAP（歌書開住時細掣喺暗層上面，唔可以疊）。
      * 行距（沿弧線）跟字級：手機 556 × 9.2° ≈ 89 單位 / 字級 32 → HV_ARC.pitchPerSize × 其他行字級；換算做角度
@@ -1277,6 +1280,21 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const art = discArt(ALBUMS[st.heldGhost].cover, `clip-${fid}-held`, { style: discStyleFor(st, st.heldGhost) });
         return `<g class="held-away" style="--from: ${from}; --to: ${to}; transform: ${to}; opacity: 0" pointer-events="none">${art}</g>`;
     };
+    /*
+     * 細唱片機嘅唱臂（手機稿第 27 版 MINI_ARM、CR-026）：同橫向提示頁一樣，軸心喺碟右上、碟外面，成隻臂左右反轉（J 頭向左）再轉 turnDeg；
+     * 泊位 parkDeg、播放角度照手機（playDeg）；落影照舊向左下。主頁大唱片機唔變。
+     * 軸心用機身座標：手機 (1608, 512) 對手機碟心 (940, 1196) 嘅位移 × HV_SCALE，加返 HomeView 碟心
+     */
+    const MINI_ARM = {
+        pivot: { x: DISC.x + (HV_PHONE_MINI_ARM.pivot.x - HV_PHONE_DISC.x) * HV_SCALE, y: DISC.y + (HV_PHONE_MINI_ARM.pivot.y - HV_PHONE_DISC.y) * HV_SCALE },
+        turnDeg: HV_PHONE_MINI_ARM.turnDeg,
+        parkDeg: HV_PHONE_MINI_ARM.parkDeg,
+        playDeg: HV_PHONE_MINI_ARM.playDeg,
+    };
+    const miniArm = (machine) => {
+        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, playDeg: MINI_ARM.playDeg, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
+        return `<g transform="translate(${n(MINI_ARM.pivot.x)} ${n(MINI_ARM.pivot.y)}) rotate(${MINI_ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})">${arm}</g>`;
+    };
     const miniTurntable = (st, fid) => {
         if (!st.loaded) return '';
         const k = MINI.r / PLATTER.r;
@@ -1291,7 +1309,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<g data-act="back" role="button" aria-label="${T.backToPlaying}：${esc(st.loadedTitle ?? SONG.title)}">${hitRect(MINI.x - MINI.hitPad / 2, MINI.y, MINI.r * 2 + MINI.hitPad, MINI.r * 2)}` +
             `<g transform="translate(${n(MINI.x - DISC.x * k)} ${n(MINI.y - DISC.y * k)}) scale(${k.toFixed(4)})">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${art}</g>` +
-            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(tonearm(machine))}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(miniArm(machine))}</g>` +
             `<text x="${labelX}" y="${MINI.y + MINI.labelDy}" text-anchor="end" font-family="${CJK}" font-size="${MINI.label}" fill="#777" letter-spacing="${MINI_LABEL_SPACING}">${miniLabel}</text>` +
             miniStateIcon(ended ? 'ended' : paused ? 'paused' : 'playing', labelX - textWidth(miniLabel, MINI.label, MINI_LABEL_SPACING) - MINI_ICON.gap, MINI.y + MINI.labelDy - MINI.label * MINI_ICON.rise, ALBUMS[st.loaded].accent) +
             `<text x="${labelX}" y="${MINI.y + MINI.titleDy}" text-anchor="end" font-family="${CJK}" font-weight="700" font-size="${loadedTitle.size}" fill="${INK}">${esc(loadedTitle.text)}</text></g>`
@@ -2625,7 +2643,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['三粒細掣', 'x 112；y 1380 / 1510 / 1640', `x ${COLUMN_X}；y ${HV_BUTTON_Y.join(' / ')}`, `半徑 ${BTN.r}（約 ${px(BTN.r * 2)} px 闊）；相隔 120 ≥ 感應範圍 ${Math.round(HIT)}`],
         ['左上資訊（碟名／年份／歌名／歌號）', 'y 192 / 244 / 318 / 368', `y ${192 + HV_INFO_DY} / ${244 + HV_INFO_DY} / ${318 + HV_INFO_DY} / ${368 + HV_INFO_DY}`, `歌名右邊停喺 ${HV_SONG_RIGHT}（唱臂泊位前面）`],
         ['碟疊（轉碟）', '弧半徑 1000、相隔 56°', `弧半徑 ${ORBIT.r}、相隔 ${ORBIT.step}°`, '跟碟一齊縮；鄰碟唔遮而家隻碟嘅圓標'],
-        ['細唱片機（拎住另一隻碟）', '(930, 322)，半徑 120', `(${MINI.x}, ${MINI.y})，半徑 ${MINI.r}`, '右上角'],
+        ['細唱片機（拎住另一隻碟）', '(898, 322)，半徑 120（第 27 版）', `(${MINI.x}, ${MINI.y})，半徑 ${MINI.r}`, '右上角；唱臂同橫向提示頁一樣（軸心喺碟右上、J 頭向左、轉 40°、泊位 154°），泊位嘅唱臂喺右邊唔出畫面、唔疊唱盤'],
         ['歌單欄', 'x 74–600；y 330–1290（字母盤開住 1470）', `x ${HV_PANEL.x}–${HV_PANEL.right}；y ${HV_PANEL.top}–${HV_PANEL.bottomIdle}（字母盤開住 ${HV_PANEL.bottomOpen}）`, '細掣喺左邊，所以歌單欄喺佢哋右邊'],
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
         ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],

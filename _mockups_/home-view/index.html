@@ -392,7 +392,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_SCREW_INSET = 40;
     const HV_INFO_DY = -72; // 左上資訊（碟名、歌名、歌號）整組向上移：手機版 y 192 / 244 / 318 / 368 → 120 / 172 / 246 / 296
     const HV_SONG_RIGHT = 790; // 歌名（連心形）右邊上限：唱臂泊位喺歌名嗰行橫過嘅位置左邊
-    const HV_MINI = { x: 940, y: 250, r: 100 };
+    const HV_MINI = { x: 900, y: 250, r: 100 }; // 第 27 版：成部細唱片機向左移（手機 930 → 898），泊位嘅反向唱臂喺右邊唔出畫面、唔疊唱盤
+    /** 手機稿第 27 版細唱片機唱臂（= rotateNotice.ts 嘅 arm）；playDeg = 手機唱臂播放角度（反向臂用返手機嘅角度，因為軸心同碟嘅相對位置一樣） */
+    const HV_PHONE_DISC = { x: 940, y: 1196 };
+    const HV_PHONE_MINI_ARM = { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154, playDeg: 99.2 };
     /*
      * 弧線歌單、歌書歌詞、撥碟預覽（同碟心）：半徑收細到弧線最左（碟心 x − r = 210）喺細掣右邊、相隔 ≥ CONTROL_GAP（歌書開住時細掣喺暗層上面，唔可以疊）。
      * 行距（沿弧線）跟字級：手機 556 × 9.2° ≈ 89 單位 / 字級 32 → HV_ARC.pitchPerSize × 其他行字級；換算做角度
@@ -1278,6 +1281,21 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const art = discArt(ALBUMS[st.heldGhost].cover, `clip-${fid}-held`, { style: discStyleFor(st, st.heldGhost) });
         return `<g class="held-away" style="--from: ${from}; --to: ${to}; transform: ${to}; opacity: 0" pointer-events="none">${art}</g>`;
     };
+    /*
+     * 細唱片機嘅唱臂（手機稿第 27 版 MINI_ARM、CR-026）：同橫向提示頁一樣，軸心喺碟右上、碟外面，成隻臂左右反轉（J 頭向左）再轉 turnDeg；
+     * 泊位 parkDeg、播放角度照手機（playDeg）；落影照舊向左下。主頁大唱片機唔變。
+     * 軸心用機身座標：手機 (1608, 512) 對手機碟心 (940, 1196) 嘅位移 × HV_SCALE，加返 HomeView 碟心
+     */
+    const MINI_ARM = {
+        pivot: { x: DISC.x + (HV_PHONE_MINI_ARM.pivot.x - HV_PHONE_DISC.x) * HV_SCALE, y: DISC.y + (HV_PHONE_MINI_ARM.pivot.y - HV_PHONE_DISC.y) * HV_SCALE },
+        turnDeg: HV_PHONE_MINI_ARM.turnDeg,
+        parkDeg: HV_PHONE_MINI_ARM.parkDeg,
+        playDeg: HV_PHONE_MINI_ARM.playDeg,
+    };
+    const miniArm = (machine) => {
+        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, playDeg: MINI_ARM.playDeg, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
+        return `<g transform="translate(${n(MINI_ARM.pivot.x)} ${n(MINI_ARM.pivot.y)}) rotate(${MINI_ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})">${arm}</g>`;
+    };
     const miniTurntable = (st, fid) => {
         if (!st.loaded) return '';
         const k = MINI.r / PLATTER.r;
@@ -1292,7 +1310,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<g data-act="back" role="button" aria-label="${T.backToPlaying}：${esc(st.loadedTitle ?? SONG.title)}">${hitRect(MINI.x - MINI.hitPad / 2, MINI.y, MINI.r * 2 + MINI.hitPad, MINI.r * 2)}` +
             `<g transform="translate(${n(MINI.x - DISC.x * k)} ${n(MINI.y - DISC.y * k)}) scale(${k.toFixed(4)})">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${art}</g>` +
-            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(tonearm(machine))}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(miniArm(machine))}</g>` +
             `<text x="${labelX}" y="${MINI.y + MINI.labelDy}" text-anchor="end" font-family="${CJK}" font-size="${MINI.label}" fill="#777" letter-spacing="${MINI_LABEL_SPACING}">${miniLabel}</text>` +
             miniStateIcon(ended ? 'ended' : paused ? 'paused' : 'playing', labelX - textWidth(miniLabel, MINI.label, MINI_LABEL_SPACING) - MINI_ICON.gap, MINI.y + MINI.labelDy - MINI.label * MINI_ICON.rise, ALBUMS[st.loaded].accent) +
             `<text x="${labelX}" y="${MINI.y + MINI.titleDy}" text-anchor="end" font-family="${CJK}" font-weight="700" font-size="${loadedTitle.size}" fill="${INK}">${esc(loadedTitle.text)}</text></g>`
@@ -2980,29 +2998,43 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     const ARM_REAL_HEAD_SHADOW = '<g transform="translate(301.48 453.94) rotate(75.9)"><rect x="-6.4" y="-8" width="37.6" height="16" rx="1.8"/><path d="M20.5 6C21.2 10.5 19.8 13.4 17 15.6" fill="none" stroke="#000" stroke-width="2.2"/></g>';
 
+    /*
+     * 第 27 版：唱臂外層有反轉（mirror）同轉角（turnDeg）時，將畫面方向嘅落影位移換算返唱臂入面嘅方向，
+     * 令落影喺畫面上照舊向左下（光源右上）。冇外層 = 照用原本位移
+     */
+    const armShadowOffset = ([sx, sy], frame) => {
+        if (!frame) return [sx, sy];
+        const a = (-frame.turnDeg * Math.PI) / 180;
+        const rx = sx * Math.cos(a) - sy * Math.sin(a);
+        const ry = sx * Math.sin(a) + sy * Math.cos(a);
+        return [frame.mirror ? -rx : rx, ry];
+    };
     const tonearmReal = (st) => {
         const { x, y, park } = ARM;
         const { pivot: [px, py], path } = ARM_REAL;
-        const { play } = ARM; // HomeView：播放角度跟軸心方向轉（HV_ARM_TURN）
-        const deg = armOnDisc(st) ? play : park;
+        const play = st.playDeg ?? ARM.play; // HomeView：大唱片機播放角度跟軸心方向轉（HV_ARM_TURN）；細唱片機反向臂用 st.playDeg
+        // 第 27 版：細唱片機嘅反向唱臂有自己嘅泊位（st.parkDeg）；落影要喺外層反轉、轉角之後仍然向左下（st.armFrame）
+        const parkDeg = st.parkDeg ?? park;
+        const deg = armOnDisc(st) ? play : parkDeg;
         const lifted = armLifted(st);
         // screen：預覽座標（唔跟唱臂轉）；local：預覽座標 → 唱臂自己（成組跟住轉 deg）
         const screen = `translate(${x} ${y}) scale(${n3(RS * ARM.scale)}) translate(${-px} ${-py})`;
         const local = `scale(${n3(RS * ARM.scale)}) rotate(${-ARM_REAL.play}) translate(${-px} ${-py})`;
-        let base = realDrop(px, py, 33.7, [-7, 10, 14, 'rgba(60,50,30,.30)']) + realDrop(px, py, 33.7, [-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
+        const baseDrop = ([dx, dy, blur, color]) => realDrop(px, py, 33.7, [...armShadowOffset([dx, dy], st.armFrame), blur, color]);
+        let base = baseDrop([-7, 10, 14, 'rgba(60,50,30,.30)']) + baseDrop([-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
         base += realTex('armBase', px, py, 33.7) + ring(px, py, 33.7, 'rgba(0,0,0,.4)', 0.5);
         ARM_REAL_SCREWS.forEach(([sx, sy, a]) => {
             base += `<g transform="translate(${sx} ${sy}) rotate(${a})"><circle r="2.5" cy=".4" fill="#000" opacity=".25"/><circle r="2.1" fill="url(#rg-screw)"/><rect x="-1.5" y="-.3" width="3" height=".6" fill="#0a0a0b"/><circle r="2.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/></g>`;
         });
         let out = `<g transform="${screen}">${base}</g>`;
-        const [sx, sy] = lifted ? ARM_REAL.lifted : ARM_REAL.shadow;
+        const [sx, sy] = armShadowOffset(lifted ? ARM_REAL.lifted : ARM_REAL.shadow, st.armFrame);
         // 落影要喺畫面方向（左下）：喺跟住轉嘅組入面先轉返 −deg 再移位
         const shadowAt = `rotate(${-deg}deg) translate(${n(sx * RS * ARM.scale)}px, ${n(sy * RS * ARM.scale)}px) rotate(${deg}deg)`;
         const shade =
             `<path d="${path}" fill="none" stroke="#000" stroke-width="7"/>` +
             '<g transform="translate(327.5 239.3) rotate(9.2)"><rect x="-15.5" y="-58" width="31" height="39" rx="3.2"/><rect x="-2.7" y="-20" width="5.4" height="20"/></g>' +
             ARM_REAL_HEAD_SHADOW;
-        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${park}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
+        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${parkDeg}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
         out += `<g data-anim="armshadow-r" style="transform: ${shadowAt}"><g transform="${local}" filter="${realBlur(2.7)}" opacity=".5">${shade}</g></g>`;
         out += `<g transform="${local}"><g fill="none" stroke-linejoin="round">`;
         ARM_REAL_TUBE.forEach(([color, width, move, opacity]) => {
@@ -3305,7 +3337,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['三粒細掣', 'x 112；y 1380 / 1510 / 1640', `x ${COLUMN_X}；y ${HV_BUTTON_Y.join(' / ')}`, `半徑 ${BTN.r}（約 ${px(BTN.r * 2)} px 闊）；相隔 120 ≥ 感應範圍 ${Math.round(HIT)}`],
         ['左上資訊（碟名／年份／歌名／歌號）', 'y 192 / 244 / 318 / 368', `y ${192 + HV_INFO_DY} / ${244 + HV_INFO_DY} / ${318 + HV_INFO_DY} / ${368 + HV_INFO_DY}`, `歌名右邊停喺 ${HV_SONG_RIGHT}（唱臂泊位前面）`],
         ['碟疊（轉碟）', '弧半徑 1000、相隔 56°', `弧半徑 ${ORBIT.r}、相隔 ${ORBIT.step}°`, '跟碟一齊縮；鄰碟唔遮而家隻碟嘅圓標'],
-        ['細唱片機（拎住另一隻碟）', '(930, 322)，半徑 120', `(${MINI.x}, ${MINI.y})，半徑 ${MINI.r}`, '右上角'],
+        ['細唱片機（拎住另一隻碟）', '(898, 322)，半徑 120（第 27 版）', `(${MINI.x}, ${MINI.y})，半徑 ${MINI.r}`, '右上角；唱臂同橫向提示頁一樣（軸心喺碟右上、J 頭向左、轉 40°、泊位 154°），泊位嘅唱臂喺右邊唔出畫面、唔疊唱盤'],
         ['歌單欄', 'x 74–600；y 330–1290（字母盤開住 1470）', `x ${HV_PANEL.x}–${HV_PANEL.right}；y ${HV_PANEL.top}–${HV_PANEL.bottomIdle}（字母盤開住 ${HV_PANEL.bottomOpen}）`, '細掣喺左邊，所以歌單欄喺佢哋右邊'],
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
         ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
