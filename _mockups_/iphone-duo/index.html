@@ -374,7 +374,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARM: { x: 935, y: 265, len: 518, base: 75, park: 170 }, // 手機 900, 330, 640, 92（相對碟心 × MACHINE_K）；泊位 176 → 170：唱臂短咗，唱頭會撞歌名後面嘅心形，泊低少少避開
         ORBIT: { r: 810 }, // 手機 1000
         SONG_FIT: { right: 772 },
-        MINI: { x: 898 }, // 第 27 版（CR-026）：手機 930 → 898，成部細唱片機向左移，留位畀泊位嘅唱臂喺右邊（細唱片機大細同手機一樣，所以照用 898）
+        MINI: { x: 908, y: 270, r: 100 }, // 手機 898, 322, 120（第 27 版）。Duo 嘅碟頂喺 399，手機大細會疊住手上嗰隻碟（用戶 2026-12-10 揀 A：縮細兼上移）：底 370，離碟頂 29 ≥ CD_CLEARANCE；右邊（1008）同版本號對齊
         MINI_ARM: { pivot: { x: 1508, y: 412 }, turnDeg: 40, parkDeg: 154 }, // 第 27 版：手機 (1608, 512) 相對碟心 (668, −684) × MACHINE_K → (541, −554) // 歌名右界：同手機一樣（唱臂縮細咗，用手機公式會令歌名伸入唱臂底下）
         KNOB_Y: 1416, // 手機 1784（離底都係 136）
         BUTTON_Y: [1056, 1186, 1316], // 手機 1380, 1510, 1640（中心距照舊 130）
@@ -3332,7 +3332,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const fmt = (value) => (value === undefined ? '—' : JSON.stringify(value, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', '));
     const LAYOUT_KEYS = ['H', 'MACHINE_K', 'DISC', 'PLATTER', 'ARM', 'ORBIT', 'SONG_FIT', 'MINI', 'MINI_ARM', 'KNOB_Y', 'BUTTON_Y', 'TRACKLIST', 'LIST', 'ARC', 'ARC_BASE', 'ARC_DIR', 'CREDITS', 'PLAIN_LAYOUT', 'PRELOAD', 'TV_FIT'];
     const PHONE_VALUES = {
-        H: PHONE_H, MACHINE_K: 1, DISC: { x: 940, y: 1196, r: 700 }, PLATTER: { r: 716 }, ARM: { x: 900, y: 330, len: 640, base: 92, park: 176 }, ORBIT: { r: 1000 }, SONG_FIT: { right: 772 }, MINI: { x: 898 }, MINI_ARM: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
+        H: PHONE_H, MACHINE_K: 1, DISC: { x: 940, y: 1196, r: 700 }, PLATTER: { r: 716 }, ARM: { x: 900, y: 330, len: 640, base: 92, park: 176 }, ORBIT: { r: 1000 }, SONG_FIT: { right: 772 }, MINI: { x: 898, y: 322, r: 120 }, MINI_ARM: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
         KNOB_Y: 1784, BUTTON_Y: [1380, 1510, 1640], TRACKLIST: { x: 74, right: 600, top: 330, bottomIdle: 1290, bottomOpen: 1470 }, LIST: { r: 556, step: 9.2 }, ARC: { r: 556, step: 9.2 },
         ARC_BASE: 180, ARC_DIR: -1, CREDITS: { x: 74, y: 446 }, PLAIN_LAYOUT: { x: 230, top: 690, bottom: 1650 }, PRELOAD: { logoW: 560, logoY: 860 }, TV_FIT: { x: 0, y: 928, scale: 1 },
     };
