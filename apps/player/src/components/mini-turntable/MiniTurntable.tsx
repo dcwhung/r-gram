@@ -5,6 +5,7 @@ import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { ChromeFade } from '../chrome-fade/ChromeFade';
 import { pressable } from '../pressable';
+import { sideArm } from '../tonearm/armFrame';
 import { Tonearm } from '../tonearm/Tonearm';
 import { MachineBody } from './MachineBody';
 import { captionKeys, MiniCaption } from './MiniCaption';
@@ -32,8 +33,15 @@ const Machine = ({ layout, mini }: MachineProps) => {
     return (
         <g data-part="mini-machine" transform={`translate(${x} ${y}) scale(${k})`}>
             <MachineBody layout={layout} look={mini} spinning={mini.spinning} />
-            {/* 細唱片機出現時唱臂已經喺位，之後只跟播放狀態（冇開場） */}
-            <Tonearm arm={layout.arm} pose={mini.armPose} instant glow={mini.glow} />
+            {/* 細唱片機出現時唱臂已經喺位，之後只跟播放狀態（冇開場）。CR-026 D211：J 頭向左、軸心喺碟右上 */}
+            <Tonearm
+                arm={sideArm(layout.arm, layout.miniTurntable.arm)}
+                side="left"
+                turnDeg={layout.miniTurntable.arm.turnDeg}
+                pose={mini.armPose}
+                instant
+                glow={mini.glow}
+            />
         </g>
     );
 };

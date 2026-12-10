@@ -14,6 +14,7 @@ export type {
 
 export type {
     ArcListLayout,
+    ArmSide,
     BrandLabelLayout,
     ButtonId,
     DiscStylesLayout,
@@ -26,6 +27,7 @@ export type {
     MiniTurntableLayout,
     Point,
     PreloadLayout,
+    SideArmLayout,
     SkipLayout,
     SkipPreviewLayout,
     StageLayout,

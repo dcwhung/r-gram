@@ -4,6 +4,7 @@ import { cssVars } from '../../utils/cssVars';
 import { Disc } from '../disc/Disc';
 import { Platter } from '../platter/Platter';
 import { HubCap } from '../spindle/HubCap';
+import { sideArm } from '../tonearm/armFrame';
 import { Tonearm } from '../tonearm/Tonearm';
 import type { ArmPose } from '../tonearm/armPose';
 import { useArmLeadIn } from '../tonearm/useArmLeadIn';
@@ -16,8 +17,8 @@ const CLIP_ID = 'rotate-machine-clip';
 const ORIGIN = { x: L.centre.x - disc.x * L.machineScale, y: L.centre.y - disc.y * L.machineScale };
 /** 碟滑入滑出喺機嘅右邊界裁走（設計單位；唱臂唔裁） */
 const CLIP_RIGHT = (L.machineRight - ORIGIN.x) / L.machineScale;
-/** 臂放喺軸心原點，由外層搬去 L.arm.pivot（再左右反轉、轉 turnDeg） */
-const ARM_AT_ORIGIN = { ...PHONE_LAYOUT.arm, x: 0, y: 0, parkDeg: L.arm.parkDeg };
+/** 反向唱臂（CR-026 D214）：軸心 L.arm.pivot、左右反轉、轉 turnDeg，由唱臂元件做 */
+const SIDE_ARM = sideArm(PHONE_LAYOUT.arm, L.arm);
 const DEFAULT_GLOW = 'var(--color-glow)';
 
 export interface RotateMachineProps {
@@ -52,7 +53,6 @@ const Record = ({ view, slot }: { view: RotateView; slot: Slot }) => (
 /** 唱片機：轉盤、碟（滑入滑出）、反向嘅唱臂（J 位反轉，唱針落喺碟嘅右上） */
 export const RotateMachine = ({ view, pose, slot }: RotateMachineProps) => {
     const leadIn = useArmLeadIn(pose);
-    const { pivot, turnDeg } = L.arm;
     return (
         <>
             <defs>
@@ -70,12 +70,11 @@ export const RotateMachine = ({ view, pose, slot }: RotateMachineProps) => {
                     <Platter layout={PHONE_LAYOUT} />
                     {view ? <Record view={view} slot={slot} /> : null}
                 </g>
-                <g
-                    data-part="rotate-arm"
-                    transform={`translate(${pivot.x} ${pivot.y}) rotate(${turnDeg}) scale(-1 1)`}
-                >
+                <g data-part="rotate-arm">
                     <Tonearm
-                        arm={ARM_AT_ORIGIN}
+                        arm={SIDE_ARM}
+                        side="left"
+                        turnDeg={L.arm.turnDeg}
                         pose={pose}
                         leadIn={leadIn}
                         glow={view?.glow ?? DEFAULT_GLOW}

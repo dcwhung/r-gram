@@ -152,6 +152,19 @@ export interface PreloadLayout {
  * 感應範圍 = 碟（2r × 2r）再向左伸 `hitPad`，連埋兩行字。歌名最左去到 `title.left`：放唔落就每次縮 `step`，
  * 最細 `minSize`，再唔得先「…」
  */
+/** 唱臂方向（CR-026 D214）：right = 主畫面（J 頭向右）；left = 左右反轉（J 頭向左） */
+export type ArmSide = 'right' | 'left';
+
+/**
+ * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ */
+export interface SideArmLayout {
+    pivot: Point;
+    turnDeg: number;
+    parkDeg: number;
+}
+
 export interface MiniTurntableLayout extends Point {
     r: number;
     labelGap: number;
@@ -159,6 +172,8 @@ export interface MiniTurntableLayout extends Point {
     label: { size: number; dy: number; spacing: number };
     title: { size: number; dy: number; minSize: number; step: number; left: number };
     icon: MiniIconLayout;
+    /** 唱臂（CR-026 D211）：J 頭向左、軸心喺碟右上 */
+    arm: SideArmLayout;
 }
 
 /**
