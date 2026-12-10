@@ -377,6 +377,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         PLATTER: { r: 580 }, // 手機 716
         ARM: { x: 935, y: 265, len: 518, base: 75, park: 170 }, // 手機 900, 330, 640, 92（相對碟心 × MACHINE_K）；泊位 176 → 170：唱臂短咗，唱頭會撞歌名後面嘅心形，泊低少少避開
         ORBIT: { r: 810 }, // 手機 1000
+        TITLE_RIGHT: 800, // 碟名（縮字）右界：唱臂軸心上移咗，配重升入碟名嗰行（用戶 2026-12-10），碟名停喺唱臂底座左邊（ARM.x − base − 60；真字型比估計闊，留多啲位）
         SONG_FIT: { right: 772 },
         MINI: { x: 908, y: 292, r: 90, labelDy: -32, titleDy: 16 }, // 手機 898, 322, 120（第 27 版）。用戶揀 A：縮細兼上移，唔疊手上嗰隻碟（碟頂 399；底 382，離碟頂 17 ≥ CD_CLEARANCE）；頂 202 喺碟名底線（192）下面，碟名唔會撞細唱片機（同手機一樣）；「播放中」同歌名照手機高度 260、308
         MINI_ARM: { pivot: { x: 1508, y: 412 }, turnDeg: 40, parkDeg: 154 }, // 第 27 版：手機 (1608, 512) 相對碟心 (668, −684) × MACHINE_K → (541, −554) // 歌名右界：同手機一樣（唱臂縮細咗，用手機公式會令歌名伸入唱臂底下）
@@ -407,6 +408,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARM_SCALE: 0.504,
         ORBIT: { r: 420 },
         SONG_FIT: { right: 1000 }, // 唱臂喺唱盤，歌名可以去到右邊
+        TITLE_RIGHT: UNIT_W - 70, // 唱臂唔喺機蓋，碟名用返全闊（同手機）
         KNOB_Y: 1410,
         KNOB_X: 250, // 向右移，令左下螺絲周圍 ≥ SCREW_ZONE
         SCALE: { from: 245, to: 380 }, // 同 HomeView：刻度由左上經頂去到右下
@@ -1635,7 +1637,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             return `${out}…`;
         };
         const infoParts = (st) => {
-            const { title, accent, glow } = ALBUMS[st.album];
+            const { accent, glow } = ALBUMS[st.album];
+            const title = st.albumTitle ?? ALBUMS[st.album].title; // Duo 示範：albumTitle = 最長碟名測試
             const sub = st.empty && st.album === 'favourites' ? T.trackCount(0) : ALBUMS[st.album].sub; // 未有收藏：0 首；冇歌嘅專輯照顯示年份
             const dark = Boolean(st.booklet || st.list);
             const ink = dark ? PAPER : INK;
@@ -1646,7 +1649,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const lineX = 74 + textWidth(sub, SUB_SIZE, SUB_SPACING) + 22;
             // 碟名：英文數字用 slab；中文用 Noto Sans HK 900（HANDOFF §3）
             let out = isLatin(title)
-                ? `<text x="70" y="192" font-family="${SLAB}" font-size="${n(Math.min(88, ((st.away ? MINI.x - MINI.r - 20 : W - 70) - 70) / textWidth(title, 1, 1 / 88)))}" fill="${ink}" letter-spacing="1">${title}</text>`
+                ? `<text x="70" y="192" font-family="${SLAB}" font-size="${n(Math.min(88, ((st.away ? MINI.x - MINI.r - 20 : L.TITLE_RIGHT ?? W - 70) - 70) / textWidth(title, 1, 1 / 88)))}" fill="${ink}" letter-spacing="1">${title}</text>`
                 : `<text x="70" y="188" font-family="${CJK}" font-weight="900" font-size="80" fill="${ink}" letter-spacing="4">${title}</text>`;
             out += `<text x="74" y="244" font-family="${MIXED}" font-size="${SUB_SIZE}" fill="${soft}" letter-spacing="${SUB_SPACING}">${sub}</text>`;
             out += `<path d="M${n(lineX)} 234H${n(lineX + 98)}" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>`;
@@ -2595,6 +2598,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['歌單（專輯未有歌）', '冇歌嘅專輯照樣出現喺轉碟旋鈕；歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」。第 22 版：冇收藏平時去唔到 ♥ 碟；只會喺取消最後一首嗰陣人啱啱喺 ♥ 碟先見到（建議：留到轉走為止）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
+    /** 用戶 2026-12-10：最長嘅三個碟名（測試碟名同細唱片機唔重疊） */
+    const LONGEST_ALBUM_TITLES = ['RubberBand Ciao 2021 (Live)', 'RubberBand Concert #1 (Live)', 'We Are RubberBand (Greatest Hits)'];
     const SWIPE_DEMO = { next: { index: 7 }, prev: { index: 5 } };
     const EXTRA_VIEWS = [
         ['向上撥：過咗門檻（下一首）', '第 24 版：碟面淡淡哋壓暗，出弧線歌單幾行；下一首喺中心、⏩ 全光；放手就換', { album: 'komorebi', song: true, wheel: 0, swipe: { dir: 'next', p: 1, target: SWIPE_DEMO.next } }],
@@ -2611,6 +2616,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['單曲簡介：弧線歌單', '揀中嗰首嘅簡介喺左上歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', list: true, listOpen: true, listFocus: 3 }],
         ['歌單欄：3 首', '打開・直：機蓋入面分欄，歌少就一欄（其他姿勢照手機一欄）', { album: 'komorebi', song: false, wheel: 0, columnCut: 3 }],
         ['歌單欄：32 首', '打開・直：8 行 × 4 欄用盡闊度；放唔落嘅歌名用「…」（第 31、32 首係佔位）', { album: 'we-are-rubberband', song: false, wheel: 0, columnPad: 32 }],
+        ...LONGEST_ALBUM_TITLES.map((albumTitle) => [`最長碟名（播緊）：${albumTitle}`, '播緊：碟名縮字，停喺唱臂底座左邊（闔上・直、打開・橫左欄）；打開・直唱臂喺唱盤，用返全闊', { album: 'we-are-rubberband', song: true, songNo: 1, songTitle: '發現號', wheel: 0, albumTitle }]),
+        ...LONGEST_ALBUM_TITLES.map((albumTitle) => [`最長碟名：${albumTitle}`, '拎住另一隻碟（右上有細唱片機）：碟名縮字放喺細唱片機左邊；細唱片機頂喺碟名底線下面', { album: 'we-are-rubberband', song: false, wheel: 0, away: true, loaded: 'komorebi', albumTitle }]),
         ['冇封面嘅碟', '第 26 版：白色圓標 + 黑色 logo', { album: 'singles', song: true, wheel: 0, rowAlbum: 'komorebi' }],
         ['封面載入唔到', '黑膠 + 專輯色圓標', { album: 'komorebi-failed', song: true, wheel: 0, rowAlbum: 'komorebi' }],
     ];
@@ -2990,9 +2997,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             `<tr><td>闔上・橫</td><td>${DUO_PX.closedLandscape.join(' × ')}</td><td>—</td><td>—</td><td>「請打直」（D20）</td></tr>`;
     };
     const fmt = (value) => (value === undefined ? '—' : JSON.stringify(value, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', '));
-    const LAYOUT_KEYS = ['H', 'MACHINE_K', 'DISC', 'PLATTER', 'ARM', 'ARM_SCALE', 'ORBIT', 'SONG_FIT', 'MINI', 'MINI_ARM', 'KNOB_Y', 'KNOB_X', 'SCALE', 'SCREWS', 'BUTTON_Y', 'TRACKLIST', 'LIST', 'ARC', 'ARC_BASE', 'ARC_DIR', 'CREDITS', 'PLAIN_LAYOUT', 'PRELOAD', 'TV_FIT'];
+    const LAYOUT_KEYS = ['H', 'MACHINE_K', 'DISC', 'PLATTER', 'ARM', 'ARM_SCALE', 'ORBIT', 'SONG_FIT', 'TITLE_RIGHT', 'MINI', 'MINI_ARM', 'KNOB_Y', 'KNOB_X', 'SCALE', 'SCREWS', 'BUTTON_Y', 'TRACKLIST', 'LIST', 'ARC', 'ARC_BASE', 'ARC_DIR', 'CREDITS', 'PLAIN_LAYOUT', 'PRELOAD', 'TV_FIT'];
     const PHONE_VALUES = {
-        H: PHONE_H, MACHINE_K: 1, DISC: { x: 940, y: 1196, r: 700 }, PLATTER: { r: 716 }, ARM: { x: 900, y: 330, len: 640, base: 92, park: 176 }, ORBIT: { r: 1000 }, SONG_FIT: { right: 772 }, MINI: { x: 898, y: 322, r: 120 }, MINI_ARM: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
+        H: PHONE_H, MACHINE_K: 1, DISC: { x: 940, y: 1196, r: 700 }, PLATTER: { r: 716 }, ARM: { x: 900, y: 330, len: 640, base: 92, park: 176 }, ORBIT: { r: 1000 }, SONG_FIT: { right: 772 }, TITLE_RIGHT: 1010, MINI: { x: 898, y: 322, r: 120 }, MINI_ARM: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
         KNOB_Y: 1784, BUTTON_Y: [1380, 1510, 1640], TRACKLIST: { x: 74, right: 600, top: 330, bottomIdle: 1290, bottomOpen: 1470 }, LIST: { r: 556, step: 9.2 }, ARC: { r: 556, step: 9.2 },
         ARC_BASE: 180, ARC_DIR: -1, CREDITS: { x: 74, y: 446 }, PLAIN_LAYOUT: { x: 230, top: 690, bottom: 1650 }, PRELOAD: { logoW: 560, logoY: 860 }, TV_FIT: { x: 0, y: 928, scale: 1 },
     };
