@@ -410,15 +410,18 @@ body:not(.show-fold) .fold-guide { display: none; }
         ORBIT: { r: 420 },
         SONG_FIT: { right: 1000 }, // 唱臂喺唱盤，歌名可以去到右邊
         TITLE_RIGHT: UNIT_W - 70, // 唱臂唔喺機蓋，碟名用返全闊（同手機）
-        KNOB_Y: 1410,
-        KNOB_X: 250, // 向右移，令左下螺絲周圍 ≥ SCREW_ZONE
+        KNOB_Y: 1335,
+        KNOB_X: 195, // 用戶：善用空間，旋鈕向左移（同時上移，令左下螺絲周圍 ≥ SCREW_ZONE）
         SCALE: { from: 245, to: 380 }, // 同 HomeView：刻度由左上經頂去到右下
         SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1546 - 62], [UNIT_W - 62, 1546 - 62]], // 左下放返（用戶）；右下照留
-        BUTTON_Y: [990, 1120, 1250], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 161
+        BUTTON_Y: [880, 1010, 1140], // 用戶：三粒掣上移；最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 51
         MINI: { x: 908, y: 278, r: 75, labelDy: -18, titleDy: 30 }, // 頂 203 喺碟名底線下面、底 353 喺分欄歌單（360）上面；兩行字照手機高度 260、308
         MINI_ARM: { pivot: { x: 901, y: 852 }, turnDeg: 40, parkDeg: 154 }, // 細唱片機：手機 (1608, 512) 相對碟心 (668, −684) × 0.42
         // 機蓋入面嘅歌單欄：用盡闊度分欄（8 行 × 最多 4 欄 = 32 首）；字 24（612 px 闊時約 13.6 px，比手機 28 嘅 10.1 px 大）
-        TRACKLIST: { x: 74, right: 1006, top: 360, bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33, size: 24, pitch: 46, numberW: 46, gridRows: 8, gridCols: 4, colGap: 16 },
+        TRACKLIST: { x: 74, right: 1006, top: 290, topAway: 360, bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33, size: 24, pitch: 46, numberW: 46, gridRows: 8, gridCols: 4, colGap: 16 },
+        DECK_TOP: OPEN_FOLD_Y, // 轉碟時碟疊喺摺位下面裁走
+        // 播緊時機蓋嘅歌資訊（跟手機橫向提示頁 CR-025；612 px 闊 1 px ≈ 1.76 單位）：專輯圖 300（≈ 170 px）、歌名 66（≈ 37 px）
+        NOW_CARD: { x: 74, right: 1006, centreY: 420, cover: 300, coverCorner: 6, coverArt: 0.72, gap: 44, blockUp: 92, label: 21, labelSpacing: 4, labelLineGap: 14, labelLine: 56, labelLineGlyph: '────', songGap: 86, song: 66, songMin: 44, eqW: 10, eqPitch: 16, eqH: 44, eqGap: 18, heartGap: 46, heartRoom: 80, metaGap: 54, meta: 28, barGap: 40, bar: 5, progress: 0.15 },
         LIST: { r: 233, step: 21.9 }, // 全畫面覆蓋方案：沿唱盤嘅碟排，行距同手機一樣（約 89）
         ARC: { r: 233, step: 21.9 },
         PLAIN_LAYOUT: { bottom: 1500 },
@@ -1485,7 +1488,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         };
         const panelMetrics = (st) => {
             const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
-            const top = st.panelTop ?? TRACKLIST.top;
+            const top = st.panelTop ?? (st.away && TRACKLIST.topAway ? TRACKLIST.topAway : TRACKLIST.top); // Duo 打開・直：拎住另一隻碟時讓位畀細唱片機（topAway）
             // 底：字母盤開住（冇細掣）到旋鈕上面（bottomOpen）；鬆咗手（有細掣）縮短讓位畀三粒細掣（bottomIdle），拎住另一隻碟都一樣。
             // 頂唔變：泊位嘅唱臂可以疊喺歌單上面（唔係掣）
             const room = (st.panelBottom ?? (st.wheel > 0 ? TRACKLIST.bottomOpen : TRACKLIST.bottomIdle)) - top;
@@ -1637,6 +1640,56 @@ body:not(.show-fold) .fold-guide { display: none; }
             }
             return `${out}…`;
         };
+        /**
+         * Duo 打開・直（用戶 2026-12-10）：播緊時機蓋嘅歌資訊跟手機橫向提示頁（CR-025）排：左邊正方專輯圖，右邊
+         * 「碟名 · 年份」細字 + 專輯色短線、音量條 + 歌名（大）+ 心形掣、「播放中／已暫停：第 07 首 · 0:41 / 4:31」、進度線。
+         * 揀碟、拎住另一隻碟、歌書覆蓋時用返原本左上排法
+         */
+        const nowCard = (st, { title, sub, accent, glow, faint }) => {
+            const C = L.NOW_CARD;
+            const coverY = C.centreY - C.cover / 2;
+            const textX = C.x + C.cover + C.gap;
+            const room = C.right - textX;
+            const id = `cover-${(panelSeq += 1)}`;
+            const art = COVERS[ALBUMS[st.album].cover] ?? COVERS.none;
+            let out = `<clipPath id="${id}"><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="${C.coverCorner}"/></clipPath>`;
+            out += `<rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" rx="${C.coverCorner}" fill="#000" opacity=".28" filter="url(#fShadowL)" transform="translate(-8 18)"/>`;
+            out += `<g clip-path="url(#${id})"><rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" fill="#77777a"/><g transform="translate(${n(C.x + C.cover / 2)} ${n(C.centreY)})">${art(C.cover * C.coverArt)}</g>` +
+                `<rect x="${C.x}" y="${n(coverY)}" width="${C.cover}" height="${C.cover}" fill="url(#gSheen)"/></g>`;
+            const labelY = C.centreY - C.blockUp;
+            const label = `${title.toUpperCase()}  ·  ${sub}`;
+            // 碟名太長就縮字（連後面嘅專輯色短線都要放得落）；短線用 tspan 跟住字尾，唔使估字闊
+            const labelSize = Math.min(C.label, (C.label * (room - C.labelLine - C.labelLineGap)) / textWidth(label, C.label, C.labelSpacing));
+            out += `<text x="${textX}" y="${n(labelY)}" font-family="${SLAB}" font-weight="800" font-size="${n(labelSize)}" fill="${faint}" letter-spacing="${C.labelSpacing}">${esc(label)}<tspan dx="${C.labelLineGap}" fill="${glow}" letter-spacing="0" font-family="sans-serif" font-weight="400">${C.labelLineGlyph}</tspan></text>`;
+            const songY = labelY + C.songGap;
+            let bars = '';
+            EQ.levels.forEach((level, i) => {
+                const barH = C.eqH * level;
+                const motion = `--eq-ms: ${MOTION.eqBarMs[i]}ms; --eq-delay: ${-EQ.phase[i]}ms; --eq-lo: ${n(EQ.low / level * 100) / 100}; --eq-hi: ${n(EQ.high / level * 100) / 100}`;
+                bars += `<rect class="eq-bar" style="${motion}" x="${textX + i * C.eqPitch}" y="${n(songY - barH)}" width="${C.eqW}" height="${n(barH)}" rx="2" fill="${accent}"/>`;
+            });
+            out += `<g${isPlaying(st) ? ' class="eq-on"' : ''} aria-hidden="true">${bars}</g>`;
+            const songTitle = st.songTitle ?? SONG.title;
+            const titleX = textX + C.eqPitch * 3 + C.eqGap;
+            const titleRoom = C.right - titleX - C.heartRoom;
+            let size = C.song;
+            while (size > C.songMin && textWidth(songTitle, size) > titleRoom) size -= 2;
+            const shown = textWidth(songTitle, size) > titleRoom ? `${breakAt(songTitle, size, titleRoom - size)[0]}…` : songTitle;
+            out += `<text x="${titleX}" y="${n(songY)}" font-family="${CJK}" font-weight="700" font-size="${size}" fill="${INK}">${esc(shown)}</text>`;
+            const heartX = titleX + textWidth(shown, size) + C.heartGap;
+            const heartY = songY - size * SONG_FIT.heartRise;
+            out += `<g data-act="heart" role="button" aria-pressed="${ui.fav}" aria-label="${T.favouriteSong}">${hitRect(heartX, heartY)}`;
+            out += ui.fav ? `<g opacity=".55" filter="url(#fGlow)">${icon('heart', heartX, heartY, 50, glow)}</g>${icon('heart', heartX, heartY, 50, glow)}`
+                : `<g transform="translate(${n(heartX - 25)} ${n(heartY - 25)}) scale(${n(50 / 48)})" fill="none" stroke="${faint}" stroke-width="2.6" stroke-linejoin="round"><path d="${HEART}"/></g>`;
+            out += '</g>';
+            const metaY = songY + C.metaGap;
+            const meta = `${st.paused ? T.loadedPaused : T.nowPlaying}：${T.trackNumber(st.songNo ?? SONG.no)} · ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
+            out += `<text x="${textX}" y="${n(metaY)}" font-family="${MIXED}" font-size="${C.meta}" fill="${faint}" letter-spacing="1">${esc(meta)}</text>`;
+            const barY = metaY + C.barGap;
+            out += `<rect x="${textX}" y="${n(barY)}" width="${n(room)}" height="${C.bar}" rx="${C.bar / 2}" fill="#000" opacity=".07"/>`;
+            out += `<rect x="${textX}" y="${n(barY)}" width="${n(room * (st.progress ?? C.progress))}" height="${C.bar}" rx="${C.bar / 2}" fill="${glow}"/>`;
+            return out;
+        };
         const infoParts = (st) => {
             const { accent, glow } = ALBUMS[st.album];
             const title = st.albumTitle ?? ALBUMS[st.album].title; // Duo 示範：albumTitle = 最長碟名測試
@@ -1675,6 +1728,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 return [album, out];
             }
             if (!st.song) return [album, out];
+            if (L.NOW_CARD && !st.booklet && !(st.wheel > 0) && !st.away) return [versionMark(st, dark), nowCard(st, { title, sub, accent, glow, faint })];
             const fit = fitSong(st.songTitle ?? SONG.title);
             // 第 21 版：播緊時音量條跳動（純 CSS 假動畫，class eq-on）；暫停、減少動態效果 = 靜止喺 EQ.levels
             let bars = '';
@@ -2480,7 +2534,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 `<g data-swap="heldghost">${heldGhost(st, fid)}</g>`,
                 `<g data-anim="machine" style="transform: ${st.machineAt === 'mini' ? miniMachineTransform() : 'none'}">`,
                 `<g data-anim="platter" style="opacity: ${away ? 0 : 1}">${platter()}</g>`,
-                discs(st, fid),
+                L.DECK_TOP ? `<clipPath id="deck-${fid}"><rect y="${L.DECK_TOP}" width="${W}" height="${H - L.DECK_TOP}"/></clipPath><g clip-path="url(#deck-${fid})">${discs(st, fid)}</g>` : discs(st, fid), // Duo 打開・直：轉碟時碟疊唔過摺位（用戶 2026-12-10）
                 '</g>',
                 `<g data-swap="machineghost">${machineGhost(st, fid)}</g>`,
                 `<g data-anim="scrim" style="opacity: ${showsColumn(st) && !st.panelCollapse ? 1 : 0}" pointer-events="none">${listScrim(fid)}${screws()}</g>`, // 第 21 版：歌單欄收起時淺色層一齊淡走 // 螺絲喺淡出層上面再畫一次，唔好俾佢遮淡
