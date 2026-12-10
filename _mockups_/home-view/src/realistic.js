@@ -456,7 +456,8 @@
     };
 
     /* ---------- MV 電視（R5–R7）：預覽座標（px，機身左上角做原點）× tvK ---------- */
-    const TV_PX = { w: 366.2, h: 326.7, corner: 14 };
+    const TV_PX_W_H = [366.2, 326.7]; // 手機電視機身（預覽 px）
+    const TV_PX = { w: TV_PX_W_H[0], h: TV_PX_W_H[1], corner: 14 };
     const tvK = () => TV.w / TV_PX.w;
     /** 顯像管弧面（tv_parts.barrel）：四邊向外拱嘅圓角長方形 */
     const BARREL_K = 0.55;
@@ -492,6 +493,24 @@
     const TV_STRIP_PX = { lineX: 25.4, lineY: 265.2, lineW: 192.4, dashY: 308.1, dashW: 188.4, rowY: 288.5, buttonY: 290.7, buttonX: [254.6, 299, 343.4], buttonR: 14.5 };
     const TV_LEGS_PX = [[62, 324.7, -11], [304.3, 324.7, 11]]; // R7：頂中心、外撇 11°
     const TV_ANTENNA_BASE = [183.1, -4.3];
+    const TV_FRONT_H = 247; // 黑色面板高度（預覽 px）
+    /*
+     * HomeView 第 5 稿（用戶 2026-12-10：「電視要用盡上下空位；銀色下部份高度保持不變，只改黑色部份」）：
+     * 機身由 366.2 × 326.7 拉到正方形（高加 extra = 39.5 px）；只加高黑色部份（面板、顯像管邊框同玻璃、右邊旋鈕板），
+     * 畫面（16:9）喺玻璃入面上下置中，兩粒旋鈕同下面嘅 icon 跟住平均分開（knobShift），底部銀色一行（進度線、歌名、掣）成行向下移 extra
+     */
+    const HV_TV_STRETCH = { extra: TV_PX_W_H[0] - TV_PX_W_H[1], knobShift: [0, 0] };
+    HV_TV_STRETCH.knobShift = [HV_TV_STRETCH.extra * 0.35, HV_TV_STRETCH.extra * 0.7];
+    const stretchTv = () => {
+        const e = HV_TV_STRETCH.extra;
+        TV_PX.h += e;
+        Object.values(TV_SHAPES).forEach((shape) => { shape[1] += e; });
+        TV_SCREEN.picture.y += e / 2;
+        TV_PANEL_PX.h += e;
+        TV_PANEL_PX.knobs.forEach((knob, i) => { knob[1] += HV_TV_STRETCH.knobShift[i]; });
+        ['lineY', 'dashY', 'rowY', 'buttonY'].forEach((key) => { TV_STRIP_PX[key] += e; });
+    };
+    stretchTv();
     const rr = (x, y, w, h, r, attrs = '') => `<rect x="${n3(x)}" y="${n3(y)}" width="${n3(w)}" height="${n3(h)}" rx="${n3(r)}"${attrs ? ` ${attrs}` : ''}/>`;
 
     const tvLegArt = () =>
@@ -601,8 +620,10 @@
         out += `<rect x="${-P.w / 2}" y="${-P.h / 2}" width="${P.w}" height="${P.h}" fill="url(#rsScan)"/>`;
         out += `<rect class="crt-white" x="${-P.w / 2}" y="${-P.h / 2}" width="${P.w}" height="${P.h}" fill="#fff" opacity="0"/></g></g>`;
         // 四邊弧形遮罩（畫面邊微彎）、暗角、玻璃邊陰影、左上柔光、頂部跟弧度嘅反光線
+        out += `<g transform="translate(0 ${n3(HV_TV_STRETCH.extra / 2)})">`; // HomeView：畫面上下置中（黑色部份加高）
         out += '<path d="M3 39H246V46.4Q124.5 39 3 46.4z" fill="#0c0c0d"/><path d="M3 180.2H246V172.6Q124.5 180 3 172.6z" fill="#0a0a0b"/>';
         out += '<path d="M3 39H7.2Q3.4 109.5 7.2 180H3z" fill="#0b0b0c"/><path d="M246 39H241.8Q245.6 109.5 241.8 180H246z" fill="#0b0b0c"/>';
+        out += '</g>';
         out += `<rect width="${gw}" height="${gh}" fill="url(#tv-vig)"/>`;
         out += `<path d="${glassPath}" fill="none" stroke="#000" stroke-width="20" opacity=".95" filter="${realBlur(6)}"/>`;
         out += '<ellipse cx="84" cy="36" rx="118" ry="54" fill="url(#tv-spec)"/>';
@@ -640,9 +661,10 @@
         out += shell(0, 'fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".6"');
         out += rr(3.2, 3.2, w - 6.4, h - 6.4, 11.5, 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7"') + rr(3.55, 3.55, w - 7.1, h - 7.1, 11.2, 'fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"');
         // 黑色面板：深凹
-        const front = (attrs) => rr(9.8, 9.4, 347, 247, 10, attrs);
-        out += rr(9.8, 11, 347, 247, 10, 'fill="rgba(255,255,255,.95)"') + rr(11.2, 9.4, 347, 247, 10, 'fill="rgba(255,255,255,.6)"');
-        out += rr(9.8, 8, 347, 247, 10, `fill="rgba(0,0,0,.4)" filter="${realBlur(0.5)}"`);
+        const frontH = TV_FRONT_H + HV_TV_STRETCH.extra; // HomeView：黑色部份加高
+        const front = (attrs) => rr(9.8, 9.4, 347, frontH, 10, attrs);
+        out += rr(9.8, 11, 347, frontH, 10, 'fill="rgba(255,255,255,.95)"') + rr(11.2, 9.4, 347, frontH, 10, 'fill="rgba(255,255,255,.6)"');
+        out += rr(9.8, 8, 347, frontH, 10, `fill="rgba(0,0,0,.4)" filter="${realBlur(0.5)}"`);
         out += front('fill="url(#rsTvFront)" stroke="#000" stroke-width=".7"');
         out += front(`fill="#000" filter="${realInset(0, 3.4, 5, '#000000', 1)}"`) + front(`fill="#000" filter="${realInset(2.4, 0, 4, '#000000', 0.8)}"`);
         out += front(`fill="#000" filter="${realInset(-1.6, 0, 3, '#000000', 0.6)}"`) + front(`fill="#000" filter="${realInset(0, -1.2, 0, '#ffffff', 0.09)}"`);
@@ -666,8 +688,8 @@
             panel += `<rect x="8.7" y="${n3(gy)}" width="41.3" height="2.3" fill="#000"/><rect x="8.7" y="${n3(gy + 2.3)}" width="41.3" height=".45" fill="#fff" opacity=".16"/>`;
         }
         panel += tvKnobReal(P.knobs[0][0], P.knobs[0][1], P.knobs[0][2], T.tvVolume, k) + tvKnobReal(P.knobs[1][0], P.knobs[1][1], P.knobs[1][2], T.tvSeek, k);
-        panel += '<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
-        panel += '<g transform="translate(19.2 202.2)"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
+        panel += `<g transform="translate(22 ${n3(120.2 + HV_TV_STRETCH.knobShift[0])})">` + '<path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
+        panel += `<g transform="translate(19.2 ${n3(202.2 + HV_TV_STRETCH.knobShift[1])})">` + '<path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
         out += `<g transform="translate(${P.x} ${P.y})">${panel}</g>`;
         // 底部一行：凹槽進度線（專輯色）、LED、MV + 歌名、時間、凹刻虛線
         out += rr(S.lineX, S.lineY + 0.7, S.lineW, 1.8, 1, 'fill="rgba(255,255,255,.95)"');
