@@ -565,7 +565,10 @@
 
     /** 電視播放掣：倒角銀圈 + 凹面拉絲鋁；生效中嘅掣專輯色光圈 */
     /** Duo：電視外層再縮咗 TV_FIT.scale，感應範圍補返（最多到掣與掣之間嘅距離，唔會重疊） */
-    const tvHit = (k, pitchPx) => Math.min(HIT / k / (L.TV_FIT?.scale ?? 1), pitchPx ?? Infinity);
+    const tvHit = (k, pitchPx) => {
+        const extra = (L.TV_FIT?.scale ?? 1) * (L.TV_STYLE === 'side' ? SIDE_TV_LAYOUT.buttonScale : 1); // 右邊直板嘅掣再縮一級
+        return Math.min(HIT / k / extra, (pitchPx ?? Infinity) / (L.TV_STYLE === 'side' ? SIDE_TV_LAYOUT.buttonScale : 1));
+    };
     const tvButtonReal = (name, i, active, glow, k) => {
         const S = TV_STRIP_PX;
         const [x, y, r] = [S.buttonX[i], S.buttonY, S.buttonR];
@@ -900,7 +903,118 @@
         ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => { out += tvButtonReal(name, i, active, glow, k); });
         return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;
     };
-    const tvSetReal = (st) => (HV_TV ? tvSetRealHv(st) : tvSetRealPhone(st));
+    /* ================================================================================================
+     * Duo 打開・直（用戶 2026-12-10 第 3 次）：參考真舊電視（成部機貼實機蓋，四角圓角跟實機框）：
+     * 屏幕用盡高度、米色框收窄；所有控件搬去右邊一條直身深色板：LED + MV + 時間、歌名、進度線，兩粒旋鈕（音量、快轉）並排，
+     * ▶ ❚❚ ■ 一行，最底喇叭柵。L.TV_STYLE === 'side' 先用（只有打開・直機蓋）
+     * ================================================================================================ */
+    const SIDE_TV = L.TV_STYLE === 'side';
+    const SIDE_TV_LAYOUT = {
+        corner: 15.6, // 預覽 px：= 實機畫面圓角 26 px ÷（612 / 1080 × 1080 / 366.2）
+        front: { inset: 8, r: 10 },
+        screen: { x: 13, y: 13, right: 262 }, // 米色框外邊（左上）同右邊界
+        bezel: 6.5, // 米色框闊（手機 12）
+        panel: { x: 268, y: 13, right: 353, r: 8 },
+        info: { ledY: 14, titleY: 34, lineY: 44, pad: 9, mv: 10, title: 12.5, time: 8.5 },
+        knobs: { y: 80, x: [21.5, 63.5], scale: 0.66, iconDy: 24 },
+        buttons: { y: 137, x: [15.5, 42.5, 69.5], r: 14.5 },
+        buttonScale: 0.8,
+        grille: { top: 158, bottomPad: 10, pitch: 5.5 },
+    };
+    const setupSideTv = () => {
+        const S = SIDE_TV_LAYOUT;
+        TV_PX.h = TV_PX.w * L.TV_ASPECT;
+        TV_PX.corner = S.corner;
+        const frontH = TV_PX.h - S.front.inset * 2;
+        const sw = S.screen.right - S.screen.x;
+        const sh = frontH - (S.screen.y - S.front.inset) * 2;
+        const b = S.bezel;
+        TV_SHAPES.bezel = [sw, sh, 1.4, 3, 22, 21];
+        TV_SHAPES.bezelEdge = [sw - 2, sh - 2, 1.4, 3, 21.5, 20.5];
+        TV_SHAPES.lip = [sw - b, sh - b, 2, 4.5, 23, 21];
+        TV_SHAPES.glass = [sw - b * 2, sh - b * 2, 2.4, 5.5, 24, 22];
+        Object.assign(TV_SCREEN, { x: S.screen.x, y: S.screen.y, glass: [S.screen.x + b, S.screen.y + b] });
+        const P = TV_SCREEN.picture;
+        const [gw, gh] = TV_SHAPES.glass;
+        P.w = gw - TV_PICTURE_PAD * 2;
+        P.h = (P.w * 9) / 16;
+        P.x = TV_PICTURE_PAD;
+        P.y = (gh - P.h) / 2;
+        const pn = S.panel;
+        Object.assign(TV_STRIP_PX, { buttonX: S.buttons.x.map((x) => pn.x + x), buttonY: pn.y + S.buttons.y, buttonR: S.buttons.r });
+    };
+    if (SIDE_TV) setupSideTv();
+    const tvSidePanel = (st, k, accent, glow) => {
+        const S = SIDE_TV_LAYOUT;
+        const pn = S.panel;
+        const pw = pn.right - pn.x;
+        const ph = TV_PX.h - pn.y * 2;
+        const I = S.info;
+        let out = rr(-1.5, 3, pw, ph, pn.r, `fill="rgba(0,0,0,.85)" filter="${realBlur(2)}"`);
+        out += rr(-1.7, -1.7, pw + 3.4, ph + 3.4, pn.r + 1.7, 'fill="#000"') + rr(-0.8, -0.8, pw + 1.6, ph + 1.6, pn.r + 0.8, 'fill="rgba(255,255,255,.3)"');
+        out += rr(0, 0, pw, ph, pn.r, 'fill="url(#rsTvPanel)"');
+        out += rr(0, 0, pw, ph, pn.r, `fill="#000" filter="${realInset(0, 1.2, 0, '#ffffff', 0.16)}"`) + rr(0, 0, pw, ph, pn.r, `fill="#000" filter="${realInset(0, -2.4, 3, '#000000', 0.75)}"`);
+        // LED + MV + 時間；歌名（放唔落用「…」）；進度線（專輯色）
+        out += `<circle cx="${I.pad + 2}" cy="${I.ledY}" r="4" fill="${glow}" opacity=".6" filter="${realBlur(2)}"/><circle cx="${I.pad + 2}" cy="${I.ledY}" r="2.6" fill="${glow}"/>`;
+        out += `<text x="${I.pad + 8}" y="${I.ledY + 3.5}" font-family="${SLAB}" font-size="${I.mv}" fill="#d9d6cc">MV</text>`;
+        out += `<text x="${pw - I.pad}" y="${I.ledY + 3}" text-anchor="end" font-family="${SLAB_LIGHT}" font-size="${I.time}" fill="#a9a69c" letter-spacing="1">${MV.time}</text>`;
+        const room = pw - I.pad * 2;
+        const title = SONG.title;
+        const shown = textWidth(title, I.title) > room ? `${breakAt(title, I.title, room - I.title)[0]}…` : title;
+        out += `<text x="${I.pad}" y="${I.titleY}" font-family="${CJK}" font-weight="700" font-size="${I.title}" fill="#f1eee6">${esc(shown)}</text>`;
+        out += rr(I.pad, I.lineY, room, 1.6, 0.8, 'fill="#55575b"') + rr(I.pad, I.lineY, Math.max(1.6, room * MV.progress), 1.6, 0.8, `fill="${accent}"`);
+        // 兩粒旋鈕（並排）+ icon
+        const K = S.knobs;
+        ['tvVolume', 'tvSeek'].forEach((label, i) => {
+            const kx = K.x[i];
+            out += `<g transform="translate(${kx} ${K.y}) scale(${K.scale})">${tvKnobReal(0, 0, i ? 18 : 45, T[label], k * K.scale)}</g>`;
+            out += `<g transform="translate(${n3(kx - (i ? 10 : 6))} ${K.y + K.iconDy})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`;
+        });
+        // 喇叭柵
+        const G = S.grille;
+        for (let gy = G.top; gy < ph - G.bottomPad; gy += G.pitch) {
+            out += `<rect x="${I.pad}" y="${n3(gy)}" width="${n3(room)}" height="2.3" fill="#000"/><rect x="${I.pad}" y="${n3(gy + 2.3)}" width="${n3(room)}" height=".45" fill="#fff" opacity=".16"/>`;
+        }
+        return `<g transform="translate(${pn.x} ${pn.y})">${out}</g>`;
+    };
+    const tvSetRealSide = (st) => {
+        const S = SIDE_TV_LAYOUT;
+        const { accent, glow } = ALBUMS[st.album];
+        const k = tvK();
+        const { w, h, corner } = TV_PX;
+        const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, Math.max(0, corner - inset * 0.8), attrs);
+        let out = shell(0, 'fill="url(#rsShell)"') + shell(0, 'fill="url(#rsShellBrush)"');
+        out += shell(0, `fill="#000" filter="${realInset(0, 2.4, 1.6, '#ffffff', 1)}"`) + shell(0, `fill="#000" filter="${realInset(2.2, 0, 2, '#ffffff', 0.7)}"`);
+        out += shell(0, `fill="#000" filter="${realInset(-2.6, 0, 3, '#000000', 0.2)}"`) + shell(0, `fill="#000" filter="${realInset(0, -3.2, 3, '#000000', 0.32)}"`);
+        out += shell(0, 'fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".6"');
+        out += rr(3.2, 3.2, w - 6.4, h - 6.4, Math.max(0, corner - 2.5), 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7"');
+        // 黑色面板（成部機，四角跟機身）
+        const fi = S.front.inset;
+        const front = (attrs) => rr(fi, fi, w - fi * 2, h - fi * 2, Math.max(S.front.r, corner - fi), attrs);
+        out += front('fill="url(#rsTvFront)" stroke="#000" stroke-width=".7"');
+        out += front(`fill="#000" filter="${realInset(0, 3.4, 5, '#000000', 1)}"`) + front(`fill="#000" filter="${realInset(2.4, 0, 4, '#000000', 0.8)}"`);
+        out += front(`fill="#000" filter="${realInset(0, -1.2, 0, '#ffffff', 0.09)}"`);
+        // 顯像管：幼米色框 → 內斜面 → 玻璃
+        const glassPath = barrel(TV_SHAPES.glass);
+        const bezel = barrel(TV_SHAPES.bezel);
+        const b = S.bezel;
+        out += `<g transform="translate(${TV_SCREEN.x} ${TV_SCREEN.y})">`;
+        out += `<path d="${bezel}" transform="translate(-2.2 4)" fill="#000" opacity=".9" filter="${realBlur(2.6)}"/>`;
+        out += `<path d="${bezel}" fill="url(#tv-bz)" stroke="#141414" stroke-width=".6"/>`;
+        out += `<path d="${barrel(TV_SHAPES.bezelEdge)}" transform="translate(1 1)" fill="none" stroke="url(#tv-bz-edge)" stroke-width="1.2"/>`;
+        out += `<path d="${barrel(TV_SHAPES.lip)}" transform="translate(${b / 2} ${b / 2})" fill="url(#tv-lip)" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>`;
+        out += `<path d="${glassPath}" transform="translate(${b} ${b})" fill="#050506" stroke="#040404" stroke-width="2"/></g>`;
+        out += `<g transform="translate(${TV_SCREEN.glass.join(' ')})">${tvGlassRealHv(st, glassPath)}</g>`;
+        out += tvSidePanel(st, k, accent, glow);
+        const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
+        const sc = S.buttonScale;
+        ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => {
+            const [x, y] = [TV_STRIP_PX.buttonX[i], TV_STRIP_PX.buttonY];
+            out += `<g transform="translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})">${tvButtonReal(name, i, active, glow, k)}</g>`;
+        });
+        return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;
+    };
+    const tvSetReal = (st) => (SIDE_TV ? tvSetRealSide(st) : HV_TV ? tvSetRealHv(st) : tvSetRealPhone(st));
 
     /** 開頁：defs、紋理、底色 */
     const initReal = () => {

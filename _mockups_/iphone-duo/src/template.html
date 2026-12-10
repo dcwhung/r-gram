@@ -443,7 +443,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         PLAIN_LAYOUT: { x: 130, right: 1000, top: 430, bottom: LID_FADE_Y, size: 22 }, // 喺曲詞編監（右邊 296–404）下面先開始；漸變之前完
         // MV：電視喺機蓋，跟 HomeView 正方電視（用戶 2026-12-10）；冇天線同機腳，按機蓋高度縮
         // 用盡闊度、貼實機蓋四角（用戶 2026-12-10）：機身 1080 × 773（realistic.js fitHomeViewTv 將 HomeView 正方機身壓矮）
-        TV_STYLE: 'phone-fill', TV: { x: 0, w: UNIT_W }, TV_ASPECT: OPEN_FOLD_Y / UNIT_W, // 用戶 2026-12-10：HomeView 款唔似電視，改返手機款排法
+        TV_STYLE: 'side', TV: { x: 0, w: UNIT_W }, TV_ASPECT: OPEN_FOLD_Y / UNIT_W, // 用戶 2026-12-10：參考真舊電視，控件全部喺右邊直板、屏幕用盡高度、米色框收窄、四角跟實機框（realistic.js tvSetRealSide）
         TV_FIT: { x: 0, y: 0, scale: 1 },
         PANEL_BARE: true, // 歌書：機蓋唔畫底色同暗層，由 openPortraitInner 畫一塊連續漸變
     };
