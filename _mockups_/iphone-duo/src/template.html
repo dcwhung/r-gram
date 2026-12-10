@@ -176,7 +176,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 .grid.landscape { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
 .grid.landscape .card { max-width: 880px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.seg button, .preview-bar select {
+.seg button, .preview-bar select, .preview-bar .reset {
     font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer;
 }
@@ -230,11 +230,12 @@ body:not(.show-fold) .fold-guide { display: none; }
         <label class="chk"><input type="checkbox" id="skinClassic"> 原本材質（對照）</label>
     </div>
 
-    <h2>預覽：實際大細（CSS px）</h2>
-    <p>揀姿勢同畫面；裝置框入面嘅畫面係實際 CSS px（手機闊度嘅螢幕睇唔晒可以橫捲）。轉畫面時會播返打開歌單、歌書、電視嘅過場（開咗「減少動態效果」就即時出現）。</p>
+    <h2>可以㩒嘅預覽：實際大細（CSS px）</h2>
+    <p>直接喺畫面上㩒，行一次完整 flow：㩒唱片夾 = 播／停；㩒碟面 = 開弧線歌單（開咗之後滾輪或者上下拖揀歌，㩒唱片夾播，㩒暗位收返）；碟面上下撥 = 下一首／上一首；i = 歌書；電視掣 = MV（▶ ❚❚ ■）；模式掣轉模式；㩒旋鈕 = 開／收字母盤，開咗之後㩒旁邊嘅碟換碟；♥ = Favourites；拎住另一隻碟時㩒右上細唱片機返去。轉姿勢會保留而家嘅狀態。手機闊度睇唔晒可以橫捲。</p>
     <div class="preview-bar">
         <div class="seg" role="group" aria-label="姿勢" id="postureSeg"></div>
-        <label>畫面 <select id="viewSelect"></select></label>
+        <button type="button" class="reset" id="previewReset">重新開始</button>
+        <label>跳去畫面 <select id="viewSelect"></select></label>
     </div>
     <div class="stage-scroll"><div class="device" id="device"></div></div>
     <p class="device-note" id="deviceNote"></p>
@@ -2474,7 +2475,7 @@ body:not(.show-fold) .fold-guide { display: none; }
 
         /*__REALISTIC__*/
 
-        return { W, H, L, MOTION, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
+        return { W, H, L, MOTION, TRACKS, MODES, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
     };
 
     /* ================================================================================================
@@ -2556,7 +2557,8 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
     const splitMarkup = (st, fid) => {
         if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid) };
-        const machine = engines.closed.scene(resolveState(engines.closed, { ...st, pane: 'machine', noColumn: true }), `${fid}-l`);
+        const leftFid = fid === LIVE_FID ? LIVE_FID : `${fid}-l`; // 可以㩒嘅預覽：左欄要用 LIVE_FID，碟面同旁邊嘅碟先有 data-act
+        const machine = engines.closed.scene(resolveState(engines.closed, { ...st, pane: 'machine', noColumn: true }), leftFid);
         const panel = engines.splitPanel.splitPanel(st, `${fid}-r`);
         const { x, w } = SPLIT.hinge;
         const hinge = `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
@@ -2590,18 +2592,194 @@ body:not(.show-fold) .fold-guide { display: none; }
         document.getElementById('grid-rotate').innerHTML = card('closedLandscape', ['請打直', '闔上・橫：短邊 426 ≤ 500，當手機打橫', {}], 0);
     };
 
-    /* ---------- 預覽（實際 CSS px） ---------- */
-    const preview = { posture: 'closed', view: 1 };
-    /** 預覽轉畫面時播返打開過場（同手機稿互動格一樣嘅 class） */
-    const freshState = (st) => ({ ...st, listOpen: st.list ? true : st.listOpen, bookFresh: Boolean(st.booklet) });
+    /* ================================================================================================
+     * 可以㩒嘅預覽（實際 CSS px）：玩法同手機稿互動格一樣，每次㩒完成格重畫（打開歌單、歌書、電視、落針有過場；
+     * 減少動態效果即時）。「跳去畫面」= 由嗰一格開始，之後照㩒。姿勢之間共用同一個狀態
+     * ================================================================================================ */
+    const LIVE_FID = 'live'; // 引擎見到呢個 fid 先畫碟面、旁邊嘅碟嘅 data-act（同手機稿互動格一樣）
+    const BOOK_CLOSE_MS = 240; // 歌書收返（同手機稿）
+    const TV_CLOSE_MS = 630; // 熄機 0.15s + 停一停 + 收埋 0.45s（同手機稿）
+    const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
+    const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
+    const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
+    const LIVE_START = { album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
+    const live = { ...LIVE_START };
+    const preview = { posture: 'closed', jump: null }; // jump：啱啱「跳去畫面」嗰格（㩒第一下就轉返用 live）
+    const E = () => engines.closed; // 資料同規則（歌單、有冇歌詞、歌單欄幾時出）幾個版面都一樣
+    const rowsOf = (album) => (E().TRACKS[album] ?? { rows: [] }).rows;
+
+    /** 畫面用嘅狀態：播緊嘅歌喺另一隻碟時，畫面嗰隻碟當未揀歌，右上有細唱片機（同手機稿 liveView） */
+    const liveView = () => {
+        const away = Boolean(live.song && live.album !== live.songAlbum);
+        return {
+            ...live,
+            ...(away ? { song: false, paused: false, parked: false } : {}),
+            away,
+            loaded: live.song ? live.songAlbum : null,
+            loadedPaused: live.paused,
+            loadedTitle: live.songTitle,
+            empty: !E().TRACKS[live.album],
+            mode: ui.mode,
+        };
+    };
+    /** 「跳去畫面」：將一格示範狀態變成 live（拎住另一隻碟嗰幾格要還原播緊嘅碟） */
+    const liveFromView = (st) => {
+        const base = { ...LIVE_START, album: st.album ?? 'komorebi', wheel: st.wheel ?? 0, list: Boolean(st.list), booklet: Boolean(st.booklet), mv: Boolean(st.mv), listFocus: st.listFocus ?? null, parked: Boolean(st.parked), paused: Boolean(st.paused) };
+        if (st.away) return { ...base, song: true, songAlbum: st.loaded, songNo: 1, songTitle: st.loadedTitle ?? rowsOf(st.loaded)[6]?.[0] ?? '我永遠記得', paused: Boolean(st.loadedPaused) };
+        if (!st.song) return base;
+        const songNo = st.songNo ?? 7;
+        return { ...base, song: true, songAlbum: base.album, songNo, songTitle: st.songTitle ?? rowsOf(base.album)[songNo - 1]?.[0] };
+    };
+    /** 只播一次嘅過場記號：重畫完就清（之後再重畫唔會再播） */
+    const oneShot = (key, ms) => setTimeout(() => { live[key] = false; }, ms);
+    const startSong = (album, index) => {
+        Object.assign(live, { song: true, paused: false, parked: false, songAlbum: album, songNo: index + 1, songTitle: rowsOf(album)[index][0], armFresh: !reducedMotion() });
+        oneShot('armFresh', ARM_IN_MS);
+    };
+    const openList = () => {
+        const open = () => {
+            Object.assign(live, { list: true, booklet: false, panelCollapse: false, listOpen: !reducedMotion(), listFocus: live.song && live.album === live.songAlbum ? live.songNo - 1 : 0 });
+            oneShot('listOpen', E().MOTION.listLineFanDelayMs + E().MOTION.listLineFanMs + 60);
+        };
+        if (!E().showsColumn(liveView()) || reducedMotion() || preview.posture === 'split') { open(); return; }
+        live.panelCollapse = true; // 歌單欄先收起，收埋先開弧線歌單（打開・橫：歌單欄喺右欄，直接換）
+        setTimeout(() => { open(); renderPreview(); }, E().MOTION.columnCollapseMs);
+    };
+    /** 弧線歌單揀歌：頭尾相接，接駁位（最後一首之後）跳過 */
+    const moveListFocus = (step) => {
+        const count = rowsOf(live.album).length;
+        if (!count) return;
+        let focus = (live.listFocus ?? 0) + step;
+        focus = ((focus % (count + 1)) + count + 1) % (count + 1);
+        if (focus === count) focus = step > 0 ? 0 : count - 1;
+        live.listFocus = focus;
+    };
+    /** 碟面上下撥：下一首／上一首（播咗之後撥，同手機稿一樣只係換歌，唔改播／停） */
+    const skipTrack = (step) => {
+        const rows = rowsOf(live.songAlbum);
+        let i = live.songNo - 1 + step;
+        while (rows[i] && rows[i][1] === 'off') i += step;
+        if (!rows[i]) return;
+        Object.assign(live, { songNo: i + 1, songTitle: rows[i][0] });
+    };
+    const ACTIONS = {
+        heart: () => { ui.fav = !ui.fav; },
+        mode: () => { ui.mode = E().MODES[(E().MODES.indexOf(ui.mode) + 1) % E().MODES.length]; },
+        wheel: () => {
+            if (live.list || live.mv) return;
+            live.wheel = live.wheel > 0.5 ? 0 : 1;
+            live.booklet = false;
+            if (live.wheel === 1) { live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); }
+        },
+        turn: (target) => { if (live.wheel === 1 && target.dataset.to) { live.album = target.dataset.to; live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); } },
+        favourites: () => {
+            if (live.list || live.mv) return;
+            const album = live.album === 'favourites' ? (live.backTo ?? 'komorebi') : 'favourites';
+            if (album === 'favourites') live.backTo = live.album;
+            Object.assign(live, { album, booklet: false });
+        },
+        list: () => { if (!live.list && !live.mv && live.wheel === 0) openList(); },
+        closelist: () => { Object.assign(live, { list: false, listOpen: false }); },
+        back: () => { if (live.song && live.album !== live.songAlbum && !live.list && !live.mv) Object.assign(live, { album: live.songAlbum, wheel: 0 }); },
+        playpause: () => {
+            if (live.mv || live.wheel > 0) return;
+            if (live.list) {
+                const focus = live.listFocus ?? 0;
+                if (!rowsOf(live.album)[focus] || rowsOf(live.album)[focus][1] === 'off') return; // 未有音檔嘅歌播唔到
+                Object.assign(live, { list: false, listOpen: false });
+                startSong(live.album, focus);
+                return;
+            }
+            if (!liveView().song) {
+                const first = rowsOf(live.album).findIndex(([, flag]) => flag !== 'off');
+                if (first >= 0) startSong(live.album, first); // 未揀歌（或者手上拎住另一隻碟）：播呢隻碟第一首
+                return;
+            }
+            const fromPark = live.paused && live.parked;
+            Object.assign(live, { paused: !live.paused, parked: false });
+            if (fromPark) { live.armFresh = !reducedMotion(); oneShot('armFresh', ARM_IN_MS); }
+        },
+        info: () => {
+            const view = liveView();
+            if (live.list || live.mv || live.wheel > 0 || !view.song || live.bookClosing || !E().songHasLyrics(view)) return;
+            if (!live.booklet) { Object.assign(live, { booklet: true, bookFresh: true }); oneShot('bookFresh', 500); return; }
+            Object.assign(live, { bookClosing: true, bookFresh: false });
+            setTimeout(() => { Object.assign(live, { booklet: false, bookClosing: false }); renderPreview(); }, reducedMotion() ? 0 : BOOK_CLOSE_MS);
+        },
+        mv: () => { if (!live.list && live.wheel === 0 && liveView().song) Object.assign(live, { mv: true, mvPaused: false, mvClosing: false, booklet: false }); },
+        tvplay: () => { if (!live.mvClosing) live.mvPaused = false; },
+        tvpause: () => { if (!live.mvClosing) live.mvPaused = true; },
+        tvstop: () => {
+            if (live.mvClosing) return;
+            live.mvClosing = true;
+            setTimeout(() => { Object.assign(live, { mv: false, mvClosing: false, paused: true, parked: true }); renderPreview(); }, reducedMotion() ? 0 : TV_CLOSE_MS);
+        },
+    };
+
     const renderPreview = () => {
         const { label, px, markup } = POSTURES[preview.posture];
-        const [, caption, st] = ALL_VIEWS[preview.view];
-        const { viewBox, inner } = markup(freshState(st), `pv-${preview.posture}`);
-        document.getElementById('device').innerHTML = `<svg class="stage live" width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
-        document.getElementById('deviceNote').textContent = `${label}：${px[0]} × ${px[1]} CSS px。${preview.posture === 'closedLandscape' ? '' : caption}`;
-        document.getElementById('viewSelect').disabled = preview.posture === 'closedLandscape';
+        const st = preview.jump ?? liveView();
+        const { viewBox, inner } = markup(st, LIVE_FID);
+        const playing = Boolean(st.song && !st.paused && !st.mv) || Boolean(st.away && !st.loadedPaused);
+        document.getElementById('device').innerHTML = `<svg class="stage live" data-playing="${playing}" width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
+        document.getElementById('deviceNote').textContent = `${label}：${px[0]} × ${px[1]} CSS px`;
         document.querySelectorAll('#postureSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.posture === preview.posture)));
+    };
+    /** 由「跳去畫面」嗰格開始：第一下㩒就轉做 live */
+    const leaveJump = () => {
+        if (!preview.jump) return;
+        Object.assign(live, liveFromView(preview.jump));
+        preview.jump = null;
+    };
+    const runAction = (target) => {
+        const act = target.dataset.act;
+        if (!ACTIONS[act] || target.getAttribute('aria-disabled') === 'true') return;
+        leaveJump();
+        ACTIONS[act](target);
+        renderPreview();
+    };
+    /** 拖動：碟面上下撥換歌；弧線歌單開住時上下拖揀歌。拖過就唔當㩒 */
+    const drag = { id: null, y: 0, act: null, moved: false, swallow: false };
+    const setupPointer = (device) => {
+        device.addEventListener('pointerdown', (event) => {
+            const target = event.target.closest('[data-act]');
+            Object.assign(drag, { id: event.pointerId, y: event.clientY, act: target?.dataset.act ?? null, moved: false, swallow: false });
+        });
+        device.addEventListener('pointermove', (event) => {
+            if (event.pointerId !== drag.id) return;
+            const dy = event.clientY - drag.y;
+            if (Math.abs(dy) > SWIPE_PX.start) drag.moved = true;
+            const listOpen = (preview.jump ?? live).list;
+            if (listOpen && Math.abs(dy) >= LIST_DRAG_PX) {
+                leaveJump();
+                moveListFocus(dy < 0 ? 1 : -1);
+                drag.y = event.clientY;
+                renderPreview();
+            }
+        });
+        device.addEventListener('pointerup', (event) => {
+            if (event.pointerId !== drag.id) return;
+            const dy = event.clientY - drag.y;
+            drag.id = null;
+            if (!drag.moved) return;
+            drag.swallow = true; // 拖過：之後嗰下 click 唔當㩒
+            if (drag.act === 'list' && Math.abs(dy) >= SWIPE_PX.commit) {
+                leaveJump();
+                if (liveView().song && !live.list) { skipTrack(dy < 0 ? 1 : -1); renderPreview(); }
+            }
+        });
+        device.addEventListener('click', (event) => {
+            if (drag.swallow) { drag.swallow = false; return; }
+            const target = event.target.closest('[data-act]');
+            if (target) runAction(target);
+        });
+        device.addEventListener('wheel', (event) => {
+            if (!(preview.jump ?? live).list) return;
+            event.preventDefault();
+            leaveJump();
+            moveListFocus(event.deltaY > 0 ? 1 : -1);
+            renderPreview();
+        }, { passive: false });
     };
     const setupPreview = () => {
         document.getElementById('postureSeg').innerHTML = Object.entries(POSTURES).map(([key, { label, px }]) => `<button type="button" data-posture="${key}">${label}（${px[0]}×${px[1]}）</button>`).join('');
@@ -2612,9 +2790,20 @@ body:not(.show-fold) .fold-guide { display: none; }
             renderPreview();
         });
         const select = document.getElementById('viewSelect');
-        select.innerHTML = ALL_VIEWS.map(([label], i) => `<option value="${i}">${esc(label)}</option>`).join('');
-        select.value = String(preview.view);
-        select.addEventListener('change', () => { preview.view = Number(select.value); renderPreview(); });
+        select.innerHTML = '<option value="">（由頭開始）</option>' + ALL_VIEWS.map(([label], i) => `<option value="${i}">${esc(label)}</option>`).join('');
+        select.addEventListener('change', () => {
+            const view = ALL_VIEWS[Number(select.value)];
+            preview.jump = select.value === '' || !view ? null : view[2];
+            if (!preview.jump) Object.assign(live, LIVE_START);
+            renderPreview();
+        });
+        document.getElementById('previewReset').addEventListener('click', () => {
+            Object.assign(live, LIVE_START);
+            preview.jump = null;
+            select.value = '';
+            renderPreview();
+        });
+        setupPointer(document.getElementById('device'));
     };
 
     /* ---------- 表 ---------- */
