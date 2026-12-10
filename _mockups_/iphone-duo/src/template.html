@@ -2679,10 +2679,11 @@ body:not(.show-fold) .fold-guide { display: none; }
                 const behind = `${turntable}${buttons}${infoLayer}`;
                 const ghost = behind.replace(/ data-(swap|anim|act|follow)=/g, ' data-ghost-$1='); // 模糊嗰份只係畫面，唔參與互動
                 const closing = Boolean(st.mvClosing);
+                const settled = st.mvFresh === false && !closing; // 預覽：已經升起咗（暫停／再播重畫），唔再播升起過場
                 return (
-                    `${behind}<g class="${closing ? 'tv-veil-out' : 'tv-veil-in'}"><g filter="url(#${isReal() ? 'fBackdropR' : 'fBackdrop'})">${ghost}</g>` +
+                    `${behind}<g class="${closing ? 'tv-veil-out' : settled ? '' : 'tv-veil-in'}"><g filter="url(#${isReal() ? 'fBackdropR' : 'fBackdrop'})">${ghost}</g>` +
                     (isReal() ? `<rect width="${W}" height="${H}" fill="url(#gStage)" opacity="${REAL_PAPER.veil}"/></g>` : `<rect width="${W}" height="${H}" fill="#fff" opacity=".2"/></g>`) + // 第 24 版：象牙色薄紗
-                    `<g class="${closing ? 'tv-drop' : 'tv-rise'}">${tvFit(st)}</g>`
+                    `<g class="${closing ? 'tv-drop' : settled ? '' : 'tv-rise'}">${tvFit(st)}</g>`
                 );
             }
             // 歌單：三粒細掣一齊壓暗（喺暗層下面）；歌書：三粒細掣留喺暗層上面（i 著燈，㩒返就收起）
@@ -2926,6 +2927,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const TV_CLOSE_MS = 630; // 熄機 0.15s + 停一停 + 收埋 0.45s（同手機稿）
     const CARD_IN_MS = 600; // 閂歌書之後機蓋歌資訊進入過場（CSS cardIn 0.4s + 碟名 0.3s）
     const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
+    const NEEDLE_BLIP_MS = 320; // 換歌：唱針升起再放低（手機稿 ARM_IN.dropMs × 2）
     const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
     const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
     const LIVE_START = { cardLeaving: false, cardFresh: false, mvFresh: false, pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
@@ -2986,7 +2988,14 @@ body:not(.show-fold) .fold-guide { display: none; }
         let i = live.songNo - 1 + step;
         while (rows[i] && rows[i][1] === 'off') i += step;
         if (!rows[i]) return;
-        Object.assign(live, { songNo: i + 1, songTitle: rows[i][0] });
+        Object.assign(live, { songNo: i + 1, songTitle: rows[i][0], parked: false });
+        blipNeedle();
+    };
+    /** 換歌時唱針輕輕升起再放低（同手機稿 blipNeedle，第 24 版） */
+    const blipNeedle = () => {
+        if (reducedMotion()) return;
+        live.needleBlip = true;
+        setTimeout(() => { live.needleBlip = false; renderPreview(); }, NEEDLE_BLIP_MS);
     };
     /** 開／收字母盤：打開 = 歌單欄飄落、機蓋歌資訊卡淡出落；收埋 = 歌資訊卡淡入上移（打開・直，用戶 2026-12-10） */
     const setWheel = (open) => {
@@ -3004,6 +3013,28 @@ body:not(.show-fold) .fold-guide { display: none; }
             oneShot('cardFresh', CARD_IN_MS);
         }
     };
+    /**
+     * 返去大唱片機（同手機稿 returnToMachine）：細唱片機由右上角放大返正中（MOTION.miniReturnMs），手上隻碟滑走淡出；
+     * 完咗唱臂同細掣淡入。減少動態效果：即時
+     */
+    const returnToMachine = () => {
+        const held = live.album;
+        if (reducedMotion()) { Object.assign(live, { album: live.songAlbum, wheel: 0 }); return; }
+        Object.assign(liveFlags, { returning: 'prep', armInstant: 'true' });
+        Object.assign(live, { album: live.songAlbum, wheel: 0, booklet: false, swapping: true, returning: true, machineAt: 'mini', heldGhost: held });
+        renderPreview();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            liveFlags.returning = 'true';
+            live.machineAt = null;
+            renderPreview();
+            setTimeout(() => {
+                delete liveFlags.returning;
+                delete liveFlags.armInstant;
+                Object.assign(live, { swapping: false, returning: false, heldGhost: null });
+                renderPreview();
+            }, E().MOTION.miniReturnMs);
+        }));
+    };
     const ACTIONS = {
         heart: () => { ui.fav = !ui.fav; },
         mode: () => { ui.mode = E().MODES[(E().MODES.indexOf(ui.mode) + 1) % E().MODES.length]; },
@@ -3020,7 +3051,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         },
         list: () => { if (!live.list && !live.mv && live.wheel === 0) openList(); },
         closelist: () => { Object.assign(live, { list: false, listOpen: false }); },
-        back: () => { if (live.song && live.album !== live.songAlbum && !live.list && !live.mv) Object.assign(live, { album: live.songAlbum, wheel: 0 }); },
+        back: () => { if (live.song && live.album !== live.songAlbum && !live.list && !live.mv && !live.returning) returnToMachine(); },
         playpause: () => {
             if (live.mv || live.wheel > 0) return;
             if (live.list) {
@@ -3047,8 +3078,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             setTimeout(() => { Object.assign(live, { booklet: false, bookClosing: false, cardFresh: !reducedMotion() }); renderPreview(); oneShot('cardFresh', CARD_IN_MS); }, reducedMotion() ? 0 : BOOK_CLOSE_MS);
         },
         mv: () => { if (!live.list && live.wheel === 0 && liveView().song) { Object.assign(live, { mv: true, mvFresh: !reducedMotion(), mvPaused: false, mvClosing: false, booklet: false }); oneShot('mvFresh', 1000); } },
-        tvplay: () => { if (!live.mvClosing) live.mvPaused = false; },
-        tvpause: () => { if (!live.mvClosing) live.mvPaused = true; },
+        tvplay: () => { if (!live.mvClosing) Object.assign(live, { mvPaused: false, mvFresh: false }); }, // mvFresh 清走：升起過場唔好重播
+        tvpause: () => { if (!live.mvClosing) Object.assign(live, { mvPaused: true, mvFresh: false }); },
         tvstop: () => {
             if (live.mvClosing) return;
             live.mvClosing = true;
@@ -3064,13 +3095,59 @@ body:not(.show-fold) .fold-guide { display: none; }
         if (!st.booklet || before === null || before === Boolean(st.paused) || reducedMotion()) return null;
         return before ? 1 : 0; // 先用舊嘅樣畫，下一格先轉去新嘅
     };
+    /** 成個預覽 svg 上面嘅過場記號（data-returning / data-arm-instant / data-going）：每次重畫都要帶返 */
+    const liveFlags = {};
+    /**
+     * 過場（同手機稿 morph 一樣嘅效果）：歌書、歌單、電視開關以外，重畫前記低每個 data-anim 嘅 style，
+     * 重畫後先套返舊 style、計一次樣式，再換新 style，等 CSS transition 做到動畫（字母盤開收、轉碟、去／返細唱片機、撥歌、唱臂起落）
+     */
+    let liveSignature = '';
+    const animStyles = (root) => {
+        const seen = {};
+        return [...root.querySelectorAll('[data-anim]')].map((el) => {
+            const key = el.dataset.anim;
+            seen[key] = (seen[key] ?? 0) + 1;
+            return { el, id: `${key}#${seen[key]}`, style: el.getAttribute('style') };
+        });
+    };
+    const flipAnims = (device, before) => {
+        const old = new Map(before.map(({ id, style }) => [id, style]));
+        const changed = animStyles(device).filter(({ id, style }) => old.has(id) && old.get(id) !== style);
+        if (!changed.length) return;
+        changed.forEach(({ el, id }) => el.setAttribute('style', old.get(id)));
+        device.getBoundingClientRect(); // 即刻計一次樣式：起點生效先轉去終點
+        changed.forEach(({ el, style }) => el.setAttribute('style', style));
+    };
+    let liveAway = false;
+    let goingTimer = 0;
+    /** 去細唱片機（同手機稿 startGoingMini）：大唱片機縮去右上角，縮到位先換成真嘅細唱片機 */
+    const startGoingMini = () => {
+        clearTimeout(goingTimer);
+        liveFlags.going = 'true';
+        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum });
+        goingTimer = setTimeout(() => {
+            Object.assign(live, { goingMini: false, goingFrom: null });
+            renderPreview();
+            requestAnimationFrame(() => { delete liveFlags.going; document.querySelector('#device > svg')?.removeAttribute('data-going'); });
+        }, E().MOTION.miniReturnMs);
+    };
     const renderPreview = () => {
         const { label, px, markup } = POSTURES[preview.posture];
         const st = preview.jump ?? liveView();
-        const fromMix = crossfadeBook(st);
-        const { viewBox, inner } = markup(fromMix === null ? st : { ...st, bookPauseMix: fromMix }, LIVE_FID);
-        const playing = Boolean(st.song && !st.paused && !st.mv) || Boolean(st.away && !st.loadedPaused);
-        document.getElementById('device').innerHTML = `<svg class="stage live" data-playing="${playing}" width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
+        const away = Boolean(st.away);
+        if (!preview.jump && away && !liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini();
+        liveAway = away;
+        const view = preview.jump ?? liveView();
+        const fromMix = crossfadeBook(view);
+        const { viewBox, inner } = markup(fromMix === null ? view : { ...view, bookPauseMix: fromMix }, LIVE_FID);
+        const playing = Boolean(view.song && !view.paused && !view.mv) || Boolean(view.away && !view.loadedPaused);
+        const device = document.getElementById('device');
+        const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
+        const before = signature === liveSignature && !reducedMotion() ? animStyles(device) : null;
+        liveSignature = signature;
+        const flags = Object.entries(liveFlags).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${v}"`).join('');
+        device.innerHTML = `<svg class="stage live" data-playing="${playing}" data-choosing="${view.wheel > 0}"${flags} width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
+        if (before) flipAnims(device, before);
         document.getElementById('deviceNote').textContent = `${label}：${px[0]} × ${px[1]} CSS px`;
         if (fromMix !== null) {
             const mix = st.paused ? 1 : 0;
