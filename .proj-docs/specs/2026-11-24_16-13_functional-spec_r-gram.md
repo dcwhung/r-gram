@@ -2407,7 +2407,7 @@ T-115 因決定 6 解除阻擋，已在 branch `chore/t115-remove-spike` 實作�
 
 | 項目 | 內容 |
 | --- | --- |
-| 部署方式 | Cloudflare Workers Builds（Git 整合）：production branch `claude/charming-cannon-8yulp0`；每次 push：`npm ci` → `npm run migrate:remote -w apps/api && npm run deploy -w apps/api`（`check:deploy` 先行）。即是 **push = 部署 Worker 兼套用新 migration** |
+| 部署方式 | Cloudflare Workers Builds（Git 整合）：production branch `claude/charming-cannon-8yulp0`；每次 push：`npm ci` → `npm run migrate:remote -w apps/api && npm run deploy -w apps/api`（`check:deploy` 先行）。即是 **push = 部署 Worker 兼套用新 migration**。⚠️ 2026-12-10：用戶將 Workers Builds 同 Vercel 嘅 production branch 改返做 `main`；push `main` = 部署 Worker（連 migration）同播放端 |
 | Secret | `GOOGLE_CLIENT_SECRET`、`SESSION_SECRET`、`ADMIN_EMAILS` 只在 Cloudflare dashboard，不入 repo（C3、D108） |
 | 第一次部署（2026-11-26） | 登入、第一次同步、第二次同步「沒有改動」、公開 `/catalog/v1/catalog.json` 全部成功；免費計劃的上限沒有碰到 |
 | 播放端 | Vercel 的 `VITE_CATALOG_URL` = `https://r-gram-api.dcwhung.workers.dev/catalog/v1/catalog.json`（用戶已改）；D107 的測試 catalog 不再被 Vercel 使用，但檔案仍在 repo，T-041 之前拿走 |
