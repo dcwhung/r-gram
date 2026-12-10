@@ -126,6 +126,9 @@ tr:last-child td { border-bottom: 0; }
     svg.live .tv-drop { animation: tvDrop .45s cubic-bezier(.55, 0, .9, .4) .17s both; }
     svg.live .tv-veil-in { animation: veilIn .5s ease both; }
     /* Duo 打開・直：唱盤嗰半嘅 MV 資訊跟電視升起淡入上移；熄機時淡出落返（時長跟電視升起 / 收埋） */
+    /* Duo 打開・直：閂歌書之後機蓋嘅碟名淡入、歌資訊卡淡入上移 */
+    svg.live .card-in [data-swap="info"] { animation: veilIn .3s ease both; }
+    svg.live .card-in [data-swap="songinfo"] { animation: cardIn .4s cubic-bezier(.2, .8, .3, 1) .06s both; }
     svg.live .mv-deck-in { animation: mvDeckIn .5s cubic-bezier(.2, .8, .3, 1) .3s both; }
     svg.live .mv-deck-out { animation: mvDeckOut .45s ease .17s both; }
     /* 第 21 版：㩒碟面 = 歌單欄先收起（向上摺埋兼淡出），收埋先開弧線歌單；取消「歌名由歌單欄飄落弧線」。
@@ -165,6 +168,7 @@ tr:last-child td { border-bottom: 0; }
 @keyframes eqBounce { from { transform: scaleY(var(--eq-lo)); } to { transform: scaleY(var(--eq-hi)); } }
 @keyframes panelRowIn { from { transform: translate(170px, -62px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 @keyframes veilOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes mvDeckIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
 @keyframes mvDeckOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(60px); } }
 @keyframes versionGlow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
@@ -2745,7 +2749,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             const lid = `<svg x="0" y="0" width="${engine.W}" height="${foldY}" viewBox="0 0 ${engines.lidPanel.W} ${engines.lidPanel.H}">${engines.lidPanel.splitPanel(st, `${fid}-lid`)}</svg>`;
             return machine + `<g class="${deckMotion}">${engine.mvDeck(st, fid)}</g>` + lid + lidLook(engine.W, foldY);
         }
-        return engine.scene(st, fid) + lidLook(engine.W, foldY);
+        const body = engine.scene(st, fid);
+        return (st.cardFresh ? `<g class="card-in">${body}</g>` : body) + lidLook(engine.W, foldY); // 閂歌書：碟名同歌資訊卡做進入過場
     };
     const portraitMarkup = (key, st, fid) => {
         const engine = engines[key];
@@ -2805,10 +2810,11 @@ body:not(.show-fold) .fold-guide { display: none; }
     const LIVE_FID = 'live'; // 引擎見到呢個 fid 先畫碟面、旁邊嘅碟嘅 data-act（同手機稿互動格一樣）
     const BOOK_CLOSE_MS = 240; // 歌書收返（同手機稿）
     const TV_CLOSE_MS = 630; // 熄機 0.15s + 停一停 + 收埋 0.45s（同手機稿）
+    const CARD_IN_MS = 600; // 閂歌書之後機蓋歌資訊進入過場（CSS cardIn 0.4s + 碟名 0.3s）
     const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
     const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
     const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
-    const LIVE_START = { mvFresh: false, pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
+    const LIVE_START = { cardFresh: false, mvFresh: false, pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
     const live = { ...LIVE_START };
     const preview = { posture: 'closed', jump: null }; // jump：啱啱「跳去畫面」嗰格（㩒第一下就轉返用 live）
     const E = () => engines.closed; // 資料同規則（歌單、有冇歌詞、歌單欄幾時出）幾個版面都一樣
@@ -2910,7 +2916,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             if (live.list || live.mv || live.wheel > 0 || !view.song || live.bookClosing || !E().songHasLyrics(view)) return;
             if (!live.booklet) { Object.assign(live, { booklet: true, bookFresh: true }); oneShot('bookFresh', 500); return; }
             Object.assign(live, { bookClosing: true, bookFresh: false });
-            setTimeout(() => { Object.assign(live, { booklet: false, bookClosing: false }); renderPreview(); }, reducedMotion() ? 0 : BOOK_CLOSE_MS);
+            setTimeout(() => { Object.assign(live, { booklet: false, bookClosing: false, cardFresh: !reducedMotion() }); renderPreview(); oneShot('cardFresh', CARD_IN_MS); }, reducedMotion() ? 0 : BOOK_CLOSE_MS);
         },
         mv: () => { if (!live.list && live.wheel === 0 && liveView().song) { Object.assign(live, { mv: true, mvFresh: !reducedMotion(), mvPaused: false, mvClosing: false, booklet: false }); oneShot('mvFresh', 1000); } },
         tvplay: () => { if (!live.mvClosing) live.mvPaused = false; },
