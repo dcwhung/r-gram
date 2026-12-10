@@ -412,7 +412,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         TITLE_RIGHT: UNIT_W - 70, // 唱臂唔喺機蓋，碟名用返全闊（同手機）
         KNOB_Y: 1360,
         KNOB_X: 215, // 用戶：善用空間，旋鈕向左移（同時上移，令左下螺絲周圍 ≥ SCREW_ZONE）
-        SCALE: { from: 245, to: 380 }, // 同 HomeView：刻度由左上經頂去到右下
+        SCALE: { from: 225, to: 382 }, // 刻度（同字母盤）由左邊經頂去到右下：旋鈕右移咗，兩頭拉開（用戶 2026-12-10）：頭 225°（再左字母盤嘅字會出畫面）；尾 382°（再遠 ♥ 嘅感應範圍會疊旋鈕；HomeView 245 → 380、手機 185 → 376.25）
         SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1546 - 62], [UNIT_W - 62, 1546 - 62]], // 左下放返（用戶）；右下照留
         BUTTON_Y: [905, 1035, 1165], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 76
         MINI: { x: 908, y: 278, r: 75, labelDy: -18, titleDy: 30 }, // 頂 203 喺碟名底線下面、底 353 喺分欄歌單（360）上面；兩行字照手機高度 260、308
@@ -420,7 +420,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         // 機蓋入面嘅歌單欄：用盡闊度分欄（8 行 × 最多 4 欄 = 32 首）；字 24（612 px 闊時約 13.6 px，比手機 28 嘅 10.1 px 大）
         TRACKLIST: { x: 74, right: 1006, top: 290, topAway: 360, bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33, size: 24, pitch: 46, numberW: 46, gridRows: 8, gridCols: 4, colGap: 16 },
         // 播緊時機蓋嘅歌資訊（跟手機橫向提示頁 CR-025；612 px 闊 1 px ≈ 1.76 單位）：專輯圖 300（≈ 170 px）、歌名 66（≈ 37 px）
-        NOW_CARD: { x: 74, right: 1006, centreY: 450, cover: 280, coverCorner: 6, coverArt: 0.72, gap: 44, blockUp: 52, label: 21, labelSpacing: 4, labelLineGap: 14, labelLine: 56, labelLineGlyph: '────', songGap: 86, song: 66, songMin: 44, eqW: 10, eqPitch: 16, eqH: 44, eqGap: 18, heartGap: 46, heartRoom: 80, metaGap: 54, meta: 28, barGap: 40, bar: 5, progress: 0.15 },
+        NOW_CARD: { x: 74, right: 1006, centreY: 480, cover: 280, coverCorner: 6, coverArt: 0.72, gap: 44, blockUp: 52, label: 21, labelSpacing: 4, labelLineGap: 14, labelLine: 56, labelLineGlyph: '────', songGap: 86, song: 66, songMin: 44, eqW: 10, eqPitch: 16, eqH: 44, eqGap: 18, heartGap: 46, heartRoom: 80, metaGap: 54, meta: 28, barGap: 40, bar: 5, progress: 0.15 },
         LIST: { r: 233, step: 21.9 }, // 全畫面覆蓋方案：沿唱盤嘅碟排，行距同手機一樣（約 89）
         ARC: { r: 233, step: 21.9 },
         PLAIN_LAYOUT: { bottom: 1500 },
