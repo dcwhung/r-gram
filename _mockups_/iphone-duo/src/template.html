@@ -428,8 +428,6 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 碟名留喺頂（白字）；曲詞編監放右邊，唔撞弧線。電視掣喺機蓋入面會細過 44pt，所以兩個方案電視都係全畫面
      */
     const LID_FADE_Y = 680; // 歌書暗底由呢度開始漸變返白（用戶 2026-12-10 黃線）
-    const LID_TV_MARGIN = 30; // 電視上下留位
-    const LID_TV_SCALE = (OPEN_FOLD_Y - LID_TV_MARGIN * 2) / UNIT_W; // ≈ 0.66：HomeView 正方電視（1080 × 1080）放入機蓋
     const LID_ARC = { r: 1000, centreRowX: 130, centreY: 510, step: 2.3 }; // 歌書：歌資訊同歌詞縮細 25%（用戶 2026-12-10）：第一行 ≈ 390，行距 40，喺漸變（680）之前完
     const LID_PANEL = {
         ...DUO_OPEN_PORTRAIT, name: '打開・直機蓋', H: OPEN_FOLD_Y, PX_H: DUO_PX.openPortrait[1] / 2, PANEL_INFO: true,
@@ -444,8 +442,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARC: { r: LID_ARC.r, step: LID_ARC.step, now: 33, other: 24 },
         PLAIN_LAYOUT: { x: 130, right: 1000, top: 430, bottom: LID_FADE_Y, size: 22 }, // 喺曲詞編監（右邊 296–404）下面先開始；漸變之前完
         // MV：電視喺機蓋，跟 HomeView 正方電視（用戶 2026-12-10）；冇天線同機腳，按機蓋高度縮
-        TV_STYLE: 'homeview', TV: { x: 0, w: UNIT_W },
-        TV_FIT: { x: (UNIT_W - UNIT_W * LID_TV_SCALE) / 2, y: LID_TV_MARGIN, scale: LID_TV_SCALE },
+        // 用盡闊度、貼實機蓋四角（用戶 2026-12-10）：機身 1080 × 773（realistic.js fitHomeViewTv 將 HomeView 正方機身壓矮）
+        TV_STYLE: 'homeview', TV: { x: 0, w: UNIT_W }, TV_ASPECT: OPEN_FOLD_Y / UNIT_W,
+        TV_FIT: { x: 0, y: 0, scale: 1 },
         PANEL_BARE: true, // 歌書：機蓋唔畫底色同暗層，由 openPortraitInner 畫一塊連續漸變
     };
     /**

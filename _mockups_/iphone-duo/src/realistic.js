@@ -729,7 +729,31 @@
         P.y = (TV_SHAPES.glass[1] - P.h) / 2;
         Object.assign(TV_STRIP_PX, L.strip, { buttonY: L.plate.y + L.plate.h / 2, buttonX: L.buttonX });
     };
+    /*
+     * Duo 打開・直（用戶 2026-12-10）：電視用盡機蓋闊度、貼實機蓋四角（L.TV_ASPECT = 高 ÷ 闊）。
+     * HomeView 正方機身矮咗 dy：顯像管（連邊框、玻璃）同黑色面板一齊矮 dy，下面銀色部份（進度線、歌名、控制板）原封不動向上移；
+     * MV 畫面保持 16:9，放唔落就按玻璃高度縮細、左右置中
+     */
+    const TV_PICTURE_PAD = 8; // 預覽 px：畫面同玻璃上下留位
+    const fitHomeViewTv = () => {
+        const layout = HV_TV_LAYOUT;
+        const dy = layout.size - layout.size * L.TV_ASPECT;
+        TV_PX.h = layout.size - dy;
+        layout.front.h -= dy;
+        layout.plate.y -= dy;
+        ['lineY', 'rowY', 'buttonY'].forEach((key) => { TV_STRIP_PX[key] -= dy; });
+        Object.values(TV_SHAPES).forEach((shape) => { shape[1] -= dy; });
+        const P = TV_SCREEN.picture;
+        const [gw, gh] = TV_SHAPES.glass;
+        if (P.h > gh - TV_PICTURE_PAD * 2) {
+            P.h = gh - TV_PICTURE_PAD * 2;
+            P.w = (P.h * 16) / 9;
+            P.x = (gw - P.w) / 2;
+        }
+        P.y = (gh - P.h) / 2;
+    };
     if (HV_TV) layoutTvHomeView();
+    if (HV_TV && L.TV_ASPECT) fitHomeViewTv();
     /** 玻璃入面：MV 畫面（16:9）+ 掃描線 + 弧形遮罩 + 暗角 + 反光；開機／熄機喺畫面中心縮放 */
     const tvGlassRealHv = (st, glassPath) => {
         const P = TV_SCREEN.picture;
