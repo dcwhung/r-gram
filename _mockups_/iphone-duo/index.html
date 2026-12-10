@@ -175,7 +175,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 </style>
 
 /* ---------- Duo 稿自己嘅樣式 ---------- */
-.grid.landscape { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.grid.landscape { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
 .grid.landscape .card { max-width: 880px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .preview-bar select {
