@@ -619,13 +619,14 @@
         const { w, h, corner } = TV_PX;
         const S = TV_STRIP_PX;
         const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, corner - inset * 0.8, attrs);
-        let out = `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
+        const bare = HV_TV_BODY.bare; // HomeView：唔畫落地陰影、天線、機腳
+        let out = bare ? '' : `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
-        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
-        out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
-        out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
+        if (!bare) out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
+        if (!bare) out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
+        if (!bare) out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
         // 機腳（R7）：喺機身後面；腳底貼地陰影
-        TV_LEGS_PX.forEach(([x, y, skew]) => {
+        if (!bare) TV_LEGS_PX.forEach(([x, y, skew]) => {
             out += `<ellipse cx="${n3(x + (skew < 0 ? -8.8 : 1.1))}" cy="352.3" rx="13" ry="2.5" fill="#000" opacity=".6" filter="${realBlur(1.3)}"/>`;
             out += `<g transform="translate(${x} ${y}) skewX(${skew})">${tvLegArt()}</g>`;
         });
@@ -684,58 +685,6 @@
         return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;
     };
 
-    /*
-     * HomeView 第 3 稿（用戶 2026-12-10）：「HomeView 本身就好似一部電視放喺度，可以唔要外框，但啲掣同主屏幕喺度」。
-     * 冇機殼、米色邊框、機腳、天線：上面成闊係 MV 畫面（16:9），下面係一塊拉絲暖銀控制板（同電視機身同一款材質），
-     * 放進度線、LED、MV + 歌名、時間，同埋兩粒旋鈕（音量；快轉／倒轉）同 ▶ ❚❚ ■。掣同旋鈕照用電視嘅畫法，按 HV_TV.controlScale 放大。
-     */
-    const tvSetHomeView = (st) => {
-        const { accent, glow } = ALBUMS[st.album];
-        const D = HV_TV;
-        const pictureH = Math.round((W * 9) / 16);
-        const crt = st.mvClosing ? ' class="crt-off"' : st.mvFresh ? ' class="crt-on"' : '';
-        const P = TV_SCREEN.picture;
-        const coverK = W / P.w; // 電視畫面 239 px 闊 → 成個舞台闊
-        const id = `${st.album}-hv`;
-        // 畫面：黑底 + MV（16:9，成闊）+ 掃描線 + 暗角；開機／熄機喺畫面中心縮放
-        let out = `<rect width="${W}" height="${H}" fill="#050506"/>`;
-        out += `<clipPath id="clip-hvtv-${id}"><rect width="${W}" height="${pictureH}"/></clipPath>`;
-        out += `<g clip-path="url(#clip-hvtv-${id})"><g transform="translate(${W / 2} ${pictureH / 2})"><g${crt}><g transform="scale(${n3(coverK)})">`;
-        out += `<g>${COVERS.komorebi(130)}</g></g>`;
-        out += `<rect x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="url(#rsScan)"/>`; // 掃描線用舞台單位（唔跟畫面放大），幼啲
-        out += `<rect x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="url(#tv-vig)" opacity="${D.vignette}"/>`;
-        out += `<rect x="${-W / 2 + D.badge.x}" y="${-pictureH / 2 + D.badge.y}" width="${D.badge.w}" height="${D.badge.h}" rx="10" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3"/>`;
-        out += `<text x="${-W / 2 + D.badge.x + D.badge.w / 2}" y="${-pictureH / 2 + D.badge.y + D.badge.h * 0.72}" text-anchor="middle" font-family="${SLAB}" font-size="${D.badge.size}" fill="#fff">MV</text>`;
-        out += `<rect class="crt-white" x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="#fff" opacity="0"/></g></g></g>`;
-        // 控制板：拉絲暖銀，頂邊一條光 + 一條影（畫面同控制板之間）
-        const deckH = H - pictureH;
-        out += `<g transform="translate(0 ${pictureH})">`;
-        out += `<rect width="${W}" height="${deckH}" fill="url(#rsShell)"/><rect width="${W}" height="${deckH}" fill="url(#rsShellBrush)"/>`;
-        out += `<rect width="${W}" height="10" fill="#000" opacity=".35" filter="${realBlur(4)}"/><rect y="0" width="${W}" height="2" fill="#fff" opacity=".8"/>`;
-        // 第一行：凹槽進度線（專輯色）
-        out += rr(D.lineX, D.lineY + 2, W - D.lineX * 2, 5, 2.5, 'fill="rgba(255,255,255,.95)"');
-        out += rr(D.lineX, D.lineY, W - D.lineX * 2, 5, 2.5, 'fill="#8f9193"') + rr(D.lineX, D.lineY, Math.max(5, (W - D.lineX * 2) * MV.progress), 5, 2.5, `fill="${accent}"`);
-        // 第二行：LED、MV + 歌名、時間
-        out += `<circle cx="${D.lineX + 12}" cy="${D.rowY}" r="14" fill="${glow}" opacity=".6" filter="${realBlur(7)}"/><circle cx="${D.lineX + 12}" cy="${D.rowY}" r="10" fill="${glow}" stroke="rgba(120,70,0,.55)" stroke-width="1.6"/>`;
-        const text = (x, size, family, weight, fill, value, extra = '') =>
-            `<text x="${x}" y="${n3(D.rowY + size * 0.35)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="#fff" fill-opacity=".85" transform="translate(0 2)"${extra}>${value}</text>` +
-            `<text x="${x}" y="${n3(D.rowY + size * 0.35)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${fill}"${extra}>${value}</text>`;
-        out += text(D.lineX + 42, typeSize('meta') + 6, SLAB, 400, '#26272a', 'MV') + text(D.lineX + 112, typeSize('song'), CJK, 700, '#111', SONG.title);
-        out += text(W - D.lineX, typeSize('meta'), SLAB_LIGHT, 400, '#45474a', MV.time, ' text-anchor="end" letter-spacing="3"');
-        // 第三行：兩粒旋鈕（左）+ ▶ ❚❚ ■（右），照電視畫法放大
-        const s = D.controlScale;
-        out += `<g transform="translate(${D.knobX[0]} ${D.controlY}) scale(${s})">${tvKnobReal(0, 0, TV_PANEL_PX.knobs[0][2], T.tvVolume, s)}</g>`;
-        out += `<g transform="translate(${D.knobX[1]} ${D.controlY}) scale(${s})">${tvKnobReal(0, 0, TV_PANEL_PX.knobs[1][2], T.tvSeek, s)}</g>`;
-        out += `<g transform="translate(${D.knobX[0] + D.iconDx} ${D.controlY - 18}) scale(${s})"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#45474a"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#45474a" stroke-width="1.1" stroke-linecap="round"/></g>`;
-        out += `<g transform="translate(${D.knobX[1] + D.iconDx} ${D.controlY - 12}) scale(${s})"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#45474a"/></g>`;
-        const S = TV_STRIP_PX;
-        const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
-        ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => {
-            out += `<g transform="translate(${D.buttonX[i]} ${D.controlY}) scale(${s}) translate(${-S.buttonX[i]} ${-S.buttonY})">${tvButtonReal(name, i, active, glow, s)}</g>`;
-        });
-        out += '</g>';
-        return `<g data-swap="tv">${out}</g>`;
-    };
 
     /** 開頁：defs、紋理、底色 */
     const initReal = () => {

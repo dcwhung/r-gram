@@ -422,16 +422,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
     const HV_PANEL_BAR_GAP = 22; // 歌單欄位置條喺歌號左邊幾多（手機 74 − 44）
     const HV_PANEL = { x: 200, right: 500, top: 258, bottomOpen: 650, bottomIdle: 800 }; // 歌單欄：喺細掣右邊；字母盤開住時停喺字母盤上面；right：每行感應範圍（right + rowPad）唔可以疊住碟心嘅唱片壓碟
-    const HV_TV_Y = 88; // 手機版電視（tvSetReal）嘅位置；HomeView 第 3 稿改用 HV_TV（冇外框）
     /*
-     * MV（第 3 稿，冇外框）：上面成闊 16:9 畫面（1080 × 608），下面控制板 472 高。數值係控制板入面嘅座標。
-     * controlScale：電視嘅旋鈕同掣（預覽 px）放大幾多倍：掣半徑 14.5 × 3 = 43.5（直徑 87 = 感應範圍）；旋鈕半徑 25.8 × 3 ≈ 77
+     * MV 電視（第 4 稿，用戶 2026-12-10：「要似附圖」）：照手機版電視（米色顯像管邊框、右邊旋鈕板、底部進度線同 ▶ ❚❚ ■），
+     * 唔畫機腳、天線同落地陰影（bare）；機身按闊度填滿畫面（闊 1080 = TV_PX.w 366.2 × ≈ 2.95，高 ≈ 963），上下置中
      */
-    const HV_TV = {
-        lineX: 70, lineY: 56, rowY: 150, controlY: 330, controlScale: 3,
-        knobX: [170, 400], iconDx: 100, buttonX: [690, 840, 990],
-        badge: { x: 40, y: 36, w: 96, h: 54, size: 30 }, vignette: 0.55,
-    };
+    const HV_TV_BODY = { w: 1080, y: Math.round((1080 - (1080 / 366.2) * 326.7) / 2), bare: true };
     /*
      * 遠距離字級（HomeView 放喺枱面／牆上，睇嘅距離遠過手機）：[key, 文字, 手機（單位）, 建議（單位）]。
      * 1 單位 = 544 / 1080 ≈ 0.504 CSS px（手機 = 390 / 1080 ≈ 0.361 pt）；建議：最細 ≥ 14 px，內文 ≥ 17 px，主要資料 ≥ 26 px。
@@ -445,7 +440,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['songMin', '歌名（縮到最細）', 32, 40],
         ['meta', '歌號 · 時間；原本嗰隻碟', 22, 30],
         ['note', '單曲簡介', 24, 30],
-        ['panel', '歌單欄歌名', 28, 34],
+        ['panel', '歌單欄歌名（開／閂字母盤一樣）', 28, 28],
         ['miniLabel', '細唱片機「播放中」', 24, 28],
         ['miniTitle', '細唱片機歌名（最大）', 36, 40],
         ['listFocus', '弧線歌單：中心嗰首', 42, 52],
@@ -624,7 +619,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const LIST = { r: HV_ARC.r, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }; // 第 23 版補四：冇框，拎走 frame
     // MV 電視（尺寸沿用 v16 anim.js 嘅 TV）；play / pause / stop 由右邊窄板搬去機身下面嗰條，每粒 44pt 感應範圍唔重疊
     const TV = {
-        x: 36, y: HV_TV_Y, w: 1008, h: 900, corner: 50, legs: 92, // 腳加長咗（v16 係 58），等錐形同膠腳睇得清
+        x: 0, y: HV_TV_BODY.y, w: HV_TV_BODY.w, h: 900, corner: 50, legs: 92, // 腳加長咗（v16 係 58），等錐形同膠腳睇得清
         front: { x: 26, y: 26, w: 956, h: 680 },
         mask: { x: 44, y: 44, w: 746, h: 644 },
         glass: { x: 88, y: 86, w: 658, h: 560, bulgeX: 7, bulgeY: 20, corner: 60 },
@@ -705,7 +700,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌書（㩒 i）', '唱片機壓暗；歌詞沿碟弧線排（弧線喺細掣右邊），而家嗰句最大、最光；曲詞編監喺右下；三粒細掣喺暗層上面（i 著燈）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
         ['歌書（歌詞冇時間標記）', '成份歌詞直身一欄：細掣右邊、唱片壓碟左邊，由左上資訊下面去到畫面底；放唔晒就上下捲', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排（弧線喺細掣右邊）；唱片壓碟係 ▶；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
-        ['MV（冇外框）', 'HomeView 本身就係一部電視：冇機殼、邊框、機腳同天線；上面成闊係 16:9 畫面，下面拉絲銀控制板有進度線、歌名、時間、兩粒旋鈕同 ▶ ❚❚ ■；互動格入面照舊由底部升起再開機', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
+        ['MV 電視', '同手機一樣嘅電視，機身成闊填滿畫面，冇機腳同天線；互動格入面由底部升起再開機；唱片機變模糊', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片壓碟係 ▶ + 停住嘅進度圈；要㩒先續播', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
         ['轉碟中（開到一半）', '字母盤由旋鈕向外打開緊；細掣同唱臂淡出緊；其他碟沿弧線滑入緊', { album: 'komorebi', song: false, booklet: false, wheel: 0.5 }],
         ['轉碟中', '字母盤環繞旋鈕（最左嘅字母仍然喺畫面入面）；碟疊沿弧線排，全大；歌單欄縮短，唔疊字母盤', { album: 'komorebi', song: false, booklet: false, wheel: 1 }],
@@ -1344,10 +1339,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 㩒一行 = 將隻碟放入唱片機播嗰首。歌多就上下捲：頂（捲咗先有）同底（下面仲有先有）淡出，左邊有位置條。
      */
     const TRACKLIST = { x: HV_PANEL.x, right: HV_PANEL.right, top: HV_PANEL.top, bottomOpen: HV_PANEL.bottomOpen, bottomIdle: HV_PANEL.bottomIdle, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
-    /** HomeView 第 3 稿（用戶 2026-12-10）：字母盤開住時歌單欄縮細 25%（字級、行距、歌號闊度），等碟疊同字母盤唔擠 */
-    const HV_PANEL_DIAL_SCALE = 0.75;
-    const panelScale = (st) => (st && st.wheel > 0 ? HV_PANEL_DIAL_SCALE : 1);
-    const trackPitch = (st) => TRACKLIST.pitch * panelScale(st);
+    const trackPitch = () => TRACKLIST.pitch; // HomeView：開／閂字母盤歌單欄大細一樣（用戶 2026-12-10）
     /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
     // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
     const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
@@ -1390,10 +1382,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const { rows, top, room, hidden } = panelMetrics(st);
         const { accent } = ALBUMS[st.album];
         const pitch = trackPitch(st);
-        const size = TRACKLIST.size * panelScale(st);
+        const size = TRACKLIST.size;
         const offset = hidden * (st.listScroll ?? 0);
         const id = `panel-${(panelSeq += 1)}`;
-        const textX = TRACKLIST.x + TRACKLIST.numberW * panelScale(st);
+        const textX = TRACKLIST.x + TRACKLIST.numberW;
         const titleRoom = TRACKLIST.right - textX;
         if (!rows.length) {
             return `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
@@ -2138,7 +2130,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
 
 
-    const tvSet = (st) => tvSetHomeView(st); // HomeView 第 3 稿：冇外框嘅電視（tvSetReal = 手機版有機殼嘅電視，留做對照）
+    const tvSet = (st) => tvSetReal(st);
 
 
 
@@ -2657,7 +2649,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單欄（未揀歌時）', `喺三粒細掣右邊（x ${HV_PANEL.x}–${HV_PANEL.right}），右邊停喺唱片壓碟前面；歌名最多約 7 個字，再長用「…」`],
         ['弧線歌單／歌書', `同手機一樣用暗層覆蓋；上下各見約 ${LIST.visible} 行（唔疊左上資訊）；弧線半徑 ${HV_ARC.r}（手機 556），最左喺細掣右邊，一行約 ${Math.round((DISC.x - DISC.r * WEIGHT.radius - ROLL.hubGap - (DISC.x - ARC.r)) / ARC.now)} 個中文字（手機約 9 個），長句照手機規則分列`],
         ['歌書：曲詞編監位置', '搬去右下（手機喺左上）：HomeView 左上係歌名、左邊係細掣，冇位'],
-        ['MV（冇外框）', `HomeView 本身似一部電視：唔要機殼、邊框、機腳、天線；畫面成闊（1080 × ${Math.round((W * 9) / 16)}，16:9，比手機電視大一倍幾），下面拉絲銀控制板放晒全部掣（掣直徑 ${Math.round(14.5 * HV_TV.controlScale * 2)}，≥ 感應範圍）`],
+        ['MV 電視', `照手機版電視（米色邊框、右邊旋鈕板、底部 ▶ ❚❚ ■），唔要機腳同天線；機身成闊填滿畫面（× ${(HV_TV_BODY.w / 366.2).toFixed(2)}，比手機大），上下置中`],
     ];
     const HV_LAYOUT_ROWS = () => [
         ['碟（圓心、半徑）', '(940, 1196)，700：右邊同下面出界', `(${DISC.x}, ${DISC.y})，${DISC.r}：成隻見晒`, 'P-7：成部唱片機俯視圖置中'],
@@ -2673,7 +2665,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
         ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
         ['歌詞冇時間標記（直身一欄）', 'x 230–808、y 690–1650', `x ${PLAIN_LAYOUT.x}–${Math.round(PLAIN_LAYOUT.right)}、y ${PLAIN_LAYOUT.top}–${PLAIN_LAYOUT.bottom}`, '細掣右邊、唱片壓碟左邊；一行約 9 個字'],
-        ['MV', '電視機（闊 1008，y 928，連機殼、腳、天線）', `冇外框：畫面 1080 × ${Math.round((W * 9) / 16)}；控制板 y ${Math.round((W * 9) / 16)}–${H}`, '旋鈕 x ' + HV_TV.knobX.join(' / ') + '；掣 x ' + HV_TV.buttonX.join(' / ')],
+        ['MV 電視', '闊 1008，y 928，連機腳、天線', `闊 ${TV.w}，y ${TV.y}；冇機腳、天線、落地陰影`, '機身成闊填滿 HomeView 螢幕'],
         ['螺絲', '三粒：左上、左下、右上（右下喺碟底）', `三粒：左上、右上、右下，離邊 ${HV_SCREW_INSET}`, '左下角係大旋鈕'],
     ];
     const renderHomeViewTables = () => {
