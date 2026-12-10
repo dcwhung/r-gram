@@ -4,6 +4,7 @@
  */
 import type { ArmSide, Point, SideArmLayout, StageLayout } from '../../stage/layouts';
 import { ARM_SKIN } from '../../stage/layouts/skin/tonearm';
+import { DEG_TO_RAD } from '../../utils/math';
 import { px, ratio } from '../svgNumber';
 import { PREVIEW_TO_DESIGN } from '../textures/stops';
 
@@ -62,7 +63,7 @@ export const sideFrame = ({ x, y }: Point, { side, turnDeg }: ArmTurn): string |
  * 咁經過外層之後喺畫面上返到原本嘅位移（落影照舊向左下）
  */
 export const sideOffset = ({ x, y }: Point, { side, turnDeg }: ArmTurn): Point => {
-    const rad = (-turnDeg * Math.PI) / 180;
+    const rad = -turnDeg * DEG_TO_RAD;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
     return { x: MIRROR[side] * (x * cos - y * sin), y: x * sin + y * cos };
