@@ -3555,15 +3555,15 @@ body:not(.show-fold) .fold-guide { display: none; }
         bezel: 6.5, // 米色框闊（手機 12）
         panel: { x: 268, y: 13, right: 353, r: 8 },
         info: { pad: 9 },
-        // MV 資訊：一層疊喺畫面底（畫面大細不變），字比之前細 25%（用戶 2026-12-10）；位置由畫面底向上量（預覽 px）
-        screenInfo: { inset: 8, rowUp: 30, titleUp: 15, lineUp: 7, mv: 7.5, title: 11.25, time: 6.75, led: 2, shade: 46, shadeOpacity: 0.6 },
-        // 直板三部分用唔同底色分開（參考真電視）：上面深色板 = 兩粒旋鈕；中間銀色板 = ▶ ❚❚ ■；下面 = 喇叭柵
-        knobPlate: { y: 6, h: 60, r: 5 },
-        knobs: { y: 30, x: [21.5, 63.5], scale: 0.66, iconDy: 22 },
-        buttonPlate: { y: 82, h: 40, r: 5 },
-        buttons: { y: 102, x: [15.5, 42.5, 69.5], r: 14.5 },
+        // MV 資訊：喺畫面下面嘅黑邊（畫面大細不變、置中），字比之前細 25%（用戶 2026-12-10）；位置由畫面底向下量（預覽 px）
+        screenInfo: { inset: 2, rowDown: 12, titleDown: 27, lineDown: 35, mv: 7.5, title: 11.25, time: 6.75, led: 2 },
+        // 直板（參考真電視）：上面深色板 = 兩粒旋鈕上下疊（icon 喺下面）；中間銀色板 = ▶ ❚❚ ■ 一行；下面 = 喇叭柵
+        knobPlate: { y: 6, h: 122, r: 5 },
+        knobs: { y: [32, 92], x: 42.5, scale: 0.78, iconDy: 25 },
+        buttonPlate: { y: 138, h: 38, r: 5 },
+        buttons: { y: 157, x: [15.5, 42.5, 69.5], r: 14.5 },
         buttonScale: 0.8,
-        grille: { top: 138, bottomPad: 10, pitch: 5.5 },
+        grille: { top: 188, bottomPad: 10, pitch: 5.5 },
     };
     const setupSideTv = () => {
         const S = SIDE_TV_LAYOUT;
@@ -3588,7 +3588,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         Object.assign(TV_STRIP_PX, { buttonX: S.buttons.x.map((x) => pn.x + x), buttonY: pn.y + S.buttons.y, buttonR: S.buttons.r });
     };
     if (SIDE_TV) setupSideTv();
-    /** 打開・直（用戶 2026-12-10）：MV 資訊一層疊喺 MV 畫面底（下面墊一條由透明變暗嘅漸變睇得清）：LED + MV + 時間、歌名、進度線；同畫面一齊開機／熄機 */
+    /** 打開・直（用戶 2026-12-10）：MV 資訊喺 MV 畫面下面嘅黑邊（畫面大細不變）：LED + MV + 時間、歌名、進度線；同畫面一齊開機／熄機 */
     const tvScreenInfo = (st) => {
         const S = SIDE_TV_LAYOUT.screenInfo;
         const P = TV_SCREEN.picture;
@@ -3599,13 +3599,12 @@ body:not(.show-fold) .fold-guide { display: none; }
         const room = P.w - S.inset * 2;
         const title = SONG.title;
         const shown = textWidth(title, S.title) > room ? `${breakAt(title, S.title, room - S.title)[0]}…` : title;
-        let out = `<linearGradient id="tvInfoShade-${st.album}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${S.shadeOpacity}"/></linearGradient>`;
-        out += `<rect x="${n3(P.x)}" y="${n3(bottom - S.shade)}" width="${n3(P.w)}" height="${S.shade}" fill="url(#tvInfoShade-${st.album})"/>`;
-        out += `<circle cx="${n3(x + S.led)}" cy="${n3(bottom - S.rowUp)}" r="${S.led + 1.2}" fill="${glow}" opacity=".6" filter="${realBlur(1.5)}"/><circle cx="${n3(x + S.led)}" cy="${n3(bottom - S.rowUp)}" r="${S.led}" fill="${glow}"/>`;
-        out += `<text x="${n3(x + S.led * 2 + 4)}" y="${n3(bottom - S.rowUp + S.mv * 0.36)}" font-family="${SLAB}" font-size="${S.mv}" fill="#fff" fill-opacity=".9">MV</text>`;
-        out += `<text x="${n3(x + room)}" y="${n3(bottom - S.rowUp + S.time * 0.36)}" text-anchor="end" font-family="${SLAB_LIGHT}" font-size="${S.time}" fill="#fff" fill-opacity=".8" letter-spacing=".8">${MV.time}</text>`;
-        out += `<text x="${n3(x)}" y="${n3(bottom - S.titleUp)}" font-family="${CJK}" font-weight="700" font-size="${S.title}" fill="#fff">${esc(shown)}</text>`;
-        out += rr(x, bottom - S.lineUp, room, 1.2, 0.6, 'fill="#ffffff" fill-opacity=".3"') + rr(x, bottom - S.lineUp, Math.max(1.2, room * MV.progress), 1.2, 0.6, `fill="${accent}"`);
+        const top = bottom; // 黑邊由畫面底開始
+        let out = `<circle cx="${n3(x + S.led)}" cy="${n3(top + S.rowDown)}" r="${S.led + 1.2}" fill="${glow}" opacity=".6" filter="${realBlur(1.5)}"/><circle cx="${n3(x + S.led)}" cy="${n3(top + S.rowDown)}" r="${S.led}" fill="${glow}"/>`;
+        out += `<text x="${n3(x + S.led * 2 + 4)}" y="${n3(top + S.rowDown + S.mv * 0.36)}" font-family="${SLAB}" font-size="${S.mv}" fill="#e6efe0" fill-opacity=".85">MV</text>`;
+        out += `<text x="${n3(x + room)}" y="${n3(top + S.rowDown + S.time * 0.36)}" text-anchor="end" font-family="${SLAB_LIGHT}" font-size="${S.time}" fill="#e6efe0" fill-opacity=".7" letter-spacing=".8">${MV.time}</text>`;
+        out += `<text x="${n3(x)}" y="${n3(top + S.titleDown)}" font-family="${CJK}" font-weight="700" font-size="${S.title}" fill="#f4f8ef" fill-opacity=".92">${esc(shown)}</text>`;
+        out += rr(x, top + S.lineDown, room, 1.2, 0.6, 'fill="#ffffff" fill-opacity=".18"') + rr(x, top + S.lineDown, Math.max(1.2, room * MV.progress), 1.2, 0.6, `fill="${accent}"`);
         const cx = P.x + P.w / 2;
         const cy = P.y + P.h / 2;
         return `<g transform="translate(${n3(cx)} ${n3(cy)})"><g${crt}><g transform="translate(${n3(-cx)} ${n3(-cy)})">${out}</g></g></g>`;
@@ -3628,9 +3627,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         // 兩粒旋鈕（並排）+ icon
         const K = S.knobs;
         ['tvVolume', 'tvSeek'].forEach((label, i) => {
-            const kx = K.x[i];
-            out += `<g transform="translate(${kx} ${K.y}) scale(${K.scale})">${tvKnobReal(0, 0, i ? 18 : 45, T[label], k * K.scale)}</g>`;
-            out += `<g transform="translate(${n3(kx - (i ? 10 : 6))} ${K.y + K.iconDy})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`;
+            const ky = K.y[i];
+            out += `<g transform="translate(${K.x} ${ky}) scale(${K.scale})">${tvKnobReal(0, 0, i ? 18 : 45, T[label], k * K.scale)}</g>`;
+            out += `<g transform="translate(${n3(K.x - (i ? 10 : 6))} ${ky + K.iconDy})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`;
         });
         // 喇叭柵
         const G = S.grille;
