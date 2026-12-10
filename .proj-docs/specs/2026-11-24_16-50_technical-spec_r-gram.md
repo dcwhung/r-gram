@@ -1,6 +1,6 @@
 # Technical Spec：R Gram（播放端 PWA + 內容管理 Backend）
 
-**版本**：v1.32
+**版本**：v1.34
 **日期**：2026-12-09（v1.31：2026-12-09；v1.30：2026-12-08；v1.29：2026-12-08；v1.28：2026-12-08；v1.27：2026-12-08；v1.26：2026-12-04 18:30；v1.25：2026-12-04 10:00；v1.24：2026-12-04 10:00；v1.23：2026-12-04 03:00；v1.22：2026-12-04 02:00；v1.21：2026-12-03 23:30；v1.20：2026-12-03 22:00；v1.19：2026-12-03 18:00；v1.18：2026-12-03 17:00；v1.17：2026-12-03 15:00；v1.16：2026-12-03 12:00；v1.15：2026-12-03 10:00；v1.14：2026-12-03 09:00；v1.13：2026-12-02 16:00；v1.12：2026-12-02 10:30；v1.11：2026-11-27 00:30；v1.10：2026-11-26 17:50；v1.9：2026-11-26 16:30；v1.8：2026-11-26 11:40；v1.7：2026-11-26 10:30；v1.6：2026-11-25 21:10；v1.5：2026-11-25 19:36；v1.4：2026-11-25 16:40；v1.3：2026-11-25 12:40；v1.2：2026-11-25 08:06；v1.1 Approved：2026-11-25 00:07；v1.1 補二：00:01；v1.1 補一：2026-11-24 23:52；v1.0：2026-11-24 16:50；v1.1 初稿：23:18）
 **作者**：Architect Agent（v1.2–v1.15：Project Manager Agent 跟 CR-003 至 CR-014 同步；v1.10 嘅播放架構嚟自 Architect 嘅 spike 報告；標明「由 T-xxx 定案」嘅技術細節留畀嗰個任務）
 **關聯 Functional Spec**：v1.34（v1.34 = CR-023：冇封面與封面載入失敗的碟面、單曲簡介顯示，播放端設計稿第 26 版第 5 稿與補一；v1.33 = CR-022：single「年份 序號」格式與簡介；v1.31 = CR-021：單一來源、現場歌純文字歌詞；v1.29 = CR-020：㩒 MV 電視以外 = ■；v1.25–v1.28 = CR-019：擬真材質，播放端設計稿第 25 版；v1.24 = CR-018 補一：隨機的上一首跟歷史、暫停時歌書歌詞直排；v1.23 = CR-018 答覆：D166 ①②④；v1.22 = CR-018：碟面上下撥，上一首／重頭播起／下一首；v1.21 = CR-017 補充：全部地方不再用 highlight 框；v1.20 = CR-017：長句按字數分列（第 23 版補三）與已合併工作補錄；v1.19 = CR-016：有時間標記嘅歌詞連續捲動；v1.18 = CR-015：收字母盤淡出、歌書 highlight 框幾時出；v1.17 = CR-014：字母盤標記一律用第一個字；v1.16 = CR-013 補充：第 22 版補二、補三：成個字母盤圓擰碟、碟疊全大 56°、沿弧線、連續跟手指；v1.15 = CR-013：播放端設計稿第 22 版同補一：細唱片機狀態 icon、字母盤圈可以擰、冇收藏就冇 ♥ 碟、大唱片機 ↔ 細唱片機過場；v1.14 = CR-012：播放端設計稿第 21 版（連補一、補二）、續播、歌曲文字標籤段、主畫面 App 舞台高度；v1.13 = CR-011：舞台延伸到安全區外、頁面底色、MV 電視、收藏同播放嘅邊界、旗幟驗收、正式部署；v1.12 = CR-010：真機 spike 結果、打橫改返「請打直」、旋鈕取消、播放同 MV 音訊、Preload 旗幟、臨時測試 catalog、先做後端；v1.11 = CR-009：版本掣、手機打橫轉返、弧線歌單同旋鈕頭尾相接、播完最後一首、app icon 細尺寸（播放端設計稿第 20 版）；v1.10 = CR-008：揀碟同歌單欄（播放端設計稿第 19 版）、旋鈕、弧線歌單、更新、logo；v1.9 = CR-007：媒體 bucket 係唯一資料來源、`info.txt`、管理端 = 同步 + 文字框；v1.8 = CR-006：掃描係主要資料來源、初始資料只入專輯、歌號跟檔名、只有年份；v1.7 = CR-005 補充：播放端設計稿第 18 版確認；包括 CR-001 歌曲 credit、CR-002 播放端介面定稿、CR-003 管理端儲存即生效同歌曲文字框、CR-004 掃描範圍、媒體 bucket、資料夾命名、字體、內容資料、CR-005 兩張封面、封面放大、掃描以音檔做錨、左上長歌名、播緊時揀碟、字重）`2026-11-24_16-13_functional-spec_r-gram.md`
@@ -1831,7 +1831,7 @@ QA 鏈：`player-holding`、`player-list`、`player-home`、`player-dial`、`pla
 | --- | --- |
 | 檢查 | 開 app、`visibilitychange`（返前景）、`pageshow`（bfcache）、每 30 分鐘（`UPDATE_CHECK_INTERVAL_MS`）叫 `registration.update()`；限流 60 秒（`UPDATE_CHECK_THROTTLE_MS`）；離線唔查 |
 | 開 app（Preload 期間，`launching`） | 搵到 waiting 嘅 SW：即刻 `SKIP_WAITING` → `controllerchange` → reload 一次（`sessionStorage` 防 loop） |
-| 用緊 app（Preload 之後） | **唔會自己換、唔會自己 reload**（播緊、暫停、閒置、返前景都一樣）；狀態 `waiting` → 出提示（`components/update-prompt`，「已有新版本」「立即更新」），有版本等緊就一直出。⚠️ **CR-009（D95）**：`waiting` → 右上版本號變成版本掣；`update-prompt` 拎走 |
+| 用緊 app（Preload 之後） | **唔會自己換、唔會自己 reload**（播緊、暫停、閒置、返前景都一樣）。⚠️ **CR-027（D215）**：例外 = 閒置 ≥ 30 分鐘返前台，見「CR-027 對技術設計的影響」；狀態 `waiting` → 出提示（`components/update-prompt`，「已有新版本」「立即更新」），有版本等緊就一直出。⚠️ **CR-009（D95）**：`waiting` → 右上版本號變成版本掣；`update-prompt` 拎走 |
 | 㩒「立即更新」 | `SKIP_WAITING` → reload（聽眾自己揀，唔使防 loop；播緊嘅歌停）。⚠️ CR-009：改為㩒版本掣，同一條路（`applyNow()`） |
 | 另一個分頁換咗版 | `controllerchange` 而唔係自己揀：當有新版本等緊，出提示 |
 | 外觀 | ~~提示同「請打直」設計稿冇畫，等用戶睇（Functional Spec §開放問題）~~ ⚠️ CR-009：兩樣都拎走；版本掣照設計稿第 20 版 |
@@ -3305,6 +3305,18 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 
 **測試**：`rotateView.test.ts`、`rotateFit.test.ts`、`rotateChoreo.test.ts`、`useRotateChoreo.test.tsx`、`RotateNotice.test.tsx`（播放、暫停、播完、失敗、冇歌、轉歌、螺絲、字句、無障礙）、`miniView.test.ts`（新欄）、`AppPwa.test.tsx`（字句）。
 
+## CR-027 對技術設計的影響（閒置返前台重新載入；T-162）
+
+| 項目 | 做法 |
+| --- | --- |
+| 模組 | `src/pwa/idleReload.ts`：`startIdleReload(env)`，所有副作用（`document`、`window`、時間、`reload`、播放狀態）由外面注入；回傳 cleanup。喺 `main.tsx` 建立播放同 MV controller 之後啟動，喺 React 外面 |
+| 播緊 | `playback.getSnapshot().playback.status === 'playing'`，或者 MV `phase === 'open'` 而 `status` 係 `loading`／`playing`。其他（連暫停）= 閒置 |
+| 閒置起點 | 開 app 嗰刻；之後每次由「播緊」變「冇播」嗰刻（訂閱兩個 controller 嘅 `subscribe`）。播緊期間冇起點 |
+| 檢查 | `visibilitychange` 變 visible、`pageshow`（`persisted`）：冇播緊而 `now − 起點 ≥ IDLE_RELOAD_MS`（30 分鐘，`config/limits.ts`）→ `window.location.reload()`。iOS 背景唔行 timer，所以只喺返前台用時間差計，唔用 `setTimeout` |
+| 防 loop | 重新載入後起點 = 開 app，唔會即刻再 reload；唔使 `sessionStorage` |
+| 續播 | 暫停、停都即刻寫 `rgram.resume.v1`（`resume.ts` 換狀態即刻寫），重新載入之前唔使另外 flush |
+| 新版 | 重新載入後 Preload 期間 `updateManager` 照「開 app」規則換新版（`launching`） |
+
 ## 2026-12-09 實作對齊（backlog 回寫；不是新決定）
 
 本節把開發時已定、已上線的細節寫回 spec（backlog B-037、B-041、B-044、B-056 ⑥、B-058、B-060 ④，review S-699）。與前文不一致時以本節為準。Worker 目前版本：`apps/api` **0.1.5**（`/api/health` 的 `version`；後端 backlog 批次，review `reviews/2026-12-09_10-52_review_backend-backlog-batch.md`）。
@@ -3429,3 +3441,4 @@ review `reviews/2026-12-03_17-24_review_T-137.md` 100；QA `qa/2026-12-03_17-33_
 | v1.31 | 2026-12-09 | 跟 Functional Spec v1.34（**CR-023**）：加「CR-023 對技術設計的影響」：碟面（`coverFailures`、`discFaceOf`、`faceStyleFor`、`inkOn`、`labelWordLines`、`BrandLabel`、版面表 `brandLabel`、黑色 logo 不在碟疊用濾鏡）同單曲簡介（`info.note`、`heldTracks.note`、`fitNote`、`SongLines`、`ListSongLines`、`HeldTrackRow`）；QA 鏈；冇 API、D1 改動 |
 | v1.32 | 2026-12-09 | 實作對齊（backlog B-037、B-041、B-044、B-056 ⑥、B-058、B-060 ④；review S-699、S-701）：加「2026-12-09 實作對齊」：`parseSongText()` 細節與錯誤碼、API-012 回應形狀、`/catalog/v1/*` header／HEAD／304／ETag、hash 不計 `generatedAt`、`NOT_READY` 不即場生成、並發演算法、502 範圍、`CatalogStatus`、不生成的寫入、歌詞檔何時刪；`readBoundedJsonObject` 的 `Content-Length` 前置檢查、API-035 413（約 801 KiB）；管理端 build 時收窄 `connect-src`、封面來源 20 MB／8000 px 先驗；`CATALOG_FETCH_TIMEOUT_MS` 8 秒；左上碟名／歌名上限；部署次序風險。API-035、「安全設計 → Header」、API-070 加註。Worker 0.1.5。今次冇改 code |
 | v1.33 | 2026-12-09 | **CR-025**（Functional Spec v1.37）：加「CR-025 對技術設計的影響」（橫向提示頁、`MiniView` 加欄、版面表 `rotateNotice`、`rotateFit`、`rotateChoreo`、語言檔；T-160） |
+| v1.34 | 2026-12-10 | **CR-027**（Functional Spec v1.39）：加「CR-027 對技術設計的影響」（`pwa/idleReload.ts`：閒置 ≥ 30 分鐘返前台重新載入；`IDLE_RELOAD_MS`）；「更新」表加 ⚠️ |
