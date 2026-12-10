@@ -69,7 +69,7 @@ svg.live[data-choosing="true"] [data-anim="arm"], svg.live[data-arm-instant="tru
 svg.live[data-playing="false"] .spin { animation-play-state: paused; }
 /* 第 18 版：右上角細唱片機嘅碟照轉（畫面嗰隻碟唔轉）；細唱片機隱藏咗就停 */
 svg.live[data-playing="false"] .mini-spin { animation-play-state: running; }
-svg.live [data-scroll] { touch-action: none; }
+svg.live [data-scroll], svg.live [data-act="wheel"], svg.live [data-dial] { touch-action: none; } /* Duo 預覽：手機上擰旋鈕唔好捲頁 */
 svg.live [data-anim="mini"][pointer-events="none"] .mini-spin { animation-play-state: paused; }
 /* 第 22 版：㩒細唱片機返去大唱片機。prep = 即時擺好起點（全部 transition 停）；之後機身（data-anim="machine"）由細唱片機嘅位置同大細放大返正中，
    手上拎住嗰隻碟（held-away）同時滑走淡出；完咗唱臂、細掣淡入（chromeFadeMs）。減少動態效果：即時 */
@@ -232,7 +232,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     </div>
 
     <h2>可以㩒嘅預覽：實際大細（CSS px）</h2>
-    <p>直接喺畫面上㩒，行一次完整 flow：㩒唱片夾 = 播／停；㩒碟面 = 開弧線歌單（開咗之後滾輪或者上下拖揀歌，㩒唱片夾播，㩒暗位收返）；碟面上下撥 = 下一首／上一首；i = 歌書；電視掣 = MV（▶ ❚❚ ■）；模式掣轉模式；㩒旋鈕 = 開／收字母盤，開咗之後㩒旁邊嘅碟換碟；♥ = Favourites；拎住另一隻碟時㩒右上細唱片機返去。轉姿勢會保留而家嘅狀態。手機闊度睇唔晒可以橫捲。</p>
+    <p>直接喺畫面上㩒，行一次完整 flow：㩒唱片夾 = 播／停；㩒碟面 = 開弧線歌單（開咗之後滾輪或者上下拖揀歌，㩒唱片夾播，㩒暗位收返）；碟面上下撥 = 下一首／上一首；i = 歌書；電視掣 = MV（▶ ❚❚ ■）；模式掣轉模式；㩒旋鈕 = 開／收字母盤；按住旋鈕（或者字母盤）轉圈 = 換碟（指針跟手指，鬆手吸附，到頭就停），亦可以㩒旁邊見到嘅碟；♥ = Favourites；拎住另一隻碟時㩒右上細唱片機返去。轉姿勢會保留而家嘅狀態。手機闊度睇唔晒可以橫捲。</p>
     <div class="preview-bar">
         <div class="seg" role="group" aria-label="姿勢" id="postureSeg"></div>
         <button type="button" class="reset" id="previewReset">重新開始</button>
@@ -3175,7 +3175,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
 
 
-        return { W, H, L, MOTION, TRACKS, MODES, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
+        return { W, H, L, MOTION, TRACKS, MODES, KNOB, SCALE, stAngle, wheelRow, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
     };
 
     /* ================================================================================================
@@ -3302,7 +3302,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
     const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
     const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
-    const LIVE_START = { album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
+    const LIVE_START = { pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
     const live = { ...LIVE_START };
     const preview = { posture: 'closed', jump: null }; // jump：啱啱「跳去畫面」嗰格（㩒第一下就轉返用 live）
     const E = () => engines.closed; // 資料同規則（歌單、有冇歌詞、歌單欄幾時出）幾個版面都一樣
@@ -3438,14 +3438,54 @@ body:not(.show-fold) .fold-guide { display: none; }
         ACTIONS[act](target);
         renderPreview();
     };
-    /** 拖動：碟面上下撥換歌；弧線歌單開住時上下拖揀歌。拖過就唔當㩒 */
+    /*
+     * 擰旋鈕換碟（同手機稿一樣）：喺旋鈕或者字母盤上面按住轉圈 = 指針跟手指（刻度頭尾之間），碟名同碟疊跟最近嗰隻碟；
+     * 未開字母盤就即刻打開；鬆手吸附。座標用唱片機嗰個 svg（打開・橫 = 左欄）
+     */
+    const KNOB_TURN_PX = 6; // 郁過幾多 px 當開始擰（手機稿 TURN_THRESHOLD_PX）
+    const machineSvg = (device) => (preview.posture === 'split' ? device.querySelector('svg svg') : device.querySelector('svg'));
+    const machineEngine = () => (preview.posture === 'openPortrait' ? engines.openPortrait : engines.closed);
+    /** 手指方向 → 刻度角度（刻度由左邊 185° 經頂部去到右下 376.25°） */
+    const knobAngle = (device, event) => {
+        const { KNOB } = machineEngine();
+        const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(machineSvg(device).getScreenCTM().inverse());
+        let deg = (Math.atan2(at.y - KNOB.y, at.x - KNOB.x) * 180) / Math.PI;
+        if (deg < 0) deg += 360;
+        if (deg < 90) deg += 360;
+        return deg;
+    };
+    const turnKnobTo = (deg) => {
+        const engine = machineEngine();
+        const view = liveView();
+        const rows = engine.wheelRow(view);
+        const from = engine.stAngle(view, rows[0].pos);
+        const to = engine.stAngle(view, rows[rows.length - 1].pos);
+        const pointer = Math.min(to, Math.max(from, deg)); // 到頭就停
+        const nearest = rows.reduce((best, row) => (Math.abs(engine.stAngle(view, row.pos) - pointer) < Math.abs(engine.stAngle(view, best.pos) - pointer) ? row : best));
+        Object.assign(live, { pointerDeg: pointer, album: nearest.album });
+    };
+    const knob = { id: null, x: 0, y: 0, turning: false };
+    /** 拖動：碟面上下撥換歌；弧線歌單開住時上下拖揀歌；旋鈕擰。拖過就唔當㩒 */
     const drag = { id: null, y: 0, act: null, moved: false, swallow: false };
     const setupPointer = (device) => {
         device.addEventListener('pointerdown', (event) => {
             const target = event.target.closest('[data-act]');
             Object.assign(drag, { id: event.pointerId, y: event.clientY, act: target?.dataset.act ?? null, moved: false, swallow: false });
+            const onKnob = target?.dataset.act === 'wheel' || event.target.closest('[data-dial]');
+            if (onKnob && !(preview.jump ?? live).list && !(preview.jump ?? live).mv) {
+                Object.assign(knob, { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false });
+                device.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            }
         });
         device.addEventListener('pointermove', (event) => {
+            if (event.pointerId === knob.id) {
+                if (!knob.turning && Math.hypot(event.clientX - knob.x, event.clientY - knob.y) < KNOB_TURN_PX) return;
+                if (!knob.turning) { leaveJump(); knob.turning = true; drag.moved = true; if (live.wheel === 0) { live.wheel = 1; live.booklet = false; } }
+                turnKnobTo(knobAngle(device, event));
+                renderPreview();
+                return;
+            }
             if (event.pointerId !== drag.id) return;
             const dy = event.clientY - drag.y;
             if (Math.abs(dy) > SWIPE_PX.start) drag.moved = true;
@@ -3458,6 +3498,10 @@ body:not(.show-fold) .fold-guide { display: none; }
             }
         });
         device.addEventListener('pointerup', (event) => {
+            if (event.pointerId === knob.id) {
+                knob.id = null;
+                if (knob.turning) { live.pointerDeg = null; live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); renderPreview(); } // 鬆手吸附
+            }
             if (event.pointerId !== drag.id) return;
             const dy = event.clientY - drag.y;
             drag.id = null;
