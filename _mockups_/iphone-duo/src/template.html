@@ -2773,15 +2773,19 @@ body:not(.show-fold) .fold-guide { display: none; }
             Object.assign(drag, { id: event.pointerId, y: event.clientY, act: target?.dataset.act ?? null, moved: false, swallow: false });
             const onKnob = target?.dataset.act === 'wheel' || event.target.closest('[data-dial]');
             if (onKnob && !(preview.jump ?? live).list && !(preview.jump ?? live).mv) {
-                Object.assign(knob, { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false });
-                device.setPointerCapture(event.pointerId);
-                event.preventDefault();
+                Object.assign(knob, { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false }); // 未擰住唔好 capture：輕㩒照舊係 click（開／收字母盤）
             }
         });
         device.addEventListener('pointermove', (event) => {
             if (event.pointerId === knob.id) {
                 if (!knob.turning && Math.hypot(event.clientX - knob.x, event.clientY - knob.y) < KNOB_TURN_PX) return;
-                if (!knob.turning) { leaveJump(); knob.turning = true; drag.moved = true; if (live.wheel === 0) { live.wheel = 1; live.booklet = false; } }
+                if (!knob.turning) {
+                    leaveJump();
+                    knob.turning = true;
+                    drag.moved = true;
+                    device.setPointerCapture(event.pointerId); // 開始擰先 capture：手指行出旋鈕範圍都照擰
+                    if (live.wheel === 0) { live.wheel = 1; live.booklet = false; }
+                }
                 turnKnobTo(knobAngle(device, event));
                 renderPreview();
                 return;
