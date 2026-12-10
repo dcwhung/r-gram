@@ -3149,20 +3149,23 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const HV_TV_LAYOUT = {
         size: 366.2,
-        front: { x: 9.8, y: 9.4, w: 347, h: 236 },
-        screenGrow: [63.4, -11], // 顯像管（邊框、玻璃）闊高加幾多：闊到成個面板，高跟面板
-        strip: { lineX: 25.4, lineW: 316, lineY: 257, rowY: 276, timeX: 341 },
-        plate: { x: 20, y: 291, w: 326, h: 56, r: 9 },
+        corner: 0, // 第 7 稿：四角貼實螢幕，冇圓角虛位
+        front: { x: 9.8, y: 9.4, w: 347, h: 250.6 }, // 第 7 稿：黑色部份加高（236 → 250.6），銀色部份收窄
+        screenGrow: [63.4, 3.6], // 顯像管（邊框、玻璃）闊高加幾多：闊到成個面板，高跟面板（手機面板高 247）
+        strip: { lineX: 25.4, lineW: 316, lineY: 268, rowY: 285, timeX: 341 },
+        plate: { x: 20, y: 300, w: 326, h: 54, r: 9 },
         knobs: [[46, 'tvVolume', 45, 'speaker'], [124, 'tvSeek', 18, 'seek']], // [x, 標籤, 把手角度, icon]
         knobScale: 0.8,
         iconDx: 27,
         grille: { x: 182, w: 30, slats: 6 },
         buttonX: [246, 285, 324],
     };
+    const TV_GLASS_PHONE = [249, 218.3]; // 手機電視玻璃（預覽 px）
     const TV_PICTURE_PHONE_W = 239; // 手機電視畫面闊（預覽 px）
     const layoutTvHomeView = () => {
         const L = HV_TV_LAYOUT;
         TV_PX.h = L.size;
+        TV_PX.corner = L.corner;
         Object.values(TV_SHAPES).forEach((shape) => { shape[0] += L.screenGrow[0]; shape[1] += L.screenGrow[1]; });
         const P = TV_SCREEN.picture;
         P.w += L.screenGrow[0];
@@ -3289,11 +3292,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         out += `<path d="M${n3(x1)} ${n3(y0)}H${n3(x1 - 4.2)}Q${n3(x1 - 0.4)} ${n3(cy)} ${n3(x1 - 4.2)} ${n3(y1 - 0.2)}H${n3(x1)}z" fill="#0b0b0c"/>`;
         out += `<rect width="${gw}" height="${gh}" fill="url(#tv-vig)"/>`;
         out += `<path d="${glassPath}" fill="none" stroke="#000" stroke-width="20" opacity=".95" filter="${realBlur(6)}"/>`;
+        // HomeView：反光線同柔光跟玻璃闊高拉長（手機玻璃 249 × 218.3）
+        const [gsx, gsy] = [gw / TV_GLASS_PHONE[0], gh / TV_GLASS_PHONE[1]];
+        out += `<g transform="scale(${n3(gsx)} 1)">`;
         out += '<ellipse cx="84" cy="36" rx="118" ry="54" fill="url(#tv-spec)"/>';
         out += `<path d="M30 18C92 10 157 10 219 18" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="10" stroke-linecap="round" filter="${realBlur(2.6)}"/>`;
-        out += `<path d="M32 16.8C93 9 156 9 217 16.8" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round" filter="${realBlur(0.6)}"/>`;
-        out += `<path d="M42 203.6C97 210.4 152 210.4 207 203.6" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="5" stroke-linecap="round" filter="${realBlur(2.6)}"/>`;
-        out += `<path d="M10.5 44C6.6 92 6.6 128 10.5 176" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="4" filter="${realBlur(2.6)}"/>`;
+        out += `<path d="M32 16.8C93 9 156 9 217 16.8" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round" filter="${realBlur(0.6)}"/></g>`;
+        out += `<g transform="translate(0 ${n3(gh - TV_GLASS_PHONE[1])}) scale(${n3(gsx)} 1)">`;
+        out += `<path d="M42 203.6C97 210.4 152 210.4 207 203.6" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="5" stroke-linecap="round" filter="${realBlur(2.6)}"/></g>`;
+        out += `<g transform="scale(1 ${n3(gsy)})">`;
+        out += `<path d="M10.5 44C6.6 92 6.6 128 10.5 176" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="4" filter="${realBlur(2.6)}"/></g>`;
         return `${out}</g>`;
     };
 
@@ -3326,7 +3334,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const k = tvK();
         const { w, h, corner } = TV_PX;
         const S = TV_STRIP_PX;
-        const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, corner - inset * 0.8, attrs);
+        const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, Math.max(0, corner - inset * 0.8), attrs);
         const bare = HV_TV_BODY.bare; // HomeView：唔畫落地陰影、天線、機腳
         let out = bare ? '' : `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
@@ -3346,7 +3354,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         out += shell(0, `fill="#000" filter="${realInset(0, 2.4, 1.6, '#ffffff', 1)}"`) + shell(0, `fill="#000" filter="${realInset(2.2, 0, 2, '#ffffff', 0.7)}"`);
         out += shell(0, `fill="#000" filter="${realInset(-2.6, 0, 3, '#000000', 0.2)}"`) + shell(0, `fill="#000" filter="${realInset(0, -3.2, 3, '#000000', 0.32)}"`);
         out += shell(0, 'fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".6"');
-        out += rr(3.2, 3.2, w - 6.4, h - 6.4, 11.5, 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7"') + rr(3.55, 3.55, w - 7.1, h - 7.1, 11.2, 'fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"');
+        out += rr(3.2, 3.2, w - 6.4, h - 6.4, Math.max(0, corner - 2.5), 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7"') + rr(3.55, 3.55, w - 7.1, h - 7.1, Math.max(0, corner - 2.8), 'fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"');
         // 黑色面板：深凹
         const F = HV_TV_LAYOUT.front;
         const frontH = F.h;
