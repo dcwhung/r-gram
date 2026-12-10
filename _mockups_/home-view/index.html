@@ -423,7 +423,16 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
     const HV_PANEL_BAR_GAP = 22; // 歌單欄位置條喺歌號左邊幾多（手機 74 − 44）
     const HV_PANEL = { x: 200, right: 500, top: 258, bottomOpen: 650, bottomIdle: 800 }; // 歌單欄：喺細掣右邊；字母盤開住時停喺字母盤上面；right：每行感應範圍（right + rowPad）唔可以疊住碟心嘅唱片壓碟
-    const HV_TV_Y = 88; // 電視連腳 992 高：腳企喺畫面底（同手機一樣），天線出界
+    const HV_TV_Y = 88; // 手機版電視（tvSetReal）嘅位置；HomeView 第 3 稿改用 HV_TV（冇外框）
+    /*
+     * MV（第 3 稿，冇外框）：上面成闊 16:9 畫面（1080 × 608），下面控制板 472 高。數值係控制板入面嘅座標。
+     * controlScale：電視嘅旋鈕同掣（預覽 px）放大幾多倍：掣半徑 14.5 × 3 = 43.5（直徑 87 = 感應範圍）；旋鈕半徑 25.8 × 3 ≈ 77
+     */
+    const HV_TV = {
+        lineX: 70, lineY: 56, rowY: 150, controlY: 330, controlScale: 3,
+        knobX: [170, 400], iconDx: 100, buttonX: [690, 840, 990],
+        badge: { x: 40, y: 36, w: 96, h: 54, size: 30 }, vignette: 0.55,
+    };
     /*
      * 遠距離字級（HomeView 放喺枱面／牆上，睇嘅距離遠過手機）：[key, 文字, 手機（單位）, 建議（單位）]。
      * 1 單位 = 544 / 1080 ≈ 0.504 CSS px（手機 = 390 / 1080 ≈ 0.361 pt）；建議：最細 ≥ 14 px，內文 ≥ 17 px，主要資料 ≥ 26 px。
@@ -697,7 +706,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌書（㩒 i）', '唱片機壓暗；歌詞沿碟弧線排（弧線喺細掣右邊），而家嗰句最大、最光；曲詞編監喺右下；三粒細掣喺暗層上面（i 著燈）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
         ['歌書（歌詞冇時間標記）', '成份歌詞直身一欄：細掣右邊、唱片壓碟左邊，由左上資訊下面去到畫面底；放唔晒就上下捲', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排（弧線喺細掣右邊）；唱片壓碟係 ▶；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
-        ['MV 電視', '照手機大細，腳企喺畫面底、天線出界；互動格入面由底部升起再開機；唱片機變模糊', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
+        ['MV（冇外框）', 'HomeView 本身就係一部電視：冇機殼、邊框、機腳同天線；上面成闊係 16:9 畫面，下面拉絲銀控制板有進度線、歌名、時間、兩粒旋鈕同 ▶ ❚❚ ■；互動格入面照舊由底部升起再開機', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片壓碟係 ▶ + 停住嘅進度圈；要㩒先續播', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
         ['轉碟中（開到一半）', '字母盤由旋鈕向外打開緊；細掣同唱臂淡出緊；其他碟沿弧線滑入緊', { album: 'komorebi', song: false, booklet: false, wheel: 0.5 }],
         ['轉碟中', '字母盤環繞旋鈕（最左嘅字母仍然喺畫面入面）；碟疊沿弧線排，全大；歌單欄縮短，唔疊字母盤', { album: 'komorebi', song: false, booklet: false, wheel: 1 }],
@@ -1336,7 +1345,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 㩒一行 = 將隻碟放入唱片機播嗰首。歌多就上下捲：頂（捲咗先有）同底（下面仲有先有）淡出，左邊有位置條。
      */
     const TRACKLIST = { x: HV_PANEL.x, right: HV_PANEL.right, top: HV_PANEL.top, bottomOpen: HV_PANEL.bottomOpen, bottomIdle: HV_PANEL.bottomIdle, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
-    const trackPitch = () => TRACKLIST.pitch;
+    /** HomeView 第 3 稿（用戶 2026-12-10）：字母盤開住時歌單欄縮細 25%（字級、行距、歌號闊度），等碟疊同字母盤唔擠 */
+    const HV_PANEL_DIAL_SCALE = 0.75;
+    const panelScale = (st) => (st && st.wheel > 0 ? HV_PANEL_DIAL_SCALE : 1);
+    const trackPitch = (st) => TRACKLIST.pitch * panelScale(st);
     /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
     // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
     const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
@@ -1357,7 +1369,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         // 底：字母盤開住（冇細掣）到旋鈕上面（bottomOpen）；鬆咗手（有細掣）縮短讓位畀三粒細掣（bottomIdle），拎住另一隻碟都一樣。
         // 頂唔變：泊位嘅唱臂可以疊喺歌單上面（唔係掣）
         const room = (st.panelBottom ?? (st.wheel > 0 ? TRACKLIST.bottomOpen : TRACKLIST.bottomIdle)) - top;
-        return { rows, top, room, hidden: Math.max(0, rows.length * trackPitch() - room) };
+        return { rows, top, room, hidden: Math.max(0, rows.length * trackPitch(st) - room) };
     };
     /** 隻碟左邊向底色淡出（喺碟上面、旋鈕同字母盤下面） */
     const listScrim = (fid) => {
@@ -1378,11 +1390,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (!showsColumn(st) || st.panelHold) return '';
         const { rows, top, room, hidden } = panelMetrics(st);
         const { accent } = ALBUMS[st.album];
-        const pitch = trackPitch();
-        const size = TRACKLIST.size;
+        const pitch = trackPitch(st);
+        const size = TRACKLIST.size * panelScale(st);
         const offset = hidden * (st.listScroll ?? 0);
         const id = `panel-${(panelSeq += 1)}`;
-        const textX = TRACKLIST.x + TRACKLIST.numberW;
+        const textX = TRACKLIST.x + TRACKLIST.numberW * panelScale(st);
         const titleRoom = TRACKLIST.right - textX;
         if (!rows.length) {
             return `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
@@ -2127,7 +2139,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
 
 
-    const tvSet = (st) => tvSetReal(st);
+    const tvSet = (st) => tvSetHomeView(st); // HomeView 第 3 稿：冇外框嘅電視（tvSetReal = 手機版有機殼嘅電視，留做對照）
 
 
 
@@ -3318,6 +3330,59 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;
     };
 
+    /*
+     * HomeView 第 3 稿（用戶 2026-12-10）：「HomeView 本身就好似一部電視放喺度，可以唔要外框，但啲掣同主屏幕喺度」。
+     * 冇機殼、米色邊框、機腳、天線：上面成闊係 MV 畫面（16:9），下面係一塊拉絲暖銀控制板（同電視機身同一款材質），
+     * 放進度線、LED、MV + 歌名、時間，同埋兩粒旋鈕（音量；快轉／倒轉）同 ▶ ❚❚ ■。掣同旋鈕照用電視嘅畫法，按 HV_TV.controlScale 放大。
+     */
+    const tvSetHomeView = (st) => {
+        const { accent, glow } = ALBUMS[st.album];
+        const D = HV_TV;
+        const pictureH = Math.round((W * 9) / 16);
+        const crt = st.mvClosing ? ' class="crt-off"' : st.mvFresh ? ' class="crt-on"' : '';
+        const P = TV_SCREEN.picture;
+        const coverK = W / P.w; // 電視畫面 239 px 闊 → 成個舞台闊
+        const id = `${st.album}-hv`;
+        // 畫面：黑底 + MV（16:9，成闊）+ 掃描線 + 暗角；開機／熄機喺畫面中心縮放
+        let out = `<rect width="${W}" height="${H}" fill="#050506"/>`;
+        out += `<clipPath id="clip-hvtv-${id}"><rect width="${W}" height="${pictureH}"/></clipPath>`;
+        out += `<g clip-path="url(#clip-hvtv-${id})"><g transform="translate(${W / 2} ${pictureH / 2})"><g${crt}><g transform="scale(${n3(coverK)})">`;
+        out += `<g>${COVERS.komorebi(130)}</g></g>`;
+        out += `<rect x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="url(#rsScan)"/>`; // 掃描線用舞台單位（唔跟畫面放大），幼啲
+        out += `<rect x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="url(#tv-vig)" opacity="${D.vignette}"/>`;
+        out += `<rect x="${-W / 2 + D.badge.x}" y="${-pictureH / 2 + D.badge.y}" width="${D.badge.w}" height="${D.badge.h}" rx="10" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3"/>`;
+        out += `<text x="${-W / 2 + D.badge.x + D.badge.w / 2}" y="${-pictureH / 2 + D.badge.y + D.badge.h * 0.72}" text-anchor="middle" font-family="${SLAB}" font-size="${D.badge.size}" fill="#fff">MV</text>`;
+        out += `<rect class="crt-white" x="${-W / 2}" y="${-pictureH / 2}" width="${W}" height="${pictureH}" fill="#fff" opacity="0"/></g></g></g>`;
+        // 控制板：拉絲暖銀，頂邊一條光 + 一條影（畫面同控制板之間）
+        const deckH = H - pictureH;
+        out += `<g transform="translate(0 ${pictureH})">`;
+        out += `<rect width="${W}" height="${deckH}" fill="url(#rsShell)"/><rect width="${W}" height="${deckH}" fill="url(#rsShellBrush)"/>`;
+        out += `<rect width="${W}" height="10" fill="#000" opacity=".35" filter="${realBlur(4)}"/><rect y="0" width="${W}" height="2" fill="#fff" opacity=".8"/>`;
+        // 第一行：凹槽進度線（專輯色）
+        out += rr(D.lineX, D.lineY + 2, W - D.lineX * 2, 5, 2.5, 'fill="rgba(255,255,255,.95)"');
+        out += rr(D.lineX, D.lineY, W - D.lineX * 2, 5, 2.5, 'fill="#8f9193"') + rr(D.lineX, D.lineY, Math.max(5, (W - D.lineX * 2) * MV.progress), 5, 2.5, `fill="${accent}"`);
+        // 第二行：LED、MV + 歌名、時間
+        out += `<circle cx="${D.lineX + 12}" cy="${D.rowY}" r="14" fill="${glow}" opacity=".6" filter="${realBlur(7)}"/><circle cx="${D.lineX + 12}" cy="${D.rowY}" r="10" fill="${glow}" stroke="rgba(120,70,0,.55)" stroke-width="1.6"/>`;
+        const text = (x, size, family, weight, fill, value, extra = '') =>
+            `<text x="${x}" y="${n3(D.rowY + size * 0.35)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="#fff" fill-opacity=".85" transform="translate(0 2)"${extra}>${value}</text>` +
+            `<text x="${x}" y="${n3(D.rowY + size * 0.35)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${fill}"${extra}>${value}</text>`;
+        out += text(D.lineX + 42, typeSize('meta') + 6, SLAB, 400, '#26272a', 'MV') + text(D.lineX + 112, typeSize('song'), CJK, 700, '#111', SONG.title);
+        out += text(W - D.lineX, typeSize('meta'), SLAB_LIGHT, 400, '#45474a', MV.time, ' text-anchor="end" letter-spacing="3"');
+        // 第三行：兩粒旋鈕（左）+ ▶ ❚❚ ■（右），照電視畫法放大
+        const s = D.controlScale;
+        out += `<g transform="translate(${D.knobX[0]} ${D.controlY}) scale(${s})">${tvKnobReal(0, 0, TV_PANEL_PX.knobs[0][2], T.tvVolume, s)}</g>`;
+        out += `<g transform="translate(${D.knobX[1]} ${D.controlY}) scale(${s})">${tvKnobReal(0, 0, TV_PANEL_PX.knobs[1][2], T.tvSeek, s)}</g>`;
+        out += `<g transform="translate(${D.knobX[0] + D.iconDx} ${D.controlY - 18}) scale(${s})"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#45474a"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#45474a" stroke-width="1.1" stroke-linecap="round"/></g>`;
+        out += `<g transform="translate(${D.knobX[1] + D.iconDx} ${D.controlY - 12}) scale(${s})"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#45474a"/></g>`;
+        const S = TV_STRIP_PX;
+        const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
+        ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => {
+            out += `<g transform="translate(${D.buttonX[i]} ${D.controlY}) scale(${s}) translate(${-S.buttonX[i]} ${-S.buttonY})">${tvButtonReal(name, i, active, glow, s)}</g>`;
+        });
+        out += '</g>';
+        return `<g data-swap="tv">${out}</g>`;
+    };
+
     /** 開頁：defs、紋理、底色 */
     const initReal = () => {
         document.getElementById('defs').insertAdjacentHTML('beforeend', REAL_DEFS);
@@ -3340,7 +3405,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單欄（未揀歌時）', `喺三粒細掣右邊（x ${HV_PANEL.x}–${HV_PANEL.right}），右邊停喺唱片壓碟前面；歌名最多約 7 個字，再長用「…」`],
         ['弧線歌單／歌書', `同手機一樣用暗層覆蓋；上下各見約 ${LIST.visible} 行（唔疊左上資訊）；弧線半徑 ${HV_ARC.r}（手機 556），最左喺細掣右邊，一行約 ${Math.round((DISC.x - DISC.r * WEIGHT.radius - ROLL.hubGap - (DISC.x - ARC.r)) / ARC.now)} 個中文字（手機約 9 個），長句照手機規則分列`],
         ['歌書：曲詞編監位置', '搬去右下（手機喺左上）：HomeView 左上係歌名、左邊係細掣，冇位'],
-        ['MV 電視', '照手機大細（闊 1008）：腳企喺畫面底，天線上面出界（同手機一樣由底升起）'],
+        ['MV（冇外框）', `HomeView 本身似一部電視：唔要機殼、邊框、機腳、天線；畫面成闊（1080 × ${Math.round((W * 9) / 16)}，16:9，比手機電視大一倍幾），下面拉絲銀控制板放晒全部掣（掣直徑 ${Math.round(14.5 * HV_TV.controlScale * 2)}，≥ 感應範圍）`],
     ];
     const HV_LAYOUT_ROWS = () => [
         ['碟（圓心、半徑）', '(940, 1196)，700：右邊同下面出界', `(${DISC.x}, ${DISC.y})，${DISC.r}：成隻見晒`, 'P-7：成部唱片機俯視圖置中'],
@@ -3356,7 +3421,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
         ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
         ['歌詞冇時間標記（直身一欄）', 'x 230–808、y 690–1650', `x ${PLAIN_LAYOUT.x}–${Math.round(PLAIN_LAYOUT.right)}、y ${PLAIN_LAYOUT.top}–${PLAIN_LAYOUT.bottom}`, '細掣右邊、唱片壓碟左邊；一行約 9 個字'],
-        ['MV 電視', 'y 928（底部升起）', `y ${TV.y}`, '照手機大細；連腳 992 高，腳企喺畫面底，天線出界'],
+        ['MV', '電視機（闊 1008，y 928，連機殼、腳、天線）', `冇外框：畫面 1080 × ${Math.round((W * 9) / 16)}；控制板 y ${Math.round((W * 9) / 16)}–${H}`, '旋鈕 x ' + HV_TV.knobX.join(' / ') + '；掣 x ' + HV_TV.buttonX.join(' / ')],
         ['螺絲', '三粒：左上、左下、右上（右下喺碟底）', `三粒：左上、右上、右下，離邊 ${HV_SCREW_INSET}`, '左下角係大旋鈕'],
     ];
     const renderHomeViewTables = () => {
