@@ -922,7 +922,7 @@
         screenInfo: { inset: 14, rowDown: 9, titleDown: 23, lineDown: 30, mv: 7.5, title: 11.25, time: 6.75, led: 2 },
         // 直板（用戶 2026-12-10）：上面深色板 = 兩粒旋鈕上下疊（icon 喺右邊）；中間 = 喇叭柵；最底 = ▶ ❚❚ ■ 一行（冇底色）
         knobPlate: { y: 6, h: 98, r: 5 },
-        knobs: { y: [31, 79], x: 29, scale: 0.72, iconDx: 23, iconScale: 0.85 }, // 快轉 icon 右邊留返約 11 px（預覽 px）先到板邊
+        knobs: { y: [31, 79], x: 31.8, scale: 0.72, iconDx: 23, iconScale: 0.85 }, // 左右留位一樣：板 5–80；旋鈕刻度盤左邊 = 31.8 − 25.8 × 0.72 ≈ 13.2，快轉 icon 右邊 = 31.8 + 23 + 20 × 0.85 ≈ 71.8，兩邊各留約 8.2
         buttons: { y: 212, x: [15.5, 42.5, 69.5], r: 14.5 },
         buttonScale: 0.8,
         grille: { top: 114, bottom: 192, pitch: 5.5 },
