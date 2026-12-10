@@ -493,21 +493,23 @@ body:not(.show-fold) .fold-guide { display: none; }
      */
     const SPLIT_DECK = {
         ...DUO_CLOSED, name: '打開・橫右屏（唱機）',
-        MACHINE_K: 0.6,
-        DISC: { x: 470, y: 776, r: 420 }, // 成隻碟喺畫面入面（左邊離屏邊 40）
-        PLATTER: { r: 430 },
-        // 唱臂：HomeView 比例 × 1.2（碟 350 → 420）：軸心相對碟心 (486, −372)，唱臂 × 0.72
-        ARM: { x: 956, y: 404, len: 461, base: 66, park: 131.5, play: 99.2, turnDeg: 39.2 },
-        ARM_SCALE: 0.72,
-        ORBIT: { r: 1100, a0: -90, step: 29.5 }, // 碟疊喺兩邊、唔高過而家隻碟；鄰碟中心距 ≈ 560 ≥ 碟 + 圓標
-        MINI_ARM: { pivot: { x: 871, y: 366 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.6
-        SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1552 - 62], [UNIT_W - 62, 1552 - 62]],
-        LIST: { r: 333, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794，行距約 89）
+        // 用戶 2026-12-10：唱機放大、可以跨摺位（左邊伸入摺位同左屏少少），成個橫向畫面似一部唱機
+        MACHINE_K: 0.714, // 碟 500 ÷ 手機 700
+        DISC: { x: 385, y: 776, r: 500 }, // 左邊去到 −115（摺位闊 75 + 伸入左屏 40）；右邊留畀唱臂
+        PLATTER: { r: 512 },
+        // 唱臂：HomeView 比例 × 500 / 350：軸心相對碟心 (579, −443)，唱臂 × 0.857；底座右邊去到 1043（屏邊 1080 內）
+        ARM: { x: 964, y: 333, len: 549, base: 79, park: 131.5, play: 99.2, turnDeg: 39.2 },
+        ARM_SCALE: 0.857,
+        ORBIT: { r: 1310, a0: -90, step: 29.5 }, // 碟疊喺兩邊；鄰碟中心距 ≈ 667 ≥ 碟 + 圓標
+        MINI_ARM: { pivot: { x: 862, y: 287 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.714
+        SCREWS: [[UNIT_W - 62, 62], [UNIT_W - 62, 1552 - 62]], // 淨係右邊兩角（中間嗰四粒唔要）
+        DIM_SPILL: 140, // 暗層向左伸過摺位（裁剪範圍只係轉盤個圓）
+        LIST: { r: 397, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794，行距約 106）
     };
     const SPLIT_CONTROLS = {
         ...DUO_CLOSED, name: '打開・橫左屏（控件）',
         KNOB_X: 300, // 同闔上・直一樣
-        SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1552 - 62], [UNIT_W - 62, 1552 - 62]],
+        SCREWS: [[62, 62], [62, 1552 - 62]], // 淨係左邊兩角（中間嗰四粒唔要）
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 }, // 冇唱臂，碟名同歌名用盡闊度
         COLUMN_ALWAYS: true, // 歌單欄一直喺左屏
         // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；播緊時喺歌名下面（topSong），未揀歌時貼住年份
@@ -2152,7 +2154,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         const dimLayer = (st, act) => {
             if (L.PANEL_BARE && st.booklet) return ''; // Duo 打開・直機蓋歌書：暗層係外面嗰塊連續漸變
             const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
-            const d = `M0 0H${W}V${H}H0zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
+            const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截
+            const d = `M${left} 0H${W}V${H}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
             return `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
         };
 
@@ -2822,9 +2825,15 @@ body:not(.show-fold) .fold-guide { display: none; }
         const fold = key === 'openPortrait' ? foldLine(0, engine.H / 2, engine.W, engine.H / 2) : '';
         return { viewBox: `0 0 ${engine.W} ${engine.H}`, inner: inner + fold };
     };
-    const pane = (x, content) => {
+    /** 右屏唱機跨摺位：轉盤外圈伸出屏邊嘅留位（右屏座標）*/
+    const DECK_SPILL_PAD = 6;
+    const pane = (x, content, spillId = null) => {
         const { w, h } = SPLIT.pane;
-        return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="hidden">${content}</svg>`;
+        if (!spillId) return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="hidden">${content}</svg>`;
+        // 跨摺位：裁剪範圍 = 右屏本身 ∪ 轉盤嗰個圓。轉盤同碟可以伸過摺位入左屏；字母盤開咗時旁邊嘅碟就喺屏邊（x = 0）下面滑出嚟，唔會蓋住左屏
+        const { x: cx, y: cy } = SPLIT_DECK.DISC;
+        const clip = `<clipPath id="${spillId}"><rect x="0" y="0" width="${DUO_CLOSED.W}" height="${DUO_CLOSED.H}"/><circle cx="${cx}" cy="${cy}" r="${SPLIT_DECK.PLATTER.r + DECK_SPILL_PAD}"/></clipPath>`;
+        return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="visible">${clip}<g clip-path="url(#${spillId})">${content}</g></svg>`;
     };
     const splitMarkup = (st, fid) => {
         if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid) };
@@ -2833,8 +2842,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         // 右屏：成部唱片機；歌書、電視暫時照舊喺右屏（等用戶 comment）
         const panel = st.booklet || st.mv ? engines.splitPanel.splitPanel(st, `${fid}-r`) : engines.splitDeck.scene(resolveState(engines.splitDeck, { ...st, part: 'deck' }), rightFid);
         const { x, w } = SPLIT.hinge;
+        const deckSpill = st.booklet || st.mv ? null : `deckSpill-${fid}`;
         const hinge = `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
-        return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: `<rect width="${SPLIT.W}" height="${SPLIT.H}" fill="url(#gStage)"/>${pane(SPLIT.left.x, machine)}${pane(SPLIT.right.x, panel)}${hinge}` };
+        return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: `<rect width="${SPLIT.W}" height="${SPLIT.H}" fill="url(#gStage)"/>${pane(SPLIT.left.x, machine)}${pane(SPLIT.right.x, panel, deckSpill)}${hinge}` };
     };
     /** 闔上・橫：示意（正式畫法跟 CR-025 橫向提示頁）；文字 = apps/player/src/i18n/zh-Hant.ts rotate */
     const ROTATE_TEXT = { reason: '本應用程式不支援橫向操作', action: '請將裝置轉回直向，繼續使用' };
