@@ -918,14 +918,14 @@
         panel: { x: 268, y: 13, right: 353, r: 8 },
         info: { pad: 9 },
         // MV 資訊：喺畫面下面嘅黑邊（畫面大細不變、置中），字比之前細 25%（用戶 2026-12-10）；位置由畫面底向下量（預覽 px）
-        screenInfo: { inset: 2, rowDown: 12, titleDown: 27, lineDown: 35, mv: 7.5, title: 11.25, time: 6.75, led: 2 },
-        // 直板（參考真電視）：上面深色板 = 兩粒旋鈕上下疊（icon 喺下面）；中間銀色板 = ▶ ❚❚ ■ 一行；下面 = 喇叭柵
-        knobPlate: { y: 6, h: 122, r: 5 },
-        knobs: { y: [32, 92], x: 42.5, scale: 0.78, iconDy: 25 },
-        buttonPlate: { y: 138, h: 38, r: 5 },
-        buttons: { y: 157, x: [15.5, 42.5, 69.5], r: 14.5 },
+        // 左右同下面加留位（用戶 2026-12-10：似 MV 嘅一部份）
+        screenInfo: { inset: 14, rowDown: 9, titleDown: 23, lineDown: 30, mv: 7.5, title: 11.25, time: 6.75, led: 2 },
+        // 直板（用戶 2026-12-10）：上面深色板 = 兩粒旋鈕上下疊（icon 喺右邊）；中間 = 喇叭柵；最底 = ▶ ❚❚ ■ 一行（冇底色）
+        knobPlate: { y: 6, h: 98, r: 5 },
+        knobs: { y: [31, 79], x: 32, scale: 0.72, iconDx: 26 },
+        buttons: { y: 212, x: [15.5, 42.5, 69.5], r: 14.5 },
         buttonScale: 0.8,
-        grille: { top: 188, bottomPad: 10, pitch: 5.5 },
+        grille: { top: 114, bottom: 192, pitch: 5.5 },
     };
     const setupSideTv = () => {
         const S = SIDE_TV_LAYOUT;
@@ -982,20 +982,19 @@
         out += rr(0, 0, pw, ph, pn.r, 'fill="url(#rsTvPanel)"');
         out += rr(0, 0, pw, ph, pn.r, `fill="#000" filter="${realInset(0, 1.2, 0, '#ffffff', 0.16)}"`) + rr(0, 0, pw, ph, pn.r, `fill="#000" filter="${realInset(0, -2.4, 3, '#000000', 0.75)}"`);
         const room = pw - I.pad * 2; // MV 資訊搬咗入屏幕（tvScreenInfo），直板淨係控件
-        // 三部分唔同底色：旋鈕 = 更深嘅凹板；▶ ❚❚ ■ = 銀色拉絲板（同機身）
+        // 旋鈕墊一塊更深嘅凹板（▶ ❚❚ ■ 冇底色）
         const plate = (P2, fill) => rr(I.pad - 4, P2.y, room + 8, P2.h, P2.r, fill) + rr(I.pad - 4, P2.y, room + 8, P2.h, P2.r, `fill="#000" filter="${realInset(0, 1.6, 2, '#000000', 0.7)}"`) + rr(I.pad - 4, P2.y, room + 8, P2.h, P2.r, 'fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".6"');
         out += plate(S.knobPlate, 'fill="#121315"');
-        out += plate(S.buttonPlate, 'fill="url(#rsShell)"') + rr(I.pad - 4, S.buttonPlate.y, room + 8, S.buttonPlate.h, S.buttonPlate.r, 'fill="url(#rsShellBrush)"');
         // 兩粒旋鈕（並排）+ icon
         const K = S.knobs;
         ['tvVolume', 'tvSeek'].forEach((label, i) => {
             const ky = K.y[i];
             out += `<g transform="translate(${K.x} ${ky}) scale(${K.scale})">${tvKnobReal(0, 0, i ? 18 : 45, T[label], k * K.scale)}</g>`;
-            out += `<g transform="translate(${n3(K.x - (i ? 10 : 6))} ${ky + K.iconDy})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`;
+            out += `<g transform="translate(${n3(K.x + K.iconDx)} ${n3(ky - (i ? 4 : 6))})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`; // icon 喺旋鈕右邊
         });
         // 喇叭柵
         const G = S.grille;
-        for (let gy = G.top; gy < ph - G.bottomPad; gy += G.pitch) {
+        for (let gy = G.top; gy < G.bottom; gy += G.pitch) {
             out += `<rect x="${I.pad}" y="${n3(gy)}" width="${n3(room)}" height="2.3" fill="#000"/><rect x="${I.pad}" y="${n3(gy + 2.3)}" width="${n3(room)}" height=".45" fill="#fff" opacity=".16"/>`;
         }
         return `<g transform="translate(${pn.x} ${pn.y})">${out}</g>`;
