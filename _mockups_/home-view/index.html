@@ -447,10 +447,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['panel', '歌單欄歌名（開／閂字母盤一樣）', 28, 28],
         ['miniLabel', '細唱片機「播放中」', 24, 28],
         ['miniTitle', '細唱片機歌名（最大）', 36, 40],
-        ['listFocus', '弧線歌單：中心嗰首', 42, 52],
-        ['listRest', '弧線歌單：其他行', 32, 38],
-        ['lyricNow', '歌書歌詞：而家嗰句', 44, 39],
-        ['lyricOther', '歌書歌詞：其他行；暫停直排', 32, 29],
+        ['listFocus', '弧線歌單：中心嗰首', 42, 36],
+        ['listRest', '弧線歌單：其他行', 32, 26],
+        ['lyricNow', '歌書歌詞：而家嗰句', 44, 36],
+        ['lyricOther', '歌書歌詞：其他行；暫停直排', 32, 26],
         ['plain', '歌詞冇時間標記；暫停時直排', 30, 26],
         ['creditLabel', '曲詞編監：標籤', 24, 21],
         ['creditValue', '曲詞編監：人名', 26, 24],
@@ -462,6 +462,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     ];
     const HV_TYPE_MIN_PX = 14;
     /** 第 6 稿（用戶 2026-12-10）：歌書（歌詞、曲詞編監）比第 5 稿嘅建議細 25%（lyricNow、lyricOther、plain、creditLabel、creditValue） */
+    /** 第 8 稿（用戶 2026-12-10：「歌詞大小要統一」）：弧線歌詞同弧線歌單其他行 = 直身一欄嘅 26；中心嗰行按手機比例（44 / 32）= 36；弧線行距跟住收窄 */
     const HV_PHONE_LIST_VISIBLE = 4.3; // 手機 LIST.visible
     const HV_PHONE_ROLL_VISIBLE = 6; // 手機 ROLL.visibleSteps
     /** 行距 ÷ 字級（照手機）：歌名兩行 38/32、簡介 38/24、歌單欄 66/28、曲詞編監 48/26、長行 44/32 */
