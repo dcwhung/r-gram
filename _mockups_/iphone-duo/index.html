@@ -398,14 +398,21 @@ body:not(.show-fold) .fold-guide { display: none; }
     const OPEN_FOLD_Y = 1546 / 2;
     const DUO_OPEN_PORTRAIT = {
         ...DUO_CLOSED, name: '打開・直', H: 1546, PX_W: DUO_PX.openPortrait[0], PX_H: DUO_PX.openPortrait[1], FOLD_Y: OPEN_FOLD_Y,
-        MACHINE_K: 0.5,
-        DISC: { x: 750, y: 1272, r: 350 }, // 手機 940, 1196, 700
+        MACHINE_K: 0.5, // 碟、轉盤、碟疊、細唱片機唱臂（同 HomeView 一樣 × 0.5）
+        DISC: { x: 575, y: 1170, r: 350 }, // x 同 HomeView 一樣（右邊留位畀唱臂）；y：唱臂軸心喺摺位下面 ≥ 唱臂底座 + 32
         PLATTER: { r: 358 },
-        ARM: { x: 730, y: 839, len: 320, base: 46, park: 176 }, // 相對碟心 = 手機 × 0.5；泊位同手機一樣（唱臂唔再近歌名）
+        // 唱臂跟 HomeView（feature/T-092-homeview-mockup HV_ARM）：軸心相對碟心 (405, −310)；左右反轉再轉 39.2°（J 頭向左）；
+        // 唱臂 × 0.6（比碟長，似真機）；park / play 係未反轉嘅角度：泊位喺畫面上垂直靠右，播放照手機 99.2
+        ARM: { x: 980, y: 860, len: 384, base: 55, park: 131.5, play: 99.2, turnDeg: 39.2 },
+        ARM_SCALE: 0.6,
         ORBIT: { r: 500 },
         SONG_FIT: { right: 1000 }, // 唱臂喺唱盤，歌名可以去到右邊
-        KNOB_Y: 1340,
-        BUTTON_Y: [887, 1017, 1147], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 58
+        KNOB_Y: 1440,
+        KNOB_X: 130, // 左下角（同 HomeView）；旋鈕刻度同轉盤邊 ≥ PLATTER_CLEARANCE
+        SCALE: { from: 245, to: 380 }, // 同 HomeView：旋鈕喺左下角，刻度由左上經頂去到右下
+        SCREWS: [[62, 62], [UNIT_W - 62, 62], [UNIT_W - 62, 1546 - 62]], // 左下係旋鈕，螺絲改喺右下
+        BUTTON_Y: [972, 1102, 1232], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP
+        MINI_ARM: { pivot: { x: 909, y: 828 }, turnDeg: 40, parkDeg: 154 }, // 細唱片機：手機 (1608, 512) 相對碟心 (668, −684) × 0.5
         TRACKLIST: { bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33 }, // 歌單欄喺機蓋入面，到摺位上面
         LIST: { r: 278, step: 18.3 }, // 全畫面覆蓋方案：沿唱盤嘅碟排，行距同手機一樣
         ARC: { r: 278, step: 18.3 },
@@ -529,7 +536,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         };
         const DIAL_HOLD_MS = 180; // input.dialHoldMs：㩒住幾耐開字母盤
         const TURN_THRESHOLD_PX = 6; // layout knob.turnThresholdPx：郁過幾多 px 當開始擰
-        const SCREWS = [[62, 62], [62, H - 62], [W - 62, 62]]; // 右下角喺碟底下，見唔到
+        const SCREWS = L.SCREWS ?? [[62, 62], [62, H - 62], [W - 62, 62]]; // 右下角喺碟底下，見唔到（Duo 打開・直：左下係旋鈕，螺絲改喺右下，同 HomeView 一樣）
         const INK = '#111';
         const PAPER = '#f5f3ee';
         /*
@@ -663,10 +670,10 @@ body:not(.show-fold) .fold-guide { display: none; }
         const KNOB_Y = L.KNOB_Y;
         /** 轉盤喺高度 y 嘅左邊緣 */
         const platterLeftAt = (y) => DISC.x - Math.sqrt(PLATTER.r ** 2 - (y - DISC.y) ** 2);
-        const KNOB = { x: Math.round(platterLeftAt(KNOB_Y) / 2), y: KNOB_Y, r: 76 };
+        const KNOB = { x: L.KNOB_X ?? Math.round(platterLeftAt(KNOB_Y) / 2), y: KNOB_Y, r: 76 }; // Duo 打開・直：KNOB_X 固定喺左下角
         // 刻度弧：22 格等距（21 張專輯 + 最尾 ♥；第 18 版改用實際資料），由 185°（左）經頂部去到 376.25°（右下）
         // 刻度弧固定（from 至 to）；格數 = 專輯數 + 1（♥），專輯喺弧上面平均分佈；♥ 永遠喺弧嘅最尾（最後一條刻度線外面）
-        const SCALE = { from: 185, to: 376.25, positions: 22, inner: 92, outer: 104, long: 112, heart: 26, heartGap: 18 };
+        const SCALE = { from: 185, to: 376.25, positions: 22, inner: 92, outer: 104, long: 112, heart: 26, heartGap: 18, ...L.SCALE };
         const HEART_POS = SCALE.positions - 1;
         /*
          * 第 22 版（用戶 2026-12-02）：未有收藏 = 冇 ♥ 碟——刻度去到最後一隻真碟就完（格距不變，只係少咗 ♥ 嗰格），
@@ -2291,8 +2298,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         /** 細掣（連光圈）同旋鈕刻度之間嘅最近距離 */
         const buttonKnobGap = () => Math.min(...BUTTONS.map(([x, y]) => Math.hypot(x - KNOB.x, y - KNOB.y) - BTN_OUTER - SCALE.long));
         /** 左下螺絲同最近控件（旋鈕身、刻度線尖、細掣）嘅距離 */
-        const screwGap = () => {
-            const [sx, sy] = SCREWS[1];
+        const screwGap = () => Math.min(...SCREWS.map((screw) => screwGapTo(screw))); // Duo：量全部螺絲（打開・直嘅螺絲喺右下）
+        const screwGapTo = ([sx, sy]) => {
             const tips = Array.from({ length: HEART_POS }, (_, pos) => polar(KNOB.x, KNOB.y, SCALE.long, scaleAngle(pos)));
             return Math.min(
                 Math.hypot(KNOB.x - sx, KNOB.y - sy) - KNOB.r,
@@ -2407,6 +2414,15 @@ body:not(.show-fold) .fold-guide { display: none; }
          * data-anim：只改 style（transform / opacity），互動格靠 CSS transition 做動畫
          * data-swap：內容會跟狀態換（icon、字、封面）
          */
+        /**
+         * Duo 打開・直（跟 HomeView，T-092）：大唱片機唱臂左右反轉（J 頭向左）再轉 turnDeg，軸心喺轉盤右上、碟外面；
+         * 冇 ARM.turnDeg = 手機嘅唱臂（J 頭向右）
+         */
+        const bigArm = (st) => {
+            if (ARM.turnDeg === undefined) return tonearm(st);
+            const frame = `translate(${ARM.x} ${ARM.y}) rotate(${ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})`;
+            return `<g transform="${frame}">${tonearm({ ...st, armFrame: { mirror: true, turnDeg: ARM.turnDeg } })}</g>`;
+        };
         const scene = (st, fid) => {
             const fade = homeOpacity(st);
             // 第 18 版：手上拎住另一隻碟（away）——冇轉盤、冇唱臂、冇細掣；唱片機縮咗去右上角
@@ -2431,7 +2447,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 dialHit(st),
                 knob(st),
                 favHeart(st),
-                `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}>${tonearm(st)}</g>`,
+                `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}>${bigArm(st)}</g>`,
                 `<g data-anim="mini" style="opacity: ${away && !st.goingMini ? 1 : 0}"${away && !st.goingMini ? '' : ' pointer-events="none"'}><g data-swap="mini">${miniTurntable(st, fid)}</g></g>`,
             ].join('');
             const buttons = `<g data-anim="buttons" style="opacity: ${buttonsFade}"${buttonsFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="buttons">${BUTTONS.map((b) => button(b, st)).join('')}</g></g>`;
@@ -2518,7 +2534,7 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 位置同大細照第 23 版（R1），只換材質、光暗同機械細節。頁頂「材質」可以切返第 23 版對照。
      * ================================================================================================ */
     const RS = 1080 / 393; // 預覽 px → 設計單位
-    const ARM_RS = RS * L.MACHINE_K; // Duo：唱臂跟唱片機一齊縮放（MACHINE_K）
+    const ARM_RS = RS * (L.ARM_SCALE ?? L.MACHINE_K); // Duo：唱臂跟唱片機一齊縮放（MACHINE_K）；打開・直跟 HomeView 用 ARM_SCALE（比碟長）
     const isReal = () => ui.skin === 'real';
     /** 底色（R2）：暖象牙色放射漸變，光心喺右上 (64%, 16%)；上面疊一層幼紋（feTurbulence，multiply） */
     const REAL_PAPER = { stops: [['#fefcf7', 0], ['#f7f3ea', 0.42], ['#ece6d9', 1]], at: [0.64, 0.16], size: [1.3, 0.85], grain: 0.36, veil: 0.8, veilBlur: 30 };
@@ -3633,7 +3649,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             `<tr><td>闔上・橫</td><td>${DUO_PX.closedLandscape.join(' × ')}</td><td>—</td><td>—</td><td>「請打直」（D20）</td></tr>`;
     };
     const fmt = (value) => (value === undefined ? '—' : JSON.stringify(value, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', '));
-    const LAYOUT_KEYS = ['H', 'MACHINE_K', 'DISC', 'PLATTER', 'ARM', 'ORBIT', 'SONG_FIT', 'MINI', 'MINI_ARM', 'KNOB_Y', 'BUTTON_Y', 'TRACKLIST', 'LIST', 'ARC', 'ARC_BASE', 'ARC_DIR', 'CREDITS', 'PLAIN_LAYOUT', 'PRELOAD', 'TV_FIT'];
+    const LAYOUT_KEYS = ['H', 'MACHINE_K', 'DISC', 'PLATTER', 'ARM', 'ARM_SCALE', 'ORBIT', 'SONG_FIT', 'MINI', 'MINI_ARM', 'KNOB_Y', 'KNOB_X', 'SCALE', 'SCREWS', 'BUTTON_Y', 'TRACKLIST', 'LIST', 'ARC', 'ARC_BASE', 'ARC_DIR', 'CREDITS', 'PLAIN_LAYOUT', 'PRELOAD', 'TV_FIT'];
     const PHONE_VALUES = {
         H: PHONE_H, MACHINE_K: 1, DISC: { x: 940, y: 1196, r: 700 }, PLATTER: { r: 716 }, ARM: { x: 900, y: 330, len: 640, base: 92, park: 176 }, ORBIT: { r: 1000 }, SONG_FIT: { right: 772 }, MINI: { x: 898, y: 322, r: 120 }, MINI_ARM: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
         KNOB_Y: 1784, BUTTON_Y: [1380, 1510, 1640], TRACKLIST: { x: 74, right: 600, top: 330, bottomIdle: 1290, bottomOpen: 1470 }, LIST: { r: 556, step: 9.2 }, ARC: { r: 556, step: 9.2 },

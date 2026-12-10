@@ -12,7 +12,7 @@
      * 位置同大細照第 23 版（R1），只換材質、光暗同機械細節。頁頂「材質」可以切返第 23 版對照。
      * ================================================================================================ */
     const RS = 1080 / 393; // 預覽 px → 設計單位
-    const ARM_RS = RS * L.MACHINE_K; // Duo：唱臂跟唱片機一齊縮放（MACHINE_K）
+    const ARM_RS = RS * (L.ARM_SCALE ?? L.MACHINE_K); // Duo：唱臂跟唱片機一齊縮放（MACHINE_K）；打開・直跟 HomeView 用 ARM_SCALE（比碟長）
     const isReal = () => ui.skin === 'real';
     /** 底色（R2）：暖象牙色放射漸變，光心喺右上 (64%, 16%)；上面疊一層幼紋（feTurbulence，multiply） */
     const REAL_PAPER = { stops: [['#fefcf7', 0], ['#f7f3ea', 0.42], ['#ece6d9', 1]], at: [0.64, 0.16], size: [1.3, 0.85], grain: 0.36, veil: 0.8, veilBlur: 30 };
