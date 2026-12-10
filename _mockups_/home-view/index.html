@@ -377,42 +377,52 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 
     /* ---------- HomeView 版面常數（→ apps/player/src/stage/layouts/homeView.ts） ----------
      * 設計單位 1080 × 1080；螢幕 544 × 544 CSS px（R-11：903-player 模擬器量度值，未經真機驗證）。
-     * 成部唱片機（轉盤、唱臂、旋鈕、細掣）喺正方形入面見晒；唱臂軸心喺轉盤右上（手機版喺正上，成組繞碟心轉 HV_ARM_TURN 度）。
+     * 成部唱片機（轉盤、唱臂、旋鈕、細掣）喺正方形入面見晒；唱臂軸心喺轉盤右上，泊位垂直靠右（第 2 稿）。
      */
     const HV_SCREEN_PX = 544;
-    const HV_SCALE = 340 / 700; // 唱片機（碟、轉盤、唱臂、碟疊）對手機版嘅比例；掣、旋鈕、字唔跟呢個比例
-    const HV_DISC = { x: 680, y: 680, r: 340 }; // 轉盤右邊離畫面邊 52；左邊留位畀細掣同旋鈕
-    const HV_PLATTER_R = 348;
-    const HV_ARM_TURN = 47.6; // 軸心方向：手機版碟心 → 軸心 −92.6°；HomeView −45°（右上）
-    const HV_ARM = { x: 978, y: 382, len: 311, base: 45, park: 223.6, play: 146.8, bend: -1, scale: HV_SCALE };
-    const HV_ORBIT_R = 486; // 1000 × HV_SCALE；鄰碟中心距 2·486·sin28° ≈ 456 ≥ 碟半徑 + 圓標半徑（340 + 113）
-    const HV_KNOB = { x: 265, y: 970 }; // 字母盤最左嘅字母（半徑 237）仍然喺畫面入面
-    const HV_COLUMN_X = 112;
-    const HV_BUTTON_Y = [500, 620, 740];
+    /*
+     * 第 2 稿（用戶 2026-12-10：「畫面要用盡更似真唱機」，參考 Thorens 俯視圖）：掣同旋鈕全部靠左；碟喺左邊控件同右邊唱臂中間；
+     * 唱臂軸心喺右上，泊位時垂直靠右（J 頭向左，同細唱片機一樣左右反轉）。
+     */
+    const HV_SCALE = 350 / 700; // 碟、轉盤、碟疊、細唱片機唱臂對手機版嘅比例；掣、旋鈕、字唔跟呢個比例
+    const HV_DISC = { x: 575, y: 640, r: 350 }; // 左邊離細掣光圈 ≥ 40；下面留位畀旋鈕；上面讓左上資訊
+    const HV_PLATTER_R = 358;
+    /*
+     * 大唱片機唱臂：左右反轉（mirror）再轉 turnDeg，軸心 (x, y) 喺轉盤右上、碟外面。scale = 唱臂對手機嘅比例（大過碟嘅比例，似真機嘅長臂）。
+     * parkDeg / playDeg 係唱臂入面（未反轉）嘅角度：泊位令唱臂喺畫面上垂直向下（92.3 + turnDeg）；播放照手機 99.2，針頭落喺碟心右邊約 0.6 個半徑
+     */
+    const HV_ARM = { x: 980, y: 330, base: 55, scale: 0.6, turnDeg: 39.2, park: 131.5, play: 99.2, mirror: true };
+    const HV_ORBIT_R = 500; // 1000 × HV_SCALE；鄰碟中心距 2·500·sin28° ≈ 469 ≥ 碟半徑 + 圓標半徑（350 + 117）
+    const HV_KNOB = { x: 140, y: 950 }; // 左下角，細掣下面
+    /** 刻度弧（手機 185° → 376.25°）：旋鈕靠左下角，左邊同下面冇位，改由左上（245°）經頂去到右下（380°）；字母盤字母跟同一條弧 */
+    const HV_SCALE_ARC = { from: 245, to: 380 }; // to：♥ 嘅感應範圍（方形）唔可以疊旋鈕
+    const HV_COLUMN_X = 100;
+    const HV_BUTTON_Y = [400, 520, 640];
     const HV_SCREW_INSET = 40;
     const HV_INFO_DY = -72; // 左上資訊（碟名、歌名、歌號）整組向上移：手機版 y 192 / 244 / 318 / 368 → 120 / 172 / 246 / 296
-    const HV_SONG_RIGHT = 790; // 歌名（連心形）右邊上限：唱臂泊位喺歌名嗰行橫過嘅位置左邊
+    const HV_SONG_RIGHT = 900; // 歌名（連心形）右邊上限：唱臂軸心喺右上（y 330），歌名嗰行喺佢上面
     const HV_MINI = { x: 900, y: 250, r: 100 }; // 第 27 版：成部細唱片機向左移（手機 930 → 898），泊位嘅反向唱臂喺右邊唔出畫面、唔疊唱盤
     /** 手機稿第 27 版細唱片機唱臂（= rotateNotice.ts 嘅 arm）；playDeg = 手機唱臂播放角度（反向臂用返手機嘅角度，因為軸心同碟嘅相對位置一樣） */
     const HV_PHONE_DISC = { x: 940, y: 1196 };
     const HV_PHONE_MINI_ARM = { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154, playDeg: 99.2 };
     /*
-     * 弧線歌單、歌書歌詞、撥碟預覽（同碟心）：半徑收細到弧線最左（碟心 x − r = 210）喺細掣右邊、相隔 ≥ CONTROL_GAP（歌書開住時細掣喺暗層上面，唔可以疊）。
+     * 弧線歌單、歌書歌詞、撥碟預覽（同碟心）：半徑收細到弧線最左（碟心 x − r = 197）喺細掣右邊、相隔 ≥ CONTROL_GAP（歌書開住時細掣喺暗層上面，唔可以疊）。
      * 行距（沿弧線）跟字級：手機 556 × 9.2° ≈ 89 單位 / 字級 32 → HV_ARC.pitchPerSize × 其他行字級；換算做角度
      */
     /** Preload：logo、進度線、App 名同「歌迷自製　非官方」喺正方形入面重新排（手機 logoY 860、進度線 1640、App 名 1802 / 1846） */
     const HV_PRELOAD = { logoW: 460, logoY: 420, barY: 830, barW: 400, nameY: 930, noteY: 978 };
-    const HV_ARC = { r: 470, pitchPerSize: (556 * 9.2 * Math.PI) / 180 / 32, topY: 340 }; // topY：弧線最高去到邊（左上歌號嗰行下面）；見到幾多行由呢個計
+    const HV_ARC = { r: 378, pitchPerSize: (556 * 9.2 * Math.PI) / 180 / 32, topY: 340 }; // topY：弧線最高去到邊（左上歌號嗰行下面）；見到幾多行由呢個計
     /** 上下撥嘅弧線預覽：HomeView 弧線最左喺碟外面（淺色底），所以成個畫面淡淡哋壓暗（手機只壓暗碟面 0.45），白字先睇得清 */
     const HV_SWIPE_WASH = 0.62;
     /** 歌書：曲詞編監搬去右下（手機喺左上）：左上係歌名、左邊係細掣，弧線歌詞喺左邊；右下喺碟底，暗層上面 */
     const HV_CREDITS = { x: 700, y: 870 };
     /** 歌詞冇時間標記（同暫停時直排）：細掣右邊、左上資訊下面，到畫面底 */
-    const HV_PLAIN = { x: 220, top: 330, bottom: 1040 };
+    const HV_PLAIN_HUB_GAP = 12; // 直身一欄右邊同唱片夾窿之間（手機 20）：HomeView 欄窄，收細啲
+    const HV_PLAIN = { x: 185, top: 330, bottom: 1040 };
     /** 歌名斷兩行時：第一行向上移 lift、歌號同時間嗰行（NOTE.y）向下移，跟字級加大（手機 22 / 368） */
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
-    const HV_PANEL_BAR_GAP = 30; // 歌單欄位置條喺歌號左邊幾多（手機 74 − 44）
-    const HV_PANEL = { x: 210, right: 640, top: 258, bottomOpen: 650, bottomIdle: 800 }; // 歌單欄：喺細掣右邊；字母盤開住時停喺字母盤上面
+    const HV_PANEL_BAR_GAP = 22; // 歌單欄位置條喺歌號左邊幾多（手機 74 − 44）
+    const HV_PANEL = { x: 200, right: 500, top: 258, bottomOpen: 650, bottomIdle: 800 }; // 歌單欄：喺細掣右邊；字母盤開住時停喺字母盤上面；right：每行感應範圍（right + rowPad）唔可以疊住碟心嘅唱片壓碟
     const HV_TV_Y = 88; // 電視連腳 992 高：腳企喺畫面底（同手機一樣），天線出界
     /*
      * 遠距離字級（HomeView 放喺枱面／牆上，睇嘅距離遠過手機）：[key, 文字, 手機（單位）, 建議（單位）]。
@@ -434,7 +444,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['listRest', '弧線歌單：其他行', 32, 38],
         ['lyricNow', '歌書歌詞：而家嗰句', 44, 52],
         ['lyricOther', '歌書歌詞：其他行；暫停直排', 32, 38],
-        ['plain', '歌詞冇時間標記（直身一欄）', 30, 36],
+        ['plain', '歌詞冇時間標記；暫停時直排', 30, 34],
         ['creditLabel', '曲詞編監：標籤', 24, 28],
         ['creditValue', '曲詞編監：人名', 26, 32],
         ['dialCurrent', '字母盤：而家隻碟', 46, 52],
@@ -507,7 +517,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     const DIAL_HOLD_MS = 180; // input.dialHoldMs：㩒住幾耐開字母盤
     const TURN_THRESHOLD_PX = 6; // layout knob.turnThresholdPx：郁過幾多 px 當開始擰
-    const SCREWS = [[HV_SCREW_INSET, HV_SCREW_INSET], [HV_SCREW_INSET, H - HV_SCREW_INSET], [W - HV_SCREW_INSET, HV_SCREW_INSET], [W - HV_SCREW_INSET, H - HV_SCREW_INSET]]; // HomeView：成部機見晒，四粒螺絲
+    const SCREWS = [[HV_SCREW_INSET, HV_SCREW_INSET], [W - HV_SCREW_INSET, HV_SCREW_INSET], [W - HV_SCREW_INSET, H - HV_SCREW_INSET]]; // HomeView 第 2 稿：左上、右上、右下；左下角係大旋鈕（似真機），唔放螺絲
     const INK = '#111';
     const PAPER = '#f5f3ee';
     /*
@@ -622,6 +632,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const DISC = HV_DISC; // 主頁嘅碟
     const PLATTER = { r: HV_PLATTER_R }; // 淺色車床鋁面；碟放上去只見到外面一圈
     const ARM = HV_ARM;
+    /** 大唱片機唱臂外層：反轉 + 轉角，軸心放喺 (ARM.x, ARM.y) */
+    const armFrameTransform = () => `translate(${ARM.x} ${ARM.y}) rotate(${ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})`;
     // 轉碟時其他碟沿弧線排（弧線沿用 v16）；而家隻碟留喺轉盤上面，因為唱片夾固定喺轉盤正中
     // 第 22 版補二（用戶 2026-12-02）：揀碟時碟疊入面每隻碟都同而家隻碟一樣大（scale 0.72 → 1），淨係沿弧線滑，快擰都唔會見到碟縮細；step 30 → 56：全大嘅鄰碟中心要離而家隻碟 ≥ 碟半徑 + 圓標半徑（700 + 233），圓標同唱片壓碟先唔會俾鄰碟遮住
     const ORBIT = { r: HV_ORBIT_R, a0: -48, step: 56, scale: 1, veil: 0.42, spread: 0.9, showBefore: 1, showAfter: 2 }; // showBefore / showAfter：字母盤開住時前後見到幾多隻
@@ -633,7 +645,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const KNOB = { x: HV_KNOB.x, y: KNOB_Y, r: 76 };
     // 刻度弧：22 格等距（21 張專輯 + 最尾 ♥；第 18 版改用實際資料），由 185°（左）經頂部去到 376.25°（右下）
     // 刻度弧固定（from 至 to）；格數 = 專輯數 + 1（♥），專輯喺弧上面平均分佈；♥ 永遠喺弧嘅最尾（最後一條刻度線外面）
-    const SCALE = { from: 185, to: 376.25, positions: 22, inner: 92, outer: 104, long: 112, heart: 26, heartGap: 18 };
+    const SCALE = { from: HV_SCALE_ARC.from, to: HV_SCALE_ARC.to, positions: 22, inner: 92, outer: 104, long: 112, heart: 26, heartGap: 18 };
     const HEART_POS = SCALE.positions - 1;
     /*
      * 第 22 版（用戶 2026-12-02）：未有收藏 = 冇 ♥ 碟——刻度去到最後一隻真碟就完（格距不變，只係少咗 ♥ 嗰格），
@@ -1293,7 +1305,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         playDeg: HV_PHONE_MINI_ARM.playDeg,
     };
     const miniArm = (machine) => {
-        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, playDeg: MINI_ARM.playDeg, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
+        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, playDeg: MINI_ARM.playDeg, armScale: HV_SCALE, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
         return `<g transform="translate(${n(MINI_ARM.pivot.x)} ${n(MINI_ARM.pivot.y)}) rotate(${MINI_ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})">${arm}</g>`;
     };
     const miniTurntable = (st, fid) => {
@@ -1705,7 +1717,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 版面（用戶 2026-11-25 揀咗高窄欄）：喺三粒細掣右邊，由曲詞編監下面排到旋鈕上面。
      * 右邊界 = 唱片夾窿嘅左邊再留 20：歌詞永遠唔會行入唱片夾（播放／暫停）。
      */
-    const PLAIN_RIGHT = DISC.x - DISC.r * HUB.clear - 20;
+    const PLAIN_RIGHT = DISC.x - DISC.r * HUB.clear - HV_PLAIN_HUB_GAP;
     const PLAIN_LAYOUT = { x: HV_PLAIN.x, right: PLAIN_RIGHT, top: HV_PLAIN.top, bottom: HV_PLAIN.bottom, size: 30 };
     const PLAIN = { pitch: 1.45, fade: 110, indent: 1 };
     // 佔位歌詞：行長同分段照一首真歌（每行兩至三句，中間用全形空格分開），唔係真歌詞
@@ -2179,14 +2191,14 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /** 細掣（連光圈）同旋鈕刻度之間嘅最近距離 */
     const buttonKnobGap = () => Math.min(...BUTTONS.map(([x, y]) => Math.hypot(x - KNOB.x, y - KNOB.y) - BTN_OUTER - SCALE.long));
     /** 左下螺絲同最近控件（旋鈕身、刻度線尖、細掣）嘅距離 */
+    /** HomeView：每粒螺絲同最近控件（旋鈕身、刻度線尖、細掣）嘅距離，取最細 */
     const screwGap = () => {
-        const [sx, sy] = SCREWS[1];
         const tips = Array.from({ length: HEART_POS }, (_, pos) => polar(KNOB.x, KNOB.y, SCALE.long, scaleAngle(pos)));
-        return Math.min(
+        return Math.min(...SCREWS.map(([sx, sy]) => Math.min(
             Math.hypot(KNOB.x - sx, KNOB.y - sy) - KNOB.r,
             ...tips.map(([x, y]) => Math.hypot(x - sx, y - sy)),
             ...BUTTONS.map(([x, y]) => Math.hypot(x - sx, y - sy) - BTN_OUTER),
-        );
+        )));
     };
     /** 感應範圍：圓形掣、唱片夾、旋鈕用圓形（細掣直徑 44pt；旋鈕用本身大細），♥ 用方形（44 × 44pt，由旋鈕邊向外） */
     const hitPoints = () => [
@@ -2215,7 +2227,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (ui.showGap) {
             const ring = (r) => `<circle cx="${DISC.x}" cy="${DISC.y}" r="${r}" fill="none" stroke="#e5007d" stroke-width="3" stroke-dasharray="14 10"/>`;
             out += ring(DISC.r + CD_CLEARANCE) + ring(PLATTER.r + PLATTER_CLEARANCE);
-            out += `<circle cx="${SCREWS[1][0]}" cy="${SCREWS[1][1]}" r="${SCREW_ZONE}" fill="none" stroke="#e5007d" stroke-width="3" stroke-dasharray="14 10"/>`;
+            SCREWS.forEach(([sx, sy]) => { out += `<circle cx="${sx}" cy="${sy}" r="${SCREW_ZONE}" fill="none" stroke="#e5007d" stroke-width="3" stroke-dasharray="14 10"/>`; });
             BUTTONS.forEach(([x, y]) => {
                 out += `<circle cx="${x}" cy="${y}" r="${BTN_OUTER}" fill="none" stroke="#e5007d" stroke-width="2.5"/>`;
             });
@@ -2321,7 +2333,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             dialHit(st),
             knob(st),
             favHeart(st),
-            `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}>${tonearm(st)}</g>`,
+            `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}><g transform="${armFrameTransform()}">${tonearm({ ...st, armFrame: { mirror: true, turnDeg: ARM.turnDeg } })}</g></g>`,
             `<g data-anim="mini" style="opacity: ${away && !st.goingMini ? 1 : 0}"${away && !st.goingMini ? '' : ' pointer-events="none"'}><g data-swap="mini">${miniTurntable(st, fid)}</g></g>`,
         ].join('');
         const buttons = `<g data-anim="buttons" style="opacity: ${buttonsFade}"${buttonsFade === 0 ? ' pointer-events="none"' : ''}><g data-swap="buttons">${BUTTONS.map((b) => button(b, st)).join('')}</g></g>`;
@@ -2887,7 +2899,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         `<rect width="${w}" height="${h}" filter="url(#rsGrain)" opacity="${REAL_PAPER.grain}" style="mix-blend-mode: multiply" pointer-events="none"/>`;
 
     /* ---------- 螺絲（左上、左下、右上）：圓頂 + 一字坑，光喺右上 ---------- */
-    const SCREW_SLOT_DEG = [35, -28, -40, 18]; // HomeView：四粒（左上、左下、右上、右下）
+    const SCREW_SLOT_DEG = [35, -40, 18]; // HomeView：左上、右上、右下
     const screwsReal = () => SCREWS.map(([cx, cy], i) => {
         const r = 11;
         const k = r / 4.3;
@@ -3012,14 +3024,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const tonearmReal = (st) => {
         const { x, y, park } = ARM;
         const { pivot: [px, py], path } = ARM_REAL;
-        const play = st.playDeg ?? ARM.play; // HomeView：大唱片機播放角度跟軸心方向轉（HV_ARM_TURN）；細唱片機反向臂用 st.playDeg
+        const play = st.playDeg ?? ARM.play; // 細唱片機反向臂用 st.playDeg
+        const armK = RS * (st.armScale ?? ARM.scale); // 預覽 px → 設計單位（細唱片機用碟嘅比例）
         // 第 27 版：細唱片機嘅反向唱臂有自己嘅泊位（st.parkDeg）；落影要喺外層反轉、轉角之後仍然向左下（st.armFrame）
         const parkDeg = st.parkDeg ?? park;
         const deg = armOnDisc(st) ? play : parkDeg;
         const lifted = armLifted(st);
         // screen：預覽座標（唔跟唱臂轉）；local：預覽座標 → 唱臂自己（成組跟住轉 deg）
-        const screen = `translate(${x} ${y}) scale(${n3(RS * ARM.scale)}) translate(${-px} ${-py})`;
-        const local = `scale(${n3(RS * ARM.scale)}) rotate(${-ARM_REAL.play}) translate(${-px} ${-py})`;
+        const screen = `translate(${x} ${y}) scale(${n3(armK)}) translate(${-px} ${-py})`;
+        const local = `scale(${n3(armK)}) rotate(${-ARM_REAL.play}) translate(${-px} ${-py})`;
         const baseDrop = ([dx, dy, blur, color]) => realDrop(px, py, 33.7, [...armShadowOffset([dx, dy], st.armFrame), blur, color]);
         let base = baseDrop([-7, 10, 14, 'rgba(60,50,30,.30)']) + baseDrop([-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
         base += realTex('armBase', px, py, 33.7) + ring(px, py, 33.7, 'rgba(0,0,0,.4)', 0.5);
@@ -3029,7 +3042,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         let out = `<g transform="${screen}">${base}</g>`;
         const [sx, sy] = armShadowOffset(lifted ? ARM_REAL.lifted : ARM_REAL.shadow, st.armFrame);
         // 落影要喺畫面方向（左下）：喺跟住轉嘅組入面先轉返 −deg 再移位
-        const shadowAt = `rotate(${-deg}deg) translate(${n(sx * RS * ARM.scale)}px, ${n(sy * RS * ARM.scale)}px) rotate(${deg}deg)`;
+        const shadowAt = `rotate(${-deg}deg) translate(${n(sx * armK)}px, ${n(sy * armK)}px) rotate(${deg}deg)`;
         const shade =
             `<path d="${path}" fill="none" stroke="#000" stroke-width="7"/>` +
             '<g transform="translate(327.5 239.3) rotate(9.2)"><rect x="-15.5" y="-58" width="31" height="39" rx="3.2"/><rect x="-2.7" y="-20" width="5.4" height="20"/></g>' +
@@ -3319,12 +3332,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const px = (units) => Math.round(units * PT_PER_UNIT * 10) / 10;
     const ptPhone = (units) => Math.round(units * HV_PHONE_PT_PER_UNIT * 10) / 10;
     const HV_PHONE_PT_PER_UNIT = 390 / 1080;
-    const HV_CHOICES = [
+    const HV_CHOICES = () => [
         ['字級', '用「建議字級」（頁頂可以切換對比）：最細 14 px（版本號、標籤），歌單同歌詞 17–26 px，歌名 26 px；照手機單位直接搬過嚟最細得 11 px，遠距離太細'],
-        ['唱片機大細', `碟半徑 ${HV_DISC.r}（手機 700 嘅 ${Math.round(HV_SCALE * 100)}%）：成部機見晒，左上留位畀碟名同歌名、左邊畀三粒細掣同大旋鈕`],
-        ['唱臂位置', `軸心喺轉盤右上（手機喺正上）：唔會橫過左上嘅碟名同歌名；泊位指向左上，播放時擺入碟面`],
-        ['歌單欄（未揀歌時）', `喺三粒細掣右邊（x ${HV_PANEL.x}），由 y ${HV_PANEL.top} 去到 ${HV_PANEL.bottomIdle}；字母盤開住時縮到 ${HV_PANEL.bottomOpen}，唔疊字母盤`],
-        ['上下撥嘅弧線預覽', `弧線最左喺碟外面（淺色底），所以撥緊時成個畫面淡淡哋壓暗（${HV_SWIPE_WASH}；手機只壓暗碟面），白字先睇得清`],
+        ['唱片機擺位（第 2 稿）', `照你嘅草圖同 Thorens 俯視圖：掣同大旋鈕全部靠左；碟放喺左邊控件同右邊唱臂中間（碟心 (${HV_DISC.x}, ${HV_DISC.y})、半徑 ${HV_DISC.r}，手機 700 嘅 ${Math.round(HV_SCALE * 100)}%）`],
+        ['唱臂', `軸心喺右上，泊位時垂直靠右；左右反轉（J 頭向左，好似真機同細唱片機），播放時擺入碟面。唱臂按手機 × ${HV_ARM.scale}，比碟（× ${HV_SCALE}）長少少，似真機嘅長臂`],
+        ['大旋鈕同刻度', `旋鈕搬去左下角，左下角唔再放螺絲；刻度弧由 ${HV_SCALE_ARC.from}° 經頂去到 ${HV_SCALE_ARC.to}°（手機 185° → 376°），因為左邊同下面冇位，字母盤嘅字母跟住呢條弧`],
+        ['歌單欄（未揀歌時）', `喺三粒細掣右邊（x ${HV_PANEL.x}–${HV_PANEL.right}），右邊停喺唱片壓碟前面；歌名最多約 7 個字，再長用「…」`],
         ['弧線歌單／歌書', `同手機一樣用暗層覆蓋；上下各見約 ${LIST.visible} 行（唔疊左上資訊）；弧線半徑 ${HV_ARC.r}（手機 556），最左喺細掣右邊，一行約 ${Math.round((DISC.x - DISC.r * WEIGHT.radius - ROLL.hubGap - (DISC.x - ARC.r)) / ARC.now)} 個中文字（手機約 9 個），長句照手機規則分列`],
         ['歌書：曲詞編監位置', '搬去右下（手機喺左上）：HomeView 左上係歌名、左邊係細掣，冇位'],
         ['MV 電視', '照手機大細（闊 1008）：腳企喺畫面底，天線上面出界（同手機一樣由底升起）'],
@@ -3332,7 +3345,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_LAYOUT_ROWS = () => [
         ['碟（圓心、半徑）', '(940, 1196)，700：右邊同下面出界', `(${DISC.x}, ${DISC.y})，${DISC.r}：成隻見晒`, 'P-7：成部唱片機俯視圖置中'],
         ['轉盤半徑', '716', `${PLATTER.r}`, '比例同手機一樣（碟 + 8）'],
-        ['唱臂軸心、泊位／播放角度', '(900, 330)，176° / 99.2°', `(${ARM.x}, ${ARM.y})，${ARM.park}° / ${ARM.play}°`, `軸心沿碟心轉 ${HV_ARM_TURN}° 去右上；長度、底座 × ${HV_SCALE.toFixed(3)}`],
+        ['唱臂', '軸心 (900, 330)，J 頭向右；泊位向左打橫', `軸心 (${ARM.x}, ${ARM.y})，左右反轉、轉 ${ARM.turnDeg}°（J 頭向左）；泊位垂直靠右`, `似真唱機（Thorens 俯視）；唱臂 × ${ARM.scale}（碟 × ${HV_SCALE}）`],
+        ['刻度弧／字母盤', '185° → 376.25°', `${SCALE.from}° → ${SCALE.to}°`, '旋鈕喺左下角，左邊同下面冇位'],
         ['大旋鈕', `(266, 1784)，半徑 76`, `(${KNOB.x}, ${KNOB.y})，半徑 ${KNOB.r}`, '左下；同轉盤邊留 ≥ 40；字母盤圈喺畫面入面'],
         ['三粒細掣', 'x 112；y 1380 / 1510 / 1640', `x ${COLUMN_X}；y ${HV_BUTTON_Y.join(' / ')}`, `半徑 ${BTN.r}（約 ${px(BTN.r * 2)} px 闊）；相隔 120 ≥ 感應範圍 ${Math.round(HIT)}`],
         ['左上資訊（碟名／年份／歌名／歌號）', 'y 192 / 244 / 318 / 368', `y ${192 + HV_INFO_DY} / ${244 + HV_INFO_DY} / ${318 + HV_INFO_DY} / ${368 + HV_INFO_DY}`, `歌名右邊停喺 ${HV_SONG_RIGHT}（唱臂泊位前面）`],
@@ -3341,12 +3355,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單欄', 'x 74–600；y 330–1290（字母盤開住 1470）', `x ${HV_PANEL.x}–${HV_PANEL.right}；y ${HV_PANEL.top}–${HV_PANEL.bottomIdle}（字母盤開住 ${HV_PANEL.bottomOpen}）`, '細掣喺左邊，所以歌單欄喺佢哋右邊'],
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
         ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
-        ['歌詞冇時間標記（直身一欄）', 'x 230–808、y 690–1650', `x ${PLAIN_LAYOUT.x}–${Math.round(PLAIN_LAYOUT.right)}、y ${PLAIN_LAYOUT.top}–${PLAIN_LAYOUT.bottom}`, '細掣右邊、唱片壓碟左邊'],
+        ['歌詞冇時間標記（直身一欄）', 'x 230–808、y 690–1650', `x ${PLAIN_LAYOUT.x}–${Math.round(PLAIN_LAYOUT.right)}、y ${PLAIN_LAYOUT.top}–${PLAIN_LAYOUT.bottom}`, '細掣右邊、唱片壓碟左邊；一行約 9 個字'],
         ['MV 電視', 'y 928（底部升起）', `y ${TV.y}`, '照手機大細；連腳 992 高，腳企喺畫面底，天線出界'],
-        ['螺絲', '三粒（右下喺碟底）', `四粒，離邊 ${HV_SCREW_INSET}`, '成部機見晒'],
+        ['螺絲', '三粒：左上、左下、右上（右下喺碟底）', `三粒：左上、右上、右下，離邊 ${HV_SCREW_INSET}`, '左下角係大旋鈕'],
     ];
     const renderHomeViewTables = () => {
-        document.getElementById('choices').innerHTML = HV_CHOICES.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+        document.getElementById('choices').innerHTML = HV_CHOICES().map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
         document.getElementById('layoutTable').innerHTML = HV_LAYOUT_ROWS().map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('');
         document.getElementById('typeTable').innerHTML = HV_TYPE.map(([, label, phone, far]) => {
             const small = (units) => (px(units) < HV_TYPE_MIN_PX ? ' class="warn"' : '');
