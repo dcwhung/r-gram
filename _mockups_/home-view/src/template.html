@@ -1398,7 +1398,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 ? `<text x="${n(textX + textWidth(shown, size) + COLUMN_NOTE.gap)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-size="${COLUMN_NOTE.size}" fill="${INK}" opacity="${COLUMN_NOTE.opacity}"${titleHalo()}>${esc(noteText)}</text>`
                 : '';
             const row =
-                `<rect x="0" y="${n(y - pitch / 2)}" width="${TRACKLIST.right + TRACKLIST.rowPad}" height="${n(pitch)}" fill="#fff" fill-opacity="0"/>` +
+                `<rect x="${TRACKLIST.barX}" y="${n(y - pitch / 2)}" width="${TRACKLIST.right + TRACKLIST.rowPad - TRACKLIST.barX}" height="${n(pitch)}" fill="#fff" fill-opacity="0"/>` + // HomeView（W-107）：由歌單欄左邊開始，唔遮左邊三粒細掣
                 `<text x="${TRACKLIST.x}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}">${String(i + 1).padStart(2, '0')}</text>` +
                 `<text x="${textX}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${titleHalo()}>${esc(shown)}</text>` + noteSvg;
             list += `<g${float}>${row}</g>`; // 純睇：冇 data-act，㩒落去冇反應
@@ -2506,6 +2506,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             ['旋鈕左右空白', `左 ${Math.round(left)}、右 ${Math.round(right)}（HomeView：旋鈕靠左，等字母盤最左嘅字母留喺畫面入面）`],
             ['字母盤最左字母', `離畫面左邊 ${Math.round(dialLeftGap())}（要求 ≥ 0）${check(dialLeftGap(), 0)}`],
             ['弧線（歌單、歌詞）同細掣', `${Math.round(arcButtonGap())}（要求 ≥ ${CONTROL_GAP}）${check(arcButtonGap(), CONTROL_GAP)}`],
+            ['歌單欄行同細掣', `${Math.round(TRACKLIST.barX - (COLUMN_X + BTN_OUTER))}（要求 ≥ 0：每行嘅感應範圍唔疊細掣）${check(TRACKLIST.barX - (COLUMN_X + BTN_OUTER), 0)}`],
             ['唱臂軸心同畫面右邊', `${Math.round(W - ARM.x - ARM.base)}（要求 ≥ 0）${check(W - ARM.x - ARM.base, 0)}`],
             ['螺絲周圍', `最近控件 ${Math.round(screwGap())}（要求 ≥ ${SCREW_ZONE}）${check(screwGap(), SCREW_ZONE)}`],
             ['細掣同旋鈕', `${Math.round(buttonKnobGap())}（要求 ≥ ${CONTROL_GAP}）${check(buttonKnobGap(), CONTROL_GAP)}`],
