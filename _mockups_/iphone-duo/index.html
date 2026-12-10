@@ -473,6 +473,10 @@ body:not(.show-fold) .fold-guide { display: none; }
         hinge: { x: UNIT_W * PANE_SCALE, w: UNIT_W - UNIT_W * PANE_SCALE * 2 }, // 525.2，闊 29.6（= 24 px）
     };
     /**
+     * 打開・橫 MV（用戶 2026-12-10 第 6 輪）：用打開・直嗰部電視（控件喺右邊直板），佔滿左右兩個屏幕（連摺位）：機身 1080 × 755
+     */
+    const SPLIT_TV = { ...LID_PANEL, name: '打開・橫 MV 電視', H: SPLIT.H, PX_W: DUO_PX.split[0], PX_H: DUO_PX.split[1], TV_ASPECT: SPLIT.H / UNIT_W };
+    /**
      * 打開・橫右欄（自己嘅 1080 × 1552 座標）：弧線嘅圓心放喺摺位左邊遠處（DISC 只用嚟做圓心，唔畫碟），行由左向右讀、向右拱，
      * 全部喺右欄入面；中心行喺右欄正中高度。歌單欄、曲詞編監、冇時間標記歌詞由頂排落。電視喺右欄正中。
      */
@@ -3858,6 +3862,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         splitDeck: makeEngine(SPLIT_DECK),
         splitControls: makeEngine(SPLIT_CONTROLS),
         splitBook: makeEngine(SPLIT_BOOK),
+        splitTv: makeEngine(SPLIT_TV),
     };
     engines.closed.initReal();
     /** 擰緊旋鈕示範：指針喺第 10 格再過少少（同手機稿 KNOB_VIEWS 一樣） */
@@ -3925,14 +3930,14 @@ body:not(.show-fold) .fold-guide { display: none; }
         const hinge = `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
         const wrap = (inner) => ({ viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: `<rect width="${SPLIT.W}" height="${SPLIT.H}" fill="url(#gStage)"/>${inner}${hinge}` });
         const controlsSt = (layer) => resolveState(engines.splitControls, { ...st, part: 'controls', layer });
-        // MV：電視暫時照舊喺右屏（等用戶 comment）
-        if (st.mv) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)) + pane(SPLIT.right.x, engines.splitPanel.splitPanel(st, `${fid}-r`)));
         const deck = pane(SPLIT.right.x, engines.splitDeck.scene(resolveState(engines.splitDeck, { ...st, part: 'deck' }), rightFid), true);
         // 歌書：左屏 = 歌書（蓋住伸過嚟嘅轉盤），細掣同旋鈕喺上面；右屏唱機壓暗（中間留窿睇到碟）
         // 第 4 輪：歌書暗層半透明（同手機一樣睇到底下嘅唱機）：左屏底色同旋鈕 → 唱機 → 左屏暗層同歌書字 → 三粒細掣
         if (st.booklet) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bgKnob'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitBook.splitPanel(st, `${fid}-b`) + engines.splitControls.scene(controlsSt('book'), `${fid}-c`)));
+        // MV（第 6 輪）：打開・直嗰部電視佔滿左右屏幕（連摺位），由下面升起；底下照舊係主畫面
+        const tv = st.mv ? `<svg x="0" y="0" width="${SPLIT.W}" height="${SPLIT.H}" viewBox="0 0 ${engines.splitTv.W} ${engines.splitTv.H}">${engines.splitTv.splitPanel(st, `${fid}-tv`)}</svg>` : '';
         // 左屏底色 → 右屏唱機（可以伸過摺位）→ 左屏內容：字母盤開咗時旁邊嘅碟喺歌單後面見到
-        return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bg'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)));
+        return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bg'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)) + tv);
     };
     /** 闔上・橫：示意（正式畫法跟 CR-025 橫向提示頁）；文字 = apps/player/src/i18n/zh-Hant.ts rotate */
     const ROTATE_TEXT = { reason: '本應用程式不支援橫向操作', action: '請將裝置轉回直向，繼續使用' };
