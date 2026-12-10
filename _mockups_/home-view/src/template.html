@@ -413,8 +413,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const HV_ARC = { r: 378, pitchPerSize: (556 * 9.2 * Math.PI) / 180 / 32, topY: 340 }; // topY：弧線最高去到邊（左上歌號嗰行下面）；見到幾多行由呢個計
     /** 上下撥嘅弧線預覽：HomeView 弧線最左喺碟外面（淺色底），所以成個畫面淡淡哋壓暗（手機只壓暗碟面 0.45），白字先睇得清 */
     const HV_SWIPE_WASH = 0.62;
-    /** 歌書：曲詞編監搬去右下（手機喺左上）：左上係歌名、左邊係細掣，弧線歌詞喺左邊；右下喺碟底，暗層上面 */
-    const HV_CREDITS = { x: 700, y: 870 };
+    /**
+     * 歌書：曲詞編監搬去右下（手機喺左上；用戶 2026-12-10 確認）：左上係歌名、左邊係細掣，弧線歌詞喺左邊；右下喺碟底，暗層上面。
+     * 第 6 稿：一欄靠右下，留返同左上資訊一樣嘅邊（pad = 左上碟名 x 70）：最長嗰行右邊 = W − pad、最後一行 baseline = H − pad
+     */
+    const HV_CREDITS = { pad: 70, labelGapPerSize: 44 / 24 };
     /** 歌詞冇時間標記（同暫停時直排）：細掣右邊、左上資訊下面，到畫面底 */
     const HV_PLAIN_HUB_GAP = 12; // 直身一欄右邊同唱片夾窿之間（手機 20）：HomeView 欄窄，收細啲
     const HV_PLAIN = { x: 185, top: 330, bottom: 1040 };
@@ -445,11 +448,11 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['miniTitle', '細唱片機歌名（最大）', 36, 40],
         ['listFocus', '弧線歌單：中心嗰首', 42, 52],
         ['listRest', '弧線歌單：其他行', 32, 38],
-        ['lyricNow', '歌書歌詞：而家嗰句', 44, 52],
-        ['lyricOther', '歌書歌詞：其他行；暫停直排', 32, 38],
-        ['plain', '歌詞冇時間標記；暫停時直排', 30, 34],
-        ['creditLabel', '曲詞編監：標籤', 24, 28],
-        ['creditValue', '曲詞編監：人名', 26, 32],
+        ['lyricNow', '歌書歌詞：而家嗰句', 44, 39],
+        ['lyricOther', '歌書歌詞：其他行；暫停直排', 32, 29],
+        ['plain', '歌詞冇時間標記；暫停時直排', 30, 26],
+        ['creditLabel', '曲詞編監：標籤', 24, 21],
+        ['creditValue', '曲詞編監：人名', 26, 24],
         ['dialCurrent', '字母盤：而家隻碟', 46, 52],
         ['dialOther', '字母盤：其他碟', 28, 34],
         ['version', '版本號', 22, 28],
@@ -457,6 +460,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['tagline', 'Preload：「來自香港的樂隊」', 28, 32],
     ];
     const HV_TYPE_MIN_PX = 14;
+    /** 第 6 稿（用戶 2026-12-10）：歌書（歌詞、曲詞編監）比第 5 稿嘅建議細 25%（lyricNow、lyricOther、plain、creditLabel、creditValue） */
     const HV_PHONE_LIST_VISIBLE = 4.3; // 手機 LIST.visible
     const HV_PHONE_ROLL_VISIBLE = 6; // 手機 ROLL.visibleSteps
     /** 行距 ÷ 字級（照手機）：歌名兩行 38/32、簡介 38/24、歌單欄 66/28、曲詞編監 48/26、長行 44/32 */
@@ -700,7 +704,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌書（㩒 i）', '唱片機壓暗；歌詞沿碟弧線排（弧線喺細掣右邊），而家嗰句最大、最光；曲詞編監喺右下；三粒細掣喺暗層上面（i 著燈）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
         ['歌書（歌詞冇時間標記）', '成份歌詞直身一欄：細掣右邊、唱片壓碟左邊，由左上資訊下面去到畫面底；放唔晒就上下捲', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排（弧線喺細掣右邊）；唱片壓碟係 ▶；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
-        ['MV 電視', '同手機一樣嘅電視，機身填滿成個畫面（只加高黑色部份），冇機腳同天線；互動格入面由底部升起再開機；唱片機變模糊', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
+        ['MV 電視', '顯像管成闊；旋鈕同 ▶ ❚❚ ■ 合併喺下面嘅深色凹板；冇機腳、天線，機身填滿畫面；互動格入面由底部升起再開機', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片壓碟係 ▶ + 停住嘅進度圈；要㩒先續播', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
         ['轉碟中（開到一半）', '字母盤由旋鈕向外打開緊；細掣同唱臂淡出緊；其他碟沿弧線滑入緊', { album: 'komorebi', song: false, booklet: false, wheel: 0.5 }],
         ['轉碟中', '字母盤環繞旋鈕（最左嘅字母仍然喺畫面入面）；碟疊沿弧線排，全大；歌單欄縮短，唔疊字母盤', { album: 'komorebi', song: false, booklet: false, wheel: 1 }],
@@ -1848,7 +1852,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         return `<g class="book-plain">${out}</g>`;
     };
-    const CREDITS = { x: HV_CREDITS.x, y: HV_CREDITS.y, pitch: 48, label: 24, value: 26 }; // 左邊一欄四行，唔伸入 CD / 轉盤嘅範圍
+    const CREDITS = { x: 0, y: 0, pitch: 48, label: 24, value: 26 }; // HomeView：x、y 由 creditsOrigin() 按右下邊計
     const ARC = { r: HV_ARC.r, step: 9.2, now: 44, other: 32 }; // 弧線半徑比之前（600）縮入一個字位；行距不變（step 同 v16 歌單一樣 9.2°）
 
 
@@ -1856,15 +1860,22 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 唱片機壓暗但唔模糊；歌詞沿住同碟同心嘅弧線排；而家嗰行 44 粗、最光（第 23 版補四起冇白色框線）。
      * 過場（只喺互動格）：bookFresh = 啱啱打開、bookClosing = 收返緊；每個部分有自己嘅 class，動畫寫喺 CSS。
      */
+    /** HomeView：曲詞編監一欄靠右下（HV_CREDITS.pad），按最長嗰行計左邊 */
+    const creditsOrigin = () => {
+        const gap = Math.round(CREDITS.label * HV_CREDITS.labelGapPerSize);
+        const widest = Math.max(...SONG.credits.map(([, value]) => textWidth(value, CREDITS.value)));
+        return { x: W - HV_CREDITS.pad - gap - widest, y: H - HV_CREDITS.pad - (SONG.credits.length - 1) * CREDITS.pitch, gap };
+    };
     const booklet = (st) => {
         const { glow } = ALBUMS[st.album];
         // 暗層中間留返唱片夾個窿，播／停照睇得清
         let out = `<g class="book-dim">${dimLayer(st)}</g>`;
+        const { x: creditX, y: creditY, gap: labelGap } = creditsOrigin();
         SONG.credits.forEach(([label, value], i) => {
-            const y = CREDITS.y + i * CREDITS.pitch;
+            const y = creditY + i * CREDITS.pitch;
             out += `<g class="book-credit" style="--i: ${i}">`;
-            out += `<text x="${CREDITS.x}" y="${y}" font-family="${CJK}" font-weight="700" font-size="${CREDITS.label}" fill="${glow}">${label}</text>`;
-            out += `<text x="${CREDITS.x + 44}" y="${y}" font-family="${CJK}" font-size="${CREDITS.value}" fill="#d9d6ce">${value}</text></g>`;
+            out += `<text x="${n(creditX)}" y="${y}" font-family="${CJK}" font-weight="700" font-size="${CREDITS.label}" fill="${glow}">${label}</text>`;
+            out += `<text x="${n(creditX + labelGap)}" y="${y}" font-family="${CJK}" font-size="${CREDITS.value}" fill="#d9d6ce">${value}</text></g>`;
         });
         if (st.plain) return `<g class="${bookMotion(st, 'book')}">${out}${plainLyrics(st)}</g>`;
         if (st.long) return `<g class="${bookMotion(st, 'book')}">${out}${longLyrics(st)}</g>`;
@@ -2649,7 +2660,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單欄（未揀歌時）', `喺三粒細掣右邊（x ${HV_PANEL.x}–${HV_PANEL.right}），右邊停喺唱片壓碟前面；歌名最多約 7 個字，再長用「…」`],
         ['弧線歌單／歌書', `同手機一樣用暗層覆蓋；上下各見約 ${LIST.visible} 行（唔疊左上資訊）；弧線半徑 ${HV_ARC.r}（手機 556），最左喺細掣右邊，一行約 ${Math.round((DISC.x - DISC.r * WEIGHT.radius - ROLL.hubGap - (DISC.x - ARC.r)) / ARC.now)} 個中文字（手機約 9 個），長句照手機規則分列`],
         ['歌書：曲詞編監位置', '搬去右下（手機喺左上）：HomeView 左上係歌名、左邊係細掣，冇位'],
-        ['MV 電視', `照手機版電視（米色邊框、右邊旋鈕板、底部 ▶ ❚❚ ■），唔要機腳同天線；機身填滿成個畫面（× ${(HV_TV_BODY.w / 366.2).toFixed(2)}）；底部銀色一行高度同手機一樣，只加高黑色部份（面板、顯像管、旋鈕板）`],
+        ['MV 電視', '參考紅色舊電視：顯像管闊到成個黑色面板；右邊旋鈕板拎走，兩粒旋鈕同 ▶ ❚❚ ■ 合併喺下面一塊深色凹板（中間有喇叭柵）；冇機腳、天線，機身填滿畫面'],
     ];
     const HV_LAYOUT_ROWS = () => [
         ['碟（圓心、半徑）', '(940, 1196)，700：右邊同下面出界', `(${DISC.x}, ${DISC.y})，${DISC.r}：成隻見晒`, 'P-7：成部唱片機俯視圖置中'],
@@ -2663,9 +2674,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['細唱片機（拎住另一隻碟）', '(898, 322)，半徑 120（第 27 版）', `(${MINI.x}, ${MINI.y})，半徑 ${MINI.r}`, '右上角；唱臂同橫向提示頁一樣（軸心喺碟右上、J 頭向左、轉 40°、泊位 154°），泊位嘅唱臂喺右邊唔出畫面、唔疊唱盤'],
         ['歌單欄', 'x 74–600；y 330–1290（字母盤開住 1470）', `x ${HV_PANEL.x}–${HV_PANEL.right}；y ${HV_PANEL.top}–${HV_PANEL.bottomIdle}（字母盤開住 ${HV_PANEL.bottomOpen}）`, '細掣喺左邊，所以歌單欄喺佢哋右邊'],
         ['弧線歌單／歌書歌詞', '同碟心、半徑 556、每行 9.2°', `同碟心、半徑 ${LIST.r}、每行 ${LIST.step}°`, '弧線最左喺細掣右邊（歌書開住時細掣喺暗層上面）；行距跟字級'],
-        ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄（x ${CREDITS.x}、y ${CREDITS.y}）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
+        ['歌書：曲詞編監', '左上一欄（x 74、y 446）', `右下一欄，離右邊同底 ${HV_CREDITS.pad}（同左上碟名一樣）`, '左上係歌名、左邊係細掣同弧線歌詞；右下喺碟底，暗層上面'],
         ['歌詞冇時間標記（直身一欄）', 'x 230–808、y 690–1650', `x ${PLAIN_LAYOUT.x}–${Math.round(PLAIN_LAYOUT.right)}、y ${PLAIN_LAYOUT.top}–${PLAIN_LAYOUT.bottom}`, '細掣右邊、唱片壓碟左邊；一行約 9 個字'],
-        ['MV 電視', '闊 1008，y 928，連機腳、天線', `闊 ${TV.w}，y ${TV.y}；冇機腳、天線、落地陰影`, '機身填滿 HomeView 螢幕；只加高黑色部份'],
+        ['MV 電視', '闊 1008，y 928；右邊旋鈕板 + 底部一行掣', `機身 1080 × 1080；顯像管闊 ${Math.round(HV_TV_LAYOUT.front.w * HV_TV_BODY.w / HV_TV_LAYOUT.size)}；下面凹板：旋鈕 × ${HV_TV_LAYOUT.knobScale}、喇叭柵、▶ ❚❚ ■`, '控制合併喺下面（參考紅色舊電視）'],
         ['螺絲', '三粒：左上、左下、右上（右下喺碟底）', `三粒：左上、右上、右下，離邊 ${HV_SCREW_INSET}`, '左下角係大旋鈕'],
     ];
     const renderHomeViewTables = () => {

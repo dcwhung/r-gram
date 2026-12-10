@@ -489,28 +489,39 @@
         lip: [260.4, 227.7, 2, 4.5, 26, 24],
     };
     const TV_SCREEN = { x: 15.1, y: 14, glass: [27.1, 23.7], picture: { x: 4.7, y: 42.3, w: 239, h: 134.4 } };
-    const TV_PANEL_PX = { x: 292.8, y: 15.7, w: 58.3, h: 234.7, knobs: [[29.15, 93.2, 45], [29.15, 173.2, 18]] };
     const TV_STRIP_PX = { lineX: 25.4, lineY: 265.2, lineW: 192.4, dashY: 308.1, dashW: 188.4, rowY: 288.5, buttonY: 290.7, buttonX: [254.6, 299, 343.4], buttonR: 14.5 };
     const TV_LEGS_PX = [[62, 324.7, -11], [304.3, 324.7, 11]]; // R7：頂中心、外撇 11°
     const TV_ANTENNA_BASE = [183.1, -4.3];
-    const TV_FRONT_H = 247; // 黑色面板高度（預覽 px）
     /*
-     * HomeView 第 5 稿（用戶 2026-12-10：「電視要用盡上下空位；銀色下部份高度保持不變，只改黑色部份」）：
-     * 機身由 366.2 × 326.7 拉到正方形（高加 extra = 39.5 px）；只加高黑色部份（面板、顯像管邊框同玻璃、右邊旋鈕板），
-     * 畫面（16:9）喺玻璃入面上下置中，兩粒旋鈕同下面嘅 icon 跟住平均分開（knobShift），底部銀色一行（進度線、歌名、掣）成行向下移 extra
+     * HomeView 第 6 稿（用戶 2026-12-10：「將右邊 control 同下面 control 合併」，參考紅色舊電視：成闊顯像管 + 下面一塊控制板）：
+     * 機身正方形（366.2 × 366.2 預覽 px，× ≈ 2.95 = 1080）；冇右邊旋鈕板，顯像管闊到成個黑色面板；
+     * 下面銀色部份：第一行進度線、第二行 LED + MV + 歌名 + 時間、第三行一塊深色凹板（同以前旋鈕板一樣嘅材質），
+     * 板上面由左至右：音量旋鈕、快轉／倒轉旋鈕（旋鈕縮到 knobScale）、喇叭柵、▶ ❚❚ ■。
      */
-    const HV_TV_STRETCH = { extra: TV_PX_W_H[0] - TV_PX_W_H[1], knobShift: [0, 0] };
-    HV_TV_STRETCH.knobShift = [HV_TV_STRETCH.extra * 0.35, HV_TV_STRETCH.extra * 0.7];
-    const stretchTv = () => {
-        const e = HV_TV_STRETCH.extra;
-        TV_PX.h += e;
-        Object.values(TV_SHAPES).forEach((shape) => { shape[1] += e; });
-        TV_SCREEN.picture.y += e / 2;
-        TV_PANEL_PX.h += e;
-        TV_PANEL_PX.knobs.forEach((knob, i) => { knob[1] += HV_TV_STRETCH.knobShift[i]; });
-        ['lineY', 'dashY', 'rowY', 'buttonY'].forEach((key) => { TV_STRIP_PX[key] += e; });
+    const HV_TV_LAYOUT = {
+        size: 366.2,
+        front: { x: 9.8, y: 9.4, w: 347, h: 236 },
+        screenGrow: [63.4, -11], // 顯像管（邊框、玻璃）闊高加幾多：闊到成個面板，高跟面板
+        strip: { lineX: 25.4, lineW: 316, lineY: 257, rowY: 276, timeX: 341 },
+        plate: { x: 20, y: 291, w: 326, h: 56, r: 9 },
+        knobs: [[46, 'tvVolume', 45, 'speaker'], [124, 'tvSeek', 18, 'seek']], // [x, 標籤, 把手角度, icon]
+        knobScale: 0.8,
+        iconDx: 27,
+        grille: { x: 182, w: 30, slats: 6 },
+        buttonX: [246, 285, 324],
     };
-    stretchTv();
+    const TV_PICTURE_PHONE_W = 239; // 手機電視畫面闊（預覽 px）
+    const layoutTvHomeView = () => {
+        const L = HV_TV_LAYOUT;
+        TV_PX.h = L.size;
+        Object.values(TV_SHAPES).forEach((shape) => { shape[0] += L.screenGrow[0]; shape[1] += L.screenGrow[1]; });
+        const P = TV_SCREEN.picture;
+        P.w += L.screenGrow[0];
+        P.h = (P.w * 9) / 16;
+        P.y = (TV_SHAPES.glass[1] - P.h) / 2;
+        Object.assign(TV_STRIP_PX, L.strip, { buttonY: L.plate.y + L.plate.h / 2, buttonX: L.buttonX });
+    };
+    layoutTvHomeView();
     const rr = (x, y, w, h, r, attrs = '') => `<rect x="${n3(x)}" y="${n3(y)}" width="${n3(w)}" height="${n3(h)}" rx="${n3(r)}"${attrs ? ` ${attrs}` : ''}/>`;
 
     const tvLegArt = () =>
@@ -613,17 +624,20 @@
         out += `<clipPath id="clip-tv-${id}"><rect x="${-P.w / 2}" y="${-P.h / 2}" width="${P.w}" height="${P.h}"/></clipPath>`;
         out += `<g clip-path="url(#clip-glass-${id})"><rect width="${gw}" height="${gh}" fill="url(#rsTube)"/>`;
         out += `<g transform="translate(${n3(P.x + P.w / 2)} ${n3(P.y + P.h / 2)})"><g${crt}>`;
-        out += `<g clip-path="url(#clip-tv-${id})">${COVERS.komorebi(130)}</g>`;
+        out += `<g clip-path="url(#clip-tv-${id})"><g transform="scale(${n3(P.w / TV_PICTURE_PHONE_W)})">${COVERS.komorebi(130)}</g></g>`; // HomeView：畫面闊咗，示意 MV 跟住放大填滿
         out += `<rect x="${n3(-P.w / 2 + 8.7)}" y="${n3(-P.h / 2 + 8.7)}" width="24" height="13" rx="3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".9"/>`;
         out += `<text x="${n3(-P.w / 2 + 20.7)}" y="${n3(-P.h / 2 + 18.2)}" text-anchor="middle" font-family="${SLAB}" font-size="8" fill="#fff">MV</text>`;
         out += `<text x="${n3(-P.w / 2 + 8.7)}" y="${n3(P.h / 2 - 10.9)}" font-family="${CJK}" font-weight="700" font-size="13" fill="#fff">${SONG.title}</text>`;
         out += `<rect x="${-P.w / 2}" y="${-P.h / 2}" width="${P.w}" height="${P.h}" fill="url(#rsScan)"/>`;
         out += `<rect class="crt-white" x="${-P.w / 2}" y="${-P.h / 2}" width="${P.w}" height="${P.h}" fill="#fff" opacity="0"/></g></g>`;
         // 四邊弧形遮罩（畫面邊微彎）、暗角、玻璃邊陰影、左上柔光、頂部跟弧度嘅反光線
-        out += `<g transform="translate(0 ${n3(HV_TV_STRETCH.extra / 2)})">`; // HomeView：畫面上下置中（黑色部份加高）
-        out += '<path d="M3 39H246V46.4Q124.5 39 3 46.4z" fill="#0c0c0d"/><path d="M3 180.2H246V172.6Q124.5 180 3 172.6z" fill="#0a0a0b"/>';
-        out += '<path d="M3 39H7.2Q3.4 109.5 7.2 180H3z" fill="#0b0b0c"/><path d="M246 39H241.8Q245.6 109.5 241.8 180H246z" fill="#0b0b0c"/>';
-        out += '</g>';
+        // 畫面四邊嘅弧形遮罩（畫面邊微彎），跟畫面大細計
+        const [x0, x1, y0, y1] = [P.x - 1.7, P.x + P.w + 1.3, P.y - 3.3, P.y + P.h + 3.5];
+        const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+        out += `<path d="M${n3(x0)} ${n3(y0)}H${n3(x1)}V${n3(y0 + 7.4)}Q${n3(cx)} ${n3(y0)} ${n3(x0)} ${n3(y0 + 7.4)}z" fill="#0c0c0d"/>`;
+        out += `<path d="M${n3(x0)} ${n3(y1)}H${n3(x1)}V${n3(y1 - 7.6)}Q${n3(cx)} ${n3(y1 - 0.2)} ${n3(x0)} ${n3(y1 - 7.6)}z" fill="#0a0a0b"/>`;
+        out += `<path d="M${n3(x0)} ${n3(y0)}H${n3(x0 + 4.2)}Q${n3(x0 + 0.4)} ${n3(cy)} ${n3(x0 + 4.2)} ${n3(y1 - 0.2)}H${n3(x0)}z" fill="#0b0b0c"/>`;
+        out += `<path d="M${n3(x1)} ${n3(y0)}H${n3(x1 - 4.2)}Q${n3(x1 - 0.4)} ${n3(cy)} ${n3(x1 - 4.2)} ${n3(y1 - 0.2)}H${n3(x1)}z" fill="#0b0b0c"/>`;
         out += `<rect width="${gw}" height="${gh}" fill="url(#tv-vig)"/>`;
         out += `<path d="${glassPath}" fill="none" stroke="#000" stroke-width="20" opacity=".95" filter="${realBlur(6)}"/>`;
         out += '<ellipse cx="84" cy="36" rx="118" ry="54" fill="url(#tv-spec)"/>';
@@ -634,6 +648,30 @@
         return `${out}</g>`;
     };
 
+    /** HomeView：下面嘅深色凹板：兩粒旋鈕（連 icon）、喇叭柵；▶ ❚❚ ■ 由 tvSetReal 照舊畫喺板上面 */
+    const TV_ICONS = {
+        speaker: '<path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/>',
+        seek: '<path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/>',
+    };
+    const tvControlPlate = (k) => {
+        const L = HV_TV_LAYOUT;
+        const { x, y, w, h, r } = L.plate;
+        const cy = y + h / 2;
+        let out = rr(x - 1.5, y + 3, w, h, r, `fill="rgba(0,0,0,.6)" filter="${realBlur(2)}"`);
+        out += rr(x - 1.7, y - 1.7, w + 3.4, h + 3.4, r + 1.7, 'fill="#000"') + rr(x - 0.8, y - 0.8, w + 1.6, h + 1.6, r + 0.8, 'fill="rgba(255,255,255,.3)"');
+        out += rr(x, y, w, h, r, 'fill="url(#rsTvPanel)"');
+        out += rr(x, y, w, h, r, `fill="#000" filter="${realInset(0, 1.2, 0, '#ffffff', 0.16)}"`) + rr(x, y, w, h, r, `fill="#000" filter="${realInset(0, -2.4, 3, '#000000', 0.75)}"`);
+        L.knobs.forEach(([kx, label, angle, icon]) => {
+            out += `<g transform="translate(${kx} ${cy}) scale(${L.knobScale})">${tvKnobReal(0, 0, angle, T[label], k * L.knobScale)}</g>`;
+            out += `<g transform="translate(${kx + L.iconDx} ${n3(cy - 4)})">${TV_ICONS[icon]}</g>`;
+        });
+        const G = L.grille;
+        for (let i = 0; i < G.slats; i += 1) {
+            const gx = G.x + (i * G.w) / (G.slats - 1);
+            out += `<rect x="${n3(gx)}" y="${n3(y + 10)}" width="2.3" height="${n3(h - 20)}" fill="#000"/><rect x="${n3(gx + 2.3)}" y="${n3(y + 10)}" width=".45" height="${n3(h - 20)}" fill="#fff" opacity=".16"/>`;
+        }
+        return out;
+    };
     const tvSetReal = (st) => {
         const { accent, glow } = ALBUMS[st.album];
         const k = tvK();
@@ -661,8 +699,9 @@
         out += shell(0, 'fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".6"');
         out += rr(3.2, 3.2, w - 6.4, h - 6.4, 11.5, 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7"') + rr(3.55, 3.55, w - 7.1, h - 7.1, 11.2, 'fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"');
         // 黑色面板：深凹
-        const frontH = TV_FRONT_H + HV_TV_STRETCH.extra; // HomeView：黑色部份加高
-        const front = (attrs) => rr(9.8, 9.4, 347, frontH, 10, attrs);
+        const F = HV_TV_LAYOUT.front;
+        const frontH = F.h;
+        const front = (attrs) => rr(F.x, F.y, F.w, frontH, 10, attrs);
         out += rr(9.8, 11, 347, frontH, 10, 'fill="rgba(255,255,255,.95)"') + rr(11.2, 9.4, 347, frontH, 10, 'fill="rgba(255,255,255,.6)"');
         out += rr(9.8, 8, 347, frontH, 10, `fill="rgba(0,0,0,.4)" filter="${realBlur(0.5)}"`);
         out += front('fill="url(#rsTvFront)" stroke="#000" stroke-width=".7"');
@@ -678,19 +717,7 @@
         out += `<path d="${barrel(TV_SHAPES.lip)}" transform="translate(6.3 5)" fill="url(#tv-lip)" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>`;
         out += `<path d="${glassPath}" transform="translate(12 9.7)" fill="#050506" stroke="#040404" stroke-width="2.4"/></g>`;
         out += `<g transform="translate(${TV_SCREEN.glass.join(' ')})">${tvGlassReal(st, glassPath)}</g>`;
-        // 控制面板：喇叭柵 + 兩粒旋鈕（音量；快轉／倒轉）
-        const P = TV_PANEL_PX;
-        let panel = rr(-1.5, 3, P.w, P.h, 9, `fill="rgba(0,0,0,.85)" filter="${realBlur(2)}"`);
-        panel += rr(-1.7, -1.7, P.w + 3.4, P.h + 3.4, 10.7, 'fill="#000"') + rr(-0.8, -0.8, P.w + 1.6, P.h + 1.6, 9.8, 'fill="rgba(255,255,255,.3)"');
-        panel += rr(0, 0, P.w, P.h, 9, 'fill="url(#rsTvPanel)"');
-        panel += rr(0, 0, P.w, P.h, 9, `fill="#000" filter="${realInset(0, 1.2, 0, '#ffffff', 0.16)}"`) + rr(0, 0, P.w, P.h, 9, `fill="#000" filter="${realInset(0, -2.4, 3, '#000000', 0.75)}"`);
-        for (let gy = 8.7; gy < 8.7 + 40.8; gy += 5.5) {
-            panel += `<rect x="8.7" y="${n3(gy)}" width="41.3" height="2.3" fill="#000"/><rect x="8.7" y="${n3(gy + 2.3)}" width="41.3" height=".45" fill="#fff" opacity=".16"/>`;
-        }
-        panel += tvKnobReal(P.knobs[0][0], P.knobs[0][1], P.knobs[0][2], T.tvVolume, k) + tvKnobReal(P.knobs[1][0], P.knobs[1][1], P.knobs[1][2], T.tvSeek, k);
-        panel += `<g transform="translate(22 ${n3(120.2 + HV_TV_STRETCH.knobShift[0])})">` + '<path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
-        panel += `<g transform="translate(19.2 ${n3(202.2 + HV_TV_STRETCH.knobShift[1])})">` + '<path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
-        out += `<g transform="translate(${P.x} ${P.y})">${panel}</g>`;
+        // HomeView：冇右邊旋鈕板；旋鈕、喇叭柵、▶ ❚❚ ■ 喺下面一塊深色凹板（tvControlPlate）
         // 底部一行：凹槽進度線（專輯色）、LED、MV + 歌名、時間、凹刻虛線
         out += rr(S.lineX, S.lineY + 0.7, S.lineW, 1.8, 1, 'fill="rgba(255,255,255,.95)"');
         out += rr(S.lineX, S.lineY, S.lineW, 1.8, 1, 'fill="#8f9193"') + rr(S.lineX, S.lineY, Math.max(1.6, S.lineW * MV.progress), 1.8, 1, `fill="${accent}"`);
@@ -700,8 +727,8 @@
             `<text x="${x}" y="${n3(S.rowY + 4.9)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="#fff" fill-opacity=".85" transform="translate(0 .7)"${extra}>${value}</text>` +
             `<text x="${x}" y="${n3(S.rowY + 4.9)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${fill}"${extra}>${value}</text>`;
         out += text(40.7, 12.6, SLAB, 400, '#26272a', 'MV') + text(64.5, 14, CJK, 700, '#111', SONG.title);
-        out += text(218.8, 10.6, SLAB_LIGHT, 400, '#45474a', MV.time, ' text-anchor="end" letter-spacing="1.3"');
-        out += `<path d="M${S.lineX} ${n3(S.dashY + 1.2)}h${S.dashW}" stroke="#fff" stroke-opacity=".7" stroke-dasharray="5.6 3.1"/><path d="M${S.lineX} ${n3(S.dashY + 0.5)}h${S.dashW}" stroke="#7d7f82" stroke-dasharray="5.6 3.1"/>`;
+        out += text(S.timeX, 10.6, SLAB_LIGHT, 400, '#45474a', MV.time, ' text-anchor="end" letter-spacing="1.3"');
+        out += tvControlPlate(k);
         const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
         ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => { out += tvButtonReal(name, i, active, glow, k); });
         return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;
