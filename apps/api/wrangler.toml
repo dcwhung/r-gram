@@ -1,5 +1,6 @@
 # r-gram-api：內容管理 Backend（Technical Spec「部署架構」）。
 # 部署值由用戶提供（U-3、U-4、U-7，2026-11-26）；secret（見 [vars] 上面）唔入 repo。
+# 部署：Cloudflare Workers Builds，production branch = `main`（2026-12-10 起）；push 改到 build watch paths 先會 build。
 name = "r-gram-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
