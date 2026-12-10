@@ -8,6 +8,7 @@ import { createAudioEngine } from './playback/audioEngine';
 import { createMediaSession } from './playback/mediaSession';
 import { createPlaybackController } from './playback/playbackController';
 import { createSessionTargets } from './playback/sessionTargets';
+import { mvSource, playbackSource, startIdleReload } from './pwa/idleReload';
 import { startBrowserUpdates } from './pwa/registerUpdates';
 import { readSessionStorage } from './pwa/reloadGuard';
 import { markStandalone } from './stage/viewportHeight';
@@ -44,6 +45,15 @@ const playback = createPlaybackController({
 
 // MV 電視（T-060）：成個 app 一個 `<video>`（Web Audio 每個 element 只可以接一次）
 const mv = createMvController({ engine: createVideoEngine(), sessions });
+
+// 閒置（冇播歌，暫停都算）30 分鐘或以上返前台 = 當重開 app（CR-027 D215）：Preload、續播、有新版就換
+startIdleReload({
+    sources: [playbackSource(playback), mvSource(mv)],
+    document,
+    window,
+    now: () => Date.now(),
+    reload: () => window.location.reload(),
+});
 
 createRoot(root).render(
     <StrictMode>

@@ -87,3 +87,9 @@ export const SEEK_JUMP_S = 1;
  * Spec 冇定數值：位置每秒更新約 4 次，0.5 秒夠蓋過兩次更新
  */
 export const CLOCK_EXTRAPOLATE_MAX_S = 0.5;
+
+/**
+ * 閒置幾耐，返前台就當重開 app 重新載入（Functional Spec CR-027 D215：用戶 2026-12-10 定 30 分鐘）。
+ * 閒置 = 唱片同 MV 都冇播緊（暫停都算）
+ */
+export const IDLE_RELOAD_MS = 30 * 60 * 1000;
