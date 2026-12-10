@@ -194,15 +194,7 @@
         <radialGradient id="rsTube" cx=".46" cy=".4" r=".9"><stop offset="0" stop-color="#232427"/><stop offset=".6" stop-color="#0c0c0d"/><stop offset="1" stop-color="#020203"/></radialGradient>
         <radialGradient id="tv-vig" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
         <radialGradient id="tv-spec" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <pattern id="rsScan" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height=".7" fill="#000" opacity=".2"/></pattern>
-        <linearGradient id="tv-leg-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f6265"/><stop offset=".2" stop-color="#a1a4a7"/><stop offset=".48" stop-color="#d9dbdc"/><stop offset=".64" stop-color="#f1f2f2"/><stop offset=".82" stop-color="#b2b5b8"/><stop offset="1" stop-color="#6a6d70"/></linearGradient>
-        <linearGradient id="tv-leg-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c5f62"/><stop offset=".3" stop-color="#eeeeed"/><stop offset=".62" stop-color="#ffffff"/><stop offset=".82" stop-color="#a7a9ac"/><stop offset="1" stop-color="#4f5255"/></linearGradient>
-        <linearGradient id="tv-leg-foot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#030304"/><stop offset=".34" stop-color="#1b1c1e"/><stop offset=".63" stop-color="#434447"/><stop offset=".8" stop-color="#17181a"/><stop offset="1" stop-color="#000000"/></linearGradient>
-        <linearGradient id="tv-leg-occ" gradientUnits="userSpaceOnUse" x1="0" y1="4.5" x2="0" y2="11"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-        <linearGradient id="tv-leg-low" gradientUnits="userSpaceOnUse" x1="0" y1="20.5" x2="0" y2="28"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-        <linearGradient id="tv-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafaf9"/><stop offset=".5" stop-color="#b9bbbd"/><stop offset="1" stop-color="#77797c"/></linearGradient>
-        <radialGradient id="tv-ball" cx=".62" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c2c4c6"/><stop offset="1" stop-color="#55585b"/></radialGradient>
-        <clipPath id="tv-leg-clip"><path d="M-13.8 0H13.8L7.3 25.5Q0 28.1 -7.3 25.5z"/></clipPath>`;
+        <pattern id="rsScan" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height=".7" fill="#000" opacity=".2"/></pattern>`;
 
     /** 模糊濾鏡（stdDeviation 用當地座標）：要用先加入 defs */
     const realBlurs = new Set();
@@ -264,7 +256,7 @@
         `<rect width="${w}" height="${h}" fill="url(#gStage)"/>` +
         `<rect width="${w}" height="${h}" filter="url(#rsGrain)" opacity="${REAL_PAPER.grain}" style="mix-blend-mode: multiply" pointer-events="none"/>`;
 
-    /* ---------- 螺絲（左上、左下、右上）：圓頂 + 一字坑，光喺右上 ---------- */
+    /* ---------- 螺絲（HomeView：左上、右上、右下）：圓頂 + 一字坑，光喺右上 ---------- */
     const SCREW_SLOT_DEG = [35, -40, 18]; // HomeView：左上、右上、右下
     const screwsReal = () => SCREWS.map(([cx, cy], i) => {
         const r = 11;
@@ -490,8 +482,6 @@
     };
     const TV_SCREEN = { x: 15.1, y: 14, glass: [27.1, 23.7], picture: { x: 4.7, y: 42.3, w: 239, h: 134.4 } };
     const TV_STRIP_PX = { lineX: 25.4, lineY: 265.2, lineW: 192.4, dashY: 308.1, dashW: 188.4, rowY: 288.5, buttonY: 290.7, buttonX: [254.6, 299, 343.4], buttonR: 14.5 };
-    const TV_LEGS_PX = [[62, 324.7, -11], [304.3, 324.7, 11]]; // R7：頂中心、外撇 11°
-    const TV_ANTENNA_BASE = [183.1, -4.3];
     /*
      * HomeView 第 6 稿（用戶 2026-12-10：「將右邊 control 同下面 control 合併」，參考紅色舊電視：成闊顯像管 + 下面一塊控制板）：
      * 機身正方形（366.2 × 366.2 預覽 px，× ≈ 2.95 = 1080）；冇右邊旋鈕板，顯像管闊到成個黑色面板；
@@ -527,44 +517,7 @@
     layoutTvHomeView();
     const rr = (x, y, w, h, r, attrs = '') => `<rect x="${n3(x)}" y="${n3(y)}" width="${n3(w)}" height="${n3(h)}" rx="${n3(r)}"${attrs ? ` ${attrs}` : ''}/>`;
 
-    const tvLegArt = () =>
-        '<g clip-path="url(#tv-leg-clip)">' +
-        '<path d="M-13.8 0H13.8L7.3 25.5Q0 28.1 -7.3 25.5z" fill="url(#tv-leg-metal)"/>' +
-        `<path d="M-13.8 0H-9.9L-5.1 27H-7.4z" fill="#26282a" opacity=".5" filter="${realBlur(0.5)}"/>` +
-        `<path d="M13.8 0H11.9L6.2 27H7.4z" fill="#26282a" opacity=".42" filter="${realBlur(0.5)}"/>` +
-        `<path d="M2.1 0H7.5L4 27H1.1z" fill="#ffffff" opacity=".96" filter="${realBlur(0.5)}"/>` +
-        '<path d="M-11.9 0H-10.7L-5.6 27H-6.2z" fill="#ffffff" opacity=".28"/>' +
-        '<path d="M-9.31 17.6Q0 20.8 9.31 17.6L7.3 25.5Q0 28.1 -7.3 25.5z" fill="url(#tv-leg-foot)"/>' +
-        '<path d="M-9.31 17.6Q0 20.8 9.31 17.6L8.95 19.2Q0 22.4 -8.95 19.2z" fill="#000" opacity=".5"/>' +
-        '<path d="M-9.85 15.5Q0 18.8 9.85 15.5L9.31 17.6Q0 20.8 -9.31 17.6z" fill="url(#tv-leg-ring)" stroke="#2c2e30" stroke-width=".3"/>' +
-        '<path d="M-9.8 15.75Q0 19.05 9.8 15.75" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width=".35"/>' +
-        '<path d="M-10.1 14.7Q0 18 10.1 14.7L9.85 15.6Q0 18.9 -9.85 15.6z" fill="#000" opacity=".28"/>' +
-        '<rect x="-15" y="0" width="30" height="13" fill="url(#tv-leg-occ)"/><rect x="-15" y="20.5" width="30" height="8.5" fill="url(#tv-leg-low)"/></g>' +
-        '<path d="M-13.8 0H13.8L7.3 25.5Q0 28.1 -7.3 25.5z" fill="none" stroke="#1c1d1f" stroke-width=".4"/>';
 
-    /** 天線：以底座做原點（升起之後先彈出） */
-    const tvAntennaReal = () => {
-        const [bx, by] = TV_ANTENNA_BASE;
-        const at = (x, y) => `${n3(x - 13.2 - bx)} ${n3(y - 457.3 - by)}`; // 預覽畫面座標 → 天線座標
-        const rods = [['M192.6 453 120 350', 'translate(.5 -.2)'], ['M200 453 269.3 335.3', 'translate(.5 .2)']].map(([d, hi]) => [d.replace(/([\d.]+) ([\d.]+)/g, (m, x, y) => at(Number(x), Number(y))), hi]);
-        let out = `<g filter="${realBlur(1.6)}" opacity=".28" transform="translate(-4 5)" fill="none" stroke="#000" stroke-width="2.4">${rods.map(([d]) => `<path d="${d}"/>`).join('')}</g>`;
-        out += '<g fill="none" stroke-linecap="round">';
-        rods.forEach(([d, hi]) => {
-            out += `<path d="${d}" stroke="#45474b" stroke-width="2.8"/><path d="${d}" stroke="#b9bcbf" stroke-width="2"/><path d="${d}" stroke="#ffffff" stroke-width=".8" transform="${hi}"/>`;
-        });
-        out += '</g><g fill="none" stroke-linecap="butt">';
-        const seg = (a, b, stroke, width) => `<path d="M${at(...a)} ${at(...b)}" stroke="${stroke}" stroke-width="${width}"/>`;
-        out += seg([192.6, 453], [163.6, 411.8], '#3a3d40', 4) + seg([192.6, 453], [163.6, 411.8], '#c9cbcd', 3) + seg([193.2, 452.7], [164.2, 411.5], '#ffffff', 1);
-        out += seg([165.3, 414.3], [163.6, 411.8], '#6a6d71', 4.4) + seg([142.5, 382], [141, 379.8], '#7b7e82', 3);
-        out += seg([200, 453], [227.7, 406], '#3a3d40', 4) + seg([200, 453], [227.7, 406], '#c9cbcd', 3) + seg([200.6, 453.3], [228.3, 406.3], '#ffffff', 1);
-        out += seg([226.2, 408.6], [227.7, 406], '#6a6d71', 4.4) + seg([247, 373.2], [248.4, 370.8], '#7b7e82', 3);
-        out += '</g>';
-        [[120, 350], [269.3, 335.3]].forEach(([x, y]) => {
-            const [cx, cy] = at(x, y).split(' ');
-            out += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="url(#tv-ball)" stroke="#3a3d40" stroke-width=".4"/>`;
-        });
-        return out;
-    };
 
     /** 電視旋鈕：黑色刻度盤 24 格 + 滾花銀帽 + 拉絲鋁面 + 凸起把手 */
     const tvKnobReal = (cx, cy, angle, label, k) => {
@@ -686,17 +639,7 @@
         const { w, h, corner } = TV_PX;
         const S = TV_STRIP_PX;
         const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, Math.max(0, corner - inset * 0.8), attrs);
-        const bare = HV_TV_BODY.bare; // HomeView：唔畫落地陰影、天線、機腳
-        let out = bare ? '' : `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
-        // 天線（升起之後先彈出）+ 底座
-        if (!bare) out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
-        if (!bare) out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
-        if (!bare) out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
-        // 機腳（R7）：喺機身後面；腳底貼地陰影
-        if (!bare) TV_LEGS_PX.forEach(([x, y, skew]) => {
-            out += `<ellipse cx="${n3(x + (skew < 0 ? -8.8 : 1.1))}" cy="352.3" rx="13" ry="2.5" fill="#000" opacity=".6" filter="${realBlur(1.3)}"/>`;
-            out += `<g transform="translate(${x} ${y}) skewX(${skew})">${tvLegArt()}</g>`;
-        });
+        let out = ''; // HomeView：冇落地陰影、天線、機腳（機身填滿畫面）
         // 機身：橫向拉絲暖銀、圓邊、底部厚度、陰影落左下
         out += shell(0, `fill="rgba(50,40,25,.26)" filter="${realBlur(6.5)}" transform="translate(-8 18)"`);
         out += shell(0, `fill="rgba(0,0,0,.26)" filter="${realBlur(2)}" transform="translate(-2 5)"`);
@@ -710,8 +653,8 @@
         const F = HV_TV_LAYOUT.front;
         const frontH = F.h;
         const front = (attrs) => rr(F.x, F.y, F.w, frontH, 10, attrs);
-        out += rr(9.8, 11, 347, frontH, 10, 'fill="rgba(255,255,255,.95)"') + rr(11.2, 9.4, 347, frontH, 10, 'fill="rgba(255,255,255,.6)"');
-        out += rr(9.8, 8, 347, frontH, 10, `fill="rgba(0,0,0,.4)" filter="${realBlur(0.5)}"`);
+        out += rr(F.x, F.y + 1.6, F.w, frontH, 10, 'fill="rgba(255,255,255,.95)"') + rr(F.x + 1.4, F.y, F.w, frontH, 10, 'fill="rgba(255,255,255,.6)"');
+        out += rr(F.x, F.y - 1.4, F.w, frontH, 10, `fill="rgba(0,0,0,.4)" filter="${realBlur(0.5)}"`);
         out += front('fill="url(#rsTvFront)" stroke="#000" stroke-width=".7"');
         out += front(`fill="#000" filter="${realInset(0, 3.4, 5, '#000000', 1)}"`) + front(`fill="#000" filter="${realInset(2.4, 0, 4, '#000000', 0.8)}"`);
         out += front(`fill="#000" filter="${realInset(-1.6, 0, 3, '#000000', 0.6)}"`) + front(`fill="#000" filter="${realInset(0, -1.2, 0, '#ffffff', 0.09)}"`);

@@ -9,7 +9,7 @@
     R Gram — HomeView 版面 mockup（T-092，第 9 稿，用戶 2026-12-10 已確認；Functional Spec P-7、FR-028；共用決定 .proj-docs/plans/2026-12-10_01-56_p7-shared-decisions.md）
     螢幕 544 × 544 CSS px（R-11：903-player 模擬器量度值，未經真機驗證）；設計單位 1080 × 1080（共用決定 #2）。
     畫法、文字、動畫時長、互動全部照手機稿 _mockups_/home-turntable（起稿時 commit cc9b9b7；第 26 版補一），只改版面：
-      ① 成部唱片機俯視圖喺正方形入面見晒（轉盤、唱臂、旋鈕、三粒細掣、四粒螺絲）；唱片機按 HV_SCALE 縮，掣同旋鈕唔縮（感應範圍 ≥ 44 CSS px）。
+      ① 成部唱片機俯視圖喺正方形入面見晒（轉盤、唱臂、旋鈕、三粒細掣、三粒螺絲：左上、右上、右下）；唱片機按 HV_SCALE 縮，掣同旋鈕唔縮（感應範圍 ≥ 44 CSS px）。
       ② 歌單、歌書、MV 電視同手機一樣用覆蓋層，按正方形重新排位（共用決定 #3）。
       ③ 遠距離睇嘅字級建議（TYPE 表；頁頂可以切換「手機字級／建議字級」）。
     版面數字全部喺 script 頂嘅 HV_* 常數（→ apps/player/src/stage/layouts/homeView.ts）。
@@ -138,8 +138,6 @@ tr:last-child td { border-bottom: 0; }
     svg.live [data-anim^="dialkey"] { transition: transform .26s cubic-bezier(.25, 1.4, .5, 1), opacity .18s ease; }
     svg.live [data-anim="dialplate"] { transition: transform .5s, opacity var(--motion-dial-plate-fade) ease; }
     svg.live .tv-rise { animation: tvRise .8s cubic-bezier(.3, 1.45, .55, 1) both; }
-    svg.live .tv-rise .tv-antenna { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
-    svg.live .tv-drop .tv-antenna { animation: antennaIn .15s ease-in both; }
     svg.live .tv-drop { animation: tvDrop .45s cubic-bezier(.55, 0, .9, .4) .17s both; }
     svg.live .tv-veil-in { animation: veilIn .5s ease both; }
     /* 第 21 版：㩒碟面 = 歌單欄先收起（向上摺埋兼淡出），收埋先開弧線歌單；取消「歌名由歌單欄飄落弧線」。
@@ -172,8 +170,6 @@ tr:last-child td { border-bottom: 0; }
 @keyframes lineFan { from { transform: rotate(var(--spread)); opacity: 0; } to { transform: rotate(0deg); opacity: 1; } }
 @keyframes lineFold { from { transform: rotate(0deg); opacity: 1; } to { transform: rotate(var(--spread)); opacity: 0; } }
 @keyframes creditIn { from { transform: translateX(-16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes antennaOut { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes antennaIn { from { transform: scale(1); } to { transform: scale(0); } }
 @keyframes veilIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes panelCollapse { from { transform: scaleY(1); opacity: 1; } to { transform: scaleY(.08); opacity: 0; } }
 @keyframes eqBounce { from { transform: scaleY(var(--eq-lo)); } to { transform: scaleY(var(--eq-hi)); } }
@@ -331,8 +327,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         <filter id="fShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
         <filter id="fShadowL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
         <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
-        <linearGradient id="gTitleHalo"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
-        <linearGradient id="gTitleHalo75"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient>
         <linearGradient id="gTitleHalo50"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
         <filter id="fSheen" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
         <filter id="fBackdrop" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="20"/></filter>
@@ -379,6 +373,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 成部唱片機（轉盤、唱臂、旋鈕、細掣）喺正方形入面見晒；唱臂軸心喺轉盤右上，泊位垂直靠右（第 2 稿）。
      */
     const HV_SCREEN_PX = 544;
+    const HV_PHONE_PT_PER_UNIT = 390 / 1080; // 手機：390pt 闊 / 1080 單位（字級表對照用）
     /*
      * 第 2 稿（用戶 2026-12-10：「畫面要用盡更似真唱機」，參考 Thorens 俯視圖）：掣同旋鈕全部靠左；碟喺左邊控件同右邊唱臂中間；
      * 唱臂軸心喺右上，泊位時垂直靠右（J 頭向左，同細唱片機一樣左右反轉）。
@@ -476,7 +471,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const CD_CLEARANCE = 16; // 掣（連光圈）同 CD 之間最少留幾多
     const PLATTER_CLEARANCE = 40; // 任何控件同轉盤邊之間最少留幾多
     const CONTROL_GAP = 40; // 細掣（連光圈）同旋鈕刻度之間最少留幾多
-    const SCREW_ZONE = 120; // 左下螺絲周圍幾多之內唔放控件
+    const SCREW_ZONE = 120; // 螺絲周圍幾多之內唔放控件
     const BTN = { r: 44, ringGap: 9, ringWidth: 3.5 };
     const ICON_SIZE = 52; // 細掣上面 icon 嘅大細
     const BTN_OUTER = BTN.r + BTN.ringGap + BTN.ringWidth;
@@ -622,17 +617,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const hasLyrics = (album, no) => !(NO_LYRICS[album] ?? []).includes(no - 1);
     // 歌單：歌名沿住同碟同心嘅弧線排（半徑同歌書一樣；字級、行距、框高、淡出沿用 v16 歌單）
     const LIST = { r: HV_ARC.r, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }; // 第 23 版補四：冇框，拎走 frame
-    // MV 電視（尺寸沿用 v16 anim.js 嘅 TV）；play / pause / stop 由右邊窄板搬去機身下面嗰條，每粒 44pt 感應範圍唔重疊
-    const TV = {
-        x: 0, y: HV_TV_BODY.y, w: HV_TV_BODY.w, h: 900, corner: 50, legs: 92, // 腳加長咗（v16 係 58），等錐形同膠腳睇得清
-        front: { x: 26, y: 26, w: 956, h: 680 },
-        mask: { x: 44, y: 44, w: 746, h: 644 },
-        glass: { x: 88, y: 86, w: 658, h: 560, bulgeX: 7, bulgeY: 20, corner: 60 },
-        panel: { x: 806, y: 44, w: 158, h: 644 },
-        knobX: 885, knobY: [300, 520], knobR: 44, dialR: 64,
-        strip: { lineX: 70, lineY: 729, lineW: 530, textY: 804, buttonY: 800, buttonR: 30, buttonX: [700, 822, 944] },
-        antenna: [[-210, -300], [200, -340]],
-    };
+    /** MV 電視喺舞台嘅位置同闊度（畫法同其他數值喺 realistic.js 嘅 HV_TV_LAYOUT） */
+    const TV = { x: 0, y: HV_TV_BODY.y, w: HV_TV_BODY.w };
     const MV = { time: '0:07', progress: 0.14 };
     const BUTTON_LABEL = { info: '歌書：歌詞及創作人員', mv: '觀看 MV', mode: '播放模式' };
     const MODES = ['order', 'all', 'one', 'shuffle'];
@@ -723,7 +709,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌單（專輯未有歌）', '歌單中心位置寫「尚未有歌曲」', { album: 'komorebi', song: false, list: true, empty: true, wheel: 0 }],
         ['Favourites 歌單（未有收藏）', '中心位置寫「尚未收藏歌曲」（只會喺取消最後一首時人喺 ♥ 碟先見到）', { album: 'favourites', song: false, list: true, empty: true, wheel: 0 }],
     ];
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50', type: 'far' }; // skin：第 25 版擬真材質（'classic' = 原本材質）；halo：D179 用戶 2026-12-04 揀「幼（左淡右 50%）」
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, discStyle: 'by-category', favourites: true, type: 'far' }; // type：字級（phone = 手機單位、far = 遠距離建議）
     /*
      * 第 24 版（B2 定咗）：喺碟面上下撥 = 上一首／重頭播起／下一首。
      * PREVIOUS_RESTART_S：上一首嘅「重頭播起」門檻（Functional Spec D110，同鎖屏一樣）。
@@ -1345,12 +1331,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      */
     const TRACKLIST = { x: HV_PANEL.x, right: HV_PANEL.right, top: HV_PANEL.top, bottomOpen: HV_PANEL.bottomOpen, bottomIdle: HV_PANEL.bottomIdle, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20 }; // 淺色層：由左 62% 直線淡到右邊 0%
     const trackPitch = () => TRACKLIST.pitch; // HomeView：開／閂字母盤歌單欄大細一樣（用戶 2026-12-10）
-    /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
-    // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
-    const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
+    /** 歌單欄歌名加幼白邊（由左至右 0 → 50%），疊住唱臂或者碟時字更清楚；width = 白邊總闊（字外面見到一半） */
+    const TITLE_HALO = { width: 6, paint: 'url(#gTitleHalo50)' }; // 用戶 2026-12-04 揀「幼（左淡右 50%）」（D179）
     const titleHalo = () => {
-        const halo = TITLE_HALO[ui.halo];
-        return halo ? ` stroke="${halo.paint}" stroke-width="${halo.width}" stroke-linejoin="round" paint-order="stroke"` : '';
+        return ` stroke="${TITLE_HALO.paint}" stroke-width="${TITLE_HALO.width}" stroke-linejoin="round" paint-order="stroke"`;
     };
     /**
      * 歌單欄幾時出（第 19 版，一條規則）：揀緊碟（字母盤開住），或者顯示緊嘅碟未揀歌（冇歌載入、或者手上拎住另一隻碟）。
@@ -1531,7 +1515,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const album = out; // 以上係碟名、年份、版本號；以下係歌名嗰部分（揀碟時淡出）
         out = '';
         const songX = SONG_FIT.x;
-        const songY = SONG_FIT.y;
         if (st.list) {
             // 歌單：左上顯示揀中嗰行（歌號用專輯色，同 v16 一樣）；Favourites 加原本嗰隻碟
             if (st.empty) return [album, out];
@@ -1734,7 +1717,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const PH_BRIDGE = `${PH(8)}　${PH(7)}`;
     const PH_CHORUS = `(Placeholder) ${PH(6)}　${PH(6)}　${PH(5)}`;
     const PLAIN_SAMPLE = [4, 2, 4, 2, 2, 4, 4].flatMap((count, i) => [...Array(count).fill([PH_VERSE, PH_BRIDGE, PH_CHORUS][[0, 1, 2, 0, 1, 2, 2][i]]), '']).slice(0, -1);
-    const plainSource = () => (ui.plainText.length ? ui.plainText : PLAIN_SAMPLE);
+    const plainSource = () => PLAIN_SAMPLE;
     /** 一行歌詞斷成幾列：[文字, 縮入]；優先喺空格（全形／半形）斷，一句都放唔落先逐字斷 */
     const wrapLine = (line, size, width, indentEm = PLAIN.indent) => {
         const rows = [];
@@ -2205,7 +2188,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const knobMargins = () => [KNOB.x - SCALE.long, platterLeftAt(KNOB.y) - KNOB.x - SCALE.long];
     /** 細掣（連光圈）同旋鈕刻度之間嘅最近距離 */
     const buttonKnobGap = () => Math.min(...BUTTONS.map(([x, y]) => Math.hypot(x - KNOB.x, y - KNOB.y) - BTN_OUTER - SCALE.long));
-    /** 左下螺絲同最近控件（旋鈕身、刻度線尖、細掣）嘅距離 */
     /** HomeView：每粒螺絲同最近控件（旋鈕身、刻度線尖、細掣）嘅距離，取最細 */
     const screwGap = () => {
         const tips = Array.from({ length: HEART_POS }, (_, pos) => polar(KNOB.x, KNOB.y, SCALE.long, scaleAngle(pos)));
@@ -2652,7 +2634,6 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     /* ---------- HomeView：要你揀、版面、字級三個表 ---------- */
     const px = (units) => Math.round(units * PT_PER_UNIT * 10) / 10;
     const ptPhone = (units) => Math.round(units * HV_PHONE_PT_PER_UNIT * 10) / 10;
-    const HV_PHONE_PT_PER_UNIT = 390 / 1080;
     const HV_CHOICES = () => [
         ['字級', '用「建議字級」（頁頂可以切換對比）：最細 14 px（版本號、標籤），歌單同歌詞 17–26 px，歌名 26 px；照手機單位直接搬過嚟最細得 11 px，遠距離太細'],
         ['唱片機擺位（第 2 稿）', `照你嘅草圖同 Thorens 俯視圖：掣同大旋鈕全部靠左；碟放喺左邊控件同右邊唱臂中間（碟心 (${HV_DISC.x}, ${HV_DISC.y})、半徑 ${HV_DISC.r}，手機 700 嘅 ${Math.round(HV_SCALE * 100)}%）`],

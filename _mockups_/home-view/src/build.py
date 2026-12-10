@@ -1,6 +1,6 @@
-"""Build ../index.html from template.html + fonts.css + logo-full.png + realistic.js (第 25 版擬真材質).
+"""Build ../index.html (HomeView mockup, T-092) from template.html + fonts.css + logo-full.png + realistic.js.
 
-Run: python3 src/build.py   (from _mockups_/home-turntable)
+Run: python3 src/build.py   (from _mockups_/home-view)
 """
 import base64
 from pathlib import Path
