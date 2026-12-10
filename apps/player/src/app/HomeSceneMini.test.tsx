@@ -113,7 +113,7 @@ describe('HomeScene big ↔ mini turntable', () => {
             const machine = part('machine') as SVGGElement;
             expect(machine).toHaveAttribute('data-growing', 'true');
             expect(machine.style.getPropertyValue('--ghost-mini')).toBe(
-                'translate(772.5px, 121.6px) scale(0.1676)',
+                'translate(740.5px, 121.6px) scale(0.1676)',
             );
             expect(part('machine-ghost')).toBeNull();
             expect(part('held-ghost')).toHaveAttribute('data-album', 'room');
