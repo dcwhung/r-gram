@@ -397,24 +397,27 @@ body:not(.show-fold) .fold-guide { display: none; }
     const OPEN_FOLD_Y = 1546 / 2;
     const DUO_OPEN_PORTRAIT = {
         ...DUO_CLOSED, name: '打開・直', H: 1546, PX_W: DUO_PX.openPortrait[0], PX_H: DUO_PX.openPortrait[1], FOLD_Y: OPEN_FOLD_Y,
-        MACHINE_K: 0.5, // 碟、轉盤、碟疊、細唱片機唱臂（同 HomeView 一樣 × 0.5）
-        DISC: { x: 575, y: 1170, r: 350 }, // x 同 HomeView 一樣（右邊留位畀唱臂）；y：唱臂軸心喺摺位下面 ≥ 唱臂底座 + 32
-        PLATTER: { r: 358 },
-        // 唱臂跟 HomeView（feature/T-092-homeview-mockup HV_ARM）：軸心相對碟心 (405, −310)；左右反轉再轉 39.2°（J 頭向左）；
-        // 唱臂 × 0.6（比碟長，似真機）；park / play 係未反轉嘅角度：泊位喺畫面上垂直靠右，播放照手機 99.2
-        ARM: { x: 980, y: 860, len: 384, base: 55, park: 131.5, play: 99.2, turnDeg: 39.2 },
-        ARM_SCALE: 0.6,
-        ORBIT: { r: 500 },
+        // 用戶 2026-12-10 第 2 次：唱盤整體縮細（0.5 → 0.42），唱臂同摺位之間留位，上下多啲空間；左下放返螺絲，旋鈕向右移
+        MACHINE_K: 0.42, // 碟、轉盤、碟疊、細唱片機唱臂
+        DISC: { x: 620, y: 1139, r: 294 }, // 碟底（轉盤）離畫面底 106；旋鈕刻度同轉盤邊 ≥ PLATTER_CLEARANCE
+        PLATTER: { r: 301 },
+        // 唱臂跟 HomeView（feature/T-092-homeview-mockup HV_ARM），連軸心位置按碟縮：相對碟心 (405, −310) × 0.84 = (340, −260)；
+        // 左右反轉再轉 39.2°（J 頭向左）；唱臂比碟長（× 0.504 = 碟比例 × 1.2，同 HomeView）；泊位畫面上垂直靠右，播放照手機 99.2。底座頂離摺位 60
+        ARM: { x: 960, y: 879, len: 323, base: 46, park: 131.5, play: 99.2, turnDeg: 39.2 },
+        ARM_SCALE: 0.504,
+        ORBIT: { r: 420 },
         SONG_FIT: { right: 1000 }, // 唱臂喺唱盤，歌名可以去到右邊
-        KNOB_Y: 1440,
-        KNOB_X: 130, // 左下角（同 HomeView）；旋鈕刻度同轉盤邊 ≥ PLATTER_CLEARANCE
-        SCALE: { from: 245, to: 380 }, // 同 HomeView：旋鈕喺左下角，刻度由左上經頂去到右下
-        SCREWS: [[62, 62], [UNIT_W - 62, 62], [UNIT_W - 62, 1546 - 62]], // 左下係旋鈕，螺絲改喺右下
-        BUTTON_Y: [972, 1102, 1232], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP
-        MINI_ARM: { pivot: { x: 909, y: 828 }, turnDeg: 40, parkDeg: 154 }, // 細唱片機：手機 (1608, 512) 相對碟心 (668, −684) × 0.5
-        TRACKLIST: { bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33 }, // 歌單欄喺機蓋入面，到摺位上面
-        LIST: { r: 278, step: 18.3 }, // 全畫面覆蓋方案：沿唱盤嘅碟排，行距同手機一樣
-        ARC: { r: 278, step: 18.3 },
+        KNOB_Y: 1410,
+        KNOB_X: 250, // 向右移，令左下螺絲周圍 ≥ SCREW_ZONE
+        SCALE: { from: 245, to: 380 }, // 同 HomeView：刻度由左上經頂去到右下
+        SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1546 - 62], [UNIT_W - 62, 1546 - 62]], // 左下放返（用戶）；右下照留
+        BUTTON_Y: [990, 1120, 1250], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 161
+        MINI: { x: 908, y: 250, r: 90 }, // 細唱片機底 340，喺分欄歌單上面
+        MINI_ARM: { pivot: { x: 901, y: 852 }, turnDeg: 40, parkDeg: 154 }, // 細唱片機：手機 (1608, 512) 相對碟心 (668, −684) × 0.42
+        // 機蓋入面嘅歌單欄：用盡闊度分欄（8 行 × 最多 4 欄 = 32 首）；字 24（612 px 闊時約 13.6 px，比手機 28 嘅 10.1 px 大）
+        TRACKLIST: { x: 74, right: 1006, top: 360, bottomIdle: OPEN_FOLD_Y - 33, bottomOpen: OPEN_FOLD_Y - 33, size: 24, pitch: 46, numberW: 46, gridRows: 8, gridCols: 4, colGap: 16 },
+        LIST: { r: 233, step: 21.9 }, // 全畫面覆蓋方案：沿唱盤嘅碟排，行距同手機一樣（約 89）
+        ARC: { r: 233, step: 21.9 },
         PLAIN_LAYOUT: { bottom: 1500 },
         PRELOAD: { logoY: 673, barW: 400, barUp: 280, nameUp: 118, noteUp: 74 },
         TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: 1546 - TV_BOX.body * TV_SCALE, scale: TV_SCALE },
@@ -1442,8 +1445,43 @@ body:not(.show-fold) .fold-guide { display: none; }
         const showsColumn = (st) => !st.noColumn && (st.wheel > 0 || !st.song) && !st.list && !st.mv; // Duo：noColumn = 打開・橫左欄（歌單欄搬咗去右欄）
         /** 歌單欄飄落：每行由右上（dx、dy）飄落自己嘅位置兼淡入；逐行遲 stagger 毫秒，成欄最多攤開 spread 毫秒。CSS 入面嘅數值同呢度一致 */
         const PANEL_FLOAT = { stagger: 60, spread: 560, duration: 460, dx: 170, dy: -62, settle: 140 }; // settle：旋鈕停定咁耐先出歌單欄；快擰途中唔顯示 // 第 2 版：由右上飄落，飄落途中同上一行嘅橫向距離大啲
+        /** Duo 示範：columnCut = 只用頭幾首；columnPad = 補佔位歌名到幾多首（測試分欄 3 首 / 32 首） */
+        const DEMO_ROW_TITLE = (no) => `示範歌名 ${String(no).padStart(2, '0')}`;
+        const demoRows = (st, rows) => {
+            const cut = st.columnCut ? rows.slice(0, st.columnCut) : rows;
+            if (!st.columnPad || cut.length >= st.columnPad) return cut;
+            return [...cut, ...Array.from({ length: st.columnPad - cut.length }, (_, i) => [DEMO_ROW_TITLE(cut.length + i + 1), 'on'])];
+        };
+        /**
+         * Duo 打開・直（用戶 2026-12-10）：機蓋入面嘅歌單欄用盡闊度分欄：每欄最多 gridRows 行，最多 gridCols 欄（8 × 4 = 32 首）；
+         * 欄數 = 歌數 ÷ gridRows 向上取整，每欄行數平均；欄闊固定（歌少就只用左邊幾欄）；放唔落嘅歌名用「…」。純睇，唔捲
+         */
+        const trackGrid = (st) => {
+            const { rows, top } = panelMetrics(st);
+            const { accent } = ALBUMS[st.album];
+            const { size, pitch, gridRows, gridCols, colGap } = TRACKLIST;
+            if (!rows.length) return `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
+            const shown = rows.slice(0, gridRows * gridCols);
+            const cols = Math.ceil(shown.length / gridRows);
+            const perCol = Math.ceil(shown.length / cols);
+            const colW = (TRACKLIST.right - TRACKLIST.x) / gridCols;
+            const numberW = TRACKLIST.numberW;
+            const titleRoom = colW - numberW - colGap;
+            const stagger = Math.min(PANEL_FLOAT.stagger, PANEL_FLOAT.spread / shown.length);
+            let out = '';
+            shown.forEach(([title, flag], i) => {
+                const x = TRACKLIST.x + Math.floor(i / perCol) * colW;
+                const y = top + pitch * ((i % perCol) + 0.5);
+                const off = flag === 'off';
+                const text = textWidth(title, size) > titleRoom ? `${breakAt(title, size, titleRoom - size)[0]}…` : title;
+                const float = st.panelFresh ? ` class="panel-row-in" style="--d: ${n(i * stagger)}ms"` : '';
+                out += `<g${float}><text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}">${String(i + 1).padStart(2, '0')}</text>` +
+                    `<text x="${n(x + numberW)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${titleHalo()}>${esc(text)}</text></g>`;
+            });
+            return `<g data-grid="tracks">${out}</g>`;
+        };
         const panelMetrics = (st) => {
-            const rows = st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows; // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
+            const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
             const top = st.panelTop ?? TRACKLIST.top;
             // 底：字母盤開住（冇細掣）到旋鈕上面（bottomOpen）；鬆咗手（有細掣）縮短讓位畀三粒細掣（bottomIdle），拎住另一隻碟都一樣。
             // 頂唔變：泊位嘅唱臂可以疊喺歌單上面（唔係掣）
@@ -1467,6 +1505,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             // 鬆手之後：拎住另一隻碟（有歌載入）先留低；冇歌載入就收返，唱臂、細掣、唱片夾出返。
             // 歌單欄純睇：行唔㩒得，只可以捲；揀歌一律㩒碟面（或者唱片夾）開弧線歌單
             if (!showsColumn(st) || st.panelHold) return '';
+            if (TRACKLIST.gridCols) return trackGrid(st);
             const { rows, top, room, hidden } = panelMetrics(st);
             const { accent } = ALBUMS[st.album];
             const pitch = trackPitch();
@@ -2570,6 +2609,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['有新版本（揀碟中）', '字母盤開住都見到', { album: 'komorebi', song: false, wheel: 1, update: true }],
         ['單曲簡介', '第 26 版補一：簡介喺歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', songNote: '簡介佔位：電影主題曲' }],
         ['單曲簡介：弧線歌單', '揀中嗰首嘅簡介喺左上歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', list: true, listOpen: true, listFocus: 3 }],
+        ['歌單欄：3 首', '打開・直：機蓋入面分欄，歌少就一欄（其他姿勢照手機一欄）', { album: 'komorebi', song: false, wheel: 0, columnCut: 3 }],
+        ['歌單欄：32 首', '打開・直：8 行 × 4 欄用盡闊度；放唔落嘅歌名用「…」（第 31、32 首係佔位）', { album: 'we-are-rubberband', song: false, wheel: 0, columnPad: 32 }],
         ['冇封面嘅碟', '第 26 版：白色圓標 + 黑色 logo', { album: 'singles', song: true, wheel: 0, rowAlbum: 'komorebi' }],
         ['封面載入唔到', '黑膠 + 專輯色圓標', { album: 'komorebi-failed', song: true, wheel: 0, rowAlbum: 'komorebi' }],
     ];
