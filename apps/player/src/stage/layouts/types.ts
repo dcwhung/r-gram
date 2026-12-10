@@ -146,6 +146,19 @@ export interface PreloadLayout {
     };
 }
 
+/** 唱臂方向（CR-026 D214）：right = 主畫面（J 頭向右）；left = 左右反轉（J 頭向左） */
+export type ArmSide = 'right' | 'left';
+
+/**
+ * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ */
+export interface SideArmLayout {
+    pivot: Point;
+    turnDeg: number;
+    parkDeg: number;
+}
+
 /**
  * 右上角細唱片機（設計稿第 18 版 MINI、miniTurntable()；T-048）：碟心同半徑（成部唱片機按 r ÷ 轉盤半徑縮細）；
  * 兩行字靠右對齊喺碟左邊 `labelGap`：「播放中」基線喺 y + `label.dy`、歌名基線喺 y + `title.dy`（都喺歌單第一行上面）；
@@ -159,6 +172,8 @@ export interface MiniTurntableLayout extends Point {
     label: { size: number; dy: number; spacing: number };
     title: { size: number; dy: number; minSize: number; step: number; left: number };
     icon: MiniIconLayout;
+    /** 唱臂（CR-026 D211）：J 頭向左、軸心喺碟右上 */
+    arm: SideArmLayout;
 }
 
 /**

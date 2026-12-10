@@ -36,7 +36,8 @@ const ARM_PIVOT = { x: 1608, y: 512 };
 const ARM_TURN_DEG = 40;
 /* 泊位：成隻臂喺碟右邊垂直偏右少少（app 原本 176° 喺橫向會伸入右邊訊息） */
 const ARM_PARK_DEG = 154;
-const ARM_AT_ORIGIN = { ...layout.arm, x: 0, y: 0, parkDeg: ARM_PARK_DEG };
+/* CR-026 D214：唱臂元件 side="left" 自己做反轉同落影校正（落影向左下） */
+const SIDE_ARM = { ...layout.arm, x: ARM_PIVOT.x, y: ARM_PIVOT.y, parkDeg: ARM_PARK_DEG };
 const SCREW_SCALE = UNIT;
 type Mode = 'play' | 'pause' | 'idle';
 interface Track { album: string; year: string; title: string; no: number; of: number; dur: number; accent: string; glow: string; }
@@ -91,9 +92,7 @@ const Machine = ({ t, pose, slot }: { t: Track; pose: ArmPose; slot: Slot }) => 
                     </g>
                     <HubCap layout={layout} />
                 </g></g>
-                <g transform={`translate(${ARM_PIVOT.x} ${ARM_PIVOT.y}) rotate(${ARM_TURN_DEG}) scale(-1 1)`}>
-                    <Tonearm arm={ARM_AT_ORIGIN} pose={pose} leadIn={leadIn} glow={t.glow} />
-                </g>
+                <Tonearm arm={SIDE_ARM} side="left" turnDeg={ARM_TURN_DEG} pose={pose} leadIn={leadIn} glow={t.glow} />
             </g>
             {[[SCREW_INSET, SCREW_INSET], [FRAME.w - SCREW_INSET, SCREW_INSET], [FRAME.w - SCREW_INSET, FRAME.h - SCREW_INSET]].map(([x, y]) => (
                 <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${SCREW_SCALE})`}><Screws points={[{ x: 0, y: 0 }]} /></g>

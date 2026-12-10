@@ -18,8 +18,8 @@ export const ROTATE_NOTICE_LAYOUT = {
     centre: { x: 68, y: 306 },
     /** 機嘅右邊界：碟滑入滑出喺呢度裁走（要喺碟邊之外、封面之前） */
     machineRight: 310,
-    /** 唱臂軸心（設計單位，碟嘅右上、碟外面）；成隻臂左右反轉，再轉 turnDeg */
-    arm: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
+    /** 唱臂軸心（設計單位，碟嘅右上、碟外面）；成隻臂左右反轉，再轉 turnDeg（CR-026 D211：同細唱片機一樣） */
+    arm: PHONE_LAYOUT.miniTurntable.arm,
     /**
      * 碟滑入滑出嘅裁剪框向左、上、下伸幾遠（設計單位）：遠過碟同轉盤，淨係右邊（machineRight）真係裁。
      * 設計稿 preview-entry.tsx `rn-clip` 嘅 ±4000

@@ -229,16 +229,16 @@ describe('mini turntable geometry', () => {
 
     // hitRect(MINI.x − hitPad / 2, MINI.y, 2r + hitPad, 2r)：以中心計
     it('should cover the disc and the text on its left with one touch target', () => {
-        expect(miniHitBox(PHONE_LAYOUT)).toEqual({ left: 510, top: 202, right: 1050, bottom: 442 });
+        expect(miniHitBox(PHONE_LAYOUT)).toEqual({ left: 478, top: 202, right: 1018, bottom: 442 });
     });
 
     it('should right-align the two lines of text at MINI.x − MINI.r − labelGap', () => {
-        expect(miniLabelX(PHONE_LAYOUT)).toBe(782);
+        expect(miniLabelX(PHONE_LAYOUT)).toBe(750);
     });
 
-    // B-083 ④：歌名由 782 向左用到 MINI.titleLeft（330）
+    // B-083 ④：歌名由 750（CR-026：MINI.x 898）向左用到 MINI.titleLeft（330）
     it('should give the mini title the width from titleLeft to the label edge', () => {
-        expect(miniTitleMaxWidth(PHONE_LAYOUT)).toBe(452);
+        expect(miniTitleMaxWidth(PHONE_LAYOUT)).toBe(420);
     });
 });
 

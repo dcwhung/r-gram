@@ -109,11 +109,22 @@ describe('RotateNotice with a loaded song', () => {
         expect(fill?.style.width).toBe('25%');
     });
 
+    // CR-026 D214：用唱臂元件嘅 side="left"（同細唱片機一樣），唔再自己包 scale(-1 1)
     it('should draw the arm mirrored so the J hook faces the other way', async () => {
         const { container } = renderView(VIEW);
         await flush();
         const arm = container.querySelector('[data-part="rotate-arm"]');
-        expect(arm?.getAttribute('transform')).toContain('scale(-1 1)');
+        const side = arm?.querySelector('[data-part="arm-side"]');
+        expect(side).toHaveAttribute('data-side', 'left');
+        expect(side).toHaveAttribute('transform', 'translate(1608 512) rotate(40) scale(-1 1)');
+    });
+
+    // CR-026 D213：反向唱臂嘅落影同主畫面一樣向左下（之前鏡像咗去右下）；第一格唱臂升起轉入，影移遠
+    it('should keep the arm shadow to the lower left on screen', async () => {
+        const { container } = renderView(VIEW);
+        await flush();
+        const shadow = container.querySelector<SVGElement>('[data-part="arm-shadow"]');
+        expect(shadow?.style.transform).toBe('translate(13.2px, 61.3px)');
     });
 
     // W-100：有歌載入嘅第一格唔好閃一下 R Gram logo
