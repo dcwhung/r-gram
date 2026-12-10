@@ -2426,7 +2426,7 @@ spike 5a，2026-11-26 23:39–23:40 UTC，Safari 分頁（393 × 735）與主畫
 
 | 項目 | 做法 |
 | --- | --- |
-| 方式 | Cloudflare Workers Builds（Git 整合）：production branch `claude/charming-cannon-8yulp0`；build `npm ci`；deploy `npm run migrate:remote -w apps/api && npm run deploy -w apps/api`（兩者之前自動行 `check:deploy`）。push = 部署 Worker 兼套用新 migration。⚠️ 2026-12-10：用戶將 Workers Builds 同 Vercel 嘅 production branch 改返做 `main`；push `main` = 部署 Worker（連 migration）同播放端 |
+| 方式 | Cloudflare Workers Builds（Git 整合）：production branch `claude/charming-cannon-8yulp0`；build `npm ci`；deploy `npm run migrate:remote -w apps/api && npm run deploy -w apps/api`（兩者之前自動行 `check:deploy`）。push = 部署 Worker 兼套用新 migration。⚠️ 2026-12-10：用戶將 Workers Builds 同 Vercel 嘅 production branch 改返做 `main`；push `main` = 部署 Worker（連 migration）同播放端。Build watch paths（include）：`apps/api/**`、`apps/admin/**`、`packages/catalog/**`、`package.json`、`package-lock.json`（用戶 2026-12-10 設定）；push 冇改到呢啲檔（例如淨改文件）就唔會 build Worker，改 watch paths 本身亦唔會觸發 build |
 | Secret | `GOOGLE_CLIENT_SECRET`、`SESSION_SECRET`、`ADMIN_EMAILS` 只在 Cloudflare dashboard |
 | 取代 | 🅰️ 不再做 `deploy-api.yml`，不需要 GitHub secret（U-6）；T-028 只剩 Worker `robots.txt`（backlog B-021）與 D1 時間點還原清單 |
 | 播放端 | Vercel `VITE_CATALOG_URL = https://r-gram-api.dcwhung.workers.dev/catalog/v1/catalog.json`；`PLAYER_ORIGINS` 含 `https://rgram.vercel.app` |
