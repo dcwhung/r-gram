@@ -129,6 +129,9 @@ tr:last-child td { border-bottom: 0; }
     /* Duo 打開・直：閂歌書之後機蓋嘅碟名淡入、歌資訊卡淡入上移 */
     svg.live .card-in [data-swap="info"] { animation: veilIn .3s ease both; }
     svg.live .card-in [data-swap="songinfo"] { animation: cardIn .4s cubic-bezier(.2, .8, .3, 1) .06s both; }
+    svg.live .card-out { animation: cardOut .3s ease both; }
+    svg.live .lid-info-in { animation: cardIn .4s cubic-bezier(.2, .8, .3, 1) .06s both; }
+    svg.live .lid-info-out { animation: cardOut .24s ease both; }
     svg.live .mv-deck-in { animation: mvDeckIn .5s cubic-bezier(.2, .8, .3, 1) .3s both; }
     svg.live .mv-deck-out { animation: mvDeckOut .45s ease .17s both; }
     /* 第 21 版：㩒碟面 = 歌單欄先收起（向上摺埋兼淡出），收埋先開弧線歌單；取消「歌名由歌單欄飄落弧線」。
@@ -168,6 +171,7 @@ tr:last-child td { border-bottom: 0; }
 @keyframes eqBounce { from { transform: scaleY(var(--eq-lo)); } to { transform: scaleY(var(--eq-hi)); } }
 @keyframes panelRowIn { from { transform: translate(170px, -62px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 @keyframes veilOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cardOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes mvDeckIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
 @keyframes mvDeckOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(60px); } }
@@ -2605,7 +2609,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         const splitPanel = (st, fid) => {
             const bg = L.PANEL_BARE && st.booklet ? '' : stageBg();
             if (st.mv) return `${bg}<g class="${st.mvClosing ? 'tv-drop' : st.mvFresh === false ? '' : 'tv-rise'}">${tvFit(st)}</g>`; // 預覽：mvFresh false = 已經升起咗，重畫唔再播
-            const head = L.PANEL_INFO ? `<g pointer-events="none">${info(st, st.booklet ? undefined : 'album')}</g>` : ''; // 打開・直機蓋：頂部照舊見到碟名；歌書連歌名、歌號時間（同手機歌書左上一樣）
+            const headMotion = st.booklet ? (st.bookClosing ? 'lid-info-out' : st.bookFresh ? 'lid-info-in' : '') : ''; // 歌書開／閂：左上白色歌資訊淡入上移／淡出落
+            const head = L.PANEL_INFO ? `<g class="${headMotion}" pointer-events="none">${info(st, st.booklet ? undefined : 'album')}</g>` : ''; // 打開・直機蓋：頂部照舊見到碟名；歌書連歌名、歌號時間（同手機歌書左上一樣）
             if (st.list) return `${bg}${listLayer(st)}${head}`;
             if (st.booklet) return `${bg}${booklet(st)}${head}`;
             return `${bg}<g data-swap="panel">${trackPanel({ ...st, song: false, noColumn: false, panelBottom: TRACKLIST.bottomOpen })}</g>`;
@@ -2641,7 +2646,7 @@ body:not(.show-fold) .fold-guide { display: none; }
 
         /*__REALISTIC__*/
 
-        return { mvDeck, W, H, L, MOTION, TRACKS, MODES, KNOB, SCALE, stAngle, wheelRow, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
+        return { info, mvDeck, W, H, L, MOTION, TRACKS, MODES, KNOB, SCALE, stAngle, wheelRow, songHasLyrics, showsColumn, scene, splitPanel, preloadScene, checks, ptOf, scaleAngle, initReal, applySkinDefs };
     };
 
     /* ================================================================================================
@@ -2750,7 +2755,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             return machine + `<g class="${deckMotion}">${engine.mvDeck(st, fid)}</g>` + lid + lidLook(engine.W, foldY);
         }
         const body = engine.scene(st, fid);
-        return (st.cardFresh ? `<g class="card-in">${body}</g>` : body) + lidLook(engine.W, foldY); // 閂歌書：碟名同歌資訊卡做進入過場
+        // 打開字母盤：舊嘅歌資訊卡淡出落（只係畫面，唔參與互動）
+        const leaving = st.cardLeaving && st.wheel > 0 ? `<g class="card-out" pointer-events="none">${engine.info({ ...st, wheel: 0 }, 'song').replace(/ data-(swap|anim|act|follow)=/g, ' data-ghost-$1=')}</g>` : '';
+        return (st.cardFresh ? `<g class="card-in">${body}</g>` : body) + leaving + lidLook(engine.W, foldY); // 閂歌書／收字母盤：碟名同歌資訊卡做進入過場
     };
     const portraitMarkup = (key, st, fid) => {
         const engine = engines[key];
@@ -2814,7 +2821,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
     const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
     const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
-    const LIVE_START = { cardFresh: false, mvFresh: false, pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
+    const LIVE_START = { cardLeaving: false, cardFresh: false, mvFresh: false, pointerDeg: null, album: 'komorebi', song: false, paused: false, parked: false, songAlbum: null, songNo: null, songTitle: null, list: false, listOpen: false, listFocus: null, booklet: false, bookFresh: false, bookClosing: false, mv: false, mvPaused: false, mvClosing: false, wheel: 0, armFresh: false, panelFresh: false, panelCollapse: false, backTo: null };
     const live = { ...LIVE_START };
     const preview = { posture: 'closed', jump: null }; // jump：啱啱「跳去畫面」嗰格（㩒第一下就轉返用 live）
     const E = () => engines.closed; // 資料同規則（歌單、有冇歌詞、歌單欄幾時出）幾個版面都一樣
@@ -2874,14 +2881,28 @@ body:not(.show-fold) .fold-guide { display: none; }
         if (!rows[i]) return;
         Object.assign(live, { songNo: i + 1, songTitle: rows[i][0] });
     };
+    /** 開／收字母盤：打開 = 歌單欄飄落、機蓋歌資訊卡淡出落；收埋 = 歌資訊卡淡入上移（打開・直，用戶 2026-12-10） */
+    const setWheel = (open) => {
+        const playing = Boolean(liveView().song);
+        live.wheel = open;
+        live.booklet = false;
+        const motion = !reducedMotion() && playing;
+        if (open) {
+            live.panelFresh = !reducedMotion();
+            oneShot('panelFresh', 50);
+            live.cardLeaving = motion;
+            oneShot('cardLeaving', CARD_IN_MS);
+        } else {
+            live.cardFresh = motion;
+            oneShot('cardFresh', CARD_IN_MS);
+        }
+    };
     const ACTIONS = {
         heart: () => { ui.fav = !ui.fav; },
         mode: () => { ui.mode = E().MODES[(E().MODES.indexOf(ui.mode) + 1) % E().MODES.length]; },
         wheel: () => {
             if (live.list || live.mv) return;
-            live.wheel = live.wheel > 0.5 ? 0 : 1;
-            live.booklet = false;
-            if (live.wheel === 1) { live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); }
+            setWheel(live.wheel > 0.5 ? 0 : 1);
         },
         turn: (target) => { if (live.wheel === 1 && target.dataset.to) { live.album = target.dataset.to; live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); } },
         favourites: () => {
@@ -3012,7 +3033,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                     knob.turning = true;
                     drag.moved = true;
                     device.setPointerCapture(event.pointerId); // 開始擰先 capture：手指行出旋鈕範圍都照擰
-                    if (live.wheel === 0) { live.wheel = 1; live.booklet = false; }
+                    if (live.wheel === 0) setWheel(1);
                 }
                 turnKnobTo(knobAngle(device, event));
                 renderPreview();
