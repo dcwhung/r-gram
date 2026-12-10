@@ -47,7 +47,7 @@ describe('PHONE_LAYOUT', () => {
     //（▶ 闊 0.86、❚❚ 每條闊 0.3 隔 0.22、■ 邊長 0.86，圓角 1.5）
     it('should carry the mini turntable of the mockup', () => {
         expect(PHONE_LAYOUT.miniTurntable).toEqual({
-            x: 930,
+            x: 898,
             y: 322,
             r: 120,
             labelGap: 28,
@@ -64,6 +64,7 @@ describe('PHONE_LAYOUT', () => {
                 stop: 0.86,
                 corner: 1.5,
             },
+            arm: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
         });
     });
 
@@ -101,9 +102,19 @@ describe('PHONE_LAYOUT', () => {
         expect(PHONE_LAYOUT.info.note).toEqual({ x: 74, y: 368, size: 24, spacing: 1, pitch: 38 });
     });
 
+    // CR-026 D211、D212（設計稿第 27 版 MINI_ARM）：細唱片機成部向左移（x 930 → 898）；唱臂同橫向提示頁一樣
+    it('should carry the left-side tonearm of the mini turntable of mockup version 27', () => {
+        expect(PHONE_LAYOUT.miniTurntable.x).toBe(898);
+        expect(PHONE_LAYOUT.miniTurntable.arm).toEqual({
+            pivot: { x: 1608, y: 512 },
+            turnDeg: 40,
+            parkDeg: 154,
+        });
+    });
+
     // 設計稿 info()：拎住另一隻碟時碟名闊度到 MINI.x − MINI.r − 20
     it('should narrow the album title to the left of the mini turntable while holding', () => {
-        expect(PHONE_LAYOUT.info.title.rightWhenHeld).toBe(790);
+        expect(PHONE_LAYOUT.info.title.rightWhenHeld).toBe(758);
     });
 
     // T-035：左上資訊同版本號，數值照設計稿 info()（第 17 版）
