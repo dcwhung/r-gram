@@ -922,7 +922,7 @@
         screenInfo: { inset: 14, rowDown: 9, titleDown: 23, lineDown: 30, mv: 7.5, title: 11.25, time: 6.75, led: 2 },
         // 直板（用戶 2026-12-10）：上面深色板 = 兩粒旋鈕上下疊（icon 喺右邊）；中間 = 喇叭柵；最底 = ▶ ❚❚ ■ 一行（冇底色）
         knobPlate: { y: 6, h: 98, r: 5 },
-        knobs: { y: [31, 79], x: 32, scale: 0.72, iconDx: 26 },
+        knobs: { y: [31, 79], x: 29, scale: 0.72, iconDx: 23, iconScale: 0.85 }, // 快轉 icon 右邊留返約 11 px（預覽 px）先到板邊
         buttons: { y: 212, x: [15.5, 42.5, 69.5], r: 14.5 },
         buttonScale: 0.8,
         grille: { top: 114, bottom: 192, pitch: 5.5 },
@@ -990,7 +990,7 @@
         ['tvVolume', 'tvSeek'].forEach((label, i) => {
             const ky = K.y[i];
             out += `<g transform="translate(${K.x} ${ky}) scale(${K.scale})">${tvKnobReal(0, 0, i ? 18 : 45, T[label], k * K.scale)}</g>`;
-            out += `<g transform="translate(${n3(K.x + K.iconDx)} ${n3(ky - (i ? 4 : 6))})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`; // icon 喺旋鈕右邊
+            out += `<g transform="translate(${n3(K.x + K.iconDx)} ${n3(ky - (i ? 4 : 6) * K.iconScale)}) scale(${K.iconScale})">${TV_ICONS[i ? 'seek' : 'speaker']}</g>`; // icon 喺旋鈕右邊
         });
         // 喇叭柵
         const G = S.grille;
