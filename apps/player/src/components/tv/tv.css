@@ -24,6 +24,25 @@
     backdrop-filter: blur(calc(var(--u) * var(--tv-veil-blur)));
 }
 
+/*
+ * Duo 打開・橫（T-091f、SplitTv）：電視喺左右置中嘅框入面（框入面 --u = 電視單位）。框佔滿舞台高度；
+ * 模糊層向左右伸返成個舞台闊（--tv-frame-x 係框左邊離舞台左邊幾多 px），模糊半徑用舞台單位（--tv-stage-u）
+ */
+.tv-frame {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--tv-frame-x);
+    width: var(--tv-frame-w);
+}
+
+.tv-frame .tv-veil {
+    left: calc(var(--tv-frame-x) * -1);
+    right: calc(var(--tv-frame-x) * -1);
+    -webkit-backdrop-filter: blur(calc(var(--tv-stage-u) * var(--tv-veil-blur)));
+    backdrop-filter: blur(calc(var(--tv-stage-u) * var(--tv-veil-blur)));
+}
+
 .tv-motion {
     position: absolute;
     inset: 0;

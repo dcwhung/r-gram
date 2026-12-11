@@ -6,7 +6,8 @@ import type { BookletLayout } from './bookletTypes';
 import type { TvLayout } from './tvTypes';
 
 /** 手機直度；Duo 闔上・直（`duoPane`）同打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書；CR-030） */
-export type LayoutId = 'phone' | 'duoPane' | 'splitDeck' | 'splitControls' | 'splitBook';
+export type LayoutId =
+    'phone' | 'duoPane' | 'splitDeck' | 'splitControls' | 'splitBook' | 'splitTv';
 
 export interface Point {
     x: number;

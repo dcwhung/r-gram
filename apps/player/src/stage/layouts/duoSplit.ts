@@ -22,11 +22,11 @@ import type { InfoLayout, PreloadLayout } from './types';
  * SPLIT、SPLIT_PANEL、SPLIT_DECK、SPLIT_BOOK、SPLIT_CONTROLS、SPLIT_STAGE 做準：
  * 右屏 = 成部唱片機（放大、可以跨摺位伸入左屏）；左屏 = 碟名、歌名、三粒細掣、旋鈕、分欄歌單欄；歌書喺左屏。
  * 每屏用自己嘅 1080 × 1552 座標（由 `DUO_PANE` 展開，同設計稿由 DUO_CLOSED 展開一樣）。
- * MV 側板電視（設計稿 SPLIT_TV）喺 T-091f 先入表
+ * MV 電視喺 `splitTv.ts`（T-091f）
  */
 
 /** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
-const SPLIT_WIDTH_PX = 876;
+export const SPLIT_WIDTH_PX = 876;
 /** 中間摺位（CSS px）：876 − 2 × 426 = 24 */
 export const HINGE_PX = SPLIT_WIDTH_PX - PANE_WIDTH_PX * 2;
 /** 每屏 = 一個闔上・直畫面（426 px 闊）放喺 876 px 闊嘅舞台 */
@@ -180,7 +180,8 @@ const PRELOAD_CENTRE = DESIGN_WIDTH / 2;
 /**
  * 打開・橫嘅 Preload：成個舞台一個（唔分欄），logo 細啲（設計稿 SPLIT_STAGE.PRELOAD；B-148 用戶 2026-12-11：
  * logo 組 380 → 320、中心 255，正常載入同載入失敗都用）。載入失敗（方案 B）：成組縮細到 0.733 倍，訊息喺上、
- * 重試掣喺下，唔疊「來自香港的樂隊」同 App 名；感應範圍 = 掣高 56（876 px 闊 ≈ 45 px ≥ 44pt）
+ * 重試掣喺下，唔疊「來自香港的樂隊」同 App 名；感應範圍 64（B-159 用戶 2026-12-11 揀 A：876 px 闊 ≈ 52 px ≥ 44pt，
+ * 556–620 < App 名頂 635；大過外框 56，鍵盤 focus 圈喺外框外面）
  */
 export const SPLIT_PRELOAD: PreloadLayout = {
     ...preloadFrom(SPLIT_HEIGHT, {
@@ -200,7 +201,7 @@ export const SPLIT_PRELOAD: PreloadLayout = {
             width: 176,
             height: 56,
             stroke: 2,
-            hit: 56,
+            hit: 64,
         },
     },
 };

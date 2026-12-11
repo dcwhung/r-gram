@@ -112,7 +112,7 @@ const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
  * Duo 打開・橫主頁（CR-030 D220；設計稿 splitMarkup）：1080 × 755 舞台分兩屏，中間摺位冇嘢。
  * 次序：左屏底色（歌書開住：連旋鈕，喺暗層下面）→ 右屏成部唱片機（SplitDeck：可以跨摺位伸入左屏；弧線歌單
  * 圍住呢度隻碟）→ 左屏內容（LeftPanes：控件、歌書或者弧線歌單嘅暗層）。
- * 擰緊時碟疊跟手指嘅位置（liveTurn）喺呢度建立：左屏旋鈕寫、右屏碟疊讀。未接入 App（T-091f）
+ * 擰緊時碟疊跟手指嘅位置（liveTurn）喺呢度建立：左屏旋鈕寫、右屏碟疊讀。App 經 SplitHome 接入（T-091f）
  */
 export const SplitScene = ({ view: shown, handlers, measure, update = null }: SplitSceneProps) => {
     const [liveTurn] = useState(createLiveTurn);

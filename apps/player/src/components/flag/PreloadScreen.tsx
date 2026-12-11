@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PreloadStatus } from '../../app/startup/useBoot';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
-import { PHONE_LAYOUT, type StageLayout } from '../../stage/layouts';
+import { PHONE_LAYOUT, type PreloadLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import { FlagCanvas } from './FlagCanvas';
 import { LoadFailure } from './LoadFailure';
@@ -10,7 +10,8 @@ import './preload.css';
 
 interface PreloadScreenProps {
     status: PreloadStatus;
-    layout?: StageLayout;
+    /** 版面：手機（預設）；Duo 打開・橫用 SPLIT_PRELOAD（成個舞台一個，CR-030 T-091f） */
+    preload?: PreloadLayout;
 }
 
 /**
@@ -18,9 +19,8 @@ interface PreloadScreenProps {
  * 全畫面布料旗，底部進度線（T-137 拎走百分比；冇 catalog 就係錯誤同重試掣）、App 名、非官方聲明、版本號。
  * 載入完成：`exit = leaving` 成塊淡出（CSS），主頁已經喺下面；淡出期間唔收㩒。
  */
-export const PreloadScreen = ({ status, layout = PHONE_LAYOUT }: PreloadScreenProps) => {
+export const PreloadScreen = ({ status, preload = PHONE_LAYOUT.preload }: PreloadScreenProps) => {
     const { heightUnits, extraUnits } = useStageFitContext();
-    const { preload } = layout;
     // 㩒過重試：之後出現嘅進度線或者重試掣接住焦點（B-075 ④）；第一次失敗唔搶焦點
     const [retried, setRetried] = useState(false);
     const retry = () => {
