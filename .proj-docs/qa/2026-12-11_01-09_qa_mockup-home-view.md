@@ -33,7 +33,7 @@ all pass
 
 ## Findings
 冇新 finding。
-- Observation（唔使跟）：S-757 merge 次序（手機稿 v28 未入 develop 之前，`develop` 上面嘅 `home-turntable` 仍係第 27 版）— 屬 review，唔影響今次結果；今次 L1 用 `origin/feature/cr-028-list-close`。
+- Observation（唔使跟）：S-763 merge 次序（手機稿 v28 未入 develop 之前，`develop` 上面嘅 `home-turntable` 仍係第 27 版）— 屬 review，唔影響今次結果；今次 L1 用 `origin/feature/cr-028-list-close`。
 - S-751（`aria-label="轉去呢隻碟"` 口語）仍喺 backlog，冇變。
 
 ## 建議補測
@@ -47,7 +47,7 @@ stage: S1
 chain: mockup-home-view
 commit: b66ef08
 status: pass
-next_action: proceed（PR #15 可以 merge 入 develop；merge 次序跟 review S-757）
+next_action: proceed（PR #15 可以 merge 入 develop；merge 次序跟 review S-763）
 blocking: []
 non_blocking: [S-751]
 ledger_freeze: mockup-home-view S1 @ b66ef08（plan + 6 個 scope 檔）
