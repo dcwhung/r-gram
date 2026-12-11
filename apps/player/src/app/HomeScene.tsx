@@ -10,6 +10,7 @@ import { TopGroup, type UpdateAction } from './TopGroup';
 import { type HomeHandlers, Turntable } from './Turntable';
 import { useArcListHandlers } from './useArcListHandlers';
 import { useBookletClosing } from './useBookletClosing';
+import { fadingView, unlessFading, useFavouritesSwap } from './useFavouritesSwap';
 import { useListOpener } from './useListOpener';
 import { useSpindleFocus } from './useSpindleFocus';
 import type { TvView } from './tvView';
@@ -40,22 +41,32 @@ type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'upda
     layout: StageLayout;
 };
 
-/** 大唱片機 ↔ 細唱片機嘅過場（T-127）同過場期間嘅顯示（唱臂、左上歌名、細唱片機） */
-const useSwap = (shown: HomeView) => {
+/**
+ * 大唱片機 ↔ 細唱片機嘅過場（T-127）同過場期間嘅顯示（唱臂、左上歌名、細唱片機）；
+ * 播緊時㩒 ♥：先淡出唱臂、細掣、歌名再換碟（T-164）
+ */
+const useSwap = (shown: HomeView, onFavourites: () => void) => {
+    const favourites = useFavouritesSwap(
+        shown.loadedAlbumId !== null && !shown.dial.open,
+        onFavourites,
+    );
     const swap = useMachineSwap(
         shown.holding,
         shown.dial.open,
         shown.album?.id ?? null,
         shown.loadedAlbumId,
     );
-    return { swap, view: swapView(shown, swap) };
+    const view = fadingView(swapView(shown, swap), favourites.fading);
+    return { swap, view, fading: favourites.fading, onFavourites: favourites.press };
 };
 
-/** 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布） */
+/**
+ * 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布）。
+ * 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）；收返先行收起動畫（T-163）再交 focus（S-074）
+ */
 const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
-    const { swap, view } = useSwap(shown);
+    const { swap, view, fading, onFavourites } = useSwap(shown, handlers.onFavourites);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
-    // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）；收返先行收起動畫（T-163）再交 focus（S-074）
     const opener = useListOpener(spindleRef, {
         hasColumn: view.trackColumn !== null,
         onOpenList: handlers.onOpenList,
@@ -65,6 +76,9 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
         closeList: opener.closeList(handlers.onCloseList),
         focusSpindleAfter,
     });
+    const onOpenList = unlessFading(fading, opener.openList);
+    const deck = { ...handlers, onOpenList, onSpindle: arc.onSpindle, onFavourites };
+    const onReturn = unlessFading(fading, focusSpindleAfter(handlers.onReturnToLoaded));
     return (
         <StageSvg
             top={
@@ -72,7 +86,7 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    onReturnToLoaded={focusSpindleAfter(handlers.onReturnToLoaded)}
+                    onReturnToLoaded={onReturn}
                     listHandlers={arc.list}
                     listClosing={arc.closing}
                     onFavourite={handlers.onFavourite}
@@ -88,11 +102,7 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    handlers={{
-                        ...handlers,
-                        onOpenList: opener.openList,
-                        onSpindle: arc.onSpindle,
-                    }}
+                    handlers={deck}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
                     collapsing={opener.collapsing}
