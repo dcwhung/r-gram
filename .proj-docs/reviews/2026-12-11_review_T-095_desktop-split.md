@@ -46,7 +46,7 @@ const target = back ? lost.element : equivalentOf(lost.identity);
 - S-894 Plan T-095 行「QA 鏈」寫 `player-pwa（useStageMode）`：ledger 入面 `stage/useStageMode.{ts,test.ts}` 屬 `player-foundation`；按 S-796 改佢要連 `player-pwa` AC-14／15 重驗。建議改做「player-foundation（`PaneBackdrop`、`viewportHeight`、`useStageMode`；連 player-pwa 回歸）」。`useModeFocus` 歸 `player-core`（`src/app` 預設）合理。
 - S-895 `stage/useStageMode.ts:22` —— 主畫面 app 而家 `useStageMode`、`usePhoneLandscape`、`useStageFit` 三個 snapshot 每次 render 都讀 probe 嘅 `getBoundingClientRect`；冇 layout 變動時唔會強制重排，影響可忽略，記低。
 - S-896 `stage/PaneBackdrop.tsx:12` —— `left` 註解寫「≤ 0」但冇守；而家只有 `SplitDeck` 傳 `-SPLIT_DECK.dim.hinge`，可接受。
-- 開發者提出嘅設計問題：S-890（Tab 先右屏，B-170）、S-891（左屏右邊一級淡色差，B-171）、S-892（暗層相接淺線，已併入 B-158 ③）—— 同意唔 block，交用戶睇截圖決定；S-892 係 T-091e 已有嘅現象，摺位底色冇令佢變差。
+- 開發者提出嘅設計問題：S-890（Tab 先右屏，B-172）、S-891（左屏右邊一級淡色差，B-173）、S-892（暗層相接淺線，已併入 B-158 ③）—— 同意唔 block，交用戶睇截圖決定；S-892 係 T-091e 已有嘅現象，摺位底色冇令佢變差。（backlog 編號後來由 B-170／B-171 改做 B-172／B-173，避開 Duo branch 撞號）
 
 ## 核對過嘅位
 
@@ -78,6 +78,60 @@ hard_gates:
 next_action: invoke_qa
 next_agent: quality-assurance
 branch: "feature/t-095-desktop-split"
-context: "T-095 reviewed (06583ce..c07c6ed). Gates pass (lint, tsc -b, 22 related files / 148 tests). TDD order ok (8bfd79c has no test files); phone __snapshots__ unchanged vs origin/develop. W-160 (recommended fix before QA, not blocking at 95): useModeFocus does not restore focus on portrait -> rotate -> portrait because HomeScene is kept and only made inert (Chromium blurs on inert; element stays connected so the hook returns early); test Scene uses key={mode} so it misses this path. Fix together with S-893 (focus put back after the user blurred to body). Backlog: S-894 plan chain for useStageMode is player-foundation (+player-pwa regression), S-895 probe reads x3 in standalone, S-896 PaneBackdrop left not guarded. Developer design questions S-890/S-891/S-892 non-blocking (B-170, B-171, B-158 ③). PR first line: Design Origin: mockup:_mockups_/iphone-duo/src/template.html"
+context: "T-095 reviewed (06583ce..c07c6ed). Gates pass (lint, tsc -b, 22 related files / 148 tests). TDD order ok (8bfd79c has no test files); phone __snapshots__ unchanged vs origin/develop. W-160 (recommended fix before QA, not blocking at 95): useModeFocus does not restore focus on portrait -> rotate -> portrait because HomeScene is kept and only made inert (Chromium blurs on inert; element stays connected so the hook returns early); test Scene uses key={mode} so it misses this path. Fix together with S-893 (focus put back after the user blurred to body). Backlog: S-894 plan chain for useStageMode is player-foundation (+player-pwa regression), S-895 probe reads x3 in standalone, S-896 PaneBackdrop left not guarded. Developer design questions S-890/S-891/S-892 non-blocking (B-172, B-173, B-158 ③; backlog renumbered from B-170/B-171). PR first line: Design Origin: mockup:_mockups_/iphone-duo/src/template.html"
+blockers: []
+```
+
+---
+
+# Re-review — W-160、S-893、S-894、S-896 同 S-892（用戶決定：成個舞台一塊暗層）
+
+- 日期：2026-12-11（UTC）；範圍：`5e7bb35..2ada34b`（`24436dd` test、`be46ebb` fix、`e36a76a` docs、`2ada34b` docs）
+- 總評：W-160 用方案 A 修好，連 S-893 一齊做；S-892 改做成個舞台一塊暗層，D221 嘅行為全部保留。冇新 🔴／🟡。
+
+## Hard Gates
+
+all pass —— `npm run lint` exit 0；`npm run typecheck`（`tsc -b`）exit 0；`npx vitest related --run` 改動嘅 9 個 source（`useModeFocus`、`SplitArcList`、`SplitListCover`、`SplitDeck`、`SplitBooklet`、`BookletParts`、`Booklet`、`PaneBackdrop`、`duoSplit`）：53 files／724 tests passed。TDD：`be46ebb` 冇測試檔，`24436dd` 淨係測試。手機 `__snapshots__/` 同 `origin/develop` 一樣（`git diff origin/develop..HEAD -- apps/player/src/app/__snapshots__/` 冇輸出）。`SplitScene.tsx` 149 行（≤ 150）；冇 magic number（新數值經 `SPLIT_SPAN` 由 `SPLIT` 計，放喺 `stage/layouts/duoSplit.ts`）；冇新介面文字。
+
+## 上一輪項目
+
+| ID | 結果 |
+|----|------|
+| W-160 | ✅ `targetOf`：舊掣 `isConnected && isButtonNow` 就 focus 返佢，否則 `equivalentOf`。測試 `Scene` 改用 `key` 分 split／phone，「請打直」淨係 `inert`，同 App 一樣；`useModeFocus.test` 同 `AppSplit.test` 都加咗 portrait → rotate → portrait 嘅 case（模擬 Chromium blur 同 microtask） |
+| S-893 | ✅ `focusout` 排一個 microtask：掣仲喺度、用得、focus 喺 body，即係用戶自己放走，清 `last`。被拆走（commit 之後先行 microtask，到時已經唔喺度）同「請打直」（`inert`，`isButtonNow` false）都唔會清。listener 有 cleanup，冇 loop。有新測試 |
+| S-894 | ✅ Plan 行同 CLAUDE.md chain 已更新（`SplitArcList` 歸 player-list） |
+| S-896 | ✅ `Math.min(0, wanted)` 守住 `left`，有 `PaneBackdrop.test` |
+| S-895 | 記低，唔使改 |
+
+## S-892：成個舞台一塊暗層（`SplitArcList`、`BookletVeil` 嘅 `right`／`holeFrom`）
+
+- 弧線歌單：舞台得一塊 `arc-veil`（右屏座標由 `−SPLIT_SPAN.rightPaneX` 畫到 1080，留唱片夾個窿），喺左屏控件上面、歌名下面。opacity 照用 `layout.list.veil`，同以前左屏 cover 嘅值一樣（兩個 layout 都由 `DUO_PANE` 繼承）；淡入淡出照用 `arc-list--in／--out` 入面嘅 `arc-veil`。CSS 冇改，所以減少動態效果嘅即時路徑不變。
+- D221：`SplitListCover` 照舊喺最上面，透明（`fill="none"`、`pointer-events="all"`）、`aria-hidden`、冇 tabindex；㩒落去 = `onCloseList`（有收起過場）。喺左屏拖唔會捲歌單（新測試：拖完 listbox 冇變、`onFocusListTrack` 冇叫）。白字喺 cover 入面，喺暗層上面。Tab 照舊只停暗層一次「關閉歌單」。
+- 歌書：一塊暗層由左屏 0 畫到 `SPLIT_SPAN.width`，左屏碟心唔開窿，右屏唱片夾經 `holeFrom`（`SPLIT_DECK` 加 `dx`）開窿；evenodd 個窿唔接觸控，所以播／停照㩒得（決定 5）。淡入淡出照用 `booklet--in／--out`。手機路徑：`shape` 冇傳，預設 `hole = true`、`right = DESIGN_WIDTH`，同以前 `{ hole: true }` 一樣。`DeckBookletVeil` 拆咗之後，Tab 一樣只停一次「關閉歌書」。
+
+## 🟢 Observation（re-review）
+
+- S-897 `app/SplitArcList.tsx`：歌號伸過摺位入左屏嗰截而家喺暗層上面，唔再壓暗，同設計稿唔同（開發者已記入 B-158，亦正喺度問緊用戶）。屬 Design Fidelity 偏差，但係 S-892 用戶決定帶出嚟、已經交用戶揀，所以唔 block。如果用戶要壓暗：A）左屏 cover 只喺歌號位補一塊同 opacity 嘅 clip 暗層（又會有接縫，唔建議）；B）歌號喺左屏嗰截用 `fill-opacity` 跟 `list.veil` 調暗。
+- S-898 `app/useModeFocus.ts:93`：`targetOf` 回 `Element` 再 cast 做 `SVGElement | HTMLElement`；可以將 `targetOf` 嘅回傳型別改做 `HTMLOrSVGElement & Element`，就唔使 cast。細整理。
+
+## Handoff receipt（re-review，取代上面嗰個）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T2
+ledger: n/a
+hard_gates:
+  lint: pass
+  type_check: pass
+  tests: pass
+  coverage: pass
+  no_critical: pass
+  security_scan: n/a
+next_action: invoke_qa
+next_agent: quality-assurance
+branch: "feature/t-095-desktop-split"
+context: "Re-review 5e7bb35..2ada34b. W-160 fixed (option A: refocus the old control if connected and not inert; test Scene now keys split/phone only, portrait->rotate->portrait covered in useModeFocus.test and AppSplit.test). S-893 fixed (focusout microtask clears last focus on user blur; removal and inert are kept). S-894 and S-896 done. S-892 user decision: one dim layer over the whole split stage for the arc list (SplitArcList) and the booklet (VeilShape right/holeFrom); D221 kept (left tap layer paint-free, pointer-events all, aria-hidden, not a Tab stop, tap closes with transition, drag does not scroll, white text on top); opacity values and fade/reduced-motion CSS unchanged; phone path same as before. Gates pass (lint, tsc -b, vitest related 53 files / 724 tests). TDD order ok (be46ebb has no tests); phone __snapshots__ unchanged vs origin/develop. Observations: S-897 arc numbers crossing the hinge no longer dimmed (mockup deviation, user being asked; not blocking), S-898 cast in useModeFocus. QA: player-core, player-list, player-booklet, player-foundation (+player-pwa regression), player-skin; check hinge seam at 876x612 dpr 3 and 1920x1080. PR first line: Design Origin: mockup:_mockups_/iphone-duo/src/template.html"
 blockers: []
 ```
