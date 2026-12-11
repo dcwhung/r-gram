@@ -38,7 +38,7 @@ describe('fitSplitStage', () => {
     });
 
     it('should centre the stage vertically and bleed to the edges when the window is taller than the stage', () => {
-        // 比例啱啱過門檻：闊度決定縮放，上下有少少位
+        // 1080 × 700（比例 1.54）：高度決定縮放；755.5 高：闊度決定，上下各剩 0.25
         const stage = fitSplitStage(1080, 700);
         expect(stage.unit).toBeCloseTo(700 / SPLIT_DESIGN_HEIGHT);
         const tall = fitSplitStage(1080, 755.5);
