@@ -6,12 +6,9 @@ import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import { cssVars } from '../../utils/cssVars';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
-import { TvButtons, type TvHandlers } from './TvButtons';
-import { TvGlass, TvGlassOver } from './TvGlass';
-import { TvPanel } from './TvPanel';
+import type { TvHandlers } from './TvButtons';
 import { TvScreen } from './TvScreen';
-import { TvShell } from './TvShell';
-import { TvStrip } from './TvStrip';
+import { TV_SETS, type TvVariant } from './TvSets';
 import { tvClassName, useTvRise } from './useTvRise';
 import { useVeilTap } from './useVeilTap';
 import './tv.css';
@@ -24,6 +21,10 @@ interface TvProps {
     handlers: TvHandlers;
     /** 量歌名闊度（機身下面嘅歌名截短用） */
     measure?: TextMeasure;
+    /** 邊款電視（手機；Duo 打開・橫側板電視，T-091f） */
+    variant?: TvVariant;
+    /** 一出就係升完嘅樣（轉機時電視已經開住，S-866） */
+    risen?: boolean;
 }
 
 /** 開咗電視：focus 入電視（背後嘅唱片機 inert；HomeScene）；Esc = ■（同歌單 Esc 收返一樣） */
@@ -60,11 +61,13 @@ const TvSvg = ({ className, children }: { className: string; children: ReactNode
  * 貼底組：高身手機跟畫面底（FR-039）。熄機期間鎖住電視掣（Technical Spec「MV 電視過場」）。
  * 㩒電視以外（薄紗）= ■（useVeilTap；掃一下嘅門檻同旋鈕拖動一樣）。
  */
-export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProps) => {
+export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth, ...props }: TvProps) => {
     const { extraUnits } = useStageFitContext();
     const locked = tv.phase === 'closing';
     const { root, onKeyDown } = useTvKeys(locked, handlers.onStop);
-    const { rise, onAnimationEnd } = useTvRise();
+    const { rise, onAnimationEnd } = useTvRise(props.risen);
+    const { Body, Over } = TV_SETS[props.variant ?? 'phone'];
+    const parts = { layout, view: tv, handlers, locked, measure };
     const veilTap = useVeilTap({
         locked,
         slopPx: layout.tv.knobs.dragThresholdPx,
@@ -88,17 +91,13 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth }: TvProp
             <div className="tv-motion" onAnimationEnd={onAnimationEnd}>
                 <TvSvg className="tv-svg">
                     <g data-part="tv-set" transform={place}>
-                        <TvShell tv={set} />
-                        <TvGlass tv={set} />
-                        <TvPanel layout={layout} view={tv} handlers={handlers} locked={locked} />
-                        <TvStrip tv={set} view={tv} measure={measure} />
-                        <TvButtons layout={layout} view={tv} handlers={handlers} locked={locked} />
+                        <Body {...parts} />
                     </g>
                 </TvSvg>
                 <TvScreen tv={set} video={tv.video} failed={tv.failed} />
                 <TvSvg className="tv-svg tv-svg--over">
                     <g transform={place}>
-                        <TvGlassOver tv={set} />
+                        <Over {...parts} />
                     </g>
                 </TvSvg>
             </div>

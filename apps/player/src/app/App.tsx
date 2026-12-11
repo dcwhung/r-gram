@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { LabelMeasureContext } from '../components/disc/labelMeasure';
 import { VinylLayerWarmup } from '../components/disc/VinylLayerWarmup';
 import { PreloadScreen } from '../components/flag/PreloadScreen';
@@ -7,14 +8,18 @@ import { RotateNotice } from '../components/rotate-notice/RotateNotice';
 import { rotateView } from '../components/rotate-notice/rotateView';
 import { UpdateNotice } from '../components/update-button/UpdateNotice';
 import { NO_UPDATES, type UpdatePort, useLaunchEnd, useUpdateStatus } from '../pwa/useUpdates';
+import { SPLIT_PRELOAD } from '../stage/layouts/duoSplit';
 import { Stage } from '../stage/Stage';
 import { usePhoneLandscape } from '../stage/usePhoneLandscape';
+import { useStageMode } from '../stage/useStageMode';
 import { backdropFor, useStageBackdrop } from '../stage/useStageBackdrop';
 import { useTextMeasure } from '../utils/useFontsVersion';
 import { HomeScene } from './HomeScene';
 import { PlaybackNotice } from './PlaybackNotice';
+import { SplitHome } from './SplitHome';
 import type { StartupDeps } from './startup/startupDeps';
 import { useBoot } from './startup/useBoot';
+import { useTvRisen } from './useTvRisen';
 
 interface AppProps {
     /** 開 app 載入嘅三項（瀏覽器：main.tsx 用 createBrowserStartup()；測試用假嘅） */
@@ -27,11 +32,20 @@ interface AppProps {
     mv: MvController;
 }
 
+type SceneProps = ComponentProps<typeof SplitHome>;
+
+/**
+ * 主頁用邊個舞台（CR-030 T-091f）：Duo 打開・橫（夠闊嘅打橫）= 兩屏；其他 = 手機。
+ * 狀態（播放、MV、歌書、歌單…）全部喺 App 嘅 useBoot：轉機只換畫面，`<audio>`、`<video>` 嘅引擎唔會重建
+ */
+const HomeStage = ({ split, ...scene }: SceneProps & { split: boolean }) =>
+    split ? <SplitHome {...scene} /> : <HomeScene {...scene} />;
+
 /**
  * 舞台 + 場景：Preload（旗幟、真實載入進度，T-034）→ 主頁。Preload 淡出期間主頁已經喺下面。
  * 歌書（T-072）喺主頁入面；MV 電視（T-060）喺主頁上面。
  * PWA（T-039、S-197、T-109）：Preload 期間搵到新版就自動換；主頁出咗之後有新版，右上版本號變成更新掣
- *（另外有讀屏通知）；手機打橫用「請打直」蓋住舞台。
+ *（另外有讀屏通知）；手機打橫用「請打直」蓋住舞台；夠闊嘅打橫用 Duo 打開・橫舞台（T-091f）。
  */
 export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) => {
     const { home, preload } = useBoot(startup, playback, mv);
@@ -44,30 +58,36 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
             : backdropFor('preload'),
     );
     const landscape = usePhoneLandscape();
+    const split = useStageMode() === 'split';
+    const tvRisen = useTvRisen(split, home.tv !== null);
     const { view, handlers } = home;
     useLaunchEnd(updates, home.stage.scene !== 'preload');
     // D95：Preload 期間（連旗淡出中）唔出版本掣、唔通知；旗完全淡走先出
     const waiting = useUpdateStatus(updates) === 'waiting' && preload.exit === 'gone';
     return (
         <LabelMeasureContext.Provider value={measure}>
-            <Stage covered={landscape}>
+            <Stage covered={landscape} split={split}>
                 {/*
                  * S-313：預先砌兩款黑膠嘅靜止層，第一次轉碟唔會頓。旗淡走先開始（瀏覽器有空先做）：
                  * Preload 期間旗佔住主線，有空嘅時間正正係 Preload 收尾，喺嗰度砌會拖慢 Preload 完成
                  */}
                 {preload.exit === 'gone' ? <VinylLayerWarmup /> : null}
                 {home.stage.scene !== 'preload' && view && handlers ? (
-                    <HomeScene
+                    <HomeStage
+                        split={split}
                         view={view}
                         handlers={handlers}
                         measure={measure}
                         update={waiting ? { onApply: updates.applyNow } : null}
                         tv={home.tv}
                         tvHandlers={home.tvHandlers}
+                        tvRisen={tvRisen}
                         clock={home.clock}
                     />
                 ) : null}
-                {preload.exit === 'gone' ? null : <PreloadScreen status={preload} />}
+                {preload.exit === 'gone' ? null : (
+                    <PreloadScreen status={preload} preload={split ? SPLIT_PRELOAD : undefined} />
+                )}
             </Stage>
             {/* 打橫時舞台蓋住，唔通知（唔好打斷「請打直」） */}
             <UpdateNotice waiting={waiting && !landscape} />

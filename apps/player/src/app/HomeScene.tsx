@@ -29,6 +29,8 @@ interface HomeSceneProps {
     /** MV 電視（T-060）；收埋咗 = null */
     tv?: TvView | null;
     tvHandlers?: TvHandlers | null;
+    /** 轉機時電視已經開住：一出就係升完嘅樣（S-866） */
+    tvRisen?: boolean;
     /** 而家播到邊（秒，比 view 嘅時間準）：歌書跟歌行用（T-082）；冇畀 = 0 */
     clock?: () => number;
 }
@@ -106,6 +108,7 @@ export const HomeScene = ({
     layout = PHONE_LAYOUT,
     tv = null,
     tvHandlers = null,
+    tvRisen = false,
     clock = NO_CLOCK,
     ...machine
 }: HomeSceneProps) => {
@@ -116,7 +119,13 @@ export const HomeScene = ({
                 <Machine layout={layout} {...machine} />
             </div>
             {tv && tvHandlers && (
-                <Tv layout={layout} tv={tv} handlers={tvHandlers} measure={machine.measure} />
+                <Tv
+                    layout={layout}
+                    tv={tv}
+                    handlers={tvHandlers}
+                    measure={machine.measure}
+                    risen={tvRisen}
+                />
             )}
         </PlaybackClock.Provider>
     );

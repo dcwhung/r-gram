@@ -120,8 +120,8 @@ interface TvDialFaceProps {
 
 /** 一粒大旋鈕嘅樣：盤同帽唔轉；把手落影喺畫面方向（光喺右上，落左下），把手本身跟 turn 轉 */
 export const TvDialFace = ({ tv, y, turn }: TvDialFaceProps) => {
-    const { x, ticks: count } = tv.knobs;
-    const k = ratio(tvSkinK(tv.w));
+    const { x, ticks: count, faceScale = 1 } = tv.knobs;
+    const k = ratio(tvSkinK(tv.w) * faceScale);
     const spin = `rotate(${ratio(turn)}) scale(${k})`;
     return (
         <>

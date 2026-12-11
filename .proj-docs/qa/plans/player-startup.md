@@ -34,3 +34,4 @@
 - PWA gate: yes（同 `player-catalog` 一齊做：第一次上網開、離線重新載入、Cache Storage）。Security / Data gate: no（外來輸入由 `player-catalog` 驗）。Performance gate: no（冇 backend 改動；旗幟 fps 要真機，見 backlog B-075 ②）
 - Out of scope：重開 app 回復上次嘅碟同歌（D12）；由背景返嚟唔再出 Preload（US-001，冇背景載入）；旗幟真機 fps；backlog B-075（S-141 – S-147）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：S-743 `clamp01`（`flag/flagMesh.ts`）、A-015 `easeOutCubic`；行為冇改
+- 2026-12-11（T-091f part 2；QA `2026-12-11_18-20_qa_T-091f2.md`）：`PreloadScreen` prop `layout` → `preload`（`PreloadLayout`）；Duo 打開・橫用 `SPLIT_PRELOAD`。876 × 612 catalog 失敗：訊息 y 522、重試外框 176 × 56 @ (452, 560)、感應 184 × 64（≈ 52 px 高 ≥ 44），Tab 去「重試」。Browser = scratchpad `t091f2-qa/qa.cjs`

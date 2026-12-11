@@ -104,6 +104,20 @@
     fill: var(--color-info-soft);
 }
 
+/* Duo 打開・橫側板電視片下面嘅 MV 資訊（SideScreenInfo）：字款；顏色喺 skin 表（SIDE_TV_SKIN.info） */
+.tv-info-mv {
+    font-family: var(--font-slab);
+}
+
+.tv-info-title {
+    font-family: var(--font-cjk);
+    font-weight: 700;
+}
+
+.tv-info-time {
+    font-family: var(--font-slab-light);
+}
+
 /* 字嘅凹刻：底下一份白色向下錯位（TvStripText） */
 .tv-emboss text {
     fill: var(--color-tv-emboss);
@@ -139,6 +153,11 @@
     display: block;
     object-fit: contain;
     background: var(--color-tv-screen);
+}
+
+/* 側板電視嘅 MV 資訊同片一齊開機／熄機：外面 translate 咗去片中心，以原點縮放 */
+.tv-screen-info {
+    transform-origin: 0 0;
 }
 
 /*
@@ -204,7 +223,9 @@
     }
 
     .tv--waiting .tv-crt,
-    .tv--open .tv-crt {
+    .tv--open .tv-crt,
+    .tv--waiting .tv-screen-info,
+    .tv--open .tv-screen-info {
         animation: tv-crt-on var(--motion-scene-crt-on) ease-out var(--motion-scene-crt-on-delay)
             both;
     }
@@ -219,6 +240,7 @@
     .tv--waiting .tv-motion,
     .tv--waiting .tv-antenna,
     .tv--waiting .tv-crt,
+    .tv--waiting .tv-screen-info,
     .tv--waiting .tv-crt-flash {
         animation-play-state: paused;
     }
@@ -230,7 +252,25 @@
         will-change: transform;
     }
 
-    .tv--closing .tv-crt {
+    /*
+     * 轉機後重新 mount 嘅電視（S-866，tv--resumed）：已經開住，唔再淡入、升起、彈天線、開機、閃白。
+     * 唔可以用 tv--risen：正常開機時機身升完（800ms）開機仲未行完
+     */
+    .tv--resumed .tv-veil,
+    .tv--resumed .tv-motion,
+    .tv--resumed .tv-antenna,
+    .tv--resumed .tv-crt,
+    .tv--resumed .tv-screen-info,
+    .tv--resumed .tv-crt-flash {
+        animation: none;
+    }
+
+    .tv--resumed .tv-crt-flash {
+        opacity: 0;
+    }
+
+    .tv--closing .tv-crt,
+    .tv--closing .tv-screen-info {
         animation: tv-crt-off var(--motion-scene-crt-off) ease-in both;
     }
 

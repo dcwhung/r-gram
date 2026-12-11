@@ -13,6 +13,10 @@ import { PHONE_LAYOUT } from './phone';
 
 /** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
 const SPLIT_WIDTH_PX = 876;
+/** logo-full.png 嘅大細（phone.ts 註解：640 × 525） */
+const LOGO_PNG = { width: 640, height: 525 } as const;
+/** 設計稿 FLAG_WAVE.amplitude：logo 同副題上下飄 ±11 */
+const FLAG_WAVE_AMPLITUDE = 11;
 
 /*
  * Duo 打開・橫（CR-030 D220）：數值以設計稿 _mockups_/iphone-duo/src/template.html 嘅「打開・橫」常數
@@ -251,7 +255,8 @@ describe('SPLIT_PRELOAD', () => {
     });
 
     // 第 560–563 行（B-148 方案 B）：failure.message { x: W / 2, y: 522, size: 22, spacing: 2 }；
-    // retry { x: W / 2, y: 588, size: 22, spacing: 4, width: 176, height: 56, stroke: 2, hit: 56 }
+    // retry { x: W / 2, y: 588, size: 22, spacing: 4, width: 176, height: 56, stroke: 2, hit: 64 }
+    //（B-159 用戶 2026-12-11 揀 A：hit 56 → 64，感應範圍大過外框，focus 虛線圈喺外框外面）
     it('should carry the smaller failure message and retry button of the mockup', () => {
         expect(SPLIT_PRELOAD.failure).toEqual({
             message: { x: 540, y: 522, size: 22, spacing: 2 },
@@ -263,7 +268,7 @@ describe('SPLIT_PRELOAD', () => {
                 width: 176,
                 height: 56,
                 stroke: 2,
-                hit: 56,
+                hit: 64,
             },
         });
     });
@@ -276,5 +281,23 @@ describe('SPLIT_PRELOAD', () => {
         expect(failure.retry.hit).toBeGreaterThanOrEqual(minHit);
         expect(failure.retry.y + failure.retry.hit / 2).toBeLessThan(name.y - name.size);
         expect(failure.message.y).toBeLessThan(failure.retry.y - failure.retry.hit / 2);
+    });
+
+    // B-159：感應範圍 556–620（< App 名頂 635）；大過外框，鍵盤 focus 圈（喺感應範圍畫）喺外框外面
+    it('should draw the keyboard focus ring of retry outside its frame', () => {
+        const { retry } = SPLIT_PRELOAD.failure;
+        expect(retry.y - retry.hit / 2).toBe(556);
+        expect(retry.y + retry.hit / 2).toBe(620);
+        expect(retry.hit).toBeGreaterThan(retry.height);
+    });
+
+    // B-165 ②：設計稿第 557–559 行：logo 組縮細之後「來自香港的樂隊」底約 445（飄動 ±11）；訊息（字頂）喺佢下面
+    it('should keep the failure message clear of the waving tagline', () => {
+        const { logo, tagline, failure } = SPLIT_PRELOAD;
+        const logoHeight = logo.width * (LOGO_PNG.height / LOGO_PNG.width);
+        const taglineBaseline = logo.y + logoHeight / 2 + tagline.gap;
+        expect(taglineBaseline).toBeCloseTo(445, -1);
+        const messageTop = failure.message.y - failure.message.size;
+        expect(messageTop).toBeGreaterThan(taglineBaseline + FLAG_WAVE_AMPLITUDE);
     });
 });

@@ -133,4 +133,13 @@ describe('Stage bleed', () => {
             expect(screen.getByTestId('stage')).not.toContainElement(guard as HTMLElement);
         });
     });
+
+    // T-091f（CR-030）：Duo 打開・橫用 1080 × 755 嘅舞台（fitSplitStage），上下左右置中
+    it('should fit the split stage when asked for the Duo open landscape stage', () => {
+        setViewport(876, 612);
+        render(<Stage split>content</Stage>);
+        expect(unitOf(frame())).toBeCloseTo(Math.min(876 / 1080, 612 / 755), 4);
+        expect(unitsOf('--stage-height-units')).toBe(755);
+        expect(unitsOf('--stage-extra')).toBe(0);
+    });
 });
