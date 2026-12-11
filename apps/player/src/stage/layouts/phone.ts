@@ -14,7 +14,8 @@ const PLATTER_RADIUS = 716;
 const KNOB_Y = 1784;
 const KNOB_RADIUS = 76;
 const BUTTON_COLUMN_X = 112;
-const SCREW_INSET = 62;
+/** 螺絲離畫面邊（Duo 設計稿 SCREWS 都係 62；B-140） */
+export const SCREW_INSET = 62;
 /** 唱臂：軸心、底座半徑、泊位角度；播放角度 = J 位主管方向（設計稿第 25 版 ARM_REAL.play；CR-019 D173） */
 const ARM = { x: 900, y: 330, base: 92, parkDeg: 176, playDeg: 99.2 } as const;
 /*

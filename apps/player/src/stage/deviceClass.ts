@@ -1,5 +1,4 @@
-import { SPLIT_DESIGN_HEIGHT } from './fitSplitStage';
-import { DESIGN_WIDTH } from './fitStage';
+import { SPLIT } from './layouts/duoSplit';
 
 /*
  * 邊啲裝置當「手機打橫」（T-039；Functional Spec US-015、FR-018、C11：唔做手機橫版，顯示「請打直」）。
@@ -16,10 +15,10 @@ export const PHONE_MAX_SHORT_SIDE_PX = 500;
 export const COARSE_POINTER_QUERY = '(pointer: coarse)';
 
 /**
- * Duo「打開・橫」設計舞台比例（設計稿 `_mockups_/iphone-duo` 嘅 `SPLIT`：1080 × 755 設計單位）。
+ * Duo「打開・橫」設計舞台比例（幾何表 `layouts/duoSplit.ts` 嘅 `SPLIT`：1080 × 755 設計單位；S-793）。
  * 打橫嘅視窗闊 ÷ 高唔夠呢個比例就出「請打直」（CR-029 D219）
  */
-export const OPEN_LANDSCAPE_MIN_RATIO = DESIGN_WIDTH / SPLIT_DESIGN_HEIGHT;
+export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT.width / SPLIT.height;
 
 export interface ViewportInfo {
     width: number;

@@ -52,11 +52,21 @@ export const RIGHT_TURN: ArmTurn = { side: 'right', turnDeg: 0 };
 
 const MIRROR: Record<ArmSide, number> = { right: 1, left: -1 };
 
-/** 外層 transform：軸心、轉 turnDeg、左邊左右反轉；主畫面（右、冇轉）= null，DOM 同之前一樣 */
-export const sideFrame = ({ x, y }: Point, { side, turnDeg }: ArmTurn): string | null =>
-    side === 'right' && turnDeg === 0
+/** 唱臂形狀冇縮放（手機、細唱片機、橫向提示頁） */
+const FULL_SIZE = 1;
+
+/**
+ * 外層 transform：軸心、轉 turnDeg、左邊左右反轉，再按 `scale` 縮放唱臂形狀（Duo 版面 `arm.scale`，
+ * 設計稿 realistic.js ARM_RS = RS × ARM_SCALE）；主畫面（右、冇轉、冇縮放）= null，DOM 同之前一樣
+ */
+export const sideFrame = (
+    { x, y }: Point,
+    { side, turnDeg }: ArmTurn,
+    scale = FULL_SIZE,
+): string | null =>
+    side === 'right' && turnDeg === 0 && scale === FULL_SIZE
         ? null
-        : `translate(${x} ${y}) rotate(${turnDeg}) scale(${MIRROR[side]} 1)`;
+        : `translate(${x} ${y}) rotate(${turnDeg}) scale(${MIRROR[side] * scale} ${scale})`;
 
 /**
  * 畫面方向嘅位移換算返外層入面嘅方向（D213）：先轉返 −turnDeg，再按方向反轉 x，

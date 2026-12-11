@@ -1,7 +1,5 @@
 import { Booklet } from '../components/booklet/Booklet';
-import { ChromeFade } from '../components/chrome-fade/ChromeFade';
 import { useFocusReturn } from '../components/focusTrap';
-import { SmallButtons } from '../components/small-buttons/SmallButtons';
 import { px } from '../components/svgNumber';
 import type { StageLayout } from '../stage/layouts';
 import { useStageFitContext } from '../stage/StageContext';
@@ -10,6 +8,7 @@ import type { HomeView } from './homeView';
 import { TopInfo } from './TopInfo';
 import type { HomeHandlers } from './Turntable';
 import { creditsLowered } from './bookletView';
+import { MachineButtons } from './MachineButtons';
 import type { BookletClosing } from './useBookletClosing';
 
 /** i 掣（三粒細掣入面 icon = info 嗰粒） */
@@ -55,23 +54,12 @@ export const BookletLayer = ({ layout, view, measure, handlers, booklet }: Bookl
                 />
             )}
             <g ref={buttons} transform={`translate(0 ${px(extraUnits)})`}>
-                <ChromeFade part="chrome-buttons" hidden={view.buttonsHidden}>
-                    <SmallButtons
-                        layout={layout}
-                        glow={view.glow}
-                        hasSong={view.hasSong}
-                        hasLyrics={view.hasLyrics}
-                        hasMv={view.hasMv}
-                        bookletOpen={view.bookletOpen}
-                        mvOpen={view.mvOpen}
-                        playing={view.playing}
-                        mode={view.mode}
-                        covered={view.listOpen || view.buttonsHidden}
-                        onBooklet={booklet.press}
-                        onMv={handlers.onMv}
-                        onMode={handlers.onMode}
-                    />
-                </ChromeFade>
+                <MachineButtons
+                    layout={layout}
+                    view={view}
+                    onBooklet={booklet.press}
+                    handlers={handlers}
+                />
             </g>
         </>
     );
