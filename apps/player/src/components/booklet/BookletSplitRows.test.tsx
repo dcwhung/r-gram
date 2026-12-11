@@ -43,7 +43,7 @@ const renderSplitBooklet = (lowered: boolean) =>
                         durationSec={60}
                         positionSec={NOW_SEC}
                         creditsLowered={lowered}
-                        veilHole={false}
+                        veil={{ hole: false }}
                     />
                 </svg>
             </PlaybackClock.Provider>

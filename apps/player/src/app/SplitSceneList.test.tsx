@@ -6,7 +6,7 @@ import { MOTION } from '../config/motion';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { fitSplitStage } from '../stage/fitSplitStage';
 import { DUO_PANE_HEIGHT } from '../stage/layouts/duoPane';
-import { SPLIT_DECK } from '../stage/layouts/duoSplit';
+import { PANE_SCALE, SPLIT, SPLIT_DECK } from '../stage/layouts/duoSplit';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
 import { homeView } from './homeView';
@@ -71,6 +71,11 @@ const panesOf = (container: HTMLElement) => [
 ];
 const deckOf = (container: HTMLElement) =>
     panesOf(container).find((pane) => pane.dataset.pane === 'right') as SVGSVGElement;
+/** 弧線歌單自己一層右屏（喺左屏控件上面；S-892） */
+const listPaneOf = (container: HTMLElement) =>
+    panesOf(container).filter((pane) => pane.dataset.pane === 'right')[1] as SVGSVGElement;
+/** 舞台左邊喺右屏座標（屏單位） */
+const STAGE_LEFT = -SPLIT.right.x / PANE_SCALE;
 const part = (within: ParentNode, name: string) =>
     within.querySelector<SVGElement>(`[data-part="${name}"]`);
 const cover = (container: HTMLElement) => part(container, 'split-list-cover-veil') as SVGElement;
@@ -97,7 +102,7 @@ afterEach(() => {
 describe('SplitScene arc list', () => {
     it('should open the arc list around the right-pane disc', () => {
         const { container } = render(scene());
-        const list = part(deckOf(container), 'arc-list');
+        const list = part(listPaneOf(container), 'arc-list');
         expect(list).not.toBeNull();
         const line = list?.querySelector<SVGGElement>('.arc-line');
         expect(line?.style.transformOrigin).toBe(`${SPLIT_DECK.disc.x}px ${SPLIT_DECK.disc.y}px`);
@@ -106,21 +111,46 @@ describe('SplitScene arc list', () => {
         expect(numbers.map((number) => number.getAttribute('x'))).toContain(centreX);
     });
 
-    it('should darken the hinge with the turntable pane, keeping the spindle hole', () => {
+    // S-892（用戶 2026-12-11）：成個舞台一塊暗層（左屏、摺位、右屏），兩屏相接冇髮絲線；歌名喺暗層上面
+    it('should darken the whole stage with a single dim layer, keeping the spindle hole', () => {
         const { container } = render(scene());
-        const veil = part(deckOf(container), 'arc-veil');
-        const d = veil?.getAttribute('d') ?? '';
-        const left = px(-SPLIT_DECK.dim.hinge);
+        const veils = container.querySelectorAll('[data-part="arc-veil"]');
+        expect(veils).toHaveLength(1);
+        const d = veils[0]?.getAttribute('d') ?? '';
+        const left = px(STAGE_LEFT);
         expect(d.startsWith(`M${left} `)).toBe(true);
+        expect(d).toContain('H1080V');
         expect(d).toContain(`H${left}z`);
         expect(d).toMatch(new RegExp(` ${SPLIT_DECK.disc.y}a`));
+        expect(veils[0]).toHaveAttribute('opacity', String(SPLIT_DECK.list.veil));
+        expect(deckOf(container).contains(veils[0] as Element)).toBe(false);
     });
 
-    it('should cover the whole left pane with its own dim layer over the controls', () => {
+    it('should paint the dim layer over the left controls and under the list rows', () => {
         const { container } = render(scene());
         const panes = panesOf(container);
-        expect(panes.map((pane) => pane.dataset.pane)).toEqual(['left', 'right', 'left', 'left']);
-        const top = panes[3] as SVGSVGElement;
+        expect(panes.map((pane) => pane.dataset.pane)).toEqual([
+            'left',
+            'right',
+            'left',
+            'right',
+            'left',
+        ]);
+        const controls = panes[2] as SVGSVGElement;
+        const list = panes[3] as SVGSVGElement;
+        expect(part(controls, 'track-grid')).not.toBeNull();
+        expect(list.getAttribute('overflow')).toBe('visible');
+        const veil = part(list, 'arc-veil') as SVGElement;
+        const rows = part(list, 'arc-number') as SVGElement;
+        const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+        expect(controls.compareDocumentPosition(veil) & follows).toBeTruthy();
+        expect(veil.compareDocumentPosition(rows) & follows).toBeTruthy();
+    });
+
+    // D221：左屏照舊係「暗位」（㩒 = 收歌單，唔捲歌單），不過唔再畫第二塊暗層
+    it('should keep a left-pane tap layer that paints nothing', () => {
+        const { container } = render(scene());
+        const top = panesOf(container)[4] as SVGSVGElement;
         expect(top.getAttribute('overflow')).toBe('visible');
         const rect = cover(container);
         expect(top.contains(rect)).toBe(true);
@@ -129,13 +159,14 @@ describe('SplitScene arc list', () => {
         expect(Number(rect.getAttribute('y'))).toBeLessThanOrEqual(0);
         const bottom = Number(rect.getAttribute('y')) + Number(rect.getAttribute('height'));
         expect(bottom).toBeGreaterThanOrEqual(DUO_PANE_HEIGHT);
-        expect(rect.getAttribute('opacity')).toBe(String(SPLIT_DECK.list.veil));
+        expect(rect).toHaveAttribute('fill', 'none');
+        expect(rect).toHaveAttribute('pointer-events', 'all');
     });
 
     // 碟名同歌名照手機用白字喺暗層上面（框入面嗰首），只係睇，唔接收㩒
     it('should write the white album and list song names over the left dim layer', () => {
         const { container } = render(scene());
-        const top = panesOf(container)[3] as SVGSVGElement;
+        const top = panesOf(container)[4] as SVGSVGElement;
         const info = part(top, 'info');
         expect(info).toHaveClass('info--dark');
         expect(info?.closest('[pointer-events="none"]')).not.toBeNull();
@@ -165,6 +196,16 @@ describe('SplitScene arc list', () => {
  * 鍵盤同手機一樣：底下嘅掣 Tab 唔到，Esc 收，Tab 喺舞台入面兜圈
  */
 describe('SplitScene left pane while the arc list is open (D221)', () => {
+    it('should not scroll the list when dragging on the left pane', () => {
+        const { container } = render(scene());
+        const before = container.querySelector('[role="listbox"]')?.innerHTML;
+        fireEvent.pointerDown(cover(container), { clientX: 10, clientY: 300, pointerId: 1 });
+        fireEvent.pointerMove(cover(container), { clientX: 10, clientY: 100, pointerId: 1 });
+        fireEvent.pointerUp(cover(container), { clientX: 10, clientY: 100, pointerId: 1 });
+        expect(container.querySelector('[role="listbox"]')?.innerHTML).toBe(before);
+        expect(handlers.onFocusListTrack).not.toHaveBeenCalled();
+    });
+
     it('should close the list from the left pane after the closing transition', () => {
         vi.useFakeTimers();
         stubReducedMotion(false);
@@ -220,8 +261,9 @@ describe('SplitScene left pane while the arc list is open (D221)', () => {
             fireEvent.keyDown(document, { key: 'Tab' });
             return document.activeElement as Element;
         });
+        const right = panesOf(container).filter((pane) => pane.dataset.pane === 'right');
         visited.forEach((element) => {
-            expect(deckOf(container).contains(element)).toBe(true);
+            expect(right.some((pane) => pane.contains(element))).toBe(true);
         });
         expect(visited).toContain(container.querySelector('.spindle'));
     });
