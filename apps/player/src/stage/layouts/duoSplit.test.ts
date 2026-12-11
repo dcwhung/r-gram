@@ -53,6 +53,31 @@ describe('SPLIT', () => {
     });
 });
 
+/*
+ * T-166b：闔上・直自己嘅補充（泊位唱臂前面嘅第二行歌名、最長碟名縮字下限、歌書上下各 3 行）唔帶入打開・橫：
+ * 兩屏由共用嘅底展開，數值同之前一樣（設計稿 SPLIT_* 冇呢幾項，用手機預設）
+ */
+describe('split panes from the shared pane base', () => {
+    const panes = [SPLIT_DECK, SPLIT_CONTROLS, SPLIT_BOOK] as const;
+
+    it.each(panes.map((pane) => [pane.id, pane] as const))(
+        'should keep the song and title fit of the phone on %s',
+        (_id, pane) => {
+            expect(pane.info.song.secondRight).toBe(PHONE_LAYOUT.info.song.secondRight);
+            expect(pane.info.title.minSize).toBe(PHONE_LAYOUT.info.title.minSize);
+        },
+    );
+
+    it.each(panes.map((pane) => [pane.id, pane] as const))(
+        'should keep the lyric roll steps of the phone on %s',
+        (_id, pane) => {
+            expect(pane.booklet.lyrics.roll.visibleSteps).toBe(
+                PHONE_LAYOUT.booklet.lyrics.roll.visibleSteps,
+            );
+        },
+    );
+});
+
 describe('SPLIT_DECK', () => {
     // 第 504–505 行：MACHINE_K 0.857；DISC = { x: 305, y: 805, r: 600 }；PLATTER = { r: 612 }
     it('should carry the enlarged turntable of the mockup', () => {

@@ -7,10 +7,18 @@ import {
     miniHitBox,
     spindleHitRadius,
 } from '../geometry';
+import { DUO_PANE_HEIGHT } from './duoPane';
 import { LAYOUTS } from './index';
-import type { StageLayout } from './types';
+import type { LayoutId, Point, StageLayout } from './types';
 
-/** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度 1920 計，即係安全區底） */
+/** 每份版面嘅設計高度（手機 1920、Duo 闔上・直 1552）：貼底組以佢計，即係安全區底 */
+const DESIGN_HEIGHTS: Partial<Record<LayoutId, number>> = {
+    phone: DESIGN_HEIGHT,
+    duoPane: DUO_PANE_HEIGHT,
+};
+const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id] ?? DESIGN_HEIGHT;
+
+/** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度計，即係安全區底） */
 interface Box {
     name: string;
     top: number;
@@ -54,17 +62,31 @@ const topBoxes = (layout: StageLayout): Box[] => {
     ];
 };
 
-/** MV 電視（貼底組，成部機以 tv.x、tv.y 擺）：▶ ❚❚ ■ 同兩粒旋鈕 */
+/**
+ * 電視座標（以機身左上做 0）→ 舞台座標：手機成部機以 tv.x、tv.y 擺；有 `tvFit`（Duo）就照設計稿 tvFit()：
+ * 電視喺 (tv.x, 0) 畫，再 translate(x, y) scale(scale)
+ */
+const tvToStage = ({ tv, tvFit }: StageLayout, { x, y }: Point): Point =>
+    tvFit
+        ? { x: tvFit.x + (tv.x + x) * tvFit.scale, y: tvFit.y + y * tvFit.scale }
+        : { x: tv.x + x, y: tv.y + y };
+
+/**
+ * MV 電視（貼底組）：▶ ❚❚ ■ 同兩粒旋鈕。感應範圍喺舞台上保持 44pt（設計稿 realistic.js tvHit()：HIT ÷ 縮放）；
+ * 旋鈕本身比 44pt 大就跟旋鈕（跟電視縮放）
+ */
 const tvBoxes = (layout: StageLayout): Box[] => {
-    const { tv } = layout;
+    const { tv, tvFit } = layout;
     const half = hitSizeUnits(layout) / 2;
-    const knobHalf = Math.max(half, tv.knobs.dialR + tv.knobs.rim);
+    const knobHalf = Math.max(half, (tv.knobs.dialR + tv.knobs.rim) * (tvFit?.scale ?? 1));
+    const at = (name: string, point: Point, size: number) => {
+        const centre = tvToStage(layout, point);
+        return around(name, centre.x, centre.y, size);
+    };
     return [
-        ...tv.buttons.xs.map((x, index) =>
-            around(`tv button ${index}`, tv.x + x, tv.y + tv.buttons.y, half),
-        ),
-        around('tv volume', tv.x + tv.knobs.x, tv.y + tv.knobs.volumeY, knobHalf),
-        around('tv seek', tv.x + tv.knobs.x, tv.y + tv.knobs.seekY, knobHalf),
+        ...tv.buttons.xs.map((x, index) => at(`tv button ${index}`, { x, y: tv.buttons.y }, half)),
+        at('tv volume', { x: tv.knobs.x, y: tv.knobs.volumeY }, knobHalf),
+        at('tv seek', { x: tv.knobs.x, y: tv.knobs.seekY }, knobHalf),
     ];
 };
 
@@ -82,7 +104,7 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             'should keep %s inside the design box',
             (_name, box) => {
                 expect(box.top).toBeGreaterThanOrEqual(0);
-                expect(box.bottom).toBeLessThanOrEqual(DESIGN_HEIGHT);
+                expect(box.bottom).toBeLessThanOrEqual(heightOf(layout));
                 expect(box.left).toBeGreaterThanOrEqual(0);
                 expect(box.right).toBeLessThanOrEqual(DESIGN_WIDTH);
             },

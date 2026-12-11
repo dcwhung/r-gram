@@ -1,5 +1,6 @@
 import { DESIGN_WIDTH } from '../fitStage';
 import { DUO_PANE, DUO_PANE_HEIGHT, MACHINE_K, PANE_WIDTH_PX } from './duoPane';
+import { LAYOUTS } from './index';
 import { PHONE_LAYOUT, SCREW_INSET } from './phone';
 
 /*
@@ -44,7 +45,22 @@ describe('DUO_PANE', () => {
         expect(DUO_PANE.info.title.maxRight).toBe(800);
         expect(DUO_PANE.info.title.rightWhenHeld).toBe(908 - 90 - 20);
         expect(DUO_PANE.info.song.maxRight).toBe(772);
-        expect(DUO_PANE.info.song.secondRight).toBe(PHONE_LAYOUT.info.song.secondRight);
+    });
+
+    /*
+     * 最長碟名六格（EXTRA_VIEWS LONGEST_ALBUM_TITLES，用戶 2026-12-10）：設計稿 info() 碟名縮字冇下限，
+     * 「We Are RubberBand (Greatest Hits)」喺 800／798 前面縮到 38.6 仍然成個顯示；手機下限 48 會截短
+     */
+    it('should let the album title shrink to the smallest size of the longest-title cells', () => {
+        expect(DUO_PANE.info.title.minSize).toBe(38);
+    });
+
+    /*
+     * 「歌名好長 + 唱臂喺泊位」（VIEWS）：第二行連心形要喺泊位唱臂上面。設計稿 SONG_FIT.secondRight 用咗手機預設 470，
+     * 但唱臂軸心上移、泊位 170 之後，第二行去到 470 時心形會疊住臂管；按淨空規則收到 400
+     */
+    it('should end the second song line before the parked tonearm of the pane', () => {
+        expect(DUO_PANE.info.song.secondRight).toBe(400);
     });
 
     // 第 396、397 行：MINI = { x: 908, y: 292, r: 90, labelDy: −32, titleDy: 16 }；MINI_ARM = { pivot: (1508, 412), turnDeg: 40, parkDeg: 154 }
@@ -101,6 +117,14 @@ describe('DUO_PANE', () => {
         expect(DUO_PANE.arc).toEqual({ r: 450, stepDeg: 11.4 });
     });
 
+    // 「歌書（㩒 i）」：設計稿 booklet() 冇 LYRIC_ROWS，弧線上下各 3 行（LYRICS 7 行、LYRIC_NOW 3）
+    it('should show three lyric rows above and below the focus like the mockup booklet', () => {
+        expect(DUO_PANE.booklet.lyrics.roll).toEqual({
+            ...PHONE_LAYOUT.booklet.lyrics.roll,
+            visibleSteps: 3,
+        });
+    });
+
     // 第 403 行：PLAIN_LAYOUT = { bottom: 1282 }
     it('should end the plain lyrics where the mockup does', () => {
         expect(DUO_PANE.booklet.lyrics.plain).toEqual({
@@ -139,6 +163,11 @@ describe('DUO_PANE', () => {
     // 第 563 行：PT_PER_UNIT = PX_W ÷ W（闔上・直 426 px 闊）
     it('should size the 44pt touch targets for a 426 pt wide pane', () => {
         expect(DUO_PANE.clearance).toEqual({ ...PHONE_LAYOUT.clearance, viewportPt: 426 });
+    });
+
+    // 淨空規則測試（clearance、bookletClearance、bleedClearance）逐份 LAYOUTS 跑
+    it('should be one of the layouts the clearance rules cover', () => {
+        expect(LAYOUTS).toContain(DUO_PANE);
     });
 
     it('should keep every other table the same as the phone', () => {
