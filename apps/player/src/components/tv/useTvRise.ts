@@ -30,10 +30,12 @@ const afterFrames = (count: number, done: () => void): (() => void) => {
  * 1. veil：㩒觀看 MV 嗰格淨係畫模糊層（輕），模糊層即刻開始淡入，唔使等機身嘅濾鏡畫好先有反應；
  * 2. waiting：下一格先畫機身，喺起點等兩格（畫好、raster 好），否則頭幾格要即場 raster 嘅濾鏡會跌格，
  *    加埋回彈 easing 睇落似「彈出嚟」；
- * 3. rising：開始升；升完（機身自己嘅 animationend）就 risen，除合成層
+ * 3. rising：開始升；升完（機身自己嘅 animationend）就 risen，除合成層。
+ * `initialRisen`：一開始已經 risen（Duo 轉機時重新 mount，S-866）
  */
-export const useTvRise = () => {
-    const [rise, setRise] = useState<TvRise>('veil');
+export const useTvRise = (initialRisen = false) => {
+    // 轉機時電視已經開住（S-866）：唔再行一次升起
+    const [rise, setRise] = useState<TvRise>(initialRisen ? 'risen' : 'veil');
     useEffect(() => {
         const step = AUTO_STEPS[rise];
         return step ? afterFrames(step.frames, () => setRise(step.next)) : undefined;

@@ -42,6 +42,8 @@ export interface TvLayout {
         seekRestDeg: number;
         /** pointer 郁過幾多 CSS px 先算扭（之下 = 㩒一下） */
         dragThresholdPx: number;
+        /** 旋鈕嘅樣再縮幾多（Duo 打開・橫側板電視 0.72；冇 = 1） */
+        faceScale?: number;
     };
     /** 機身下面：進度線、指示燈（中心 x、比字基線高幾多）、`MV` + 歌名、時間 */
     strip: {
@@ -55,5 +57,10 @@ export interface TvLayout {
         time: { size: number; spacing: number };
     };
     /** ▶ ❚❚ ■（D26：搬去機身下面；中心距 122） */
-    buttons: { y: number; xs: readonly number[] };
+    buttons: {
+        y: number;
+        xs: readonly number[];
+        /** 掣嘅樣再縮幾多（Duo 打開・橫側板電視 0.8；冇 = 1） */
+        faceScale?: number;
+    };
 }

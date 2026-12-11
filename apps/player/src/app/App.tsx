@@ -19,6 +19,7 @@ import { PlaybackNotice } from './PlaybackNotice';
 import { SplitHome } from './SplitHome';
 import type { StartupDeps } from './startup/startupDeps';
 import { useBoot } from './startup/useBoot';
+import { useTvRisen } from './useTvRisen';
 
 interface AppProps {
     /** 開 app 載入嘅三項（瀏覽器：main.tsx 用 createBrowserStartup()；測試用假嘅） */
@@ -58,6 +59,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
     );
     const landscape = usePhoneLandscape();
     const split = useStageMode() === 'split';
+    const tvRisen = useTvRisen(split, home.tv !== null);
     const { view, handlers } = home;
     useLaunchEnd(updates, home.stage.scene !== 'preload');
     // D95：Preload 期間（連旗淡出中）唔出版本掣、唔通知；旗完全淡走先出
@@ -79,6 +81,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
                         update={waiting ? { onApply: updates.applyNow } : null}
                         tv={home.tv}
                         tvHandlers={home.tvHandlers}
+                        tvRisen={tvRisen}
                         clock={home.clock}
                     />
                 ) : null}

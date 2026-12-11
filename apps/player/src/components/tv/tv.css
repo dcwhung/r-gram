@@ -24,25 +24,6 @@
     backdrop-filter: blur(calc(var(--u) * var(--tv-veil-blur)));
 }
 
-/*
- * Duo 打開・橫（T-091f、SplitTv）：電視喺左右置中嘅框入面（框入面 --u = 電視單位）。框佔滿舞台高度；
- * 模糊層向左右伸返成個舞台闊（--tv-frame-x 係框左邊離舞台左邊幾多 px），模糊半徑用舞台單位（--tv-stage-u）
- */
-.tv-frame {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--tv-frame-x);
-    width: var(--tv-frame-w);
-}
-
-.tv-frame .tv-veil {
-    left: calc(var(--tv-frame-x) * -1);
-    right: calc(var(--tv-frame-x) * -1);
-    -webkit-backdrop-filter: blur(calc(var(--tv-stage-u) * var(--tv-veil-blur)));
-    backdrop-filter: blur(calc(var(--tv-stage-u) * var(--tv-veil-blur)));
-}
-
 .tv-motion {
     position: absolute;
     inset: 0;
@@ -123,6 +104,20 @@
     fill: var(--color-info-soft);
 }
 
+/* Duo 打開・橫側板電視片下面嘅 MV 資訊（SideScreenInfo）：字款；顏色喺 skin 表（SIDE_TV_SKIN.info） */
+.tv-info-mv {
+    font-family: var(--font-slab);
+}
+
+.tv-info-title {
+    font-family: var(--font-cjk);
+    font-weight: 700;
+}
+
+.tv-info-time {
+    font-family: var(--font-slab-light);
+}
+
 /* 字嘅凹刻：底下一份白色向下錯位（TvStripText） */
 .tv-emboss text {
     fill: var(--color-tv-emboss);
@@ -158,6 +153,11 @@
     display: block;
     object-fit: contain;
     background: var(--color-tv-screen);
+}
+
+/* 側板電視嘅 MV 資訊同片一齊開機／熄機：外面 translate 咗去片中心，以原點縮放 */
+.tv-screen-info {
+    transform-origin: 0 0;
 }
 
 /*
@@ -223,7 +223,9 @@
     }
 
     .tv--waiting .tv-crt,
-    .tv--open .tv-crt {
+    .tv--open .tv-crt,
+    .tv--waiting .tv-screen-info,
+    .tv--open .tv-screen-info {
         animation: tv-crt-on var(--motion-scene-crt-on) ease-out var(--motion-scene-crt-on-delay)
             both;
     }
@@ -238,6 +240,7 @@
     .tv--waiting .tv-motion,
     .tv--waiting .tv-antenna,
     .tv--waiting .tv-crt,
+    .tv--waiting .tv-screen-info,
     .tv--waiting .tv-crt-flash {
         animation-play-state: paused;
     }
@@ -249,7 +252,8 @@
         will-change: transform;
     }
 
-    .tv--closing .tv-crt {
+    .tv--closing .tv-crt,
+    .tv--closing .tv-screen-info {
         animation: tv-crt-off var(--motion-scene-crt-off) ease-in both;
     }
 

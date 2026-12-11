@@ -12,7 +12,7 @@ const CROSS = { d: 'M3 -6l12 12M15 -6l-12 12', width: 3 } as const;
 
 export type GlyphKind = 'volume' | 'muted' | 'seek';
 
-interface TvGlyphProps {
+export interface TvGlyphProps {
     tv: TvLayout;
     /** 旋鈕中心嘅 y；icon 喺刻度圈下面 glyphGap */
     y: number;

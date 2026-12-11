@@ -113,7 +113,7 @@ export const TvButtons = ({ layout, view, handlers, locked }: TvButtonsProps) =>
     const { buttons } = layout.tv;
     const hit = hitSizeUnits(layout);
     const press = pressOf(handlers);
-    const k = ratio(tvSkinK(layout.tv.w));
+    const k = ratio(tvSkinK(layout.tv.w) * (buttons.faceScale ?? 1));
     return ORDER.map((name, i) => {
         const x = buttons.xs[i] ?? 0;
         const { y } = buttons;

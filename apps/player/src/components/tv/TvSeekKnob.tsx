@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type ComponentType, type KeyboardEvent, useRef, useState } from 'react';
 import type { TvView } from '../../app/tvView';
 import { t } from '../../i18n/t';
 import { SEEK_STEP_S } from '../../mv/mvConfig';
@@ -7,7 +7,7 @@ import { formatTime } from '../../utils/formatTime';
 import { seekStepsFor } from './knobAngle';
 import { seekForKey } from './knobKeys';
 import type { TvHandlers } from './TvButtons';
-import { TvGlyph } from './TvGlyph';
+import { TvGlyph, type TvGlyphProps } from './TvGlyph';
 import { TvKnob } from './TvKnob';
 import { useKnobDrag } from './useKnobDrag';
 
@@ -16,6 +16,8 @@ interface TvSeekKnobProps {
     view: TvView;
     handlers: Pick<TvHandlers, 'onSeekBy' | 'onSeekTo'>;
     locked: boolean;
+    /** 旋鈕嘅 icon（手機：下面；Duo 打開・橫側板電視：右邊，SideGlyph） */
+    Glyph?: ComponentType<TvGlyphProps>;
 }
 
 /** 把手跟住扭（冇終點：一路扭一路跳）；方向鍵每下轉一格 */
@@ -74,7 +76,7 @@ const useSeekControls = (
  * 快轉／倒轉旋鈕（T-061；§CR-002「MV 電視」：向右扭快轉、向左扭倒轉，下面 icon ◀◀ ▶▶）：
  * 每扭 seekStepDeg 跳 SEEK_STEP_S 秒；方向鍵同樣，Home／End = 由頭／尾。未知長度 = 停用
  */
-export const TvSeekKnob = ({ locked, ...props }: TvSeekKnobProps) => {
+export const TvSeekKnob = ({ locked, Glyph = TvGlyph, ...props }: TvSeekKnobProps) => {
     const { layout, view } = props;
     const duration = view.durationSec ?? 0;
     const disabled = locked || view.durationSec === null;
@@ -96,7 +98,7 @@ export const TvSeekKnob = ({ locked, ...props }: TvSeekKnobProps) => {
             onKeyDown={onKeyDown}
             drag={drag}
         >
-            <TvGlyph tv={layout.tv} y={layout.tv.knobs.seekY} kind="seek" />
+            <Glyph tv={layout.tv} y={layout.tv.knobs.seekY} kind="seek" />
         </TvKnob>
     );
 };
