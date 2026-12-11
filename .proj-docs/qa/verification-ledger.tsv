@@ -1044,13 +1044,6 @@ player-home	S1	apps/player/src/utils/formatTime.test.ts	d9e254419db0bd6a483cd917
 player-home	S1	apps/player/src/utils/formatTime.ts	ac373f9f0d9f01365d2e674fa748f7bfd5f8e7a57e138873c1c56aef1cb91b0b	88e3dbf	2026-12-10T11:23:10Z	.proj-docs/qa/2026-12-10_11-22_qa_T-161.md
 player-home	S1	apps/player/src/utils/textMeasure.test.ts	6f6a210cb8b9966882f7f2edd30d3a9090c4e74f1dbcb112d5eaab35acdd45e6	88e3dbf	2026-12-10T11:23:10Z	.proj-docs/qa/2026-12-10_11-22_qa_T-161.md
 player-home	S1	apps/player/src/utils/textMeasure.ts	fbe7370cc2c51d600382a2c7a4bb90d696b877b499ebe9afe69da9e5e857fd1e	88e3dbf	2026-12-10T11:23:10Z	.proj-docs/qa/2026-12-10_11-22_qa_T-161.md
-mockup-home-view	S1	.proj-docs/qa/plans/mockup-home-view.md	08fb4c3567aba0f72b75fb9a9a487cc5b0a7e58a76a287e79accb79ce347717f	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/src/template.html	98c1c7c2592dc43d3cf24c7e1216a41155963fc7524ba867a2dabfb282972436	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/src/realistic.js	29a7118c06c6822d15010b6a02b54f6c5b74265b61d0059ce78df841b476d486	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/src/build.py	81698c255b7be9769af182e79e19e5ceada566136e52e0514469b084ad141508	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/src/fonts.css	ab911dd6159988cfe9951b4dbbeb79f8bbde9715503c93f1232a51be88a2b3a8	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/src/logo-full.png	40852dac253c3d554e0caa66a849cdc4e42944ee01f54077e7d1e6469f1dba91	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
-mockup-home-view	S1	_mockups_/home-view/index.html	9958be3b7120f299026bddd7ffc9955526fb3a6bf5546ce2f732ef30b31af65c	d9ff9eb	2026-12-10T14:36:35Z	.proj-docs/qa/2026-12-10_14-36_qa_mockup-home-view.md
 player-pwa	S1	.proj-docs/qa/plans/player-pwa.md	91fc2a9db5fa68f356caa9f0bc45341f8652677ca0b8071dac6f70ec20890713	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
 player-pwa	S1	apps/player/index.html	10a1bef41118638cd355e1b52e2b377bd40ef0224301168428c8dd143ccdb1e1	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
 player-pwa	S1	apps/player/public/icons/apple-touch-icon.png	dac356d816a2d504a5efaeb2ee1a81bdb940d200465793357fa178470eae38ed	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
@@ -1149,3 +1142,10 @@ player-catalog	S1	apps/player/src/utils/idle.test.ts	52a992b3f237ede6f559a1823f3
 player-catalog	S1	apps/player/src/utils/idle.ts	2daa9ca5f15d9c3602556a6558406614d6b284cc6dba3ec37cff27a55ebfd3fd	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
 player-catalog	S1	apps/player/src/catalog/albumCoverUrls.test.ts	678875448a4afe4f1bac559ebe2cd4bd136e4d560d088ef46d486b577ef09ace	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
 player-catalog	S1	apps/player/src/catalog/albumCoverUrls.ts	d195040f6577d2929215079fabb10aa12f49c7b0a87949fa7d775a12f640c7df	bcd31205	2026-12-10T21:22:16Z	.proj-docs/qa/2026-12-10_21-21_qa_T-162.md
+mockup-home-view	S1	.proj-docs/qa/plans/mockup-home-view.md	581acf49e41d4caeef1b3da3e9ee0f584b0b7e20618922c260b6bf6434493209	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/src/template.html	a8e3df33e4bb4490b92ac562a611d0f2eda3568a1db549e660b0655791c70af8	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/src/realistic.js	29a7118c06c6822d15010b6a02b54f6c5b74265b61d0059ce78df841b476d486	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/src/build.py	81698c255b7be9769af182e79e19e5ceada566136e52e0514469b084ad141508	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/src/fonts.css	ab911dd6159988cfe9951b4dbbeb79f8bbde9715503c93f1232a51be88a2b3a8	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/src/logo-full.png	40852dac253c3d554e0caa66a849cdc4e42944ee01f54077e7d1e6469f1dba91	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+mockup-home-view	S1	_mockups_/home-view/index.html	3ec4882b7cf2655d6e77ccbffc7e9b7c8f45d991685efb09aadab041b38bf97f	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
