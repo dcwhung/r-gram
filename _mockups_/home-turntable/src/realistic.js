@@ -667,7 +667,9 @@
             panel += `<rect x="8.7" y="${n3(gy)}" width="41.3" height="2.3" fill="#000"/><rect x="8.7" y="${n3(gy + 2.3)}" width="41.3" height=".45" fill="#fff" opacity=".16"/>`;
         }
         panel += tvKnobReal(P.knobs[0][0], P.knobs[0][1], P.knobs[0][2], T.tvVolume, k) + tvKnobReal(P.knobs[1][0], P.knobs[1][1], P.knobs[1][2], T.tvSeek, k);
-        panel += '<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
+        // 第 29 版（用戶 2026-12-11，S-875）：靜音 = 聲波換做 ×，同 app SideGlyph CROSS 一樣
+        const waves = st.mvMuted ? 'M8.4 3.8L12 8.2M12 3.8L8.4 8.2' : 'M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4';
+        panel += `<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="${waves}" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>`;
         panel += '<g transform="translate(19.2 202.2)"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
         out += `<g transform="translate(${P.x} ${P.y})">${panel}</g>`;
         // 底部一行：凹槽進度線（專輯色）、LED、MV + 歌名、時間、凹刻虛線

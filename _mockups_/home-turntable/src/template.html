@@ -342,6 +342,7 @@ tr:last-child td { border-bottom: 0; }
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 29 版（2026-12-11，用戶已確認）：MV 電視靜音 icon。</b>靜音時音量旋鈕旁邊嘅 icon 由「喇叭 + 聲波」換做「喇叭 + ×」（× 取代聲波，S-875），畫法同 app（TvGlyph／SideGlyph）一致；Duo 設計稿同步。示範見「MV 電視（靜音）」格。</p>
     <p class="lede"><b>第 28 版（2026-12-11，用戶已確認）：過場補漏（CR-028）。</b>① 收弧線歌單（㩒暗層）有收起過場，係打開嘅倒轉：暗層同左上白字淡出 240，歌名沿弧線收返去中心位置兼淡出 220；收完先真正閂，期間唔接受再㩒（MOTION.listVeilOutMs／listLineFoldMs／listCloseMs）。② 字母盤開住轉返載入嘅碟：由轉盤淡入淡出改做唱片機替身由細唱片機位置放大返正中 500（同 app 一致，D217）。③ MV ▶／❚❚ 唔再重播天線彈出。④ 版本掣喺「減少動態效果」下唔閃。減少動態效果：全部即時。</p>
     <p class="lede"><b>第 27 版（2026-12-10，用戶已確認）：細唱片機嘅唱臂。</b>主頁大唱片機唔變（J 頭向右）。細唱片機（拎住另一隻碟時右上角）改用同橫向提示頁一樣嘅唱臂：軸心喺碟嘅右上、碟外面，成隻臂左右反轉（J 頭向左）再轉 40°，泊位 154°。成部細唱片機向左移 32 單位（MINI.x 930 → 898），播完唱臂泊喺唱盤右邊，唔出畫面、唔疊住唱盤；歌名可用闊度跟住少 32。落影照舊向左下（光源右上）。示範見「拎住另一隻碟」嗰幾格。</p>
     <p class="lede"><b>第 26 版（2026-12-09，用戶已確認，第 5 稿連補一）：冇封面同封面載入唔到嘅碟。</b>圓標一律係「logo 喺壓碟上面、一行字喺壓碟下面（Lubalin）」，logo 同字只分黑白。單曲（冇封面或者載入唔到）：黑膠 + 米白圓標，黑 logo，字 = 「Single」（用戶揀 B）。錄音室專輯冇封面：黑膠 + 米白圓標，黑 logo、黑字（碟名）；其他類別冇封面：米白碟 + 黑色圓標，白 logo、白字。錄音室專輯封面載入唔到：黑膠 + 專輯色圓標，logo 同字按對比揀黑或白；其他類別封面載入唔到：專輯色碟 + 黑色圓標，白 logo、白字。碟名太長先縮細，再唔夠就喺空格分兩行，兩邊留位。示範見頁尾「第 26 版」。</p>
@@ -931,6 +932,7 @@ tr:last-child td { border-bottom: 0; }
         ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲（見下面「試排版」）', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排；唱片夾係 play 掣；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
         ['MV 電視', '互動格入面會由底部升起再開機；唱片機停低兼變模糊；▶ ❚❚ ■ 喺機身下面，右邊兩粒旋鈕係音量同快轉／倒轉', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
+        ['MV 電視（靜音）', '第 29 版（用戶 2026-12-11，S-875）：音量旋鈕旁邊嘅 icon 由「喇叭 + 聲波」換做「喇叭 + ×」，同 app 同 Duo 一致', { album: 'komorebi', song: true, mv: true, mvMuted: true, mvFresh: false, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片夾係 play + 停住嘅進度圈；要㩒先續播（再播時重新落針）', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
         ['轉碟中（開到一半）', '字母盤由旋鈕向外打開緊；細掣同唱臂淡出緊；其他碟滑入緊', { album: 'komorebi', song: false, booklet: false, wheel: 0.5 }],
         ['轉碟中', '半透明字母盤環繞旋鈕；空心碟互相疊住，之後嘅碟蓋過唱片機中心；唱片夾留喺原位', { album: 'komorebi', song: false, booklet: false, wheel: 1 }],
@@ -2602,7 +2604,10 @@ tr:last-child td { border-bottom: 0; }
         }
         out += tvDial(TV.knobX, TV.knobY[0], T.tvVolume, 26) + tvDial(TV.knobX, TV.knobY[1], T.tvSeek, -63);
         const glyph = (y, d) => `<path d="${d}" transform="translate(${TV.knobX} ${y})" fill="#fff" opacity=".78"/>`;
-        out += glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6zM4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z');
+        // 第 29 版（用戶 2026-12-11，S-875）：靜音 = 喇叭 + ×（× 取代聲波），同 app TvGlyph CROSS 一樣（線 3、圓頭）
+        out += st.mvMuted
+            ? glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6z') + `<path d="M3 -6l12 12M15 -6l-12 12" transform="translate(${TV.knobX} ${TV.knobY[0] + TV.dialR + 26})" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".78"/>`
+            : glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6zM4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z');
         out += glyph(TV.knobY[1] + TV.dialR + 26, 'M-5 -8v16l-10 -8zM-16 -8v16l-10 -8zM5 -8v16l10 -8zM16 -8v16l10 -8z'); // ◀◀ ▶▶
         // 機身下面：進度線、指示燈、MV + 歌名、時間、散熱坑
         out += `<rect x="${strip.lineX}" y="${strip.lineY}" width="${strip.lineW}" height="6" rx="3" fill="#000" opacity=".14"/>`;
