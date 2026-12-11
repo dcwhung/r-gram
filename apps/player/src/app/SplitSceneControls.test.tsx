@@ -257,3 +257,39 @@ describe('SplitScene holding another disc', () => {
         expect(part('machine-ghost', right())).toHaveAttribute('data-direction', 'shrinking');
     });
 });
+
+/*
+ * W-125（T-109；設計稿 part = 'controls' 嘅 updateButton(st)）：有新版本時左屏右上版本號變成更新掣；
+ * 冇新版本就照出版本號
+ */
+describe('SplitScene left pane update button', () => {
+    const renderWith = (update: { onApply: () => void } | null) =>
+        render(
+            <StageContext.Provider value={fitSplitStage(876, 612)}>
+                <SplitScene
+                    view={viewOf()}
+                    handlers={handlersOf()}
+                    measure={estimateTextWidth}
+                    update={update}
+                />
+            </StageContext.Provider>,
+        );
+    const leftPane = (container: HTMLElement) =>
+        container.querySelectorAll('[data-part="pane"]')[2] as Element;
+
+    it('should turn the version into the update button when an update waits', () => {
+        const onApply = vi.fn();
+        const { container } = renderWith({ onApply });
+        const left = leftPane(container);
+        expect(left.querySelector('[data-part="version"]')).toBeNull();
+        fireEvent.click(left.querySelector('[data-part="update-button"]') as Element);
+        expect(onApply).toHaveBeenCalledTimes(1);
+    });
+
+    it('should keep the plain version text when no update waits', () => {
+        const { container } = renderWith(null);
+        const left = leftPane(container);
+        expect(left.querySelector('[data-part="update-button"]')).toBeNull();
+        expect(left.querySelector('[data-part="version"]')).not.toBeNull();
+    });
+});
