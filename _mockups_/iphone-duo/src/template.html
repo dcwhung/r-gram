@@ -466,7 +466,11 @@ body:not(.show-fold) .fold-guide { display: none; }
         TV_STYLE: 'side', TV: { x: 0, w: UNIT_W }, TV_ASPECT: OPEN_FOLD_Y / UNIT_W, // 用戶 2026-12-10：參考真舊電視，控件全部喺右邊直板、屏幕用盡高度、米色框收窄、四角跟實機框（realistic.js tvSetRealSide）
         TV_FIT: { x: 0, y: 0, scale: 1 },
         PANEL_BARE: true, // 歌書：機蓋唔畫底色同暗層，由 openPortraitInner 畫一塊連續漸變
-        NO_ORIGIN_LINE: true, // W-140：機蓋縮細咗，D203「原本嗰隻碟」行（442）會撞歌詞；暫時唔出（同之前一樣），另議（backlog）
+        // B-161（用戶 2026-12-11 揀 A）：機蓋都出 D203「原本嗰隻碟」行，跟機蓋縮細：y 396（= 「第 nn 首」368 + NOTE.pitch 28）、字 18；
+        // 弧線歌詞成組落一行（行距 1000 × sin 2.3° ≈ 40）讓位；曲詞編監喺右邊，唔使落（NO_CREDIT_SHIFT）
+        ORIGIN: { y: 396, size: 18 },
+        ORIGIN_LYRIC_DROP: 40,
+        NO_CREDIT_SHIFT: true,
     };
     /**
      * 打開・橫 876 × 612 → 1080 × 755。兩欄各係一個闔上・直畫面（1080 × 1552 座標）縮 PANE_SCALE；中間 HINGE 唔放內容。
@@ -1716,7 +1720,7 @@ body:not(.show-fold) .fold-guide { display: none; }
          * y = 歌號／時間嗰行（368）；pitch = 行距；太長就截斷加「…」，唔超過唱臂泊位（SONG_FIT.right）
          */
         const NOTE = { y: 368, pitch: 38, size: 24, ...L.NOTE };
-        const ORIGIN_Y = 442; // D203：Favourites 單曲「原本嗰隻碟」嘅基線
+        const ORIGIN = { y: 442, size: 22, ...L.ORIGIN }; // D203：Favourites 單曲「原本嗰隻碟」嘅基線同字級（機蓋縮細，B-161）
         /** 歌單欄：簡介跟喺歌名後面（同一行） */
         const COLUMN_NOTE = { size: 22, gap: 16, opacity: 0.55 };
         const fitNote = (text, size, max) => {
@@ -1848,7 +1852,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const note = st.songNote ? noteLine(st.songNote) : null;
             const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
             out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${meta}</text>`;
-            if (st.songFrom && !L.NO_ORIGIN_LINE) out += `<text x="74" y="${ORIGIN_Y}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="2">${esc(st.songFrom)}</text>`; // D203：Favourites 單曲原本嗰隻碟（442）
+            if (st.songFrom) out += `<text x="74" y="${ORIGIN.y}" font-family="${MIXED}" font-size="${ORIGIN.size}" fill="${faint}" letter-spacing="2">${esc(st.songFrom)}</text>`; // D203：Favourites 單曲原本嗰隻碟（442）
             if (note) {
                 const noteY = st.noteAt !== 'below' ? NOTE.y : NOTE.y + NOTE.pitch;
                 out += `<text x="74" y="${noteY}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(note)}</text>`;
@@ -2010,7 +2014,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         const LYRICS = ['歌詞第一行（佔位）', '歌詞第二行（佔位）', '歌詞第三行（佔位）', '正在播放的一行', '歌詞第五行（佔位）', '歌詞第六行（佔位）', '歌詞第七行（佔位）'];
         const LYRIC_NOW = 3;
         /** D203：左上同時有簡介同原本嗰隻碟 → 曲詞編監成組落一行 */
-        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom && !L.NO_ORIGIN_LINE); // S-845：機蓋唔出原本嗰隻碟行，就唔使落
+        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom && !L.NO_CREDIT_SHIFT); // 機蓋嘅曲詞編監喺右邊，唔使落（B-161）
+        /** B-161：左上出咗「原本嗰隻碟」行，機蓋弧線歌詞落一行 */
+        const lyricDrop = (st) => (st.songNote && st.songFrom && L.ORIGIN_LYRIC_DROP ? L.ORIGIN_LYRIC_DROP : 0);
         /** 歌書弧線嘅行：[字, k]，k = 同而家嗰行相差幾行；W-130 示範可以多過 LYRICS（用佔位字補） */
         const lyricWindow = ({ above, below }) => Array.from({ length: above + below + 1 }, (_, i) => {
             const k = i - above;
@@ -2195,7 +2201,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             });
             // 第 24 版補一：暫停 = 直排（同冇時間標記一樣嘅欄），兩層交叉淡入淡出（data-anim → CSS transition，MOTION.chromeFadeMs）
             const mix = bookPauseMix(st);
-            out += `<g data-anim="bookroll" style="opacity: ${n(1 - mix)}"><g transform="translate(${n(arcX())} ${n(arcY())})">${lines}</g></g>`;
+            out += `<g data-anim="bookroll" style="opacity: ${n(1 - mix)}"><g transform="translate(${n(arcX())} ${n(arcY() + lyricDrop(st))})">${lines}</g></g>`;
             out += `<g data-anim="bookcolumn" style="opacity: ${n(mix)}" pointer-events="none">${pausedColumn(LYRICS.map((text) => ({ text, empty: false })), LYRIC_NOW)}</g>`;
             return `<g class="${bookMotion(st, 'book')}">${out}</g>`;
         };
