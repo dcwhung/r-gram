@@ -33,6 +33,8 @@ interface BookletProps {
     paused?: boolean;
     /** 曲詞編監向下移一行（D203；BookletLayer 由 creditsLowered() 計） */
     creditsLowered?: boolean;
+    /** 暗層中間留唔留唱片夾個窿（Duo 打開・橫左屏歌書：唔留，SPLIT_BOOK.dimHole；冇 = 留） */
+    veilHole?: boolean;
 }
 
 /**
@@ -59,7 +61,13 @@ export const Booklet = (props: BookletProps) => {
             tabIndex={-1}
         >
             <g transform={`translate(0 ${px(fit.extraUnits)})`}>
-                <BookletVeil layout={layout} top={veil.y} height={veil.height} onClose={close} />
+                <BookletVeil
+                    layout={layout}
+                    top={veil.y}
+                    height={veil.height}
+                    onClose={close}
+                    shape={{ hole: props.veilHole ?? true }}
+                />
             </g>
             <BookletCredits
                 layout={layout}

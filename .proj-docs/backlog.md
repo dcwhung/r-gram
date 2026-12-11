@@ -40,3 +40,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-153 | Review T-091c（S-815） | `Tonearm` 預設值用現有 `RIGHT_TURN` 常數代替 `'right'` 同 `0` | 下次改 Tonearm |
 | B-154 | Review T-091d（S-820） | Duo 打開・橫左屏分欄歌單欄頂揀歌／開弧線歌單時由 300 即跳去 440（設計稿一樣，Duo QA 見到）。等用戶揀：A 維持即跳；B（reviewer 建議）成欄 `translateY` 滑落，時長用 `config/motion.ts` token，reduced-motion 即跳，先改設計稿；C 欄頂變就重新逐行飄落 | T-091f 之前 |
 | B-155 | Review T-091d（S-825） | `useShownTitles.ts` 嘅純函數 `fontsOf` 搬去純模組（例如 `held-tracks/columnFonts.ts`） | 下次改 held-tracks |
+| B-156 | Review T-091e（W-130） | Duo 打開・橫歌書有時間標記歌詞繼承手機 `roll.visibleSteps` 6：第 4 行入曲詞編監、第 5–6 行疊旋鈕刻度兼出 1080。選項 A `SPLIT_BOOK` 設 3（跟設計稿 ±3）；B 保留 6 加遮罩；C 先改設計稿弧線。用戶要睇 preview 先決定 | T-091f 之前 |
+| B-157 | Review T-091e（W-131） | `SPLIT_BOOK` 曲詞編監淨空：D201 有備註「第 nn 首」行底 406 壓第一行曲詞編監頂 404；D203 曲詞編監下移時最後一行 622 掂歌詞欄頂。選項 A 先改設計稿（曲詞編監 446、歌詞落一格）再補 D201／D203 淨空測試；B 淨係 D203 時歌詞再落；C 接受。用戶要睇 preview 先決定 | T-091f 之前 |
+| B-158 | Review T-091e（S-830、S-833、S-834） | ① 分屏 `rollTextWidth` 用 `plain.right` 1000 封頂（自己理解，接受；可以逐行再 clamp）；② 弧線歌單歌號過咗摺位約 96 入左屏（照設計稿），QA 實機睇；③ 兩邊暗層喺摺位相接（525.2）有髮絲線，QA 用 dpr 3 截圖睇 | T-091f QA |

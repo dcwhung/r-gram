@@ -23,11 +23,15 @@ export interface RollItem {
     centre: number;
 }
 
-/** 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6） */
+/**
+ * 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6）。
+ * Duo 打開・橫歌書（CR-030）：碟心係虛擬、喺屏外，去到寫死嘅右邊界（plain.right，同直身一欄一樣）
+ */
 export const rollTextWidth = (layout: StageLayout): number => {
     const { arc, booklet, disc } = layout;
     const hubRight = disc.x - dimHoleRadius(layout, hubKindFor()) - booklet.lyrics.rim;
-    return hubRight - booklet.lyrics.roll.hubGap - (disc.x - arc.r);
+    const right = booklet.lyrics.plain.right ?? hubRight - booklet.lyrics.roll.hubGap;
+    return right - (disc.x - arc.r);
 };
 
 const rowsOf = (text: string, layout: StageLayout, measure: MeasureAt): string[] => {
