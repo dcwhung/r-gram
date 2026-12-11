@@ -51,3 +51,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-167 | Review T-091f 第二部分（S-869） | 轉機時有 focus 嘅元件被拆走，focus 跌去 `body`（電視開住例外，`useTvKeys` 會搶返）；鍵盤用戶喺電腦拉闊視窗先會遇到 | T-095 或 T-039（無障礙檢查） |
 | B-168 | Review T-091f 第二部分（S-867、S-871、S-873、S-874） | 細整理：① `duoSplit.test.ts` 寫死 `LOGO_PNG { 640, 525 }` 同 `FLAG_WAVE_AMPLITUDE`，改用 `phone.ts` export 嘅常數（tagline 飄動幅度測試用設計稿 11，播放端係 WebGL 布料，淨空夠）；② `app/useTvRisen.ts`「收埋就清返」分支補 renderHook 測試；③ `MV_LABEL` 喺 `SideScreenInfo.tsx` 同 `TvStripText.tsx` 各定義一次，抽共用常數 | 下次改 `player-mv` 或 `player-startup` 時 |
 | B-169 | Review T-091f 第二部分（S-875、S-876） | ① 側板電視靜音 icon（喇叭 + 交叉）設計稿冇畫，跟手機做法；用戶確認或者 Duo 設計稿補畫；② 轉機同開電視喺同一次 render 發生，新電視直接 `resumed` 唔行開場動畫（要同時㩒掣同轉機先遇到） | 用戶睇 QA 截圖時；② 記低 |
+| B-170 | Review T-090 S-875 靜音 icon（S-877、S-878） | 設計稿細整理：① 手機稿 `realistic.js` 用 inline 三元揀 ×，Duo 用 `TV_ICONS.speakerMuted` + `speakerIcon(st)`，兩邊寫法統一；② 兩份 `template.html` 經典材質電視嘅 SPEAKER path 每個分支寫一次，抽一個常數（跟 app `TvGlyph`） | 下次改設計稿電視 icon 時 |
