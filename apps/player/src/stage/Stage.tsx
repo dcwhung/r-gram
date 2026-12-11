@@ -40,7 +40,7 @@ interface StageProps {
  * 唔再喺安全區邊裁走。延伸嗰兩段由兩塊透明嘅擋板蓋住：㩒落去同以前（㩒到舞台外面）一樣，乜都唔觸發。
  */
 export const Stage = ({ children, covered = false, split = false }: StageProps) => {
-    const fit = useStageFit(split);
+    const fit = useStageFit(split ? 'split' : 'portrait');
     return (
         <StageContext.Provider value={fit}>
             <div className="stage-frame" data-testid="stage-frame" style={stageVariables(fit)}>
