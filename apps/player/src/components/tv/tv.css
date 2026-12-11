@@ -252,6 +252,23 @@
         will-change: transform;
     }
 
+    /*
+     * 轉機後重新 mount 嘅電視（S-866，tv--resumed）：已經開住，唔再淡入、升起、彈天線、開機、閃白。
+     * 唔可以用 tv--risen：正常開機時機身升完（800ms）開機仲未行完
+     */
+    .tv--resumed .tv-veil,
+    .tv--resumed .tv-motion,
+    .tv--resumed .tv-antenna,
+    .tv--resumed .tv-crt,
+    .tv--resumed .tv-screen-info,
+    .tv--resumed .tv-crt-flash {
+        animation: none;
+    }
+
+    .tv--resumed .tv-crt-flash {
+        opacity: 0;
+    }
+
     .tv--closing .tv-crt,
     .tv--closing .tv-screen-info {
         animation: tv-crt-off var(--motion-scene-crt-off) ease-in both;
