@@ -623,7 +623,7 @@
         const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, corner - inset * 0.8, attrs);
         let out = `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
-        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
+        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${tvAntennaReal()}</g></g>`;
         out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
         out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
         // 機腳（R7）：喺機身後面；腳底貼地陰影
