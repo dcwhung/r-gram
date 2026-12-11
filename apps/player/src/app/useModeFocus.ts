@@ -94,9 +94,16 @@ export const useModeFocus = (mode: StageMode): void => {
     }, [mode, last]);
 };
 
+/**
+ * App 畫得出嘅舞台：Duo 闔上・直、打開・直未接入 App（T-166c、T-167b），照用直度舞台畫（T-166a），
+ * 轉入／出呢兩個模式唔算轉舞台
+ */
+const shownStage = (mode: StageMode): StageMode =>
+    mode === 'closed' || mode === 'openPortrait' ? 'portrait' : mode;
+
 /** 用邊個舞台（useStageMode），轉舞台時 focus 跟住過去（App 用） */
 export const useFocusedStageMode = (): StageMode => {
-    const mode = useStageMode();
+    const mode = shownStage(useStageMode());
     useModeFocus(mode);
     return mode;
 };

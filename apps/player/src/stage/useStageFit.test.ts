@@ -1,5 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import { fitStage } from './fitStage';
+import { fitSplitStage } from './fitSplitStage';
+import { fitPaneStage, fitStage } from './fitStage';
+import { DUO_OPEN_PORTRAIT_HEIGHT } from './layouts/duoOpenPortrait';
+import { DUO_PANE_HEIGHT } from './layouts/duoPane';
 import { useStageFit } from './useStageFit';
 
 const stubStandalone = (standalone: boolean) =>
@@ -54,5 +57,19 @@ describe('useStageFit', () => {
             window.dispatchEvent(new Event('resize'));
         });
         expect(result.current).toEqual(fitStage(393, 735, { top: 59, bottom: 34 }));
+    });
+
+    /* T-166a：按舞台模式揀縮放（Duo 闔上・直 1552、打開・直 1546、打開・橫 1080 × 755；其他用手機版） */
+    it.each([
+        ['portrait', fitStage(393, 852, { top: 59, bottom: 34 })],
+        ['rotate', fitStage(393, 852, { top: 59, bottom: 34 })],
+        ['split', fitSplitStage(393, 852, { top: 59, bottom: 34 })],
+        ['closed', fitPaneStage(393, 852, DUO_PANE_HEIGHT, { top: 59, bottom: 34 })],
+        ['openPortrait', fitPaneStage(393, 852, DUO_OPEN_PORTRAIT_HEIGHT, { top: 59, bottom: 34 })],
+    ] as const)('should fit the %s stage', (mode, expected) => {
+        stubStandalone(false);
+        vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852);
+        const { result } = renderHook(() => useStageFit(mode));
+        expect(result.current).toEqual(expected);
     });
 });

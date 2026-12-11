@@ -21,7 +21,7 @@ const stubPointer = (coarse: boolean) => {
 describe('useStageMode', () => {
     it('should move between the portrait, split and rotate stages as the viewport changes', () => {
         stubPointer(true);
-        setViewport(426, 612);
+        setViewport(393, 852);
         const { result } = renderHook(() => useStageMode());
         expect(result.current).toBe('portrait');
         act(() => {
@@ -34,6 +34,19 @@ describe('useStageMode', () => {
             window.dispatchEvent(new Event('resize'));
         });
         expect(result.current).toBe('rotate');
+    });
+
+    /* T-166a：Duo 闔上・直、打開・直（尺寸範圍） */
+    it('should move between the closed and open-portrait stages as the Duo opens', () => {
+        stubPointer(true);
+        setViewport(426, 612);
+        const { result } = renderHook(() => useStageMode());
+        expect(result.current).toBe('closed');
+        act(() => {
+            setViewport(612, 876);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(result.current).toBe('openPortrait');
     });
 
     it('should follow a change of the primary pointer', () => {
@@ -75,7 +88,7 @@ describe('useStageMode viewport source', () => {
     it('should judge the width with the full-screen height that the stage fit uses', () => {
         stubStandalone(860);
         setViewport(1200, 800);
-        const { result } = renderHook(() => ({ mode: useStageMode(), fit: useStageFit(true) }));
+        const { result } = renderHook(() => ({ mode: useStageMode(), fit: useStageFit('split') }));
         expect(result.current.fit).toEqual(fitSplitStage(1200, 860));
         expect(result.current.mode).toBe('rotate');
     });

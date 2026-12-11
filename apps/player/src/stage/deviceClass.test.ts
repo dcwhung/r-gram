@@ -1,7 +1,10 @@
 import {
+    CLOSED_PORTRAIT_RANGE,
     isPhoneLandscape,
     needsPortrait,
+    OPEN_LANDSCAPE_RANGE,
     OPEN_LANDSCAPE_MIN_RATIO,
+    OPEN_PORTRAIT_RANGE,
     PHONE_MAX_SHORT_SIDE_PX,
     stageMode,
 } from './deviceClass';
@@ -115,10 +118,96 @@ describe('stageMode (CR-030 T-091a: which stage a viewport gets)', () => {
 
     it.each([
         ['a phone held upright', touch(393, 852)],
-        ['a closed iPhone Duo held upright', touch(426, 612)],
         ['a portrait tablet', touch(820, 1180)],
         ['a square screen such as HomeView', touch(544, 544)],
     ])('should keep the portrait stage for %s', (_name, viewport) => {
         expect(stageMode(viewport)).toBe('portrait');
+    });
+});
+
+/*
+ * T-166a（CR-030 D20、D220）：直度先睇尺寸範圍（沿用 903-player `config/layout.ts`；未喺真機驗證，U-39）：
+ * 闔上・直 420–470 × 590–690、打開・直 600–640 × 860–900；範圍外照舊 `portrait`（D219）
+ */
+describe('stageMode for an iPhone Duo held upright (T-166a)', () => {
+    it('should keep the size ranges of 903-player', () => {
+        expect(CLOSED_PORTRAIT_RANGE).toEqual({
+            width: { min: 420, max: 470 },
+            height: { min: 590, max: 690 },
+        });
+        expect(OPEN_PORTRAIT_RANGE).toEqual({
+            width: { min: 600, max: 640 },
+            height: { min: 860, max: 900 },
+        });
+    });
+
+    it.each([
+        ['the emulator', touch(426, 612)],
+        ['the 903-player FAQ size', touch(466, 678)],
+        ['the smallest size in range', touch(420, 590)],
+        ['the largest size in range', touch(470, 690)],
+    ])('should use the closed stage for a closed Duo (%s)', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('closed');
+    });
+
+    it.each([
+        ['the emulator', touch(612, 876)],
+        ['the smallest size in range', touch(600, 860)],
+        ['the largest size in range', touch(640, 900)],
+    ])(
+        'should use the open-portrait stage for an open Duo held upright (%s)',
+        (_name, viewport) => {
+            expect(stageMode(viewport)).toBe('openPortrait');
+        },
+    );
+
+    it.each([
+        ['an iPhone 15', touch(393, 852)],
+        ['an iPhone 15 Pro Max', touch(430, 932)],
+        ['an iPhone SE', touch(375, 667)],
+        ['an iPad mini', touch(768, 1024)],
+        ['an iPad Air', touch(820, 1180)],
+        ['an Android tablet', touch(800, 1280)],
+        ['a square screen such as HomeView', touch(544, 544)],
+        ['a window just narrower than a closed Duo', mouse(419, 612)],
+        ['a window just taller than a closed Duo', mouse(426, 691)],
+        ['a window just wider than an open Duo', mouse(641, 876)],
+        ['a window just shorter than an open Duo', mouse(612, 859)],
+    ])('should keep the portrait stage for %s', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('portrait');
+    });
+});
+
+/*
+ * 開放問題 v1.37 ②（用戶 2026-12-11）：Duo 打開・橫範圍例外：闊 860–900 × 高 600–640 一律用 Duo 打開・橫，
+ * 就算闊 ÷ 高細過 1080 ÷ 755（B-144：876 × 613、903-player FAQ 890 × 626）。未喺真機驗證（U-39）
+ */
+describe('stageMode for an open iPhone Duo in landscape (v1.37 ② range exception)', () => {
+    it('should keep the open-landscape size range', () => {
+        expect(OPEN_LANDSCAPE_RANGE).toEqual({
+            width: { min: 860, max: 900 },
+            height: { min: 600, max: 640 },
+        });
+    });
+
+    it.each([
+        ['the 903-player FAQ size', touch(890, 626)],
+        ['one pixel taller than the emulator (B-144)', touch(876, 613)],
+        ['the narrowest, tallest size in range', touch(860, 640)],
+        ['the widest, tallest size in range', touch(900, 640)],
+    ])('should use the split stage for %s', (_name, viewport) => {
+        expect(OPEN_LANDSCAPE_MIN_RATIO).toBeGreaterThan(viewport.width / viewport.height);
+        expect(stageMode(viewport)).toBe('split');
+        expect(needsPortrait(viewport)).toBe(false);
+    });
+
+    it.each([
+        ['just taller than the range', touch(860, 641)],
+        ['just narrower than the range', touch(859, 640)],
+        ['a 5:4 desktop monitor', mouse(1280, 1024)],
+        ['a 4:3 tablet', touch(1080, 810)],
+    ])('should still ask a landscape screen %s to turn upright', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('rotate');
+        expect(needsPortrait(viewport)).toBe(true);
     });
 });

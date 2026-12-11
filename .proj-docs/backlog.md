@@ -28,7 +28,7 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-140 | Review T-090（S-765） | `_mockups_/iphone-duo/src/template.html`：`1546`、`1552`、`62`（螺絲邊距）喺幾張版面表重複寫死；預覽計時器嘅 50、500、1000 ms 冇抽常數 | T-091 搬版面數字去 `stage/layouts/duo*.ts` 時一齊整理 |
 | B-141 | Review T-090（S-767） | Duo、HomeView、手機稿字母盤碟嘅 `aria-label="轉去呢隻碟"` 係口語；`apps/player` 實作以 `src/i18n/zh-Hant.ts` 書面語為準（同 S-751） | T-091／T-093 實作時 |
 | B-143 | Review T-090（S-769） | `_mockups_/iphone-duo/src/template.html` `renderPreview` 計咗兩次 `liveView()`（`st` 同 `view`），可以合併 | 下次改 Duo 設計稿 |
-| B-144 | Review／QA T-165（S-772） | Duo 打開・橫只係啱啱過門檻（876 ÷ 612 = 1.4314，門檻 1080 ÷ 755 = 1.4305）；876 × 613 已經會出「請打直」。真機（主畫面 App 同瀏覽器）量打開・橫 viewport；如果高過 612 就改門檻 | 有 Duo 真機時，或者 T-091 |
+| B-144 | Review／QA T-165（S-772） | Duo 打開・橫只係啱啱過門檻（876 ÷ 612 = 1.4314，門檻 1080 ÷ 755 = 1.4305）；876 × 613 已經會出「請打直」。**T-166a 已處理一部分**（開放問題 v1.37 ②）：打橫闊 860–900 × 高 600–640 一律用 Duo 打開・橫（`deviceClass.ts` 嘅 `OPEN_LANDSCAPE_RANGE`；876 × 613、890 × 626 唔再出「請打直」）。**剩低**：真機（主畫面 App 同瀏覽器）量打開・橫 viewport，再收窄範圍（U-39） | 有 Duo 真機時（U-39） |
 | B-145 | Review／QA T-165（S-773） | 電腦（例如 1280 × 1024）出「請打直」時，橫向提示頁用手機大細（844 × 390，`rotateFit` 唔放大）擺正中，右邊有一條淺色帶（QA 截圖 R1）。等用戶睇過決定要唔要放大或者另外設計 | 用戶睇完截圖 |
 | B-146 | Review T-165（S-774） | `usePhoneLandscape`／`App.tsx` 嘅 `landscape` 而家代表「要出請打直」，可以改名做 `useNeedsPortrait`，連 `viewportEvents.ts` 註解 | 下次改 `stage/` 時 |
 | B-147 | Review T-165（S-775） | `deviceClass.ts` 嘅 `OPEN_LANDSCAPE_MIN_RATIO` 抄咗設計稿 1080 × 755；T-091 加 Duo 版面表之後改由表計出嚟，數字只放一處 | T-091 |
@@ -52,3 +52,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-170 | Review T-090 S-875 靜音 icon（S-877、S-878） | 設計稿細整理：① 手機稿 `realistic.js` 用 inline 三元揀 ×，Duo 用 `TV_ICONS.speakerMuted` + `speakerIcon(st)`，兩邊寫法統一；② 兩份 `template.html` 經典材質電視嘅 SPEAKER path 每個分支寫一次，抽一個常數（跟 app `TvGlyph`） | 下次改設計稿電視 icon 時 |
 | B-172 | T-095（S-890） | 電腦、平板 Duo 打開・橫嘅 Tab 次序係右屏（唱片夾 play、開啟歌單）先、左屏（選擇唱片、歌書、MV、播放模式）後：DOM 次序跟畫嘅次序（右屏唱機要喺左屏控件下面），同睇嘅次序（左至右）唔同。WCAG 2.4.3 只要求次序有意義。**用戶 2026-12-11 決定維持而家嘅次序**；要左屏先就要分開畫同 focus 次序（例如左屏控件 DOM 喺前、用另一層畫） | 記低；T-039（無障礙檢查）再睇 |
 | B-173 | T-095（S-891） | 摺位填咗右屏底色之後，左屏右邊同摺位之間有一級好淡嘅色差（兩屏各自嘅漸層光心喺各自右上，左屏右邊比右屏左邊光少少；以前夾住淺色帶睇唔出）。要完全連續就要成個舞台一個漸層。**用戶 2026-12-11 決定維持設計稿每屏一個漸層** | 記低 |
+| B-174 | Review T-166a（S-901、S-902、S-903） | ① `fitStage.ts` `designFit` 註解補完；`fitSplitStage` 嘅 `SPLIT_DESIGN_FIT` 改用 `designFit`；測試檔名對返模組名；② `useModeFocus.ts` 嘅 `shownStage` 係過渡：T-166c 只拎走 `closed` 嘅摺疊，`openPortrait` 留到 T-167g；③ iPad Stage Manager 視窗（觸控、任意大細）可能跌入 Duo 範圍（S-900 用戶已揀一律用） | ①② T-166c；③ 記低 |

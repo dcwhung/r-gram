@@ -36,15 +36,16 @@ export interface StageInsets {
 
 export const NO_INSETS: StageInsets = { top: 0, bottom: 0 };
 
-const DESIGN_FIT: StageFit = {
+/** 用唔到嘅 viewport（0、負數、NaN）就用設計尺寸 */
+const designFit = (designHeight: number): StageFit => ({
     unit: 1,
-    heightUnits: DESIGN_HEIGHT,
+    heightUnits: designHeight,
     extraUnits: 0,
     offsetX: 0,
     offsetY: 0,
     bleedTop: 0,
     bleedBottom: 0,
-};
+});
 export const isUsable = (value: number) => Number.isFinite(value) && value > 0;
 
 /** 置中時一邊嘅空位：剩低嘅位（free）平均分兩邊 */
@@ -57,29 +58,41 @@ export const usableInsets = ({ top, bottom }: StageInsets, viewportHeight: numbe
 };
 
 /**
- * 舞台只用安全區入面嘅位（Technical Spec 實現注意事項 13）：元件唔使知有安全區。
- * - 同 9:16 一樣或者更高（手機）：闊度填滿，高出嘅部分記做 `extraUnits`
- * - 比 9:16 闊（未有專屬版面嘅裝置）：按高度縮放，保持 9:16，水平置中（Technical Spec「未匹配裝置」）
+ * 設計闊 1080、設計高 `designHeight` 嘅舞台縮放（Duo 闔上・直 1552、打開・直 1546；T-166a、CR-030 D220）：
+ * - 同設計比例一樣或者更高：闊度填滿，高出嘅部分記做 `extraUnits`
+ * - 比設計比例闊：按高度縮放，保持比例，水平置中
  * 兩種都上下延伸到螢幕邊（`bleedTop`、`bleedBottom` = 安全區；T-117），闊畫面兩邊唔延伸。
+ */
+export const fitPaneStage = (
+    viewportWidth: number,
+    viewportHeight: number,
+    designHeight: number,
+    insets: StageInsets = NO_INSETS,
+): StageFit => {
+    if (!isUsable(viewportWidth) || !isUsable(viewportHeight)) return designFit(designHeight);
+    const { top, bottom } = usableInsets(insets, viewportHeight);
+    const height = viewportHeight - top - bottom;
+    const isTall = height * DESIGN_WIDTH >= viewportWidth * designHeight;
+    const unit = isTall ? viewportWidth / DESIGN_WIDTH : height / designHeight;
+    const bleed = { offsetY: top, bleedTop: top / unit, bleedBottom: bottom / unit };
+    if (!isTall) {
+        const offsetX = centreOffset(viewportWidth - DESIGN_WIDTH * unit);
+        return { ...designFit(designHeight), unit, offsetX, ...bleed };
+    }
+    const heightUnits = height / unit;
+    return { unit, heightUnits, extraUnits: heightUnits - designHeight, offsetX: 0, ...bleed };
+};
+
+/**
+ * 舞台只用安全區入面嘅位（Technical Spec 實現注意事項 13）：元件唔使知有安全區。
+ * 手機版設計 1080 × 1920（9:16）：更高（手機）闊度填滿；更闊（未有專屬版面嘅裝置）按高度縮放置中
+ *（Technical Spec「未匹配裝置」）。計法同 fitPaneStage 一樣
  */
 export const fitStage = (
     viewportWidth: number,
     viewportHeight: number,
     insets: StageInsets = NO_INSETS,
-): StageFit => {
-    if (!isUsable(viewportWidth) || !isUsable(viewportHeight)) return DESIGN_FIT;
-    const { top, bottom } = usableInsets(insets, viewportHeight);
-    const height = viewportHeight - top - bottom;
-    const isTall = height * DESIGN_WIDTH >= viewportWidth * DESIGN_HEIGHT;
-    const unit = isTall ? viewportWidth / DESIGN_WIDTH : height / DESIGN_HEIGHT;
-    const bleed = { offsetY: top, bleedTop: top / unit, bleedBottom: bottom / unit };
-    if (!isTall) {
-        const offsetX = centreOffset(viewportWidth - DESIGN_WIDTH * unit);
-        return { ...DESIGN_FIT, unit, offsetX, ...bleed };
-    }
-    const heightUnits = height / unit;
-    return { unit, heightUnits, extraUnits: heightUnits - DESIGN_HEIGHT, offsetX: 0, ...bleed };
-};
+): StageFit => fitPaneStage(viewportWidth, viewportHeight, DESIGN_HEIGHT, insets);
 
 /**
  * 由螢幕頂去到螢幕底嘅範圍（設計單位）：蓋成個舞台嘅層（底色、暗層、半透明層）用，等延伸部分都蓋到。
