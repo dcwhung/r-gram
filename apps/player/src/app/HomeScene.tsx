@@ -9,8 +9,8 @@ import type { HomeView } from './homeView';
 import { TopGroup, type UpdateAction } from './TopGroup';
 import { type HomeHandlers, Turntable } from './Turntable';
 import { useBookletClosing } from './useBookletClosing';
-import { fadingView, useFavouritesSwap } from './useFavouritesSwap';
-import { useListOpener } from './useListOpener';
+import { fadingView, unlessFading, useFavouritesSwap } from './useFavouritesSwap';
+import { arcListHandlers, useListOpener } from './useListOpener';
 import { useSpindleFocus } from './useSpindleFocus';
 import type { TvView } from './tvView';
 import { useTvFocusReturn } from './useTvFocusReturn';
@@ -56,12 +56,12 @@ const useSwap = (shown: HomeView, onFavourites: () => void) => {
         shown.loadedAlbumId,
     );
     const view = fadingView(swapView(shown, swap), favourites.fading);
-    return { swap, view, onFavourites: favourites.press };
+    return { swap, view, fading: favourites.fading, onFavourites: favourites.press };
 };
 
 /** 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布） */
 const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
-    const { swap, view, onFavourites } = useSwap(shown, handlers.onFavourites);
+    const { swap, view, fading, onFavourites } = useSwap(shown, handlers.onFavourites);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
     // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）
     const opener = useListOpener(spindleRef, {
@@ -69,13 +69,7 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
         onOpenList: handlers.onOpenList,
     });
     const booklet = useBookletClosing(view.bookletOpen, handlers.onBooklet);
-    // 收返歌單（S-074、T-037）：focus 交返碟面；揀咗歌播：交畀唱片夾（播放／暫停）
-    const listHandlers = {
-        onCloseList: opener.closeList(handlers.onCloseList),
-        onFocusListTrack: handlers.onFocusListTrack,
-        onPlayListTrack: (trackId: string) =>
-            focusSpindleAfter(() => handlers.onPlayListTrack(trackId))(),
-    };
+    const listHandlers = arcListHandlers(handlers, opener.closeList, focusSpindleAfter);
     return (
         <StageSvg
             top={
@@ -83,7 +77,10 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    onReturnToLoaded={focusSpindleAfter(handlers.onReturnToLoaded)}
+                    onReturnToLoaded={unlessFading(
+                        fading,
+                        focusSpindleAfter(handlers.onReturnToLoaded),
+                    )}
                     listHandlers={listHandlers}
                     onFavourite={handlers.onFavourite}
                     update={update}
@@ -98,7 +95,11 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    handlers={{ ...handlers, onOpenList: opener.openList, onFavourites }}
+                    handlers={{
+                        ...handlers,
+                        onOpenList: unlessFading(fading, opener.openList),
+                        onFavourites,
+                    }}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
                     collapsing={opener.collapsing}

@@ -23,6 +23,11 @@ export const useFavouritesSwap = (fadesFirst: boolean, toggle: () => void): Favo
     return { fading: pending, press };
 };
 
+/** 淡出緊時唔做（Review W-109；設計稿 swapping 擋住 back、list）：免得換碟嗰陣用咗已經變咗嘅狀態 */
+export const unlessFading = (fading: boolean, action: () => void) => (): void => {
+    if (!fading) action();
+};
+
 /** 淡出緊：唱臂、細掣、歌名當收埋（ChromeFade 做淡出） */
 export const fadingView = <
     View extends { armHidden: boolean; buttonsHidden: boolean; songHidden: boolean },
