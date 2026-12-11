@@ -62,7 +62,6 @@ const useSplitMachine = (shown: HomeView, handlers: HomeHandlers) => {
 };
 
 type SplitMachine = ReturnType<typeof useSplitMachine>;
-
 interface LeftPaneProps {
     machine: SplitMachine;
     measure: TextMeasure;
@@ -72,7 +71,7 @@ interface LeftPaneProps {
 
 /**
  * 左屏上面嗰層（喺右屏唱機上面）：平時 = 控件（SplitControls）；歌書開住 = 歌書（取代控件，設計稿 layer 'book'）；
- * 弧線歌單開住 = 控件上面再蓋一層暗層（D221，設計稿 layer 'list'）。暗層層唔裁屏邊（蓋埋螢幕頂底嘅延伸）。
+ * 弧線歌單開住 = 控件上面再蓋一層唔裁屏邊嘅暗層（D221，設計稿 layer 'list'；底下嘅嘢讀屏唔讀，W-132）。
  * 歌書收埋之後 focus 交返 i 掣（同手機 BookletLayer 一樣；i 掣由歌書層搬返控件，所以喺呢度包住兩層）
  */
 const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
@@ -83,12 +82,14 @@ const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
         <g ref={layer}>
             {!view.booklet && (
                 <PaneFrame side="left">
-                    <SplitControls
-                        {...{ view, measure, liveTurn, update }}
-                        layout={SPLIT_CONTROLS}
-                        handlers={deck}
-                        onBooklet={booklet.press}
-                    />
+                    <g aria-hidden={view.listOpen || undefined}>
+                        <SplitControls
+                            {...{ view, measure, liveTurn, update }}
+                            layout={SPLIT_CONTROLS}
+                            handlers={deck}
+                            onBooklet={booklet.press}
+                        />
+                    </g>
                 </PaneFrame>
             )}
             {(view.booklet || view.listOpen) && (

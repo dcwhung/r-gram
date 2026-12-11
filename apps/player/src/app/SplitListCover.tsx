@@ -55,6 +55,8 @@ export const SplitListCover = ({
                     fill="#000"
                     opacity={SPLIT_CONTROLS.list.veil}
                     aria-label={t('list.close')}
+                    // 淨係畀手指㩒：讀屏同 Tab 用右屏暗層嗰粒「關閉歌單」（同手機一樣得一粒，W-132）
+                    aria-hidden="true"
                     {...pressable(onClose, false, false)}
                 />
             </g>
