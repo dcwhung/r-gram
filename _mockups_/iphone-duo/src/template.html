@@ -83,7 +83,7 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
-    svg.live [data-anim="gridtop"] { transition: transform var(--motion-grid-slide) cubic-bezier(.4, 0, .2, 1); } /* B-154：歌單欄成欄滑；減少動態效果即跳 */
+    svg.live [data-anim^="gridcol-"] { transition: transform var(--motion-grid-slide) cubic-bezier(.4, 0, .2, 1) var(--col-delay, 0ms); } /* B-154：歌單欄逐欄飄落／飄返（左至右錯開）；減少動態效果即跳 */
     svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; } /* 手機稿第 28 版（CR-028 D217） */
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
@@ -533,6 +533,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         CREDITS: { x: 74, y: 446 }, // D203：Favourites 單曲有簡介時成組再落一行（+48 → 494）
         PLAIN_LAYOUT: { x: 230, right: 1000, top: 690, bottom: 1250 },
         LYRIC_ROWS_DEMO: true, // W-130：歌書弧線上下行數可以示範（st.lyricRows）
+        LYRIC_ROWS: { above: 4, below: 3 }, // W-130（用戶 2026-12-11 揀上 4 下 3）：上面第 4 行 opacity 0.1；D203（曲詞編監落咗一行）時上面只 3 行，唔撞「監」
     };
     const SPLIT_CONTROLS = {
         ...DUO_CLOSED, name: '打開・橫左屏（控件）',
@@ -623,7 +624,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             columnCollapseMs: 240, // 新：㩒碟面時歌單欄收起
             listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
             listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
-            gridSlideMs: 340, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 成欄滑落／滑返（同 listLineFanMs 一樣嘅 scene 級時長；easing cubic-bezier(.4, 0, .2, 1)）
+            gridSlideMs: 340, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 逐欄飄落／飄返，每欄 340（同 listLineFanMs 一樣嘅 scene 級時長；easing cubic-bezier(.4, 0, .2, 1)）
+            gridColumnStaggerMs: 60, // 一欄遲上一欄 60 開始（同 PANEL_FLOAT.stagger）；三欄全部完 = 340 + 2 × 60 = 460
             listLineFanDelayMs: 60,
             listVeilOutMs: 240, // 手機稿第 28 版（CR-028 D216）：收弧線歌單：暗層同左上白字淡出
             listLineFoldMs: 220, // 歌名沿弧線收返去中心位置兼淡出
@@ -1549,9 +1551,10 @@ body:not(.show-fold) .fold-guide { display: none; }
          */
         /**
          * Duo 打開・橫（B-154）：歌單欄頂由 panelMetrics 計（揀歌、開弧線歌單 300 → 440；開字母盤 440 → 300）；
-         * 行一律喺 TRACKLIST.top 畫，成欄用 data-anim="gridtop" translateY 滑過去（MOTION.gridSlideMs），逐行飄落（panel-row-in）唔變
+         * 行一律喺 TRACKLIST.top 畫，每欄用 data-anim="gridcol-n" translateY 逐欄飄過去（用戶 2026-12-11：逐欄飄落；MOTION.gridSlideMs，
+         * 一欄遲 MOTION.gridColumnStaggerMs），逐行飄落（panel-row-in）唔變
          */
-        const gridSlide = (top, inner) => (TRACKLIST.slideTop ? `<g data-anim="gridtop" style="transform: translateY(${n(top - TRACKLIST.top)}px)">${inner}</g>` : inner);
+        const gridSlide = (top, inner, col = 0) => (TRACKLIST.slideTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms">${inner}</g>` : inner);
         const trackGrid = (st) => {
             const { rows, top: gridTop } = panelMetrics(st);
             const top = TRACKLIST.slideTop ? TRACKLIST.top : gridTop;
@@ -1565,7 +1568,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const numberW = TRACKLIST.numberW;
             const titleRoom = colW - numberW - colGap;
             const stagger = Math.min(PANEL_FLOAT.stagger, PANEL_FLOAT.spread / shown.length);
-            let out = '';
+            const columns = Array.from({ length: cols }, () => '');
             shown.forEach(([title, flag], i) => {
                 const x = TRACKLIST.x + Math.floor(i / perCol) * colW;
                 const y = top + pitch * ((i % perCol) + 0.5);
@@ -1574,10 +1577,10 @@ body:not(.show-fold) .fold-guide { display: none; }
                 const float = st.panelFresh ? ` class="panel-row-in" style="--d: ${n(i * stagger)}ms"` : '';
                 const col = Math.floor(i / perCol);
                 const halo = gridHalo(col);
-                out += `<g${float}><text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}"${TRACKLIST.solidHaloFrom === undefined ? '' : halo}>${String(i + 1).padStart(2, '0')}</text>` +
+                columns[col] += `<g${float}><text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}"${TRACKLIST.solidHaloFrom === undefined ? '' : halo}>${String(i + 1).padStart(2, '0')}</text>` +
                     `<text x="${n(x + numberW)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${halo}>${esc(text)}</text></g>`;
             });
-            return gridSlide(gridTop, `<g data-grid="tracks">${out}</g>`);
+            return `<g data-grid="tracks">${columns.map((inner, c) => gridSlide(gridTop, inner, c)).join('')}</g>`;
         };
         const panelMetrics = (st) => {
             const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
@@ -2004,6 +2007,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         /* ---------- 歌書（㩒 i）：曲詞編監 + 沿碟弧線嘅同步歌詞。歌詞係佔位，唔係真歌詞 ---------- */
         const LYRICS = ['歌詞第一行（佔位）', '歌詞第二行（佔位）', '歌詞第三行（佔位）', '正在播放的一行', '歌詞第五行（佔位）', '歌詞第六行（佔位）', '歌詞第七行（佔位）'];
         const LYRIC_NOW = 3;
+        /** D203：左上同時有簡介同原本嗰隻碟 → 曲詞編監成組落一行 */
+        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom);
         /** 歌書弧線嘅行：[字, k]，k = 同而家嗰行相差幾行；W-130 示範可以多過 LYRICS（用佔位字補） */
         const lyricWindow = ({ above, below }) => Array.from({ length: above + below + 1 }, (_, i) => {
             const k = i - above;
@@ -2163,7 +2168,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const { glow } = ALBUMS[st.album];
             // 暗層中間留返唱片夾個窿，播／停照睇得清
             let out = `<g class="book-dim">${dimLayer(st)}</g>`;
-            const creditsTop = CREDITS.y + (st.songNote && st.songFrom ? CREDITS.pitch : 0); // D203：左上有簡介同原本嗰隻碟 → 曲詞編監成組落一行
+            const creditsTop = CREDITS.y + (creditsShifted(st) ? CREDITS.pitch : 0); // D203：左上有簡介同原本嗰隻碟 → 曲詞編監成組落一行
             SONG.credits.forEach(([label, value], i) => {
                 const y = creditsTop + i * CREDITS.pitch;
                 out += `<g class="book-credit" style="--i: ${i}">`;
@@ -2176,7 +2181,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             // 第 23 版補四：歌書歌詞冇 highlight 框；而家嗰句照舊 44 粗、最光
             // 歌詞：以碟心做原點，過場時每行由而家嗰行嘅位置沿弧線轉去自己嘅位置
             let lines = '';
-            const rowsAround = L.LYRIC_ROWS_DEMO && st.lyricRows ? st.lyricRows : { above: LYRIC_NOW, below: LYRICS.length - 1 - LYRIC_NOW };
+            const standard = { above: LYRIC_NOW, below: LYRICS.length - 1 - LYRIC_NOW };
+            const layoutRows = L.LYRIC_ROWS && creditsShifted(st) ? { ...L.LYRIC_ROWS, above: Math.min(L.LYRIC_ROWS.above, standard.above) } : L.LYRIC_ROWS;
+            const rowsAround = (L.LYRIC_ROWS_DEMO && st.lyricRows) || layoutRows || standard;
             lyricWindow(rowsAround).forEach(([text, k]) => {
                 const now = k === 0;
                 const [x, y] = polar(0, 0, ARC.r, arcDeg(k, ARC.step));
@@ -2850,8 +2857,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['歌書：單曲簡介（D201）', 'W-131：「第 nn 首」行落到 406；打開・橫曲詞編監 446，同佢有淨空', { album: 'singles', song: true, booklet: true, wheel: 0, songNo: 4, songTitle: '心照一生', songNote: '簡介佔位：電影主題曲' }],
         ['歌書：Favourites 單曲有簡介（D203）', 'W-131：左上四行（歌名、簡介、第 nn 首、原本嗰隻碟 442），曲詞編監成組落一行（494）；歌詞喺下面唔撞', { album: 'favourites', song: true, booklet: true, wheel: 0, songNo: 2, songTitle: '心照一生', songNote: '簡介佔位：電影主題曲', songFrom: '單曲' }],
         ['歌書：D203 + 冇時間標記', 'W-131：曲詞編監落到 494 時，冇時間標記嘅歌詞欄（頂 690）都唔撞', { album: 'favourites', song: true, booklet: true, plain: true, wheel: 0, songNo: 2, songTitle: '心照一生', songNote: '簡介佔位：電影主題曲', songFrom: '單曲' }],
-        ['歌書：上下各 6 行（上 3 行再淡）', 'W-130 示範（只打開・橫）：而家嗰行上下各 6 行；上面第 4 至 6 行 opacity 0.1（比 0.18 再淡一級）', { album: 'komorebi', song: true, booklet: true, wheel: 0, lyricRows: { above: 6, below: 6 } }],
-        ['歌書：上 6 下 3（比較）', 'W-130 比較（只打開・橫）：上面 6 行（第 4 至 6 行再淡），下面照舊 3 行', { album: 'komorebi', song: true, booklet: true, wheel: 0, lyricRows: { above: 6, below: 3 } }],
+        ['歌書：上下各 6 行（上 3 行再淡）', 'W-130 比較（只打開・橫，冇揀）：而家嗰行上下各 6 行；上面第 4 至 6 行 opacity 0.1；上面撞曲詞編監、下面撞旋鈕', { album: 'komorebi', song: true, booklet: true, wheel: 0, lyricRows: { above: 6, below: 6 } }],
+        ['歌書：上 6 下 3（比較）', 'W-130 比較（只打開・橫，冇揀）：上面 6 行（第 4 至 6 行再淡），下面 3 行；上面撞曲詞編監', { album: 'komorebi', song: true, booklet: true, wheel: 0, lyricRows: { above: 6, below: 3 } }],
         ['單曲簡介', '第 26 版補一：簡介喺歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', songNote: '簡介佔位：電影主題曲' }],
         ['單曲簡介：弧線歌單', '揀中嗰首嘅簡介喺左上歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', list: true, listOpen: true, listFocus: 3 }],
         ['歌單欄：3 首', '打開・直：機蓋入面分欄，歌少就一欄（其他姿勢照手機一欄）', { album: 'komorebi', song: false, wheel: 0, columnCut: 3 }],
@@ -3214,9 +3221,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
         const samePosture = liveSignature.split('|')[0] === preview.posture && !preview.jump;
         // 成格重畫（歌書、歌單、電視開關）時都照樣滑嘅：歌單欄頂（B-154：開收弧線歌單時 300 ↔ 440）
-        const ALWAYS_FLIP = ['gridtop'];
+        const ALWAYS_FLIP = /^gridcol-/;
         const all = samePosture && !reducedMotion() ? animStyles(device) : [];
-        const before = signature === liveSignature ? all : all.filter(({ id }) => ALWAYS_FLIP.includes(id.split('#')[0]));
+        const before = signature === liveSignature ? all : all.filter(({ id }) => ALWAYS_FLIP.test(id));
         liveSignature = signature;
         const flags = Object.entries(liveFlags).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${v}"`).join('');
         device.innerHTML = `<svg class="stage live" data-playing="${playing}" data-choosing="${view.wheel > 0}"${flags} width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
