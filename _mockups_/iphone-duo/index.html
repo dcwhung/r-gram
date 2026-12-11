@@ -84,7 +84,7 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
-    svg.live [data-anim^="gridcol-"] { transition: transform var(--motion-grid-slide) cubic-bezier(.4, 0, .2, 1) var(--col-delay, 0ms); } /* B-154：歌單欄逐欄飄落／飄返（左至右錯開）；減少動態效果即跳 */
+    svg.live .col-float > g { animation: colFloatIn var(--motion-grid-slide) cubic-bezier(.22, .75, .25, 1) var(--col-delay, 0ms) both; } /* B-154（用戶 2026-12-11）：歌單欄頂轉位時逐欄由右上斜斜飄入（同 panelRowIn 一樣），左欄飄完先到中欄、再到右欄；減少動態效果即跳 */
     svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; } /* 手機稿第 28 版（CR-028 D217） */
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
@@ -178,6 +178,7 @@ tr:last-child td { border-bottom: 0; }
 @keyframes veilIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes panelCollapse { from { transform: scaleY(1); opacity: 1; } to { transform: scaleY(.08); opacity: 0; } }
 @keyframes eqBounce { from { transform: scaleY(var(--eq-lo)); } to { transform: scaleY(var(--eq-hi)); } }
+@keyframes colFloatIn { from { transform: translate(170px, -62px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes panelRowIn { from { transform: translate(170px, -62px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 @keyframes veilOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes cardOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
@@ -466,6 +467,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         TV_STYLE: 'side', TV: { x: 0, w: UNIT_W }, TV_ASPECT: OPEN_FOLD_Y / UNIT_W, // 用戶 2026-12-10：參考真舊電視，控件全部喺右邊直板、屏幕用盡高度、米色框收窄、四角跟實機框（realistic.js tvSetRealSide）
         TV_FIT: { x: 0, y: 0, scale: 1 },
         PANEL_BARE: true, // 歌書：機蓋唔畫底色同暗層，由 openPortraitInner 畫一塊連續漸變
+        NO_ORIGIN_LINE: true, // W-140：機蓋縮細咗，D203「原本嗰隻碟」行（442）會撞歌詞；暫時唔出（同之前一樣），另議（backlog）
     };
     /**
      * 打開・橫 876 × 612 → 1080 × 755。兩欄各係一個闔上・直畫面（1080 × 1552 座標）縮 PANE_SCALE；中間 HINGE 唔放內容。
@@ -625,8 +627,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             columnCollapseMs: 240, // 新：㩒碟面時歌單欄收起
             listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
             listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
-            gridSlideMs: 340, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 逐欄飄落／飄返，每欄 340（同 listLineFanMs 一樣嘅 scene 級時長；easing cubic-bezier(.4, 0, .2, 1)）
-            gridColumnStaggerMs: 60, // 一欄遲上一欄 60 開始（同 PANEL_FLOAT.stagger）；三欄全部完 = 340 + 2 × 60 = 460
+            gridSlideMs: 300, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 轉位時，每欄由右上（+170, −62）淡入飄去新位，每欄 300；easing 同 panelRowIn cubic-bezier(.22, .75, .25, 1)
+            gridColumnStaggerMs: 300, // 一欄飄完先到下一欄（左 → 中 → 右）：開始 0／300／600，三欄全部完 900
             listLineFanDelayMs: 60,
             listVeilOutMs: 240, // 手機稿第 28 版（CR-028 D216）：收弧線歌單：暗層同左上白字淡出
             listLineFoldMs: 220, // 歌名沿弧線收返去中心位置兼淡出
@@ -1552,10 +1554,10 @@ body:not(.show-fold) .fold-guide { display: none; }
          */
         /**
          * Duo 打開・橫（B-154）：歌單欄頂由 panelMetrics 計（揀歌、開弧線歌單 300 → 440；開字母盤 440 → 300）；
-         * 行一律喺 TRACKLIST.top 畫，每欄用 data-anim="gridcol-n" translateY 逐欄飄過去（用戶 2026-12-11：逐欄飄落；MOTION.gridSlideMs，
-         * 一欄遲 MOTION.gridColumnStaggerMs），逐行飄落（panel-row-in）唔變
+         * 行一律喺 TRACKLIST.top 畫，每欄外層 data-anim="gridcol-n" 用 translateY 放去新位；欄頂變咗時預覽加 class col-float，
+         * 入面嗰層由右上飄入（用戶 2026-12-11；MOTION.gridSlideMs，一欄遲 MOTION.gridColumnStaggerMs）。逐行飄落（panel-row-in）唔變
          */
-        const gridSlide = (top, inner, col = 0) => (TRACKLIST.slideTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms">${inner}</g>` : inner);
+        const gridSlide = (top, inner, col = 0) => (TRACKLIST.slideTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms"><g>${inner}</g></g>` : inner);
         const trackGrid = (st) => {
             const { rows, top: gridTop } = panelMetrics(st);
             const top = TRACKLIST.slideTop ? TRACKLIST.top : gridTop;
@@ -1847,7 +1849,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const note = st.songNote ? noteLine(st.songNote) : null;
             const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
             out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="3">${meta}</text>`;
-            if (st.songFrom) out += `<text x="74" y="${ORIGIN_Y}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="2">${esc(st.songFrom)}</text>`; // D203：Favourites 單曲原本嗰隻碟（442）
+            if (st.songFrom && !L.NO_ORIGIN_LINE) out += `<text x="74" y="${ORIGIN_Y}" font-family="${MIXED}" font-size="22" fill="${faint}" letter-spacing="2">${esc(st.songFrom)}</text>`; // D203：Favourites 單曲原本嗰隻碟（442）
             if (note) {
                 const noteY = st.noteAt !== 'below' ? NOTE.y : NOTE.y + NOTE.pitch;
                 out += `<text x="74" y="${noteY}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(note)}</text>`;
@@ -4235,9 +4237,13 @@ body:not(.show-fold) .fold-guide { display: none; }
             return { el, id: `${key}#${seen[key]}`, style: el.getAttribute('style') };
         });
     };
+    /** B-154：歌單欄欄頂轉咗位 → 唔做 FLIP，改為入面由右上飄入（CSS col-float） */
+    const COLUMN_FLOAT = /^gridcol-/;
     const flipAnims = (device, before) => {
         const old = new Map(before.map(({ id, style }) => [id, style]));
-        const changed = animStyles(device).filter(({ id, style }) => old.has(id) && old.get(id) !== style);
+        const moved = animStyles(device).filter(({ id, style }) => old.has(id) && old.get(id) !== style);
+        moved.filter(({ id }) => COLUMN_FLOAT.test(id)).forEach(({ el }) => el.classList.add('col-float'));
+        const changed = moved.filter(({ id }) => !COLUMN_FLOAT.test(id));
         if (!changed.length) return;
         changed.forEach(({ el, id }) => el.setAttribute('style', old.get(id)));
         device.getBoundingClientRect(); // 即刻計一次樣式：起點生效先轉去終點
@@ -4271,9 +4277,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
         const samePosture = liveSignature.split('|')[0] === preview.posture && !preview.jump;
         // 成格重畫（歌書、歌單、電視開關）時都照樣滑嘅：歌單欄頂（B-154：開收弧線歌單時 300 ↔ 440）
-        const ALWAYS_FLIP = /^gridcol-/;
         const all = samePosture && !reducedMotion() ? animStyles(device) : [];
-        const before = signature === liveSignature ? all : all.filter(({ id }) => ALWAYS_FLIP.test(id));
+        const before = signature === liveSignature ? all : all.filter(({ id }) => COLUMN_FLOAT.test(id));
         liveSignature = signature;
         const flags = Object.entries(liveFlags).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${v}"`).join('');
         device.innerHTML = `<svg class="stage live" data-playing="${playing}" data-choosing="${view.wheel > 0}"${flags} width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
