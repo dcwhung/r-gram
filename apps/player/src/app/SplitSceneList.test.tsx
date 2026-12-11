@@ -209,7 +209,8 @@ describe('SplitScene left pane while the arc list is open (D221)', () => {
         const left = panesOf(container)[2] as SVGSVGElement;
         expect(left.querySelectorAll('[tabindex="0"]')).toHaveLength(0);
         expect(cover(container)).toHaveAttribute('tabindex', '-1');
-        expect(cover(container)).toHaveAccessibleName('關閉歌單');
+        // W-132：淨係畀手指㩒；讀屏用右屏暗層嗰粒「關閉歌單」
+        expect(cover(container)).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('should keep Tab inside the stage stops on the turntable pane', () => {
@@ -233,5 +234,18 @@ describe('SplitScene left pane while the arc list is open (D221)', () => {
         expect(part(container, 'arc-list')).toBeNull();
         expect(part(container, 'split-list-cover')).toBeNull();
         expect(part(container, 'disc-face')).toHaveFocus();
+    });
+
+    // W-132：讀屏同手機一樣淨係得一粒「關閉歌單」；左屏暗層下面嘅歌單欄唔讀，收返之後先讀返
+    it('should expose a single close button and hide the covered left pane from screen readers', () => {
+        const { container } = render(<Live />);
+        expect(screen.getByRole('list', { name: /的歌曲/ })).toBeInTheDocument();
+        fireEvent.click(part(container, 'disc-face') as SVGElement);
+        expect(screen.getAllByRole('button', { name: '關閉歌單' })).toHaveLength(1);
+        expect(screen.queryByRole('list', { name: /的歌曲/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: '收藏這首歌' })).toBeNull();
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(screen.getByRole('list', { name: /的歌曲/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '收藏這首歌' })).toBeInTheDocument();
     });
 });
