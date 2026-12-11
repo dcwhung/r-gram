@@ -29,6 +29,8 @@ interface ArcTrackListProps {
     entering: boolean;
     /** 收緊、行緊收返過場（T-163；app/useListClosing；減少動態效果時 false） */
     closing?: boolean;
+    /** 暗層左邊由邊度起（Duo 打開・橫右屏 = −摺位闊；冇 = 0） */
+    veilLeft?: number;
 }
 
 /**
@@ -74,6 +76,7 @@ export const ArcTrackList = (props: ArcTrackListProps) => {
                     top={veil.y}
                     height={veil.height}
                     onClose={props.onClose}
+                    left={props.veilLeft}
                 />
                 {list.rows.length === 0 ? (
                     <ArcEmpty layout={layout} text={list.emptyText} />

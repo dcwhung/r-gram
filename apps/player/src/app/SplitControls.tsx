@@ -59,7 +59,8 @@ export const SplitControls = (props: SplitControlsProps) => {
                 view={view}
                 measure={measure}
                 listOpen={false}
-                onFavourite={handlers.onFavourite}
+                // 弧線歌單開住：左屏成塊壓暗（D221），心形只係圖案，Tab 唔到
+                onFavourite={view.listOpen ? undefined : handlers.onFavourite}
             />
             {update ? null : <VersionText version={layout.info.version} />}
         </>

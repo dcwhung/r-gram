@@ -18,10 +18,12 @@ type ArcListProps = PartProps & {
     listHandlers: Pick<HomeHandlers, 'onCloseList' | 'onFocusListTrack' | 'onPlayListTrack'>;
     /** 行緊打開（in，useListEntrance，D127）或者收返（out，T-163）嘅過場；冇 = null */
     motion: 'in' | 'out' | null;
+    /** 暗層左邊由邊度起（Duo 打開・橫右屏 = −摺位闊，CR-030；冇 = 0） */
+    veilLeft?: number;
 };
 
 /** 弧線歌單（T-037）：以碟做 key（換碟 = 新嘅捲動位置） */
-export const ArcList = ({ layout, view, measure, listHandlers, motion }: ArcListProps) =>
+export const ArcList = ({ layout, view, measure, listHandlers, motion, veilLeft }: ArcListProps) =>
     view.list && (
         <ArcTrackList
             key={view.list.albumId}
@@ -34,6 +36,7 @@ export const ArcList = ({ layout, view, measure, listHandlers, motion }: ArcList
             onPlay={listHandlers.onPlayListTrack}
             entering={motion === 'in'}
             closing={motion === 'out'}
+            veilLeft={veilLeft}
         />
     );
 
