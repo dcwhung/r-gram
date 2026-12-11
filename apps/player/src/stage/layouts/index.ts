@@ -10,6 +10,7 @@ export type {
     PausedLyricsLayout,
     PlainLyricsLayout,
     RollLyricsLayout,
+    RollRowsLayout,
 } from './bookletTypes';
 
 export type {

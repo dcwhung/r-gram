@@ -8,6 +8,7 @@ import type { TextMeasure } from '../../utils/textMeasure';
 import { truncateLine } from '../../utils/truncateLine';
 import { useSvgId } from '../svgId';
 import { EmptyText } from './ColumnParts';
+import { GridColumn, useGridFloat } from './GridColumn';
 import { GridRow } from './GridRow';
 import './heldTracks.css';
 import { SolidHalo, TitleHalo } from './TitleHalo';
@@ -56,14 +57,24 @@ const useCells = (
         });
     }, [layout, grid, held.rows, top, measure]);
 
-type GridBodyProps = TrackGridProps & { grid: HeldTracksGridLayout };
+type GridBodyProps = TrackGridProps & { grid: HeldTracksGridLayout; floats: number };
+type Cell = ReturnType<typeof useCells>[number];
 
-const GridBody = ({ layout, grid, held, top, albumTitle, measure }: GridBodyProps) => {
+/** 按欄分組（左 → 右） */
+const byColumn = (rows: readonly Cell[]): Cell[][] =>
+    rows.reduce<Cell[][]>((columns, row) => {
+        (columns[row.cell.col] ??= []).push(row);
+        return columns;
+    }, []);
+
+const GridBody = ({ layout, grid, held, top, albumTitle, measure, floats }: GridBodyProps) => {
     const rows = useCells(layout, grid, held, top, measure);
-    // 字母盤開住時出現（換碟、停定、打開字母盤）= 逐行飄落；mount 嗰陣計一次（同手機 useColumnMotion）
+    // 字母盤開住時出現（換碟、停定、打開字母盤）= 逐行飄落；mount 嗰陣計一次（同手機 useColumnMotion）。
+    // 欄頂轉過位就淨係逐欄飄（B-164 ①：兩種起點偏移唔疊埋）
     const [delays] = useState(() =>
         held.dialOpen ? gridEntranceDelays(rows.length, ENTRANCE) : null,
     );
+    const rowDelays = floats > 0 ? null : delays;
     const id = useSvgId('track-grid');
     const haloId = (col: number) => (col < grid.solidHaloFrom ? id : `${id}-solid`);
     return (
@@ -78,14 +89,18 @@ const GridBody = ({ layout, grid, held, top, albumTitle, measure }: GridBodyProp
                 <TitleHalo id={id} halo={layout.heldTracks.halo} />
                 <SolidHalo id={`${id}-solid`} halo={layout.heldTracks.halo} />
             </defs>
-            {rows.map(({ cell, row, title }) => (
-                <GridRow
-                    key={row.id}
-                    {...{ layout, cell, row, title }}
-                    accent={held.accent}
-                    haloId={haloId(cell.col)}
-                    enterDelayMs={delays?.[cell.index] ?? null}
-                />
+            {byColumn(rows).map((column, col) => (
+                <GridColumn key={col} col={col} floats={floats}>
+                    {column.map(({ cell, row, title }) => (
+                        <GridRow
+                            key={row.id}
+                            {...{ layout, cell, row, title }}
+                            accent={held.accent}
+                            haloId={haloId(cell.col)}
+                            enterDelayMs={rowDelays?.[cell.index] ?? null}
+                        />
+                    ))}
+                </GridColumn>
             ))}
         </g>
     );
@@ -95,15 +110,23 @@ const GridBody = ({ layout, grid, held, top, albumTitle, measure }: GridBodyProp
  * 分欄歌單欄（CR-030 T-091d；Duo 設計稿 trackGrid()、SPLIT_CONTROLS.TRACKLIST）：Duo 打開・橫左屏碟名下面，
  * 每欄最多 grid.rows 行、最多 grid.cols 欄；第一欄歌名白邊漸變，之後嘅欄實色（solidHaloFrom）。
  * 純睇、唔捲（放唔落嘅歌唔畫）：行唔㩒得、唔入 Tab 次序。冇歌 = 一行灰字。
- * 以碟同出現次數做 key render（同手機歌單欄一樣：換碟、打開字母盤 = 重新飄落）
+ * 以碟同出現次數做 key render（同手機歌單欄一樣：換碟、打開字母盤 = 重新飄落）。
+ * 欄頂轉位（B-154）：逐欄由右上飄去新位（GridColumn）
  */
 export const TrackGrid = (props: TrackGridProps) => {
     const { layout, held, top } = props;
+    const floats = useGridFloat(top);
     const grid = layout.heldTracks.grid;
     if (!grid) return null;
     if (held.rows.length === 0) {
         const shifted = { ...layout, heldTracks: { ...layout.heldTracks, top } };
-        return <EmptyText layout={shifted} text={held.emptyText} />;
+        return (
+            <g style={entranceStyle(layout)}>
+                <GridColumn col={0} floats={floats}>
+                    <EmptyText layout={shifted} text={held.emptyText} />
+                </GridColumn>
+            </g>
+        );
     }
-    return <GridBody {...props} grid={grid} />;
+    return <GridBody {...props} grid={grid} floats={floats} />;
 };

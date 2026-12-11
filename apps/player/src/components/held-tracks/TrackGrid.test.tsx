@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MOTION } from '../../config/motion';
 import type { HeldTrackRow, TrackColumnView } from '../../app/heldTracksView';
 import { SPLIT_CONTROLS as LAYOUT } from '../../stage/layouts/duoSplit';
 import { estimateTextWidth } from '../../utils/textMeasure';
@@ -24,18 +25,20 @@ const held = (rows: readonly HeldTrackRow[], dialOpen = false): TrackColumnView 
 const rowsOf = (count: number) => Array.from({ length: count }, (_, index) => row(index + 1));
 const LONG_TITLE = '一首非常非常非常非常非常非常非常非常非常長的歌名';
 
+const gridOf = (view: TrackColumnView, top: number) => (
+    <svg>
+        <TrackGrid
+            layout={LAYOUT}
+            held={view}
+            top={top}
+            albumTitle="ROOM"
+            measure={estimateTextWidth}
+        />
+    </svg>
+);
+
 const renderGrid = (view: TrackColumnView, top = LAYOUT.heldTracks.top) => {
-    const result = render(
-        <svg>
-            <TrackGrid
-                layout={LAYOUT}
-                held={view}
-                top={top}
-                albumTitle="ROOM"
-                measure={estimateTextWidth}
-            />
-        </svg>,
-    );
+    const result = render(gridOf(view, top));
     const all = (name: string) => [
         ...result.container.querySelectorAll<SVGTextElement>(`[data-part="${name}"]`),
     ];
@@ -139,5 +142,63 @@ describe('TrackGrid', () => {
     it('should show the rows at once when the dial is closed', () => {
         const { container } = renderGrid(held(rowsOf(3)));
         expect(container.querySelector('.held-row-in')).toBeNull();
+    });
+});
+
+/*
+ * B-154（用戶 2026-12-11；Duo 設計稿 gridFloat()、col-float、MOTION.gridFloatMs／gridColumnStaggerMs）：欄頂 300 ↔ 440
+ * 轉位時，每欄由右上（同逐行飄落一樣嘅 --enter-dx、--enter-dy）淡入飄去新位，一欄飄完先到下一欄（左 → 中 → 右）。
+ * 第一次出現唔飄；減少動態效果即跳（CSS）
+ */
+describe('TrackGrid column float', () => {
+    const columns = (container: HTMLElement) => [
+        ...container.querySelectorAll<SVGGElement>('[data-part="grid-col"]'),
+    ];
+    const delays = (container: HTMLElement) =>
+        columns(container).map((column) => column.style.getPropertyValue('--col-delay'));
+    const stagger = MOTION.scene.gridColumnStaggerMs;
+
+    it('should not float the columns when the grid first shows', () => {
+        const { container } = renderGrid(held(rowsOf(33)));
+        expect(columns(container)).toHaveLength(3);
+        expect(container.querySelector('.grid-col-float')).toBeNull();
+    });
+
+    it('should float the columns in one after another at the new top when the top changes', () => {
+        const { container, rerender, all } = renderGrid(held(rowsOf(33)));
+        rerender(gridOf(held(rowsOf(33)), 440));
+        expect(
+            columns(container).every((column) => column.classList.contains('grid-col-float')),
+        ).toBe(true);
+        expect(delays(container)).toEqual(['0ms', `${stagger}ms`, `${stagger * 2}ms`]);
+        expect(xy(all('held-number')[0])).toEqual(['74', '465']);
+        expect(columns(container)[1]?.querySelector('[data-part="held-number"]')).toHaveTextContent(
+            '12',
+        );
+    });
+
+    it('should float again from the start on the next change', () => {
+        const { container, rerender } = renderGrid(held(rowsOf(12)), 440);
+        rerender(gridOf(held(rowsOf(12)), 300));
+        const first = columns(container)[0];
+        rerender(gridOf(held(rowsOf(12)), 440));
+        expect(columns(container)[0]).not.toBe(first);
+        expect(columns(container)[0]).toHaveClass('grid-col-float');
+    });
+
+    // B-164 ①：已經逐行飄落過嘅欄轉位，只係逐欄飄，唔會逐行再飄（兩個起點偏移唔疊埋）
+    it('should float the columns only, not the rows again, when the top changes', () => {
+        const { container, rerender } = renderGrid(held(rowsOf(3), true), 300);
+        rerender(gridOf(held(rowsOf(3), true), 440));
+        expect(columns(container)[0]).toHaveClass('grid-col-float');
+        expect(container.querySelector('.held-row-in')).toBeNull();
+    });
+
+    it('should float the grey line of an album without tracks too', () => {
+        const { container, rerender } = renderGrid(held([]), 300);
+        rerender(gridOf(held([]), 440));
+        const empty = container.querySelector('[data-part="held-empty"]');
+        expect(empty?.closest('[data-part="grid-col"]')).toHaveClass('grid-col-float');
+        expect(xy(empty ?? undefined)).toEqual(['74', '465']);
     });
 });

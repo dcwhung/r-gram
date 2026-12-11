@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import type { BookletView } from '../../app/bookletView';
 import { t } from '../../i18n/t';
 import { useStable } from '../../hooks/useLatest';
+import { rollLayoutFor } from '../../lyrics/rollPose';
 import { bleedSpan } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
@@ -46,6 +47,9 @@ interface BookletProps {
  */
 export const Booklet = (props: BookletProps) => {
     const { layout, booklet, glow, measure, closing, onClose } = props;
+    const lowered = props.creditsLowered ?? false;
+    // 曲詞編監落咗一行（D203）：Duo 打開・橫歌書框上面少見一格歌詞（W-130）；手機原本嗰個
+    const lyricsLayout = useMemo(() => rollLayoutFor(layout, lowered), [layout, lowered]);
     const fit = useStageFitContext();
     const veil = bleedSpan(fit, fit.extraUnits);
     const root = useRef<SVGGElement>(null);
@@ -74,10 +78,10 @@ export const Booklet = (props: BookletProps) => {
                 credits={booklet.credits}
                 glow={glow}
                 measure={measure}
-                lowered={props.creditsLowered ?? false}
+                lowered={lowered}
             />
             <BookletLyrics
-                layout={layout}
+                layout={lyricsLayout}
                 booklet={booklet}
                 measure={measure}
                 playing={props.playing}

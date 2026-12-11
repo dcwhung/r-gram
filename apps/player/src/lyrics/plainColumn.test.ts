@@ -53,7 +53,7 @@ describe('plainColumn with a fixed right edge', () => {
         expect(plainColumn(SPLIT_BOOK, 0)).toEqual({
             x: 230,
             right: 1000,
-            top: 620,
+            top: 690,
             bottom: 1250,
             size: 30,
             pitch: 30 * 1.45,

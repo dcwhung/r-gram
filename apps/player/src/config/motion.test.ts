@@ -70,6 +70,13 @@ describe('motion tokens', () => {
         expect(MOTION.input.columnSettleMs).toBe(140);
     });
 
+    // B-154（用戶 2026-12-11；Duo 設計稿 MOTION.gridFloatMs、gridColumnStaggerMs）：分欄歌單欄轉位時每欄飄 460ms，
+    // 一欄飄完先到下一欄（0／460／920）
+    it('should float the grid columns one after another like the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({ gridFloatMs: 460, gridColumnStaggerMs: 460 });
+        expect(MOTION.scene.gridColumnStaggerMs).toBeGreaterThanOrEqual(MOTION.scene.gridFloatMs);
+    });
+
     // T-121（D127）：設計稿第 21 版 MOTION：㩒碟面歌單欄先收起 240ms；弧線歌單打開同歌書一樣（暗層 300ms，
     // 歌名遲 60ms 沿弧線展開 340ms）；第 23 版補四冇框，所以冇框線時長（listFrameMs 拎走）
     it('should collapse the column and open the arc list like the booklet (mockup version 21)', () => {
