@@ -11,7 +11,6 @@ import { NO_UPDATES, type UpdatePort, useLaunchEnd, useUpdateStatus } from '../p
 import { SPLIT_PRELOAD } from '../stage/layouts/duoSplit';
 import { Stage } from '../stage/Stage';
 import { usePhoneLandscape } from '../stage/usePhoneLandscape';
-import { useStageMode } from '../stage/useStageMode';
 import { backdropFor, useStageBackdrop } from '../stage/useStageBackdrop';
 import { useTextMeasure } from '../utils/useFontsVersion';
 import { HomeScene } from './HomeScene';
@@ -19,6 +18,7 @@ import { PlaybackNotice } from './PlaybackNotice';
 import { SplitHome } from './SplitHome';
 import type { StartupDeps } from './startup/startupDeps';
 import { useBoot } from './startup/useBoot';
+import { useFocusedStageMode } from './useModeFocus';
 import { useTvRisen } from './useTvRisen';
 
 interface AppProps {
@@ -58,7 +58,8 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
             : backdropFor('preload'),
     );
     const landscape = usePhoneLandscape();
-    const split = useStageMode() === 'split';
+    // 轉舞台（拉視窗、轉機）：被拆走嘅 focus 交去新舞台同一粒掣（B-167）
+    const split = useFocusedStageMode() === 'split';
     const tvRisen = useTvRisen(split, home.tv !== null);
     const { view, handlers } = home;
     useLaunchEnd(updates, home.stage.scene !== 'preload');

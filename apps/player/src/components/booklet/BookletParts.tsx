@@ -9,8 +9,12 @@ import { px } from '../svgNumber';
 export interface VeilShape {
     /** 左邊由邊度起（右屏唱機 = −摺位闊：連摺位一齊蓋） */
     left?: number;
+    /** 右邊去到邊（預設舞台闊；Duo 打開・橫左屏歌書 = 成個舞台嘅右邊，S-892） */
+    right?: number;
     /** 中間留唔留唱片夾個窿（左屏歌書嘅碟心係虛擬：唔留） */
     hole?: boolean;
+    /** 另外一個窿：另一個版面嘅唱片夾，橫移 dx（Duo 打開・橫左屏歌書暗層 = 右屏唱片夾，S-892） */
+    holeFrom?: { layout: StageLayout; dx: number };
     /**
      * 喺唔喺 Tab 次序（同一個歌書嘅第二塊暗層：唔喺，Tab 只停一次「關閉歌書」）；唔喺 = 淨係畀手指㩒，
      * 讀屏亦唔讀（唔好有兩粒一樣嘅「關閉歌書」）
@@ -18,11 +22,11 @@ export interface VeilShape {
     focusable?: boolean;
 }
 
-/** 唱片夾個窿（evenodd 挖走） */
-const holePath = (layout: StageLayout): string => {
+/** 唱片夾個窿（evenodd 挖走）；`dx` = 橫移 */
+const holePath = (layout: StageLayout, dx = 0): string => {
     const { disc } = layout;
     const clear = px(hubClearRadius(layout));
-    return `M${px(disc.x - clear)} ${disc.y}a${clear} ${clear} 0 1 0 ${px(clear * 2)} 0a${clear} ${clear} 0 1 0 ${px(-clear * 2)} 0z`;
+    return `M${px(disc.x + dx - clear)} ${disc.y}a${clear} ${clear} 0 1 0 ${px(clear * 2)} 0a${clear} ${clear} 0 1 0 ${px(-clear * 2)} 0z`;
 };
 
 /**
@@ -42,14 +46,15 @@ export const BookletVeil = ({
     onClose: () => void;
     shape?: VeilShape;
 }) => {
-    const { left = 0, hole = true, focusable = true } = shape;
+    const { left = 0, right = DESIGN_WIDTH, hole = true, focusable = true, holeFrom } = shape;
     const x = px(left);
+    const holes = `${hole ? holePath(layout) : ''}${holeFrom ? holePath(holeFrom.layout, holeFrom.dx) : ''}`;
     return (
         <path
             data-part="booklet-veil"
             className="booklet-veil"
             fillRule="evenodd"
-            d={`M${x} ${px(top)}H${DESIGN_WIDTH}V${px(top + height)}H${x}z${hole ? holePath(layout) : ''}`}
+            d={`M${x} ${px(top)}H${px(right)}V${px(top + height)}H${x}z${holes}`}
             opacity={layout.booklet.veil}
             aria-label={t('booklet.close')}
             aria-hidden={focusable ? undefined : true}

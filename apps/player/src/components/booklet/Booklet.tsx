@@ -11,7 +11,7 @@ import { px } from '../svgNumber';
 import './booklet.css';
 import { BookletCredits } from './BookletCredits';
 import { BookletLyrics } from './BookletLyrics';
-import { BookletVeil } from './BookletParts';
+import { BookletVeil, type VeilShape } from './BookletParts';
 import { useBookletFocus } from './useBookletFocus';
 
 interface BookletProps {
@@ -34,8 +34,8 @@ interface BookletProps {
     paused?: boolean;
     /** 曲詞編監向下移一行（D203；BookletLayer 由 creditsLowered() 計） */
     creditsLowered?: boolean;
-    /** 暗層中間留唔留唱片夾個窿（Duo 打開・橫左屏歌書：唔留，SPLIT_BOOK.dimHole；冇 = 留） */
-    veilHole?: boolean;
+    /** 暗層嘅擺法（Duo 打開・橫左屏歌書：蓋成個舞台、個窿喺右屏唱片夾，S-892；冇 = 手機：成個舞台、留唱片夾個窿） */
+    veil?: VeilShape;
 }
 
 /**
@@ -70,7 +70,7 @@ export const Booklet = (props: BookletProps) => {
                     top={veil.y}
                     height={veil.height}
                     onClose={close}
-                    shape={{ hole: props.veilHole ?? true }}
+                    shape={props.veil}
                 />
             </g>
             <BookletCredits

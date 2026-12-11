@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { COARSE_POINTER_QUERY, stageMode, type StageMode, type ViewportInfo } from './deviceClass';
 import { listenViewport } from './viewportEvents';
+import { readViewportSize } from './viewportHeight';
 
 /** 舊瀏覽器（同 jsdom）可能冇 matchMedia，或者回嘅結果冇 addEventListener */
 const pointerQuery = (): (Partial<EventTarget> & { matches: boolean }) | undefined =>
@@ -17,10 +18,9 @@ export const subscribeViewport = (onChange: () => void) => {
     };
 };
 
-/** 而家嘅 viewport 同主要輸入 */
+/** 而家嘅 viewport（同舞台縮放同一個來源，B-166 ②）同主要輸入 */
 export const currentViewport = (): ViewportInfo => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
+    ...readViewportSize(),
     coarsePointer: pointerQuery()?.matches ?? false,
 });
 

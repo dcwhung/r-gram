@@ -5,7 +5,8 @@ import { px } from '../components/svgNumber';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { fitSplitStage } from '../stage/fitSplitStage';
 import { DUO_PANE_HEIGHT } from '../stage/layouts/duoPane';
-import { SPLIT_BOOK, SPLIT_DECK } from '../stage/layouts/duoSplit';
+import { hubClearRadius } from '../components/arc-list/ArcParts';
+import { PANE_SCALE, SPLIT, SPLIT_BOOK, SPLIT_DECK } from '../stage/layouts/duoSplit';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
 import { homeView } from './homeView';
@@ -116,25 +117,29 @@ describe('SplitScene booklet layers', () => {
         expect(part(under, 'small-buttons')).toBeNull();
     });
 
-    it('should darken the whole left pane without a spindle hole', () => {
+    // S-892（用戶 2026-12-11）：成個舞台一塊暗層（左屏、摺位、右屏唱機），兩屏相接冇髮絲線；中間留右屏唱片夾個窿
+    it('should darken the whole stage with a single dim layer, keeping the spindle hole', () => {
         const { container } = render(scene(viewOf('booklet')));
+        const veils = container.querySelectorAll('[data-part="booklet-veil"]');
+        expect(veils).toHaveLength(1);
         const book = panesOf(container)[2] as SVGSVGElement;
-        const d = part(book, 'booklet-veil')?.getAttribute('d') ?? '';
-        expect(d).toMatch(/^M0 -?[\d.]+H1080V-?[\d.]+H0z$/);
+        expect(book.contains(veils[0] as Element)).toBe(true);
+        const d = veils[0]?.getAttribute('d') ?? '';
+        const right = px(SPLIT.width / PANE_SCALE);
+        expect(d).toMatch(new RegExp(`^M0 -?[\\d.]+H${right}V-?[\\d.]+H0z`));
         const [top, bottom] = (d.match(/-?[\d.]+/g) ?? []).map(Number).filter((_, i) => i % 2);
         expect(top).toBeLessThanOrEqual(0);
         expect(bottom).toBeGreaterThanOrEqual(DUO_PANE_HEIGHT);
+        const holeX = SPLIT.right.x / PANE_SCALE + SPLIT_DECK.disc.x - hubClearRadius(SPLIT_DECK);
+        expect(d).toContain(`M${px(holeX)} ${SPLIT_DECK.disc.y}a`);
+        expect(veils[0]).toHaveAttribute('tabindex', '0');
     });
 
-    it('should darken the turntable and the hinge, keeping the spindle hole', () => {
+    it('should leave no dim layer of its own on the turntable', () => {
         const { container } = render(scene(viewOf('booklet')));
         const deck = panesOf(container)[1] as SVGSVGElement;
-        const veil = part(deck, 'booklet-veil');
-        const left = px(-SPLIT_DECK.dim.hinge);
-        expect(veil?.getAttribute('d')?.startsWith(`M${left} `)).toBe(true);
-        expect(veil?.getAttribute('d')).toMatch(new RegExp(` ${SPLIT_DECK.disc.y}a`));
-        expect(veil).toHaveAttribute('tabindex', '-1');
-        expect(veil?.closest('.booklet')).toHaveClass('booklet--in');
+        expect(part(deck, 'booklet-veil')).toBeNull();
+        expect(deck.querySelector('.booklet')).toBeNull();
     });
 
     it('should place the credits per SPLIT_BOOK', () => {
@@ -190,11 +195,10 @@ describe('SplitScene booklet focus and closing', () => {
         expect(part(container, 'track-grid')).not.toBeNull();
     });
 
-    it('should close from the turntable dim layer too', () => {
+    it('should close from the dim layer over the turntable too', () => {
         const { container } = render(<Live spy={handlers()} />);
         fireEvent.click(infoButton());
-        const deck = panesOf(container)[1] as SVGSVGElement;
-        fireEvent.click(part(deck, 'booklet-veil') as SVGElement);
+        fireEvent.click(part(container, 'booklet-veil') as SVGElement);
         expect(part(container, 'booklet')).toBeNull();
     });
 
@@ -219,8 +223,7 @@ describe('SplitScene booklet focus and closing', () => {
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(part(container, 'booklet')).toHaveClass('booklet--out');
         expect(container.querySelector('.booklet-info--out')).not.toBeNull();
-        const deck = panesOf(container)[1] as SVGSVGElement;
-        expect(part(deck, 'booklet-veil')?.closest('.booklet')).toHaveClass('booklet--out');
+        expect(part(container, 'booklet-veil')?.closest('.booklet')).toHaveClass('booklet--out');
         act(() => vi.runAllTimers());
         expect(part(container, 'booklet')).toBeNull();
     });
