@@ -28,3 +28,7 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-140 | Review T-090（S-765） | `_mockups_/iphone-duo/src/template.html`：`1546`、`1552`、`62`（螺絲邊距）喺幾張版面表重複寫死；預覽計時器嘅 50、500、1000 ms 冇抽常數 | T-091 搬版面數字去 `stage/layouts/duo*.ts` 時一齊整理 |
 | B-141 | Review T-090（S-767） | Duo、HomeView、手機稿字母盤碟嘅 `aria-label="轉去呢隻碟"` 係口語；`apps/player` 實作以 `src/i18n/zh-Hant.ts` 書面語為準（同 S-751） | T-091／T-093 實作時 |
 | B-143 | Review T-090（S-769） | `_mockups_/iphone-duo/src/template.html` `renderPreview` 計咗兩次 `liveView()`（`st` 同 `view`），可以合併 | 下次改 Duo 設計稿 |
+| B-144 | Review／QA T-165（S-772） | Duo 打開・橫只係啱啱過門檻（876 ÷ 612 = 1.4314，門檻 1080 ÷ 755 = 1.4305）；876 × 613 已經會出「請打直」。真機（主畫面 App 同瀏覽器）量打開・橫 viewport；如果高過 612 就改門檻 | 有 Duo 真機時，或者 T-091 |
+| B-145 | Review／QA T-165（S-773） | 電腦（例如 1280 × 1024）出「請打直」時，橫向提示頁用手機大細（844 × 390，`rotateFit` 唔放大）擺正中，右邊有一條淺色帶（QA 截圖 R1）。等用戶睇過決定要唔要放大或者另外設計 | 用戶睇完截圖 |
+| B-146 | Review T-165（S-774） | `usePhoneLandscape`／`App.tsx` 嘅 `landscape` 而家代表「要出請打直」，可以改名做 `useNeedsPortrait`，連 `viewportEvents.ts` 註解 | 下次改 `stage/` 時 |
+| B-147 | Review T-165（S-775） | `deviceClass.ts` 嘅 `OPEN_LANDSCAPE_MIN_RATIO` 抄咗設計稿 1080 × 755；T-091 加 Duo 版面表之後改由表計出嚟，數字只放一處 | T-091 |
