@@ -1,6 +1,7 @@
 import { DESIGN_WIDTH } from '../fitStage';
 import { DUO_PANE, DUO_PANE_HEIGHT, MACHINE_K, PANE_WIDTH_PX } from './duoPane';
 import { LAYOUTS } from './index';
+import { smallestLongestTitleSize } from './testing/mockupTitle';
 import { PHONE_LAYOUT, SCREW_INSET } from './phone';
 
 /*
@@ -52,7 +53,9 @@ describe('DUO_PANE', () => {
      * 「We Are RubberBand (Greatest Hits)」喺 800／798 前面縮到 38.6 仍然成個顯示；手機下限 48 會截短
      */
     it('should let the album title shrink to the smallest size of the longest-title cells', () => {
-        expect(DUO_PANE.info.title.minSize).toBe(38);
+        const smallest = smallestLongestTitleSize(DUO_PANE.info);
+        expect(smallest).toBeCloseTo(38.6, 1);
+        expect(DUO_PANE.info.title.minSize).toBeLessThanOrEqual(smallest);
     });
 
     /*

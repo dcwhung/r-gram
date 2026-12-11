@@ -8,15 +8,23 @@ import {
     spindleHitRadius,
 } from '../geometry';
 import { DUO_PANE_HEIGHT } from './duoPane';
+import { SPLIT } from './duoSplit';
 import { LAYOUTS } from './index';
 import type { LayoutId, Point, StageLayout } from './types';
 
-/** 每份版面嘅設計高度（手機 1920、Duo 闔上・直 1552）：貼底組以佢計，即係安全區底 */
-const DESIGN_HEIGHTS: Partial<Record<LayoutId, number>> = {
+/**
+ * 每份版面嘅設計高度：貼底組以佢計，即係安全區底。完整嘅 Record（S-909）：加版面唔加高度，typecheck 會提醒。
+ * 打開・橫三份屏表用一屏嘅座標（1552）；打開・橫電視用成個舞台（755）
+ */
+const DESIGN_HEIGHTS: Record<LayoutId, number> = {
     phone: DESIGN_HEIGHT,
     duoPane: DUO_PANE_HEIGHT,
+    splitDeck: DUO_PANE_HEIGHT,
+    splitControls: DUO_PANE_HEIGHT,
+    splitBook: DUO_PANE_HEIGHT,
+    splitTv: SPLIT.height,
 };
-const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id] ?? DESIGN_HEIGHT;
+const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id];
 
 /** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度計，即係安全區底） */
 interface Box {
