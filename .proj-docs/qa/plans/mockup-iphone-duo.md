@@ -11,6 +11,7 @@
     - AC-7 打開・橫版面：右屏成部唱機（可跨摺位）；左屏碟名、歌名、三粒細掣、旋鈕、分欄歌單；字母盤開咗碟疊喺左屏歌單後面見到；歌書喺左屏，暗層半透明、旋鈕喺暗層下面、摺位一齊壓暗；MV 電視（側板款）佔滿兩屏
     - AC-8 感應範圍：頁面「版面檢查」表 0 項唔符合；打開・直、打開・橫電視 ▶ ❚❚ ■ ≥ 44×44 CSS px
     - AC-9 介面文字中文書面語（已知例外 `轉去呢隻碟` → B-141）
+    - AC-10 打開・橫弧線歌單開住（用戶 2026-12-11）：暗層蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗，同右屏、摺位暗度一致，唔會壓暗兩次 W-115）；碟名歌名白字喺暗層上面、唔接收㩒，歌單欄唔撞歌名（W-116）；㩒左屏旋鈕／細掣／歌單欄／碟名位全部落 `closelist` → 收歌單（veilOut + lineFold），嗰個掣冇反應；減少動態效果即時收
 - Scope files:
     - `_mockups_/iphone-duo/src/{template.html,realistic.js,build.py}`
     - `_mockups_/iphone-duo/index.html`
@@ -20,6 +21,7 @@
     - Playwright（`require('playwright')`，預裝 Chromium，viewport 1100 × 1900）：`file://…/iphone-duo/index.html`
         - 靜態：四個姿勢 `#device > svg` 尺寸同 viewBox；三個姿勢 × `#viewSelect` 每格；`#checkTable` 符合／唔符合；`#grid-rotate`；收 console／pageerror／requestfailed
         - 互動：三個姿勢各行一次 AC-5 流程，用 `page.mouse`（先用 `elementFromPoint` 確認落點係目標 `[data-act]`）；每步用 `document.getAnimations()` 記錄新開始嘅 animation／transition；再用 `reducedMotion: 'reduce'` 行一次
+        - 打開・橫開弧線歌單（AC-10）：左屏各掣中心 `elementFromPoint` 落點、`page.mouse` 㩒、之後歌單狀態／掣狀態／`getAnimations()`；暗層 `opacity` 同摺位兩邊像素亮度；再用 `reducedMotion: 'reduce'` 行一次
         - 打開・橫：量 `[data-act]` 位置、`.book-dim` 範圍同 opacity、旋鈕同暗層 DOM 次序、電視 svg 闊度；截圖對照 AC-7
     - 截圖同 script 只存 scratchpad，唔入 repo
 - PWA gate: no（設計稿，唔係 app code）

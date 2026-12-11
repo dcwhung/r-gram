@@ -1008,11 +1008,6 @@ player-list	S1	apps/player/src/app/DiscFace.test.tsx	bac53508a778e68a244793aefa8
 player-list	S1	apps/player/src/app/useListClosing.ts	fc10903c7768ca6441e694547acbcd8ae33ca467a92e62daf478b9d204164120	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
 player-list	S1	apps/player/src/app/useListClosing.test.ts	a1f42a2406378001e946a62a9d5b12bffb083428aac7c19b153c74da8dcc2745	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
 player-list	S1	apps/player/src/app/useArcListHandlers.ts	953afd88358b289709ee08f89eadd0a445cedd95b551836c06224d4373d4d7af	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
-mockup-iphone-duo	S1	.proj-docs/qa/plans/mockup-iphone-duo.md	cd1c83f44e959b19cd28cfb31a9172b25ef446735aa34ceff5d91757aa465b31	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	74d81a6c40f7714e9a271b32053c34ea7a8a64d70bb7daba800523d7e38edafa	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/src/realistic.js	a19f66040c67ddc4ff7bab5e7196c7ba53dbf7f5d887149e03bc671d388dd595	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/src/build.py	b9214d2ce9b17fdcf3e78408f7e35132dfc54f48ff39b4aef1130e8977494040	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	09e8dec1ee96f70c49e448524d027130e9c40b4efeeef6ee0f3d8e8bee419b43	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
 player-pwa	S1	.proj-docs/qa/plans/player-pwa.md	03fdc1aa245d56bfdfc2c6096a0569131f5d896702732669da15501c02bb154d	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/index.html	10a1bef41118638cd355e1b52e2b377bd40ef0224301168428c8dd143ccdb1e1	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/public/icons/apple-touch-icon.png	dac356d816a2d504a5efaeb2ee1a81bdb940d200465793357fa178470eae38ed	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
@@ -1159,3 +1154,8 @@ player-foundation	S1	apps/player/tests/setup.ts	ae42fa7b9c6ed4f6a53a098833aa2c4a
 player-foundation	S1	apps/player/tsconfig.app.json	54ea57f7c75c0102c42f1c2687e24308103f42852846efb5325f5283cfacf752	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/tsconfig.json	a4f6dfda074e54a9bd059c19f4fd3ea544dce62695b18e65946000f447cd6e9d	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/tsconfig.node.json	eff2c046bf8f1c51aca16ca0ffe89eced83d0cfec7da9cdd531d9b852b041ef3	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+mockup-iphone-duo	S1	.proj-docs/qa/plans/mockup-iphone-duo.md	9b303b13965257680f993abb1aff778e8caef7e261d47cfa6881f4c5551aeb75	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	d2ea8620090a5837b5960f28a631819261df09763669af161811179ca246f819	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/realistic.js	a19f66040c67ddc4ff7bab5e7196c7ba53dbf7f5d887149e03bc671d388dd595	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/build.py	b9214d2ce9b17fdcf3e78408f7e35132dfc54f48ff39b4aef1130e8977494040	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	6652d2fd3c8f9810a9ebb42483495122b303f5e4be118921b5f07225f8c4ce12	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
