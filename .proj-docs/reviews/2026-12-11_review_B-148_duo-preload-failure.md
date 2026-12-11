@@ -74,3 +74,31 @@ next_agent: null
 branch: "feature/T-090-duo-mockup"
 context: "B-148（W-121 方案 B）Duo 打開・橫 Preload 載入失敗 + B-149 註解：build 可重現；三個姿勢 getBBox 量過冇重疊，打開・橫 616 < 635、hit 56 ≈ 45.4 px ≥ 44pt；文字同 zh-Hant preload.failed / retry 一致；全部畫面 0 error。S-826（hit = 外框，接入後 focus 圈睇唔出）、S-827、S-828（duoSplit.ts 要喺 T-091f 前抄入新數同加淨空測試）入 backlog"
 ```
+
+## Re-review（B-159）
+
+- 日期：2026-12-11　範圍：`git diff c38608b 0c877ae -- _mockups_`（中間 10b123f merge develop）；0c877ae 只改 `SPLIT_STAGE.PRELOAD.failure.retry.hit` 56 → 64 同註解，`index.html` 由 build 生成；backlog 刪 B-159（= S-826），合理
+- Build 重現：`python3 src/build.py && git diff --exit-code index.html` exit 0
+- 打開・橫（Playwright getBBox）：感應範圍 448–632 × 556–620，外框 452–628 × 560–616 → 左右上下各大 4 ✓；`hitW = 176 + 64 − 56 = 184`
+- 淨空：`retry.y + hit/2` = 620 < `name.y − name.size` = 635 ✓（App 名字頂 640.6）；`message.y` 522 < `retry.y − hit/2` 556 ✓（訊息字底 529.4，隔 26.6）
+- 44pt：每單位 0.8106 px → 64 × 0.8106 ≈ 51.9 px ≥ 44 ✓（`phone.test` 公式 54.2 ≤ 64）
+- 其他姿勢冇變：闔上・直感應 1250–1374、打開・直 1244–1368，同上一輪一樣；三個姿勢全部畫面 pageerror / console error = 0
+- 註解：「感應範圍 64（≈ 52 px）」「556–620 < 635」同量度一致；「同重試掣隔約 30」指外框（560 − 529.4），仍然啱
+- S-826 已解決；冇新 finding，冇開新號
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T1
+ledger: n/a
+hard_gates:
+  lint: n/a
+  type_check: n/a
+  tests: n/a
+  coverage: n/a
+next_action: merge_develop
+next_agent: null
+branch: "feature/T-090-duo-mockup"
+context: "Re-review B-159（S-826 方案 A）@0c877ae：hit 56 → 64；build 可重現；打開・橫感應 556–620 < 635、522 < 556、比外框四邊各大 4、64 × 0.811 ≈ 52 px ≥ 44pt；其他姿勢冇變、0 error；冇新 finding"
+```

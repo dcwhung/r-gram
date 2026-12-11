@@ -164,3 +164,45 @@ next_agent: null
 branch: "feature/T-090-duo-mockup"
 context: "Re-review 2 7d13926..2a49e1a：每欄 colFloatIn 460 ms、delay 0/460/920、reduced 即跳；S-845、S-846 已修；其他姿勢零改變；冇新 finding"
 ```
+
+## Re-review 3（2026-12-11，`git diff 6bdb954 f3b2f43 -- _mockups_`；f3b2f43，B-161 方案 A；merge develop 唔睇）
+
+- Hard gates：all pass —— build 重現 0；`git diff --check` 乾淨；lint / type / unit n/a；Playwright 0 error；`NO_ORIGIN_LINE` 已冇殘留
+- 其他姿勢：6bdb954 對 f3b2f43，3 個姿勢 × 61 個畫面，markup 撇除自動 id 之後淨係 openPortrait 兩個 D203 畫面唔同；closed、split 全部一樣（「封面載入唔到」1 px 係渲染抖動，markup 一樣）
+
+**機蓋 D203 淨空（L2，機蓋 pane 座標，`getScreenCTM()` 換算，glyph bbox）**
+
+| 項目 | 量到 | 淨空 |
+|------|------|------|
+| 「第 02 首」→「單曲」（y 396、字 18） | 底 375.1 → 頂 380.1 | 5.0（手機 D201 4.6） |
+| 「單曲」→ 弧線第一行（有時間標記） | 底 401.3 → 頂 416.7 | 15.4 |
+| 「單曲」→ plain 欄（冇時間標記，top 430） | 底 401.3 → 頂 431.9 | 30.6 |
+| 「單曲」（x 74 起）↔ 曲詞編監（x 620 起，280.1–407.5） | 左右分開 | 冇重疊；曲詞編監冇落（同 D201 一樣 280.1） |
+| 弧線成組落 | D201 第一行 376.7 → D203 416.7 | +40.0（= 1000 × sin 2.3°） |
+| +3 行（歌詞第七行）底 | 683.3；`LID_FADE_Y` 680 | **入咗漸變 3.3** |
+
+- 漸變深度：`lidFade` 高 = 摺位 + 200，stop 0.55 → 0.7、0.7 → 0.5；+3 行（opacity 0.3）由 657–683 而家喺暗度約 0.55 → 0.5 之間（之前 617–643 約 0.6），對比稍降，入漸變 3.3 單位唔算深，肉眼睇唔出淡咗
+- 暫停直排（`bookcolumn`）冇落 40，但用 plain 欄 top 430，同「單曲」有 30.6 淨空，冇撞
+
+**🟢 Observation（唔扣分）**
+- S-849　機蓋 D203 弧線 +3 行底 683.3 過咗 `LID_FADE_Y` 680 3.3 單位，同 `LID_ARC` 註解「喺漸變（680）之前完」唔再完全符合；入得好淺、係最淡嗰行，可以接受；如要守返，可以 D203 時機蓋只出下面 2 行（同 split `LYRIC_ROWS` 上面減一行嘅做法一樣），或者改註解寫明 D203 例外
+- S-850　`ORIGIN_LYRIC_DROP: 40` 註解寫「1000 × sin 2.3°」，可以直接由 `LID_ARC.r * Math.sin(LID_ARC.step°)` 計（= 40.1），改 r／step 時唔會走位；`lyricDrop` 同 `creditsShifted` 重複判斷 `st.songNote && st.songFrom`，可以抽一個 `hasOriginLine(st)`
+
+**Re-review 3 結果：✅ pass**（冇 🔴 / 🟡；100/100）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: n/a
+ledger: n/a
+hard_gates:
+  lint: n/a
+  type_check: n/a
+  tests: n/a
+  coverage: n/a
+next_action: merge_develop
+next_agent: null
+branch: "feature/T-090-duo-mockup"
+context: "Re-review 3 6bdb954..f3b2f43（B-161 A）：機蓋 D203 單曲 y396 字18，同歌詞隔 15.4、同 plain 隔 30.6、曲詞編監唔落；+3 行入漸變 3.3（S-849，可接受）；closed/split 零改變；S-849、S-850 入 backlog"
+```
