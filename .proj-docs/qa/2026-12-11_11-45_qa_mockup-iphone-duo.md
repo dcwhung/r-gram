@@ -37,7 +37,7 @@ all pass
 ## Findings
 ### 🟢 / Observation
 - 冇新 finding。S-766（已接受）、B-141（backlog）、歌單欄即時跳位（W-116 代價）、摺位輔助線：同上次一樣
-- S-826–S-828（review）已入 backlog（B-148 更新、B-156、B-157），唔重複
+- S-826–S-828（review）已入 backlog（B-148 更新、B-159、B-160），唔重複
 
 ## 建議補測
 - none（設計稿，冇 app code）

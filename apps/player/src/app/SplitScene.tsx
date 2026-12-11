@@ -1,18 +1,25 @@
-import { useRef, useState } from 'react';
-import { createLiveTurn } from '../components/disc-stack/liveTurn';
-import { MiniTurntable } from '../components/mini-turntable/MiniTurntable';
-import { SPLIT_CONTROLS, SPLIT_DECK } from '../stage/layouts/duoSplit';
+import { useState } from 'react';
+import { createLiveTurn, type LiveTurn } from '../components/disc-stack/liveTurn';
+import { useFocusReturn } from '../components/focusTrap';
+import { SPLIT_CONTROLS } from '../stage/layouts/duoSplit';
 import { PaneBackdrop } from '../stage/PaneBackdrop';
 import { PaneFrame } from '../stage/PaneFrame';
 import { SplitStageSvg } from '../stage/SplitStageSvg';
 import type { TextMeasure } from '../utils/textMeasure';
+import { INFO_BUTTON } from './BookletLayer';
+import { DialControls } from './DialControls';
 import type { HomeView } from './homeView';
-import { MachineDeck } from './MachineDeck';
+import { SplitBooklet } from './SplitBooklet';
 import { SplitControls } from './SplitControls';
+import { SplitDeck } from './SplitDeck';
+import { type ListMotion, SplitListCover } from './SplitListCover';
 import type { UpdateAction } from './TopGroup';
 import type { HomeHandlers } from './Turntable';
+import { useArcListHandlers } from './useArcListHandlers';
 import { useBookletClosing } from './useBookletClosing';
 import { unlessFading } from './useFavouritesSwap';
+import { useListEntrance } from './useListEntrance';
+import { useListOpener } from './useListOpener';
 import { useSceneSwap } from './useSceneSwap';
 import { useSpindleFocus } from './useSpindleFocus';
 
@@ -24,61 +31,120 @@ interface SplitSceneProps {
     update?: UpdateAction | null;
 }
 
-/** 手機嘅 Machine 一樣：過場、focus 交接、♥ 換碟淡出（useSceneSwap），兩屏共用 */
+/**
+ * 手機嘅 Machine 一樣：過場、focus 交接、♥ 換碟淡出（useSceneSwap），兩屏共用；弧線歌單收返先行過場再交 focus
+ *（useArcListHandlers）。D127（先收歌單欄）分屏唔用：歌單欄喺左屏、弧線歌單喺右屏，㩒碟面直接開
+ *（設計稿 openList() 嘅 posture === 'split'）
+ */
 const useSplitMachine = (shown: HomeView, handlers: HomeHandlers) => {
     const { swap, view, fading, onFavourites } = useSceneSwap(shown, handlers.onFavourites);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
+    const opener = useListOpener(spindleRef, { hasColumn: false, onOpenList: handlers.onOpenList });
     const booklet = useBookletClosing(view.bookletOpen, handlers.onBooklet);
-    const onOpenList = unlessFading(fading, handlers.onOpenList);
-    const deck: HomeHandlers = { ...handlers, onOpenList, onFavourites };
+    const closeList = opener.closeList(handlers.onCloseList);
+    const arc = useArcListHandlers(view.listOpen, handlers, { closeList, focusSpindleAfter });
+    const entering = useListEntrance(view.listOpen);
+    const listMotion: ListMotion = arc.closing ? 'out' : entering ? 'in' : null;
+    const onOpenList = unlessFading(fading, opener.openList);
+    const deck: HomeHandlers = { ...handlers, onOpenList, onSpindle: arc.onSpindle, onFavourites };
     const onReturn = unlessFading(fading, focusSpindleAfter(handlers.onReturnToLoaded));
-    return { swap, view, spindleRef, booklet, deck, onReturn };
+    return {
+        swap,
+        view,
+        spindleRef,
+        faceRef: opener.faceRef,
+        booklet,
+        deck,
+        onReturn,
+        arc,
+        listMotion,
+    };
+};
+
+type SplitMachine = ReturnType<typeof useSplitMachine>;
+interface LeftPaneProps {
+    machine: SplitMachine;
+    measure: TextMeasure;
+    liveTurn: LiveTurn;
+    update: UpdateAction | null;
+}
+
+/**
+ * 左屏上面嗰層（喺右屏唱機上面）：平時 = 控件（SplitControls）；歌書開住 = 歌書（取代控件，設計稿 layer 'book'）；
+ * 弧線歌單開住 = 控件上面再蓋一層唔裁屏邊嘅暗層（D221，設計稿 layer 'list'；底下嘅嘢讀屏唔讀，W-132）。
+ * 歌書收埋之後 focus 交返 i 掣（同手機 BookletLayer 一樣；i 掣由歌書層搬返控件，所以喺呢度包住兩層）
+ */
+const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
+    const { view, deck, booklet } = machine;
+    const layer = useFocusReturn<SVGGElement>(view.bookletOpen, INFO_BUTTON, view.mvOpen);
+    const updating = update !== null;
+    return (
+        <g ref={layer}>
+            {!view.booklet && (
+                <PaneFrame side="left">
+                    <g aria-hidden={view.listOpen || undefined}>
+                        <SplitControls
+                            {...{ view, measure, liveTurn, update }}
+                            layout={SPLIT_CONTROLS}
+                            handlers={deck}
+                            onBooklet={booklet.press}
+                        />
+                    </g>
+                </PaneFrame>
+            )}
+            {(view.booklet || view.listOpen) && (
+                <PaneFrame side="left" spill>
+                    <SplitBooklet {...{ view, measure, booklet, updating }} handlers={deck} />
+                    {view.listOpen && (
+                        <SplitListCover
+                            {...{ view, measure, updating }}
+                            motion={machine.listMotion}
+                            onClose={machine.arc.list.onCloseList}
+                        />
+                    )}
+                </PaneFrame>
+            )}
+        </g>
+    );
 };
 
 /**
  * Duo 打開・橫主頁（CR-030 D220；設計稿 splitMarkup）：1080 × 755 舞台分兩屏，中間摺位冇嘢。
- * 次序：左屏底色 → 右屏成部唱片機（SPLIT_DECK：轉盤、碟、唱臂、拎住另一隻碟時嘅細唱片機同 heldGhost，S-810；
- * 可以跨摺位伸入左屏）→ 左屏內容（SplitControls：資訊、三粒細掣、旋鈕同字母盤、分欄歌單欄，T-091d），
- * 咁伸過嚟嘅轉盤喺左屏底色上面、左屏控件下面（字母盤開咗時旁邊嘅碟喺歌單後面見到）。
+ * 次序：左屏底色（歌書開住：連旋鈕，喺暗層下面）→ 右屏成部唱片機（SplitDeck：可以跨摺位伸入左屏；弧線歌單
+ * 圍住呢度隻碟）→ 左屏內容（LeftPanes：控件、歌書或者弧線歌單嘅暗層）。
  * 擰緊時碟疊跟手指嘅位置（liveTurn）喺呢度建立：左屏旋鈕寫、右屏碟疊讀。未接入 App（T-091f）
  */
 export const SplitScene = ({ view: shown, handlers, measure, update = null }: SplitSceneProps) => {
     const [liveTurn] = useState(createLiveTurn);
-    const { swap, view, spindleRef, booklet, deck, onReturn } = useSplitMachine(shown, handlers);
-    const faceRef = useRef<SVGPathElement>(null);
+    const machine = useSplitMachine(shown, handlers);
+    const { view } = machine;
     return (
         <SplitStageSvg>
             <PaneFrame side="left">
                 <PaneBackdrop />
-            </PaneFrame>
-            <PaneFrame side="right" spill>
-                <PaneBackdrop />
-                <MachineDeck
-                    {...{ view, measure, liveTurn, spindleRef, faceRef, swap }}
-                    handlers={deck}
-                    layout={SPLIT_DECK}
-                    screws={SPLIT_DECK.screws.points}
-                    scrim={false}
-                />
-                {view.mini && (
-                    <MiniTurntable
-                        layout={SPLIT_DECK}
-                        mini={view.mini}
-                        measure={measure}
-                        onPress={onReturn}
-                        covered={view.listOpen}
-                        instant={swap.instant}
+                {view.booklet && (
+                    <DialControls
+                        layout={SPLIT_CONTROLS}
+                        view={view}
+                        handlers={machine.deck}
+                        liveTurn={liveTurn}
                     />
                 )}
             </PaneFrame>
-            <PaneFrame side="left">
-                <SplitControls
-                    {...{ view, measure, liveTurn, update }}
-                    layout={SPLIT_CONTROLS}
-                    handlers={deck}
-                    onBooklet={booklet.press}
-                />
-            </PaneFrame>
+            <SplitDeck
+                {...{ view, measure, liveTurn }}
+                {...{
+                    spindleRef: machine.spindleRef,
+                    faceRef: machine.faceRef,
+                    swap: machine.swap,
+                }}
+                handlers={machine.deck}
+                onReturn={machine.onReturn}
+                booklet={machine.booklet}
+                listHandlers={machine.arc.list}
+                listMotion={machine.listMotion}
+            />
+            <LeftPanes {...{ machine, measure, liveTurn, update }} />
         </SplitStageSvg>
     );
 };

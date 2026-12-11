@@ -26,28 +26,32 @@ export const rowHitRight = (layout: StageLayout): number =>
 /**
  * 暗層（設計稿 dimLayer()）：成個舞台 80% 黑，中間留返唱片夾個窿；㩒暗位 = 收返（D25）。
  * 喺碟嘅座標（貼底組）入面：向上伸返多出嚟嘅高度，蓋住成個舞台連上下延伸（`top`、`height` 由 bleedSpan 計；T-117）。
- * 延伸部分畫暗但㩒唔到（舞台嘅擋板接住），同以前一樣
+ * 延伸部分畫暗但㩒唔到（舞台嘅擋板接住），同以前一樣。
+ * `left`：左邊由邊度起（手機 0；Duo 打開・橫右屏 = −摺位闊，暗層連摺位一齊蓋，設計稿 DIM_HINGE）
  */
 export const ArcVeil = ({
     layout,
     top,
     height,
     onClose,
+    left = 0,
 }: {
     layout: StageLayout;
     top: number;
     height: number;
     onClose: () => void;
+    left?: number;
 }) => {
     const { disc } = layout;
     const clear = px(hubClearRadius(layout));
     const hole = `M${px(disc.x - clear)} ${disc.y}a${clear} ${clear} 0 1 0 ${px(clear * 2)} 0a${clear} ${clear} 0 1 0 ${px(-clear * 2)} 0z`;
+    const x = px(left);
     return (
         <path
             data-part="arc-veil"
             className="arc-veil"
             fillRule="evenodd"
-            d={`M0 ${px(top)}H${DESIGN_WIDTH}V${px(top + height)}H0z${hole}`}
+            d={`M${x} ${px(top)}H${DESIGN_WIDTH}V${px(top + height)}H${x}z${hole}`}
             fill="#000"
             opacity={layout.list.veil}
             aria-label={t('list.close')}

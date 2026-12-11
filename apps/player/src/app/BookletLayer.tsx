@@ -12,7 +12,7 @@ import { MachineButtons } from './MachineButtons';
 import type { BookletClosing } from './useBookletClosing';
 
 /** i 掣（三粒細掣入面 icon = info 嗰粒） */
-const INFO_BUTTON = '[data-icon="info"]';
+export const INFO_BUTTON = '[data-icon="info"]';
 
 interface BookletLayerProps {
     layout: StageLayout;
