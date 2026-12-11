@@ -27,5 +27,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-139 | Review T-162（S-755） | `apps/player/src/config/limits.ts`：`IDLE_RELOAD_MS` 同 `IDLE_TIMEOUT_MS`、`IDLE_FALLBACK_MS`（`requestIdleCallback`）嘅「idle」意思唔同；可以改名（例如 `INACTIVE_RELOAD_MS`）或者加註解分清楚 | 下次改 `config/limits.ts` |
 | B-140 | Review T-090（S-765） | `_mockups_/iphone-duo/src/template.html`：`1546`、`1552`、`62`（螺絲邊距）喺幾張版面表重複寫死；預覽計時器嘅 50、500、1000 ms 冇抽常數 | T-091 搬版面數字去 `stage/layouts/duo*.ts` 時一齊整理 |
 | B-141 | Review T-090（S-767） | Duo、HomeView、手機稿字母盤碟嘅 `aria-label="轉去呢隻碟"` 係口語；`apps/player` 實作以 `src/i18n/zh-Hant.ts` 書面語為準（同 S-751） | T-091／T-093 實作時 |
-| B-142 | Review T-090（S-768） | `.proj-docs/plans/2026-12-10_01-56_p7-shared-decisions.md` #3 要按用戶 2026-12-10 喺 T-090 嘅決定更新：打開・橫右屏成部唱片機（可以跨摺位）、左屏資訊同控件同歌單欄、歌書喺左屏、MV 電視佔滿兩屏 | T-091 開工前（主 session／PM） |
 | B-143 | Review T-090（S-769） | `_mockups_/iphone-duo/src/template.html` `renderPreview` 計咗兩次 `liveView()`（`st` 同 `view`），可以合併 | 下次改 Duo 設計稿 |
