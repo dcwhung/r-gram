@@ -7,7 +7,8 @@
 <title>R Gram iPhone Duo 版面</title>
 <!--
     R Gram — iPhone Duo 版面 mockup（T-090；Functional Spec P-7、FR-027、C11、D20；共用決定 .proj-docs/plans/2026-12-10_01-56_p7-shared-decisions.md）
-    第 1 稿（2026-12-10，等用戶確認）。跟手機稿第 27 版（CR-026）：細唱片機唱臂同橫向提示頁一樣（J 頭向左、軸心碟右上），成部細唱片機向左移（MINI.x 898）。
+    已確認（用戶 2026-12-11），係 Duo 嘅 Design Source（連 MACHINE_K 0.81 同側板電視）。打開・橫弧線歌單開住時暗層蓋埋左屏，㩒左屏任何位 = 先收歌單（跟手機）。
+    第 1 稿 2026-12-10。跟手機稿第 27 版（CR-026）：細唱片機唱臂同橫向提示頁一樣（J 頭向左、軸心碟右上），成部細唱片機向左移（MINI.x 898）。
     只放 Duo 自己嘅嘢：手機稿（_mockups_/home-turntable，起稿時 cc9b9b7）嘅畫圖程式碼只抄咗用得着嘅部分（makeEngine 入面），
     唔抄手機稿嘅修訂紀錄、比較表、互動示範、操作步數；功能、文字、動畫時長全部同手機稿一樣，只改版面。
     源檔：src/template.html + src/realistic.js（由手機稿抄過嚟，唱臂跟 MACHINE_K 縮放）；字型同 logo 由 build.py 只讀手機稿 src 嘅檔嵌入。
@@ -221,7 +222,7 @@ body:not(.show-fold) .fold-guide { display: none; }
 <body class="show-fold">
 <div class="wrap">
     <h1>R Gram：iPhone Duo 版面</h1>
-    <p class="lede">T-090 第 1 稿（2026-12-10）：Functional Spec P-7、FR-027。三個姿勢：闔上・直、打開・直、打開・橫；闔上・橫按 D20 出「請打直」。功能、介面文字、動畫時長同手機稿（已確認嘅 Design Source）一樣，只改版面。冇真機：尺寸係 903-player 喺模擬器量度嘅值（R-11），未喺真機驗證。</p>
+    <p class="lede"><b>已確認（用戶 2026-12-11）：Duo 嘅 Design Source</b>（連 <code>MACHINE_K</code> 0.81 同側板電視）。最後一個改動：打開・橫開住弧線歌單時，暗層跟手機蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗，碟名歌名照手機用白字喺暗層上面）；㩒左屏任何位 = 先收弧線歌單（D216 收起過場），唔會觸發嗰個掣；減少動態效果即時收。T-090 第 1 稿 2026-12-10：Functional Spec P-7、FR-027。三個姿勢：闔上・直、打開・直、打開・橫；闔上・橫按 D20 出「請打直」。功能、介面文字、動畫時長同手機稿（已確認嘅 Design Source）一樣，只改版面。冇真機：尺寸係 903-player 喺模擬器量度嘅值（R-11），未喺真機驗證。</p>
 
     <h2>三個姿勢</h2>
     <div class="table-wrap"><table>
@@ -235,7 +236,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         <p>而家嘅判斷（<code>apps/player/src/stage/deviceClass.ts</code> <code>isPhoneLandscape</code>）：主要輸入係手指、闊 &gt; 高、短邊 ≤ 500。闔上・橫短邊 426 ≤ 500 → 已經出「請打直」；打開・橫短邊 612 &gt; 500 → 唔會誤判，用下面嘅分欄版面；兩個直度姿勢闊 &lt; 高，唔受影響。所以 D20 只係要確認，唔使改 code。邊界：最大嘅手機打橫短邊約 430–440，同 Duo 闔上（426）一樣當手機；500 同打開嘅 612 之間仲有 112 嘅餘位。</p>
     </div>
 
-    <h2>要你揀／確認</h2>
+    <h2>決定（用戶已確認）</h2>
     <ol class="lede">
         <li><b>打開・橫（用戶 2026-12-10 已揀）：右屏成部唱片機，左屏資訊同控件。</b>876 − 2 × 426 = 24 px 做摺位（約 29.6 設計單位，<code>HINGE_PX</code>）；兩屏各用自己嘅 1080 × 1552 座標縮 <code>PANE_SCALE</code>。右屏（<code>SPLIT_DECK</code>）：轉盤、碟、唱臂（跟打開・直／HomeView：左右反轉、軸心喺碟右上），轉盤可以跨過摺位伸入左屏；字母盤開咗時碟疊喺左屏歌單後面見到。左屏（<code>SPLIT_CONTROLS</code>）：碟名、歌名、三粒細掣、旋鈕同字母盤、分欄歌單欄（一直顯示，第 2、3 欄實色淡邊框）。中間冇螺絲。</li>
         <li><b>打開・橫第二層</b>：弧線歌單圍住右屏隻碟（暗層連摺位）；歌書喺左屏（<code>SPLIT_BOOK</code>：半透明暗層透出底下唱機，歌詞弧線圓心喺右邊；旋鈕喺暗層下面、三粒細掣喺上面），右屏唱機壓暗；MV 用打開・直嗰部側板電視佔滿兩屏（<code>SPLIT_TV</code>，1080 × 755）。</li>
@@ -2161,12 +2162,13 @@ body:not(.show-fold) .fold-guide { display: none; }
         /* ---------- 歌單（㩒碟面）：唱片機壓暗，歌名沿碟弧線排，揀中嗰首喺中心位置（唱片夾 = play 掣；第 23 版補四起冇框） ---------- */
 
         /** 暗層，中間留返唱片夾個窿；㩒暗位 = 收返 */
+        const LIST_DIM_OPACITY = 0.8; // 暗層（弧線歌單、歌書）
         const dimLayer = (st, act) => {
             if (L.PANEL_BARE && st.booklet) return ''; // Duo 打開・直機蓋歌書：暗層係外面嗰塊連續漸變
             const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
             const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截（只限轉盤個圓入面）
             const d = L.DIM_NO_HOLE ? `M0 0H${W}V${H}H0z` : `M${left} 0H${W}V${H}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
-            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity=".8"${act ? ` data-act="${act}"` : ''}/>`;
+            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity="${LIST_DIM_OPACITY}"${act ? ` data-act="${act}"` : ''}/>`;
             if (!L.DIM_SPILL) return path;
             const clipId = `${EID}-dimspill`;
             // 摺位都要壓暗（L.DIM_HINGE）；歌書時左屏有自己嘅暗層，唔使再蓋伸過去嗰截轉盤
@@ -2200,6 +2202,15 @@ body:not(.show-fold) .fold-guide { display: none; }
             return count ? Math.min(count - 1, mod(Math.round(listFocusOf(st)), count + 1)) : 0;
         };
         /** 手機稿第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class */
+        /**
+         * 打開・橫弧線歌單開住（用戶 2026-12-11）：跟手機，暗層蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗），㩒左屏任何位 = 先收弧線歌單（D216 收起過場），
+         * 唔會觸發嗰個掣；碟名同歌名照手機用白字喺暗層上面（只係睇，唔接收㩒）
+         */
+        const splitListCover = (st) => {
+            const infoMotion = st.listClosing ? 'list-info-out' : st.listOpen ? 'list-info-in' : '';
+            const dim = `<rect width="${W}" height="${H}" fill="#000" opacity="${LIST_DIM_OPACITY}" data-act="closelist"/>`;
+            return `<g${listMotion(st)}><g class="list-dim">${dim}</g></g><g class="${infoMotion}" pointer-events="none">${info(st)}</g>`;
+        };
         const listMotion = (st) => (st.listClosing ? ' class="list-closing"' : st.listOpen ? ' class="list-open"' : '');
         const listLayer = (st) => {
             const { accent } = ALBUMS[st.album];
@@ -2647,6 +2658,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 if (st.layer === 'bg') return stageBg();
                 if (st.layer === 'bgKnob') return stageBg() + knob(st); // 第 5 輪：歌書開咗，旋鈕喺暗層下面（同手機一樣）
                 if (st.layer === 'book') return buttons; // 歌書喺左屏：三粒細掣喺暗層上面，㩒 i 收歌書
+                if (st.layer === 'list') return splitListCover(st); // 弧線歌單開住：左屏成塊壓暗，㩒任何位 = 收歌單
                 return [screws(), updateButton(st), dialRing(st), dialHit(st), knob(st), favHeart(st), buttons, `<g data-swap="panel">${trackPanel(plain)}</g>`, plainInfo].join('');
             }
             // pane = 'machine'：只畫唱片機（打開・直歌書時用，機蓋嘅字由機蓋自己畫）；電視開住時唱片機唔模糊
@@ -3919,7 +3931,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         // MV（第 6 輪）：打開・直嗰部電視佔滿左右屏幕（連摺位），由下面升起；底下照舊係主畫面
         const tv = st.mv ? `<svg x="0" y="0" width="${SPLIT.W}" height="${SPLIT.H}" viewBox="0 0 ${engines.splitTv.W} ${engines.splitTv.H}">${engines.splitTv.splitPanel(st, `${fid}-tv`)}</svg>` : '';
         // 左屏底色 → 右屏唱機（可以伸過摺位）→ 左屏內容：字母盤開咗時旁邊嘅碟喺歌單後面見到
-        return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bg'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)) + tv);
+        const listCover = st.list ? pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('list'), `${fid}-c`)) : ''; // 用戶 2026-12-11：弧線歌單開住，左屏都壓暗
+        return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bg'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)) + listCover + tv);
     };
     /** 闔上・橫：示意（正式畫法跟 CR-025 橫向提示頁）；文字 = apps/player/src/i18n/zh-Hant.ts rotate */
     const ROTATE_TEXT = { reason: '本應用程式不支援橫向操作', action: '請將裝置轉回直向，繼續使用' };
