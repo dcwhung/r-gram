@@ -1145,6 +1145,7 @@ player-home	S1	apps/player/src/utils/formatTime.test.ts	d9e254419db0bd6a483cd917
 player-home	S1	apps/player/src/utils/formatTime.ts	ac373f9f0d9f01365d2e674fa748f7bfd5f8e7a57e138873c1c56aef1cb91b0b	382d972	2026-12-11T01:00:17Z	.proj-docs/qa/2026-12-11_00-59_qa_T-163.md
 player-home	S1	apps/player/src/utils/textMeasure.test.ts	6f6a210cb8b9966882f7f2edd30d3a9090c4e74f1dbcb112d5eaab35acdd45e6	382d972	2026-12-11T01:00:17Z	.proj-docs/qa/2026-12-11_00-59_qa_T-163.md
 player-home	S1	apps/player/src/utils/textMeasure.ts	fbe7370cc2c51d600382a2c7a4bb90d696b877b499ebe9afe69da9e5e857fd1e	382d972	2026-12-11T01:00:17Z	.proj-docs/qa/2026-12-11_00-59_qa_T-163.md
+<<<<<<< Updated upstream
 mockup-home-view	S1	.proj-docs/qa/plans/mockup-home-view.md	581acf49e41d4caeef1b3da3e9ee0f584b0b7e20618922c260b6bf6434493209	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
 mockup-home-view	S1	_mockups_/home-view/src/template.html	a8e3df33e4bb4490b92ac562a611d0f2eda3568a1db549e660b0655791c70af8	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
 mockup-home-view	S1	_mockups_/home-view/src/realistic.js	29a7118c06c6822d15010b6a02b54f6c5b74265b61d0059ce78df841b476d486	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
@@ -1152,3 +1153,10 @@ mockup-home-view	S1	_mockups_/home-view/src/build.py	81698c255b7be9769af182e79e1
 mockup-home-view	S1	_mockups_/home-view/src/fonts.css	ab911dd6159988cfe9951b4dbbeb79f8bbde9715503c93f1232a51be88a2b3a8	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
 mockup-home-view	S1	_mockups_/home-view/src/logo-full.png	40852dac253c3d554e0caa66a849cdc4e42944ee01f54077e7d1e6469f1dba91	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
 mockup-home-view	S1	_mockups_/home-view/index.html	3ec4882b7cf2655d6e77ccbffc7e9b7c8f45d991685efb09aadab041b38bf97f	b66ef08	2026-12-11T01:09:34Z	.proj-docs/qa/2026-12-11_01-09_qa_mockup-home-view.md
+=======
+mockup-iphone-duo	S1	.proj-docs/qa/plans/mockup-iphone-duo.md	9333c19087e6392fbd299b767d0ddee5a8df9c092167a63e157a21f6f5126fbb	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	74d81a6c40f7714e9a271b32053c34ea7a8a64d70bb7daba800523d7e38edafa	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/realistic.js	a19f66040c67ddc4ff7bab5e7196c7ba53dbf7f5d887149e03bc671d388dd595	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/build.py	b9214d2ce9b17fdcf3e78408f7e35132dfc54f48ff39b4aef1130e8977494040	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	09e8dec1ee96f70c49e448524d027130e9c40b4efeeef6ee0f3d8e8bee419b43	666652b	2026-12-11T01:36:29Z	.proj-docs/qa/2026-12-11_01-35_qa_mockup-iphone-duo.md
+>>>>>>> Stashed changes
