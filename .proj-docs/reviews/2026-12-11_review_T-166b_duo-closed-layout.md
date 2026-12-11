@@ -79,3 +79,69 @@ pending_user_decisions: [S-904 (title minSize 38), secondRight 400, booklet visi
 next_action: qa
 context: "T-166b 冇 🔴／🟡；三項闔上・直專用數值經 worktree 實測確認係淨空規則要求（470 同 6 會 fail），38 同設計稿公式一致；等用戶決定，唔 block。QA 鏈：player-foundation、player-core（Turntable）、player-startup（flagScene）"
 ```
+
+---
+
+# Re-review — T-166b（S-905、S-906、S-909）
+
+- 日期：2026-12-11（UTC）；審閱者：Code Reviewer（獨立 subagent）
+- Branch：`feature/t-166b-duo-closed-layout` @ `c383707`；範圍：`git diff d7bc957..c383707`（`df0fc17` test、`0e9ddae` fix、`c383707` docs）
+- 用戶決定（2026-12-11）：闔上・直嘅 secondRight 400、碟名 38、歌書上下各 3 行確認；S-905 決定打開・橫左屏同歌書碟名下限都用 38。上一輪嘅待決事項全部有答案。
+- 範圍：只驗今輪修正同佢哋嘅 diff。
+
+## Hard Gates
+
+全部 pass：
+- `npm run lint`：exit 0
+- `npm run typecheck`：exit 0
+- `npx vitest related --run`（`duoPane.ts`、`duoSplit.ts`、`testing/mockupTitle.ts`、`bleedClearance.test.ts`）：130 files／1885 tests passed
+
+## 核對結果
+
+- **TDD 次序**：`df0fc17` 只改測試同 `testing/` helper；`0e9ddae` 只改 `duoPane.ts`、`duoSplit.ts`，冇測試檔。喺獨立 worktree checkout `df0fc17`，跑 `duoPane`、`duoSplit`、`bleedClearance` 三個測試檔：2 個 fail，正正係 `splitControls`、`splitBook` 嘅「should let the longest album titles shrink as far as the mockup」，即 48 > 38.6；其餘 88 個過，即闔上・直嘅 38 喺修正前已經符合。紅燈係真嘅。
+- **`mockupTitle.ts` 忠實抄設計稿**：對照 template.html 第 1683 行 `textWidth` 同第 1804 行碟名字級：
+  - 公式：`min(88, (右界 − 70) ÷ textWidth(title, 1, 1/88))`
+  - `textWidth`：碼位 > 0x2e7f 計 1 em，其他 0.56 em，每個字加字距
+  - 右界：`st.away` 用 `MINI.x − MINI.r − 20`，否則用 `TITLE_RIGHT`
+  - helper 嘅對應：`title.latin.size` 88、`title.x` 70（`phone.ts` `INFO_X`）、`rightWhenHeld`（= `MINI.x − MINI.r − MINI_TITLE_GAP`，798）、`maxRight`（闔上・直 800、打開・橫左屏 1010）、`CJK_FROM` 0x2e7f、`LATIN_EM` 0.56、`1/88`，全部同設計稿一樣。
+  - 細節：設計稿用 `charCodeAt(0)`，helper 用 `codePointAt(0)`。因為兩邊都用 `[...text]` 逐個碼位行，BMP 字結果一樣；BMP 以外嘅字兩邊都會 > 0x2e7f，結果都一樣。
+  - `LONGEST_ALBUM_TITLES` 三個名同第 2859 行一字不差。
+  - 打開・橫左屏嘅右界：設計稿 `SPLIT_CONTROLS` 由 `DUO_CLOSED` 展開，`MINI` 相同，拎住另一隻碟時右界 798；App 嘅 `FULL_WIDTH_INFO` 由 `PANE_BASE.info` 展開，`rightWhenHeld` 一樣係 798。
+  - helper 放喺 `stage/layouts/testing/`，同 `catalog/testing`、`playback/testing` 嘅慣例一致；淨係測試 import 佢，唔會入 production bundle。
+- **手機零改變**：`git diff origin/develop..HEAD -- apps/player/src/app/__snapshots__/ apps/player/src/stage/layouts/phone.ts apps/player/src/stage/layouts/phone.test.ts` 冇輸出；`PHONE_LAYOUT.info.title.minSize` 仍然係 48，新測試有斷言。
+- **打開・橫數值只改咗碟名下限**：`duoSplit.ts` 嘅 diff 只係 `FULL_WIDTH_INFO.title` 加咗 `minSize: PANE_TITLE_MIN_SIZE`（48 → 38），影響 `SPLIT_CONTROLS` 同 `SPLIT_BOOK`。`SPLIT_DECK` 用 `PANE_BASE.info`，冇變（右屏唔畫碟名）。secondRight 同歌書行數仍然用手機值，有測試鎖住。
+- **S-909 已處理**：`DESIGN_HEIGHTS` 改為完整嘅 `Record<LayoutId, number>`，拎走 `?? DESIGN_HEIGHT` fallback。打開・橫三屏填 1552，`splitTv` 填 `SPLIT.height`。三屏同 `splitTv` 今日唔喺 `LAYOUTS`，呢幾格暫時冇用，但係型別要求填齊，所以合理。
+- **S-906 已處理**：兩個測試改為用設計稿公式計出字級（≈ 38.6），再斷言 `minSize` ≤ 呢個值，唔再寫死 38。
+- **Docs**：Plan T-166b、T-166c 行有更新，寫低咗用戶決定，W-171、B-174 ② 交畀 T-166c 跟進。上一輪 S-908 建議寫明由邊個任務跟進，已經做到。
+
+## 評分
+
+100/100（各維度同上一輪一樣，冇扣分）。冇 🔴／🟡。
+
+## 🟢 Observation
+
+- S-910（Observation）：`duoSplit.test.ts` 新測試喺 `it.each` 入面斷言 `PHONE_LAYOUT.info.title.minSize` 係 48，每塊屏重複行一次，同測試名（講緊打開・橫）唔太配合。可以搬去獨立嘅 `it`，唔 block。
+
+## Handoff receipt
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T2
+ledger: n/a
+hard_gates:
+  lint: pass
+  type_check: pass
+  tests: pass
+  coverage: pass
+  no_critical: pass
+  security_scan: n/a
+findings:
+  critical: 0
+  warning: 0
+  suggestion: [S-910]
+resolved: [S-905, S-906, S-908, S-909]
+next_action: qa
+context: "Re-review d7bc957..c383707：helper 忠實抄設計稿 info()／textWidth；df0fc17 紅燈真（split 兩格 48 > 38.6）；0e9ddae 冇測試；手機快照同 PHONE_LAYOUT 冇變；打開・橫只改左屏同歌書碟名下限 48 → 38。QA 鏈：player-foundation、player-core（Turntable）、player-startup（flagScene）"
+```
