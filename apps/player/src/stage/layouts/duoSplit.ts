@@ -2,6 +2,7 @@ import { DESIGN_WIDTH } from '../fitStage';
 import {
     DUO_PANE_HEIGHT,
     PANE_BASE,
+    PANE_TITLE_MIN_SIZE,
     PANE_WIDTH_PX,
     preloadFrom,
     TV_BOX,
@@ -99,10 +100,17 @@ export const SPLIT_DECK: SplitDeckLayout = {
     dim: { spill: 400, hinge: SPLIT.hinge.width / PANE_SCALE },
 };
 
-/** 冇唱臂喺左屏：碟名同歌名用盡闊度（碟名同手機一樣到 W − 70） */
+/**
+ * 冇唱臂喺左屏：碟名同歌名用盡闊度（碟名同手機一樣到 W − 70）。碟名縮字下限同闔上・直（S-905，用戶 2026-12-11）：
+ * 拎住另一隻碟時右界 798，最長碟名要縮到設計稿嘅 38.6 先成個顯示
+ */
 const FULL_WIDTH_INFO: InfoLayout = {
     ...PANE_BASE.info,
-    title: { ...PANE_BASE.info.title, maxRight: PHONE_LAYOUT.info.title.maxRight },
+    title: {
+        ...PANE_BASE.info.title,
+        maxRight: PHONE_LAYOUT.info.title.maxRight,
+        minSize: PANE_TITLE_MIN_SIZE,
+    },
     song: { ...PANE_BASE.info.song, maxRight: 1000 },
 };
 

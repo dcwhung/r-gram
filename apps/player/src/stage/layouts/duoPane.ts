@@ -145,14 +145,15 @@ export const PANE_BASE: StageLayout = {
 };
 
 /*
- * 闔上・直自己嘅補充（T-166b；打開・橫冇唱臂喺左屏、歌書另有一份表，唔用）：
+ * 闔上・直自己嘅補充（T-166b；打開・橫冇唱臂喺左屏、歌書另有一份表，唔用；碟名下限打開・橫左屏同歌書另外用，S-905）：
  * - 碟名縮字下限：設計稿 info() 冇下限，最長碟名六格（LONGEST_ALBUM_TITLES）「We Are RubberBand (Greatest Hits)」
  *   縮到 38.6 仍然成個顯示；手機 48 會截短
  * - 歌名第二行：設計稿用手機預設 470，但唱臂軸心上移、泊位 170 之後，第二行去到 470 時心形會疊住泊位嘅臂管
  *  （「歌名好長 + 唱臂喺泊位」話唔會遮住）；按淨空規則（clearance.test）收到 400
  * - 歌書弧線：設計稿 booklet() 冇 LYRIC_ROWS，上下各 3 行（LYRICS 7 行、LYRIC_NOW 3）；手機 6 行會出畫面右邊、撞曲詞編監
  */
-const TITLE_MIN_SIZE = 38;
+/** 碟名縮字下限（打開・橫左屏同歌書都用，S-905） */
+export const PANE_TITLE_MIN_SIZE = 38;
 const SONG_SECOND_RIGHT = 400;
 const LYRIC_ROWS_EACH_SIDE = 3;
 
@@ -162,7 +163,7 @@ export const DUO_PANE: StageLayout = {
     ...PANE_BASE,
     info: {
         ...info,
-        title: { ...info.title, minSize: TITLE_MIN_SIZE },
+        title: { ...info.title, minSize: PANE_TITLE_MIN_SIZE },
         song: { ...info.song, secondRight: SONG_SECOND_RIGHT },
     },
     booklet: {
