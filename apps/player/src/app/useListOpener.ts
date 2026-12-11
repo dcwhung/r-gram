@@ -4,7 +4,6 @@ import { isButtonNow } from '../components/focusTrap';
 import { MOTION } from '../config/motion';
 import { useDelayedAction } from '../hooks/useDelayedAction';
 import { useLatest } from '../hooks/useLatest';
-import type { HomeHandlers } from './Turntable';
 
 interface ListOpening {
     /** 碟名下面有歌單欄（未揀歌、拎住另一隻碟；heldTracksView） */
@@ -44,17 +43,3 @@ export const useListOpener = (spindleRef: RefObject<SVGGElement | null>, opening
     };
     return { faceRef, closeList, ...useCollapseThenOpen(opening) };
 };
-
-type FocusAfter = (action: () => void) => () => void;
-
-/** 弧線歌單（S-074、T-037）：收返 focus 交返碟面；揀咗歌播：交畀唱片夾（播放／暫停） */
-export const arcListHandlers = (
-    handlers: HomeHandlers,
-    closeList: FocusAfter,
-    focusSpindleAfter: FocusAfter,
-) => ({
-    onCloseList: closeList(handlers.onCloseList),
-    onFocusListTrack: handlers.onFocusListTrack,
-    onPlayListTrack: (trackId: string) =>
-        focusSpindleAfter(() => handlers.onPlayListTrack(trackId))(),
-});

@@ -541,6 +541,70 @@ describe('HomeScene arc list opening', () => {
     });
 });
 
+/*
+ * T-163（CR-028 D216；設計稿第 28 版 closelist）：收弧線歌單係打開嘅倒轉：㩒暗位先行收起動畫（暗層同白字淡出、
+ * 歌名沿弧線收返），黑字碟名墊返喺下面；listCloseMs 完先真正收；期間再㩒同播都唔理。減少動態效果即刻收
+ */
+describe('HomeScene arc list closing', () => {
+    const part = (container: HTMLElement, name: string) =>
+        container.querySelector(`[data-part="${name}"]`);
+    const veil = (container: HTMLElement) => part(container, 'arc-veil') as Element;
+    beforeEach(() => {
+        vi.useFakeTimers();
+        Object.values(handlers).forEach((handler) => handler.mockClear());
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('should play the closing transition before closing the list', () => {
+        const { container } = render(scene(viewOf('room', null, { scene: 'list' })));
+        fireEvent.click(veil(container));
+        expect(part(container, 'arc-list')).toHaveClass('arc-list--out');
+        expect(container.querySelector('.list-info-out')).not.toBeNull();
+        expect(part(container, 'list-info-ghost')).not.toBeNull();
+        expect(handlers.onCloseList).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
+        expect(handlers.onCloseList).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ignore a second close and playing while the list closes', () => {
+        const { container } = render(scene(viewOf('room', null, { scene: 'list' })));
+        fireEvent.click(veil(container));
+        fireEvent.click(veil(container));
+        fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' });
+        expect(handlers.onPlayListTrack).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
+        expect(handlers.onCloseList).toHaveBeenCalledTimes(1);
+    });
+
+    // Review W-108：收緊期間㩒唱片夾（▶）都唔播；收完先播得
+    it('should ignore the spindle while the list closes', () => {
+        const { container } = render(scene(viewOf('room', null, { scene: 'list' })));
+        const spindle = () => container.querySelector('.spindle') as Element;
+        fireEvent.click(veil(container));
+        fireEvent.pointerDown(spindle());
+        fireEvent.click(spindle());
+        expect(handlers.onSpindle).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
+        fireEvent.pointerDown(spindle());
+        fireEvent.click(spindle());
+        expect(handlers.onSpindle).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close at once when motion is reduced', () => {
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({ matches: true })),
+        );
+        const { container } = render(scene(viewOf('room', null, { scene: 'list' })));
+        fireEvent.click(veil(container));
+        expect(handlers.onCloseList).toHaveBeenCalledTimes(1);
+        expect(part(container, 'arc-list')).not.toHaveClass('arc-list--out');
+    });
+});
+
 /* D127（設計稿第 21 版 openList()）：㩒碟面：有歌單欄就先收起（columnCollapseMs），收埋先開；冇歌單欄即刻開 */
 describe('HomeScene tapping the disc face', () => {
     const PLAYING: PlaybackState = {
@@ -598,6 +662,8 @@ describe('HomeScene tapping the disc face', () => {
 });
 
 describe('HomeScene disc face', () => {
+    // Review S-757：測試入面轉咗假計時，失敗都要還原
+    afterEach(() => vi.useRealTimers());
     const PLAYING: PlaybackState = {
         ...IDLE_PLAYBACK,
         status: 'playing',
@@ -641,6 +707,7 @@ describe('HomeScene disc face', () => {
     });
 
     it('should hand the focus back to the disc face when the list it opened closes', () => {
+        vi.useFakeTimers();
         const home = viewOf('apollo-18', null, {}, PLAYING);
         const list = viewOf('apollo-18', null, { scene: 'list' }, PLAYING);
         const Toggle = () => {
@@ -657,6 +724,8 @@ describe('HomeScene disc face', () => {
         if (disc) fireEvent.click(disc);
         expect(screen.getByRole('listbox')).toHaveFocus();
         fireEvent.keyDown(document.body, { key: 'Escape' });
+        // T-163：收起過場（listCloseMs）完先真正收，focus 先交返碟面
+        act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
         expect(part(container, 'disc-face')).toHaveFocus();
     });
 });

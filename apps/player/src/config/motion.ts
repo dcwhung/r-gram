@@ -66,6 +66,13 @@ export const MOTION = {
         listVeilMs: 300,
         listLineFanMs: 340,
         listLineFanDelayMs: 60,
+        /*
+         * 收弧線歌單（T-163；CR-028 D216；設計稿第 28 版 list-closing）：打開嘅倒轉，同歌書收返一樣：
+         * 暗層同左上白字淡出 240；歌名沿弧線收返去中心位置兼淡出 220；收完（listCloseMs）先轉場景狀態
+         */
+        listVeilOutMs: 240,
+        listLineFoldMs: 220,
+        listCloseMs: 240,
         /** 碟轉一圈 */
         discRotationMs: 5400,
         /** 唱臂轉入碟上面 / 返泊位（由泊位開始播嘅第一段：升高住轉入） */
