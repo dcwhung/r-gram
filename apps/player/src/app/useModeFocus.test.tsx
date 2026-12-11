@@ -1,6 +1,6 @@
-import { act, render } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
 import type { StageMode } from '../stage/deviceClass';
-import { useModeFocus } from './useModeFocus';
+import { useFocusedStageMode, useModeFocus } from './useModeFocus';
 
 interface Control {
     label?: string;
@@ -139,5 +139,43 @@ describe('useModeFocus', () => {
         focus('收藏');
         rerender(<Scene mode="portrait" controls={[{ label: '播放' }]} />);
         expect(document.activeElement).toBe(document.body);
+    });
+});
+
+/*
+ * T-166a：Duo 闔上・直、打開・直未接入 App（T-166c、T-167b）：App 只分 split，新模式照用直度舞台畫，
+ * 所以轉入／出呢兩個模式唔算轉舞台
+ */
+describe('useFocusedStageMode', () => {
+    const setViewport = (width: number, height: number) => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+    };
+
+    /** 主要輸入係手指（瀏覽器分頁，唔係主畫面 app） */
+    const stubTouch = () =>
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn((query: string) => ({ matches: query.includes('coarse') })),
+        );
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each([
+        ['a closed Duo', 426, 612],
+        ['an open Duo held upright', 612, 876],
+        ['a phone', 393, 852],
+    ])('should give the portrait stage for %s', (_name, width, height) => {
+        stubTouch();
+        setViewport(width, height);
+        const { result } = renderHook(() => useFocusedStageMode());
+        expect(result.current).toBe('portrait');
+    });
+
+    it('should still give the split stage for an open Duo in landscape', () => {
+        stubTouch();
+        setViewport(876, 612);
+        const { result } = renderHook(() => useFocusedStageMode());
+        expect(result.current).toBe('split');
     });
 });
