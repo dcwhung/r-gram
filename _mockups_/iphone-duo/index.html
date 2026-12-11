@@ -547,12 +547,13 @@ body:not(.show-fold) .fold-guide { display: none; }
         PRELOAD: {
             logoW: 380, logoY: 280, barW: 400, barUp: 150, nameUp: 86, noteUp: 48,
             /*
-             * 載入失敗（用戶 2026-12-11 揀方案 B，B-148）：logo 同「來自香港的樂隊」下面同 App 名上面只得約 120，疊唔落手機嘅「訊息喺上、掣喺下」，
-             * 改做同一行：訊息喺左、重試掣喺右，取代進度線。掣心 y 580，感應範圍 76（× 0.811 px ≈ 62 px ≥ 44pt），底 618 < App 名頂 635
+             * 載入失敗（用戶 2026-12-11 揀方案 B，B-148；同日改：成組縮細到 0.733 倍，照手機分行：訊息喺上、重試掣喺下），取代進度線。
+             * logo 同「來自香港的樂隊」底 500（飄動 ±11）同 App 名頂 635 中間只得約 124：字 30 → 22、掣 240 × 76 → 176 × 56、
+             * 感應範圍 = 掣高 56（× 0.811 px ≈ 45 px ≥ 44pt）；訊息基線 544（頂約 525），掣心 588（感應範圍 560–616 < 635）
              */
             failure: {
-                message: { x: 400, y: 586, size: 30, spacing: 3 }, // 基線；同掣入面「重試」視覺上同一高度
-                retry: { x: 692, y: 580, size: 30, spacing: 6, width: 240, height: 76, stroke: 3, hit: 76 },
+                message: { x: UNIT_W / 2, y: 544, size: 22, spacing: 2 },
+                retry: { x: UNIT_W / 2, y: 588, size: 22, spacing: 4, width: 176, height: 56, stroke: 2, hit: 56 },
             },
         },
     };
@@ -3882,7 +3883,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['封面載入唔到', '黑膠 + 專輯色圓標', { album: 'komorebi-failed', song: true, wheel: 0, rowAlbum: 'komorebi' }],
     ];
     const PRELOAD_VIEW = ['Preload', '開 app 載入：logo 同「來自香港的樂隊」飄揚；底部進度線、App 名、「歌迷自製　非官方」同版本', { preload: true }];
-    const PRELOAD_FAILED_VIEW = ['Preload（載入失敗）', '冇 catalog：錯誤訊息同重試掣取代進度線，唔疊 logo 同 App 名（打開・橫：同一行，訊息左、掣右；直身跟手機：訊息上、掣下）', { preload: true, failed: true }];
+    const PRELOAD_FAILED_VIEW = ['Preload（載入失敗）', '冇 catalog：錯誤訊息同重試掣取代進度線，唔疊 logo 同 App 名（打開・橫成組縮細，同手機一樣訊息上、掣下）', { preload: true, failed: true }];
     const ALL_VIEWS = [...VIEWS, ...EXTRA_VIEWS, PRELOAD_VIEW, PRELOAD_FAILED_VIEW];
 
     /* ---------- 引擎 ---------- */
