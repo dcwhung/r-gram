@@ -63,6 +63,8 @@ describe('tokens.css', () => {
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
         ['--motion-scene-list-line-fan', MOTION.scene.listLineFanMs],
         ['--motion-scene-list-line-fan-delay', MOTION.scene.listLineFanDelayMs],
+        ['--motion-scene-list-veil-out', MOTION.scene.listVeilOutMs],
+        ['--motion-scene-list-line-fold', MOTION.scene.listLineFoldMs],
         ['--motion-scene-disc-rotation', MOTION.scene.discRotationMs],
         ['--motion-scene-tonearm', MOTION.scene.tonearmMs],
         ['--motion-scene-needle-drop', MOTION.scene.needleDropMs],
