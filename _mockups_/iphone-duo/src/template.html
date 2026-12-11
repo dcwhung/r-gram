@@ -544,14 +544,15 @@ body:not(.show-fold) .fold-guide { display: none; }
     const SPLIT_STAGE = {
         ...DUO_CLOSED, name: '打開・橫（全畫面）', H: SPLIT.H, PX_W: SPLIT.PX_W, PX_H: SPLIT.PX_H,
         PRELOAD: {
-            logoW: 380, logoY: 280, barW: 400, barUp: 150, nameUp: 86, noteUp: 48,
+            // 用戶 2026-12-11：logo 組縮細（380 → 320），頂照舊喺 124，同下面嘅字（進度線／載入失敗）有明顯間距
+            logoW: 320, logoY: 255, barW: 400, barUp: 150, nameUp: 86, noteUp: 48,
             /*
              * 載入失敗（用戶 2026-12-11 揀方案 B，B-148；同日改：成組縮細到 0.733 倍，照手機分行：訊息喺上、重試掣喺下），取代進度線。
-             * logo 同「來自香港的樂隊」底 500（飄動 ±11）同 App 名頂 635 中間只得約 124：字 30 → 22、掣 240 × 76 → 176 × 56、
-             * 感應範圍 = 掣高 56（× 0.811 px ≈ 45 px ≥ 44pt）；訊息基線 544（頂約 525），掣心 588（感應範圍 560–616 < 635）
+             * logo 組縮細之後「來自香港的樂隊」底約 445（飄動 ±11），同 App 名頂 635 中間約 190；訊息（基線 522）同佢隔約 50、同重試掣隔約 30：字 30 → 22、掣 240 × 76 → 176 × 56、
+             * 感應範圍 = 掣高 56（× 0.811 px ≈ 45 px ≥ 44pt）；掣心 588（感應範圍 560–616 < 635）
              */
             failure: {
-                message: { x: UNIT_W / 2, y: 544, size: 22, spacing: 2 },
+                message: { x: UNIT_W / 2, y: 522, size: 22, spacing: 2 }, // logo 組縮細後有位：訊息上移，同重試掣都隔開
                 retry: { x: UNIT_W / 2, y: 588, size: 22, spacing: 4, width: 176, height: 56, stroke: 2, hit: 56 },
             },
         },
