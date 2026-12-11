@@ -31,6 +31,8 @@ interface TopGroupProps {
     chrome: Pick<HomeHandlers, 'onMv' | 'onMode'>;
     /** 歌書開收（T-072：收返有過場） */
     booklet: BookletClosing;
+    /** 弧線歌單收緊（T-163；useListClosing）：行收起過場 */
+    listClosing?: boolean;
     /** 㩒咗碟面：歌單欄收緊起，收埋先開弧線歌單（D127；useListOpener） */
     collapsing: boolean;
     /** 細唱片機即時出現／消失（T-127：去同返由唱片機替身做過場） */
@@ -41,9 +43,12 @@ export interface UpdateAction {
     onApply: () => void;
 }
 
-/** 左上資訊嘅過場 class：弧線歌單、歌書打開時淡入，歌書收返緊淡出（白字；黑字墊喺暗層下面） */
-const infoMotion = (view: HomeView, entering: boolean, closing: boolean) => {
-    if (entering) return 'list-info-in';
+/** 弧線歌單嘅過場：打開（in）、收返（out，T-163）；冇 = null */
+type ListMotion = 'in' | 'out' | null;
+
+/** 左上資訊嘅過場 class：弧線歌單、歌書打開時淡入，收返緊淡出（白字；黑字墊喺暗層下面） */
+const infoMotion = (view: HomeView, list: ListMotion, closing: boolean) => {
+    if (list) return `list-info-${list}`;
     if (!view.booklet) return undefined;
     return closing ? 'booklet-info booklet-info--out' : 'booklet-info booklet-info--in';
 };
@@ -58,6 +63,7 @@ const infoMotion = (view: HomeView, entering: boolean, closing: boolean) => {
 export const TopGroup = (props: TopGroupProps) => {
     const { layout, view, measure, onReturnToLoaded, update, booklet } = props;
     const entering = useListEntrance(view.listOpen);
+    const listMotion: ListMotion = props.listClosing ? 'out' : entering ? 'in' : null;
     const parts = { layout, view, measure, onFavourite: props.onFavourite };
     const dark = view.listOpen || view.booklet !== null;
     return (
@@ -83,7 +89,7 @@ export const TopGroup = (props: TopGroupProps) => {
                     instant={props.miniInstant}
                 />
             )}
-            {entering && <ListInfoGhost layout={layout} view={view} measure={measure} />}
+            {listMotion && <ListInfoGhost layout={layout} view={view} measure={measure} />}
             <BookletLayer
                 layout={layout}
                 view={view}
@@ -91,9 +97,9 @@ export const TopGroup = (props: TopGroupProps) => {
                 handlers={props.chrome}
                 booklet={booklet}
             />
-            <ArcList {...parts} listHandlers={props.listHandlers} entering={entering} />
+            <ArcList {...parts} listHandlers={props.listHandlers} motion={listMotion} />
             <TrackColumn {...parts} collapsing={props.collapsing} />
-            <g className={infoMotion(view, entering, booklet.closing)}>
+            <g className={infoMotion(view, listMotion, booklet.closing)}>
                 <Info {...parts} listOpen={view.listOpen} dark={view.booklet !== null} />
                 {update ? null : <VersionText version={layout.info.version} dark={dark} />}
             </g>

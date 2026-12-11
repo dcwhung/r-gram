@@ -96,6 +96,8 @@
     --motion-scene-list-veil: 300ms;
     --motion-scene-list-line-fan: 340ms;
     --motion-scene-list-line-fan-delay: 60ms;
+    --motion-scene-list-veil-out: 240ms;
+    --motion-scene-list-line-fold: 220ms;
     --motion-scene-disc-rotation: 5400ms;
     --motion-scene-tonearm: 650ms;
     --motion-scene-needle-drop: 160ms;
