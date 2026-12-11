@@ -35,3 +35,4 @@
 - Out of scope：重開 app 回復上次嘅碟同歌（D12）；由背景返嚟唔再出 Preload（US-001，冇背景載入）；旗幟真機 fps；backlog B-075（S-141 – S-147）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：S-743 `clamp01`（`flag/flagMesh.ts`）、A-015 `easeOutCubic`；行為冇改
 - 2026-12-11（T-091f part 2；QA `2026-12-11_18-20_qa_T-091f2.md`）：`PreloadScreen` prop `layout` → `preload`（`PreloadLayout`）；Duo 打開・橫用 `SPLIT_PRELOAD`。876 × 612 catalog 失敗：訊息 y 522、重試外框 176 × 56 @ (452, 560)、感應 184 × 64（≈ 52 px 高 ≥ 44），Tab 去「重試」。Browser = scratchpad `t091f2-qa/qa.cjs`
+- 2026-12-11（T-166b；QA `2026-12-11_qa_T-166b_duo-closed-layout.md`；review `reviews/2026-12-11_review_T-166b_duo-closed-layout.md` 100）：`flagSceneFor` 加 `designHeight`（預設 1920 = 手機，Duo 闔上・直 1552 用；未接入 App）；`flagScene.test` 加兩個測試。Preload（426×612、876×612、1920×1080 載入同失敗）develop 對 HEAD 像素一樣

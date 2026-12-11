@@ -23,6 +23,7 @@ import {
 } from '../geometry';
 import { LAYOUTS } from './index';
 import { PHONE_LAYOUT } from './phone';
+import type { StageLayout } from './types';
 
 /** 感應範圍低過 44pt 嘅明文例外（Functional Spec D57、FR-010）：只得拎住嘅碟嘅歌單欄嘅行 */
 const BELOW_44PT_EXCEPTIONS = ['heldTrackRow'] as const;
@@ -45,6 +46,15 @@ const ALBUM_COUNTS = Array.from(
     { length: MAX_ALBUMS - MIN_ALBUMS + 1 },
     (_, index) => MIN_ALBUMS + index,
 );
+
+/**
+ * CR-019：J 位主管最粗嗰層（預覽 px）換算做設計單位嘅一半；唱臂形狀跟 `arm.scale` 縮
+ *（Duo 設計稿 realistic.js ARM_RS = RS × MACHINE_K；手機冇 = 1）
+ */
+const parkedTubeHalf = ({ arm }: StageLayout) => {
+    const tubeWidth = Math.max(...ARM_SKIN.tube.map(({ width }) => width));
+    return (tubeWidth * PREVIEW_TO_DESIGN * (arm.scale ?? 1)) / 2;
+};
 
 /*
  * 淨空同感應範圍規則（Functional Spec CR-002、FR-032）。每份幾何表都要過；加裝置版面時同一組測試照跑。
@@ -95,9 +105,7 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
     // CR-005 D51：歌名斷兩行時，第二行（到 secondRight）喺泊位嘅唱臂上面，唔會畀臂管遮住
     it('should keep the second line of a long song title above the parked tonearm', () => {
         const { arm, info } = layout;
-        // CR-019：J 位主管最粗嗰層（預覽 px）換算做設計單位
-        const tubeWidth = Math.max(...ARM_SKIN.tube.map(({ width }) => width));
-        const tubeHalf = (tubeWidth * PREVIEW_TO_DESIGN) / 2;
+        const tubeHalf = parkedTubeHalf(layout);
         const secondBaseline = info.song.y - info.song.lift + info.song.pitch;
         const tubeTop = armCentreYAt(layout, arm.parkDeg, info.song.secondRight) - tubeHalf;
         expect(tubeTop).toBeGreaterThan(secondBaseline);
@@ -111,8 +119,7 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
      */
     it('should keep the heart after a full second line above the parked tonearm', () => {
         const { arm, info } = layout;
-        const tubeWidth = Math.max(...ARM_SKIN.tube.map(({ width }) => width));
-        const tubeHalf = (tubeWidth * PREVIEW_TO_DESIGN) / 2;
+        const tubeHalf = parkedTubeHalf(layout);
         const unit = info.heart.size / ICON_GRID;
         const centre = {
             x: info.song.secondRight + info.heart.gap,

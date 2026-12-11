@@ -1,3 +1,4 @@
+import { DUO_PANE } from './duoPane';
 import { PHONE_LAYOUT } from './phone';
 import type { StageLayout } from './types';
 export type { TvBox, TvLayout } from './tvTypes';
@@ -48,4 +49,4 @@ export type {
 export { PHONE_LAYOUT };
 
 /** 所有版面。加裝置 = 加一份表再放入呢度；淨空規則測試會自動包埋 */
-export const LAYOUTS: readonly StageLayout[] = [PHONE_LAYOUT];
+export const LAYOUTS: readonly StageLayout[] = [PHONE_LAYOUT, DUO_PANE];

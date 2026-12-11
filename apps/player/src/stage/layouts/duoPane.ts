@@ -7,7 +7,7 @@ import type { ButtonId, PreloadLayout, StageLayout } from './types';
  * iPhone Duo 闔上・直（CR-030 D220）。數值以已確認嘅設計稿 _mockups_/iphone-duo/src/template.html 嘅 DUO_CLOSED 做準
  *（426 × 612 px → 1080 × 1552 單位）；冇列出嘅數字同手機一樣（設計稿 makeEngine() 用手機預設值），所以由 PHONE_LAYOUT 展開。
  * 唱片機（碟、轉盤、唱臂、碟疊）跟畫面高度縮 MACHINE_K；旋鈕、細掣、字唔縮（感應範圍 ≥ 44pt）。
- * 打開・橫兩屏（`duoSplit.ts`）都由呢份表出發。改數值之前先改設計稿並取得確認
+ * 打開・橫兩屏（`duoSplit.ts`）由共用嘅底 PANE_BASE 出發。改數值之前先改設計稿並取得確認
  */
 
 /** 闔上・直畫面高度（設計單位；闊度固定 1080；B-140） */
@@ -80,7 +80,11 @@ export const preloadFrom = (height: number, place: PreloadPlace): PreloadLayout 
     };
 };
 
-export const DUO_PANE: StageLayout = {
+/**
+ * 闔上・直同打開・橫兩屏（`duoSplit.ts`）共用嘅底：設計稿 DUO_CLOSED 列明嘅數。
+ * 打開・橫由呢度展開（同設計稿 SPLIT_* 由 DUO_CLOSED 展開一樣）
+ */
+export const PANE_BASE: StageLayout = {
     ...phone,
     id: 'duoPane',
     disc: DISC,
@@ -138,4 +142,35 @@ export const DUO_PANE: StageLayout = {
     // 電視貼底，同手機一樣（設計稿 TV_FIT）
     tvFit: { x: TV_LEFT, y: DUO_PANE_HEIGHT - TV_BOX.body * TV_SCALE, scale: TV_SCALE },
     clearance: { ...phone.clearance, viewportPt: PANE_WIDTH_PX },
+};
+
+/*
+ * 闔上・直自己嘅補充（T-166b；打開・橫冇唱臂喺左屏、歌書另有一份表，唔用；碟名下限打開・橫左屏同歌書另外用，S-905）：
+ * - 碟名縮字下限：設計稿 info() 冇下限，最長碟名六格（LONGEST_ALBUM_TITLES）「We Are RubberBand (Greatest Hits)」
+ *   縮到 38.6 仍然成個顯示；手機 48 會截短
+ * - 歌名第二行：設計稿用手機預設 470，但唱臂軸心上移、泊位 170 之後，第二行去到 470 時心形會疊住泊位嘅臂管
+ *  （「歌名好長 + 唱臂喺泊位」話唔會遮住）；按淨空規則（clearance.test）收到 400
+ * - 歌書弧線：設計稿 booklet() 冇 LYRIC_ROWS，上下各 3 行（LYRICS 7 行、LYRIC_NOW 3）；手機 6 行會出畫面右邊、撞曲詞編監
+ */
+/** 碟名縮字下限（打開・橫左屏同歌書都用，S-905） */
+export const PANE_TITLE_MIN_SIZE = 38;
+const SONG_SECOND_RIGHT = 400;
+const LYRIC_ROWS_EACH_SIDE = 3;
+
+const { info, booklet } = PANE_BASE;
+
+export const DUO_PANE: StageLayout = {
+    ...PANE_BASE,
+    info: {
+        ...info,
+        title: { ...info.title, minSize: PANE_TITLE_MIN_SIZE },
+        song: { ...info.song, secondRight: SONG_SECOND_RIGHT },
+    },
+    booklet: {
+        ...booklet,
+        lyrics: {
+            ...booklet.lyrics,
+            roll: { ...booklet.lyrics.roll, visibleSteps: LYRIC_ROWS_EACH_SIDE },
+        },
+    },
 };

@@ -10,6 +10,7 @@ import {
     SPLIT_PRELOAD,
 } from './duoSplit';
 import { PHONE_LAYOUT } from './phone';
+import { smallestLongestTitleSize } from './testing/mockupTitle';
 
 /** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
 const SPLIT_WIDTH_PX = 876;
@@ -51,6 +52,44 @@ describe('SPLIT', () => {
     it('should be the stage height the split fit uses', () => {
         expect(SPLIT_DESIGN_HEIGHT).toBe(SPLIT.height);
     });
+});
+
+/*
+ * T-166b：闔上・直自己嘅補充（泊位唱臂前面嘅第二行歌名、最長碟名縮字下限、歌書上下各 3 行）唔帶入打開・橫：
+ * 兩屏由共用嘅底展開，數值同之前一樣（設計稿 SPLIT_* 冇呢幾項，用手機預設）
+ */
+describe('split panes from the shared pane base', () => {
+    const panes = [SPLIT_DECK, SPLIT_CONTROLS, SPLIT_BOOK] as const;
+
+    it.each(panes.map((pane) => [pane.id, pane] as const))(
+        'should keep the second song line of the phone on %s',
+        (_id, pane) => {
+            expect(pane.info.song.secondRight).toBe(PHONE_LAYOUT.info.song.secondRight);
+        },
+    );
+
+    /*
+     * S-905（用戶 2026-12-11）：設計稿 info() 碟名縮字冇下限；打開・橫拎住另一隻碟（右界 798）時最長碟名縮到 38.6
+     * 仍然成個顯示，所以下限唔可以大過設計稿縮到嘅字級（手機照舊 48）
+     */
+    it.each([SPLIT_CONTROLS, SPLIT_BOOK].map((pane) => [pane.id, pane] as const))(
+        'should let the longest album titles shrink as far as the mockup on %s',
+        (_id, pane) => {
+            const smallest = smallestLongestTitleSize(pane.info);
+            expect(smallest).toBeCloseTo(38.6, 1);
+            expect(pane.info.title.minSize).toBeLessThanOrEqual(smallest);
+            expect(PHONE_LAYOUT.info.title.minSize).toBe(48);
+        },
+    );
+
+    it.each(panes.map((pane) => [pane.id, pane] as const))(
+        'should keep the lyric roll steps of the phone on %s',
+        (_id, pane) => {
+            expect(pane.booklet.lyrics.roll.visibleSteps).toBe(
+                PHONE_LAYOUT.booklet.lyrics.roll.visibleSteps,
+            );
+        },
+    );
 });
 
 describe('SPLIT_DECK', () => {
