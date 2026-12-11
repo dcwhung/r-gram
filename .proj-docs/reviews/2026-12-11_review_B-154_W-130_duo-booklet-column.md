@@ -135,3 +135,32 @@ next_agent: null
 branch: "feature/T-090-duo-mockup"
 context: "Re-review 87f8480..7d13926：W-140 已修（機蓋唔出原本嗰隻碟）；逐欄飄入 300 ms delay 0/300/600、reduced 即跳；轉碟先隱藏 140 ms 後逐行飄落；其他姿勢零改變；S-844–S-846 入 backlog"
 ```
+
+## Re-review 2（2026-12-11，`git diff 7d13926 2a49e1a -- _mockups_`；2a49e1a）
+
+- 範圍：每欄飄入 0.46 s（B-154）、S-846 改名、S-845 機蓋曲詞編監唔落；S-844 入 backlog B-163
+- Hard gates：all pass —— build 重現 0；`git diff --check` 乾淨；lint / type / unit n/a；Playwright 0 error
+- 改名冇漏：`gridSlide`、`slideTop`、`--motion-grid-slide`、`ALWAYS_FLIP` 全部搵唔到（`grep` 0 筆）；`--motion-grid-float` 由 `MOTION.gridFloatMs` 自動注入，量到 460 ms
+- 逐欄飄入（L2）：開收弧線歌單、揀歌、開收字母盤 5 個觸發，`gridcol-0/1/2` 都係 `colFloatIn` 460 ms、delay 0 / 460 / 920（三欄 1380 ms），外層 0 個 animation；reduced：0 個 `col-float`、0 個 animation
+- S-845 → ✅ fixed：打開・直 D203 曲詞編監「曲」頂 280.1，同 D201 一樣（之前 316.1）；打開・橫 D203 照舊落一行（`NO_ORIGIN_LINE` 淨係機蓋有）
+- S-846 → ✅ fixed；S-844 → backlog B-163
+- 其他姿勢：7d13926 對 2a49e1a，3 個姿勢 × 61 個畫面，markup 撇除自動 id 之後淨係 openPortrait 兩個 D203 畫面唔同（曲詞編監返原位）；「封面載入唔到」文字位置差 1 px 係渲染抖動（markup 一樣）
+
+**Re-review 2 結果：✅ pass**（冇新 finding；100/100）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: n/a
+ledger: n/a
+hard_gates:
+  lint: n/a
+  type_check: n/a
+  tests: n/a
+  coverage: n/a
+next_action: merge_develop
+next_agent: null
+branch: "feature/T-090-duo-mockup"
+context: "Re-review 2 7d13926..2a49e1a：每欄 colFloatIn 460 ms、delay 0/460/920、reduced 即跳；S-845、S-846 已修；其他姿勢零改變；冇新 finding"
+```
