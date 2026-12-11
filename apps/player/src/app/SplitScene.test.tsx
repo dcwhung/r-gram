@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { fitSplitStage } from '../stage/fitSplitStage';
+import { DESIGN_WIDTH } from '../stage/fitStage';
 import { SPLIT_DECK } from '../stage/layouts/duoSplit';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
@@ -76,6 +77,23 @@ describe('SplitScene panes', () => {
         expect(part('pane-backdrop', panes[0])).not.toBeNull();
         expect(part('pane-backdrop', panes[1])).not.toBeNull();
         expect(part('pane-backdrop', panes[2])).toBeNull();
+    });
+
+    // B-166 ①（用戶 2026-12-11）：摺位用同兩屏一樣嘅底色同幼紋（由右屏底色向左延伸一個摺位闊），電腦、平板睇落係一整塊機面
+    it('should fill the hinge with the background of the turntable pane', () => {
+        const { panes, part } = renderSplit();
+        const hinge = SPLIT_DECK.dim.hinge;
+        const fills = part('pane-backdrop', panes[1])?.querySelectorAll('rect') ?? [];
+        expect(fills).toHaveLength(2);
+        fills.forEach((fill) => {
+            expect(Number(fill.getAttribute('x'))).toBeCloseTo(-hinge, 6);
+            expect(Number(fill.getAttribute('width'))).toBeCloseTo(DESIGN_WIDTH + hinge, 6);
+        });
+        const left = part('pane-backdrop', panes[0])?.querySelectorAll('rect') ?? [];
+        left.forEach((fill) => {
+            expect(Number(fill.getAttribute('x') ?? 0)).toBe(0);
+            expect(Number(fill.getAttribute('width'))).toBe(DESIGN_WIDTH);
+        });
     });
 
     // T-091d：左屏控件（資訊、細掣、旋鈕同字母盤、分欄歌單欄）淨係喺上面嗰個左屏

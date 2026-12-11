@@ -208,3 +208,34 @@ describe('App split MV TV', () => {
         expect(tv.element.plays).toHaveLength(plays);
     });
 });
+
+/* B-167 / S-869（T-095）：電腦拉視窗轉舞台，focus 跟返新舞台入面同一粒掣，唔跌去 body */
+describe('App stage change focus', () => {
+    beforeEach(() => {
+        stubMedia(false);
+        setViewport(1080, 1920);
+    });
+
+    it('should keep the focus on the same control between the phone and the split stage', async () => {
+        const { pane } = await renderHome();
+        button('觀看 MV').focus();
+        await resize(1920, 1080);
+        expect(pane('left')).not.toBeNull();
+        expect(document.activeElement).toBe(button('觀看 MV'));
+        expect(document.activeElement?.closest('[data-pane]')).toHaveAttribute('data-pane', 'left');
+        await resize(1080, 1920);
+        expect(pane('left')).toBeNull();
+        expect(document.activeElement).toBe(button('觀看 MV'));
+    });
+
+    it('should bring the focus back after the window was too narrow for a while', async () => {
+        setViewport(1920, 1080);
+        await renderHome();
+        button('開啟歌單').focus();
+        await resize(1280, 1024);
+        expect(screen.getByTestId('stage')).toHaveAttribute('inert');
+        expect(document.activeElement).toBe(document.body);
+        await resize(1920, 1080);
+        expect(document.activeElement).toBe(button('開啟歌單'));
+    });
+});
