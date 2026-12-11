@@ -14,6 +14,7 @@
     - `apps/player/src/favourites/**`（`store.ts`、`favouritesAlbum.ts` 同 `*.test.ts`）
     - `apps/player/src/app/useFavourites.ts`、`useHomeFavourites.test.ts`、`favouritesView.ts`、`favouritesView.test.ts`
     - `apps/player/src/components/info-block/FavouriteHeart.tsx`、`SongOrigin.tsx`、`InfoFavourites.test.tsx`
+    - `apps/player/src/app/useFavouritesSwap.ts`、`useFavouritesSwap.test.ts`（T-164；review S-760）
     - 1-hop（屬其他鏈）：`useHome.ts`、`homeView.ts`、`InfoBlock.tsx`、`SongLines.tsx`、`AlbumLines.tsx`（`player-home`）；`TopGroup.tsx`、`TopInfo.tsx`、`heldTracksView.ts`、`miniView.ts`、`MiniTurntable.tsx`（`player-holding`）；`dialView.ts`、`DiscStack.tsx`、`knobShape.ts`（`player-dial`）；`listView.ts`、`ListSongLines.tsx`、`SongPart.tsx`（`player-list`）；`DiscCover.tsx`、`SvgDefs.tsx`、`defIds.ts`（`player-core`）；`playbackSource.ts`、`queue.ts`、`playbackController.ts`、`sessionSync.ts`（`player-playback`）；`selectors.ts`、`storageKeys.ts`（`player-catalog`）；`zh-Hant.ts`、`stage/layouts/*`（`player-foundation`）
 - Commands:
     - `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）、`npm run build -w apps/player`
@@ -26,3 +27,4 @@
 - PWA gate: no（冇改 build 設定、manifest、Service Worker）。Security / Data gate: yes（本機輸入：壞 JSON、壞項、封鎖 storage）。Performance gate: no（冇 backend）
 - Out of scope：跨裝置同步（v1 冇）；歌被同步刪除之後嘅管理端講法（`admin-sync`、`api-sync`）；iOS 真機（U-24）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-011 `utils/storage`（`readJson`／`writeJson`）；行為冇改
+- 2026-12-11（T-164，CR-028，`fa0ab8f` → `ad3b2e2`；review `reviews/2026-12-11_review_T-164_fav-swap-order.md` 95，W-109 喺 `ad3b2e2` 修）：AC-10 ♥ 換碟次序（設計稿第 28 版 `swapAlbum`、`ACTIONS.favourites`、`back`）：有碟載入（播緊／暫停）而字母盤收埋 = 唱臂、細掣、歌名先淡出 `chromeFadeMs` 320，完咗先換碟（碟疊／`machine-shrink`／`machine-grow`）；淡出期間再㩒 ♥、細唱片機、碟面唔理（W-109）；冇碟載入、字母盤開住、`reduce` 即刻換。Browser = scratchpad `qa-t164/t164.cjs`、`t164c.cjs`（`getAnimations()` 逐格取樣）；QA `2026-12-11_01-20_qa_T-164.md`
