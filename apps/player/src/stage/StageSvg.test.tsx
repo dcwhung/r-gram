@@ -68,4 +68,11 @@ describe('StageSvg bleed', () => {
         const { svg } = renderSvg(fitStage(1080, 1920));
         expect(svg).toHaveAttribute('viewBox', '0 0 1080 1920');
     });
+
+    // B-151：同 SplitStageSvg 共用畫布之後，手機照舊喺底色上面鋪一層幼紋（成個螢幕）
+    it('should lay the grain over the whole phone stage', () => {
+        const { svg } = renderSvg();
+        const grain = svg.querySelector(`:scope > rect[fill="url(#${DEF.grain})"]`);
+        expect(Number(grain?.getAttribute('y'))).toBeCloseTo(-FIT.bleedTop, 3);
+    });
 });

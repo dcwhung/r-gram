@@ -32,7 +32,7 @@ describe('SplitStageSvg', () => {
         expect(height).toBeCloseTo(STAGE.bleedTop + SPLIT.height + STAGE.bleedBottom, 6);
     });
 
-    it('should paint the stage background and grain under the content', () => {
+    it('should paint the stage background under the content', () => {
         const svg = renderSvg();
         const background = svg.querySelector(':scope > rect') as SVGRectElement;
         expect(background).toHaveAttribute('fill', `url(#${DEF.stage})`);
@@ -42,5 +42,11 @@ describe('SplitStageSvg', () => {
             background.compareDocumentPosition(content as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
         expect(content?.parentElement).toBe(svg);
+    });
+
+    // B-151：設計稿 splitMarkup 嘅 wrap() 成個舞台淨係一塊底色；幼紋喺每屏自己嘅底色（PaneBackdrop）
+    it('should not lay a grain over the whole split stage', () => {
+        const svg = renderSvg();
+        expect(svg.querySelector(`:scope > rect[fill="url(#${DEF.grain})"]`)).toBeNull();
     });
 });

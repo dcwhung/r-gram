@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import packageJson from '../../../package.json';
 import type { PreloadStatus } from '../../app/startup/useBoot';
+import { SPLIT_PRELOAD } from '../../stage/layouts/duoSplit';
 import { Stage } from '../../stage/Stage';
 import { PreloadScreen } from './PreloadScreen';
 
@@ -114,5 +115,24 @@ describe('PreloadScreen', () => {
         const { part } = renderPreload(status());
         const extra = 800 / (360 / 1080) - 1920;
         expect(part('preload-bottom')).toHaveAttribute('transform', `translate(0 ${extra})`);
+    });
+
+    // T-091f（CR-030）：Duo 打開・橫成個舞台一個 Preload（SPLIT_PRELOAD）：唔貼底、重試掣感應範圍 64（B-159）
+    it('should lay out the split stage preload from its own table', () => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: 876 });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 612 });
+        const { container } = render(
+            <Stage split>
+                <PreloadScreen status={status({ phase: 'failed' })} preload={SPLIT_PRELOAD} />
+            </Stage>,
+        );
+        const part = (name: string) => container.querySelector(`[data-part="${name}"]`);
+        expect(container.querySelector('.preload-svg')).toHaveAttribute('viewBox', '0 0 1080 755');
+        expect(part('preload-bottom')).toHaveAttribute('transform', 'translate(0 0)');
+        const { retry, message } = SPLIT_PRELOAD.failure;
+        expect(part('hit')).toHaveAttribute('y', String(retry.y - retry.hit / 2));
+        expect(part('hit')).toHaveAttribute('height', String(retry.hit));
+        expect(screen.getByRole('alert')).toHaveAttribute('y', String(message.y));
+        expect(screen.getByText('R Gram')).toHaveAttribute('y', String(SPLIT_PRELOAD.name.y));
     });
 });
