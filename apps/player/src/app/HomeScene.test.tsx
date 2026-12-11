@@ -542,6 +542,20 @@ describe('HomeScene arc list closing', () => {
         expect(handlers.onCloseList).toHaveBeenCalledTimes(1);
     });
 
+    // Review W-108：收緊期間㩒唱片夾（▶）都唔播；收完先播得
+    it('should ignore the spindle while the list closes', () => {
+        const { container } = render(scene(viewOf('room', null, { scene: 'list' })));
+        const spindle = () => container.querySelector('.spindle') as Element;
+        fireEvent.click(veil(container));
+        fireEvent.pointerDown(spindle());
+        fireEvent.click(spindle());
+        expect(handlers.onSpindle).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
+        fireEvent.pointerDown(spindle());
+        fireEvent.click(spindle());
+        expect(handlers.onSpindle).toHaveBeenCalledTimes(1);
+    });
+
     it('should close at once when motion is reduced', () => {
         vi.stubGlobal(
             'matchMedia',
@@ -611,6 +625,8 @@ describe('HomeScene tapping the disc face', () => {
 });
 
 describe('HomeScene disc face', () => {
+    // Review S-757：測試入面轉咗假計時，失敗都要還原
+    afterEach(() => vi.useRealTimers());
     const PLAYING: PlaybackState = {
         ...IDLE_PLAYBACK,
         status: 'playing',
@@ -674,7 +690,6 @@ describe('HomeScene disc face', () => {
         // T-163：收起過場（listCloseMs）完先真正收，focus 先交返碟面
         act(() => vi.advanceTimersByTime(MOTION.scene.listCloseMs));
         expect(part(container, 'disc-face')).toHaveFocus();
-        vi.useRealTimers();
     });
 });
 
