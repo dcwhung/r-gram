@@ -448,6 +448,7 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 碟名留喺頂（白字）；曲詞編監放右邊，唔撞弧線。電視（側板款）喺機蓋，▶ ❚❚ ■ 感應範圍 44 × 44 px
      */
     const LID_FADE_Y = 680; // 歌書暗底由呢度開始漸變返白（用戶 2026-12-10 黃線）
+    const n1 = (v) => Math.round(v * 10) / 10; // 版面表用：一個小數位
     const LID_ARC = { r: 1000, centreRowX: 130, centreY: 510, step: 2.3 }; // 歌書：歌資訊同歌詞縮細 25%（用戶 2026-12-10）：第一行 ≈ 390，行距 40，喺漸變（680）之前完
     const LID_PANEL = {
         ...DUO_OPEN_PORTRAIT, name: '打開・直機蓋', H: OPEN_FOLD_Y, PX_H: DUO_PX.openPortrait[1] / 2, PANEL_INFO: true,
@@ -469,7 +470,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         // B-161（用戶 2026-12-11 揀 A）：機蓋都出 D203「原本嗰隻碟」行，跟機蓋縮細：y 396（= 「第 nn 首」368 + NOTE.pitch 28）、字 18；
         // 弧線歌詞成組落一行（行距 1000 × sin 2.3° ≈ 40）讓位；曲詞編監喺右邊，唔使落（NO_CREDIT_SHIFT）
         ORIGIN: { y: 396, size: 18 },
-        ORIGIN_LYRIC_DROP: 40,
+        ORIGIN_LYRIC_DROP: n1(LID_ARC.r * Math.sin((LID_ARC.step * Math.PI) / 180)), // ≈ 40（S-850：由弧線半徑同行距計）；D203 時最尾一行（+3）入漸變約 3（S-849，可接受）
         NO_CREDIT_SHIFT: true,
     };
     /**
@@ -2014,9 +2015,11 @@ body:not(.show-fold) .fold-guide { display: none; }
         const LYRICS = ['歌詞第一行（佔位）', '歌詞第二行（佔位）', '歌詞第三行（佔位）', '正在播放的一行', '歌詞第五行（佔位）', '歌詞第六行（佔位）', '歌詞第七行（佔位）'];
         const LYRIC_NOW = 3;
         /** D203：左上同時有簡介同原本嗰隻碟 → 曲詞編監成組落一行 */
-        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom && !L.NO_CREDIT_SHIFT); // 機蓋嘅曲詞編監喺右邊，唔使落（B-161）
+        /** 左上有「原本嗰隻碟」行（D203：有簡介兼有原本嗰隻碟） */
+        const hasOriginLine = (st) => Boolean(st.songNote && st.songFrom);
+        const creditsShifted = (st) => hasOriginLine(st) && !L.NO_CREDIT_SHIFT; // 機蓋嘅曲詞編監喺右邊，唔使落（B-161）
         /** B-161：左上出咗「原本嗰隻碟」行，機蓋弧線歌詞落一行 */
-        const lyricDrop = (st) => (st.songNote && st.songFrom && L.ORIGIN_LYRIC_DROP ? L.ORIGIN_LYRIC_DROP : 0);
+        const lyricDrop = (st) => (hasOriginLine(st) && L.ORIGIN_LYRIC_DROP ? L.ORIGIN_LYRIC_DROP : 0);
         /** 歌書弧線嘅行：[字, k]，k = 同而家嗰行相差幾行；W-130 示範可以多過 LYRICS（用佔位字補） */
         const lyricWindow = ({ above, below }) => Array.from({ length: above + below + 1 }, (_, i) => {
             const k = i - above;
