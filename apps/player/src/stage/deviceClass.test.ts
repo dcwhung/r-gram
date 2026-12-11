@@ -3,7 +3,10 @@ import {
     needsPortrait,
     OPEN_LANDSCAPE_MIN_RATIO,
     PHONE_MAX_SHORT_SIDE_PX,
+    stageMode,
 } from './deviceClass';
+import { SPLIT_DESIGN_HEIGHT } from './fitSplitStage';
+import { DESIGN_WIDTH } from './fitStage';
 
 const touch = (width: number, height: number) => ({ width, height, coarsePointer: true });
 const mouse = (width: number, height: number) => ({ width, height, coarsePointer: false });
@@ -53,6 +56,7 @@ describe('isPhoneLandscape (Functional Spec US-015, FR-018)', () => {
 describe('needsPortrait (CR-029 D219: landscape narrower than the Duo open-landscape stage)', () => {
     it('should keep the Duo open-landscape stage ratio (1080 × 755)', () => {
         expect(OPEN_LANDSCAPE_MIN_RATIO).toBeCloseTo(1080 / 755, 6);
+        expect(OPEN_LANDSCAPE_MIN_RATIO).toBe(DESIGN_WIDTH / SPLIT_DESIGN_HEIGHT);
     });
 
     it('should still ask a phone turned sideways to turn upright', () => {
@@ -87,5 +91,34 @@ describe('needsPortrait (CR-029 D219: landscape narrower than the Duo open-lands
         ['a square screen such as HomeView', touch(544, 544)],
     ])('should not ask %s', (_name, viewport) => {
         expect(needsPortrait(viewport)).toBe(false);
+    });
+});
+
+describe('stageMode (CR-030 T-091a: which stage a viewport gets)', () => {
+    it.each([
+        ['an open iPhone Duo in landscape', touch(876, 612)],
+        ['an 11-inch tablet', touch(1180, 820)],
+        ['a full-HD desktop', mouse(1920, 1080)],
+        ['a short wide desktop window', mouse(852, 393)],
+    ])('should use the split stage for %s', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('split');
+    });
+
+    it.each([
+        ['a phone turned sideways', touch(844, 390)],
+        ['a closed iPhone Duo turned sideways', touch(612, 426)],
+        ['a 5:4 desktop monitor', mouse(1280, 1024)],
+        ['a 4:3 tablet', touch(1080, 810)],
+    ])('should ask %s to turn upright', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('rotate');
+    });
+
+    it.each([
+        ['a phone held upright', touch(393, 852)],
+        ['a closed iPhone Duo held upright', touch(426, 612)],
+        ['a portrait tablet', touch(820, 1180)],
+        ['a square screen such as HomeView', touch(544, 544)],
+    ])('should keep the portrait stage for %s', (_name, viewport) => {
+        expect(stageMode(viewport)).toBe('portrait');
     });
 });

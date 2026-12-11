@@ -11,6 +11,7 @@
 | Technical Spec（Approved）                                | `.proj-docs/specs/2026-11-24_16-50_technical-spec_r-gram.md`                                                                 |
 | Implementation Plan（任務 T-xxx、依賴、用戶要做嘅事 U-x） | `.proj-docs/plans/`                                                                                                          |
 | 播放端設計稿（已確認，Design Source）                     | `_mockups_/home-turntable/index.html`；source 係 `src/template.html`，改完跑 `python3 src/build.py`，唔好直接改 `index.html` |
+| Duo 設計稿（已確認，CR-030）                              | `_mockups_/iphone-duo/index.html`；source 係 `src/template.html`，同樣跑 `python3 src/build.py`                              |
 | 參考實作                                                  | `dcwhung/903-player`（同一套 stack；Backend、管理端元件、PWA 更新可以移植）                                                  |
 
 ## 指令
