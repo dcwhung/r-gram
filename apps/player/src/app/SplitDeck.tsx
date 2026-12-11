@@ -34,7 +34,7 @@ export interface SplitDeckProps {
     listMotion: ListMotion;
 }
 
-/** 暗層連摺位一齊蓋：由右屏左邊再向左一個摺位闊起（設計稿 DIM_HINGE） */
+/** 底色同暗層連摺位一齊蓋：由右屏左邊再向左一個摺位闊起（設計稿 DIM_HINGE；底色 B-166 ①） */
 const HINGE_LEFT = -SPLIT_DECK.dim.hinge;
 
 /**
@@ -65,7 +65,7 @@ export const SplitDeck = (props: SplitDeckProps) => {
     const { view, measure, booklet } = props;
     return (
         <PaneFrame side="right" spill>
-            <PaneBackdrop />
+            <PaneBackdrop left={HINGE_LEFT} />
             <MachineDeck
                 {...{ view, measure, handlers: props.handlers, liveTurn: props.liveTurn }}
                 {...{ spindleRef: props.spindleRef, faceRef: props.faceRef, swap: props.swap }}
