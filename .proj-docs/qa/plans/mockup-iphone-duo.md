@@ -23,4 +23,4 @@
         - 打開・橫：量 `[data-act]` 位置、`.book-dim` 範圍同 opacity、旋鈕同暗層 DOM 次序、電視 svg 闊度；截圖對照 AC-7
     - 截圖同 script 只存 scratchpad，唔入 repo
 - PWA gate: no（設計稿，唔係 app code）
-- Out of scope: 設計意見（用戶已確認）；打開・橫弧線歌單幾行頭一兩隻字落喺摺位（S-760，用戶 2026-12-11 已接受）；`apps/player` 實作（T-091）；B-140／B-142／B-143（review backlog）
+- Out of scope: 設計意見（用戶已確認）；打開・橫弧線歌單幾行頭一兩隻字落喺摺位（S-766，用戶 2026-12-11 已接受）；`apps/player` 實作（T-091）；B-140／B-142／B-143（review backlog）

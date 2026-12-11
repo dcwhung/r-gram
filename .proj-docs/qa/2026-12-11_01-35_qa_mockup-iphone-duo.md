@@ -27,7 +27,7 @@ all pass
 
 ## Findings
 ### 🟢 / Observation
-- S-760 打開・橫弧線歌單幾行頭一兩隻字落喺摺位：用戶 2026-12-11 已接受，唔算 finding
+- S-766 打開・橫弧線歌單幾行頭一兩隻字落喺摺位：用戶 2026-12-11 已接受，唔算 finding
 - B-141 `aria-label="轉去呢隻碟"` 口語：已入 backlog（T-091 喺 `zh-Hant.ts` 用書面語）
 - Observation：頁面「顯示摺位」預設勾住，打開・橫預覽會見到粉紅摺位線（設計輔助，唔影響驗收）
 
@@ -42,7 +42,7 @@ commit: 666652b
 status: pass
 next_action: proceed（PR #16 可以 merge 入 develop）
 blocking: []
-non_blocking: [S-760（已接受）, B-141]
+non_blocking: [S-766（已接受）, B-141]
 ledger_freeze: mockup-iphone-duo S1 @ 666652b（plan + 4 個 scope 檔）
 files_written:
   - .proj-docs/qa/plans/mockup-iphone-duo.md
