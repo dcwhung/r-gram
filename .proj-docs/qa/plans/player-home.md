@@ -52,3 +52,4 @@
 - 2026-12-10（T-161，CR-026 D212；QA `2026-12-10_11-22_qa_T-161.md`）：只改 `InfoBlock.test.tsx` 嘅期望（細唱片機左移 32 → 歌名可用闊度少 32）；實作冇改。驗：coverage run
 - 2026-12-11（T-164，`fa0ab8f` → `ad3b2e2`）：`HomeScene` `useSwap` 接 `useFavouritesSwap`（屬 `player-favourites`）：`fadingView` 疊喺 `swapView` 之後；淡出期間 `unlessFading` 擋細唱片機同開歌單。AC 見 `plans/player-favourites.md` AC-10；QA `2026-12-11_01-20_qa_T-164.md`
 - 2026-12-11（T-164 merge `develop`（T-163）後 re-verify，`23b8f3a`）：`HomeScene` 合併 T-163 `useArcListHandlers`（收歌單、`onSpindle` 收緊期間唔理）同 T-164 `useFavouritesSwap`／`unlessFading`；冇新 AC。驗：coverage（`HomeScene` 100% lines）；瀏覽器 = scratchpad `qa-t164m/{t164c,t163,t163b}.cjs`（♥ 淡出先、W-109、收歌單 + reduce）；QA `2026-12-11_01-20_qa_T-164.md` 附錄
+- 2026-12-11（T-091c，CR-030 D220；QA `2026-12-11_09-20_qa_T-091c.md`）：`Turntable.tsx` 改做 `MachineDeck`（屬 `player-core`）+ `DialControls`；行為不變。驗：`HomeSceneMarkup.test` 7/7（快照逐字）、player full suite、真 app 手機 393×852 各狀態同 develop 像素一樣

@@ -29,7 +29,8 @@ interface TonearmProps {
     glow: string;
     /**
      * 方向（CR-026 D214）：right（預設）= 主畫面；left = 喺 `arm` 嘅軸心左右反轉（J 頭向左），
-     * 反轉之後再轉 `turnDeg`（細唱片機、橫向提示頁）。落影喺元件入面換算返畫面方向（向左下）
+     * 反轉之後再轉 `turnDeg`（細唱片機、橫向提示頁）。落影喺元件入面換算返畫面方向（向左下）。
+     * 冇傳 = 跟版面 `arm.side`、`arm.turnDeg`（Duo 打開・橫右屏，CR-030）；版面都冇 = 主畫面
      */
     side?: ArmSide;
     turnDeg?: number;
@@ -91,15 +92,17 @@ const ArmSwing = ({ arm, pose, leadIn = null, instant = false, glow, armTurn }: 
  * 擬真唱臂（CR-019 D173；設計稿第 25 版 tonearmReal）：底座固定；J 位臂以軸心轉動（泊位 ↔ 碟上面），
  * 泊位同播放係同一隻臂轉唔同角度；升針 = 成支臂以軸心放大少少、落影移遠。
  * 角度同升降寫喺 inline style 嘅 transform，過場由 tonearm.css 做（減少動態效果時冇過場）。
+ * 版面 `arm.scale`（Duo）喺外層縮放成支唱臂（底座、臂、落影位移一齊縮，同設計稿 ARM_RS 一樣）。
  */
-export const Tonearm = ({ side = 'right', turnDeg = 0, ...props }: TonearmProps) => {
-    const armTurn = { side, turnDeg };
-    const frame = sideFrame(props.arm, armTurn);
+export const Tonearm = ({ side, turnDeg, ...props }: TonearmProps) => {
+    const { arm } = props;
+    const armTurn = { side: side ?? arm.side ?? 'right', turnDeg: turnDeg ?? arm.turnDeg ?? 0 };
+    const frame = sideFrame(arm, armTurn, arm.scale);
     if (frame === null) return <ArmSwing {...props} armTurn={armTurn} />;
     // 反向：外層放喺軸心，唱臂喺外層入面由原點畫
     return (
-        <g data-part="arm-side" data-side={side} transform={frame}>
-            <ArmSwing {...props} arm={{ ...props.arm, x: 0, y: 0 }} armTurn={armTurn} />
+        <g data-part="arm-side" data-side={armTurn.side} transform={frame}>
+            <ArmSwing {...props} arm={{ ...arm, x: 0, y: 0 }} armTurn={armTurn} />
         </g>
     );
 };
