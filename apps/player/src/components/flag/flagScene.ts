@@ -21,9 +21,14 @@ const HALF = 2;
 
 /**
  * 高身手機（`extra` > 0）：布料向下伸 `extra` 蓋住成個畫面，logo 跟畫面中間落 `extra / 2`
- *（進度線同文字由 Preload 嘅 SVG 貼底，見 PreloadScreen）
+ *（進度線同文字由 Preload 嘅 SVG 貼底，見 PreloadScreen）。
+ * `designHeight` = 舞台嘅設計高度（手機 1920；Duo 闔上・直 1552，T-166b）：畫面同透視中心跟佢
  */
-export const flagSceneFor = (preload: PreloadLayout, extra: number): FlagScene => {
+export const flagSceneFor = (
+    preload: PreloadLayout,
+    extra: number,
+    designHeight: number = DESIGN_HEIGHT,
+): FlagScene => {
     const { flag, logo } = preload;
     return {
         cloth: { ...flag, height: flag.height + extra },
@@ -33,6 +38,6 @@ export const flagSceneFor = (preload: PreloadLayout, extra: number): FlagScene =
             width: logo.width,
         },
         tagline: { text: t('preload.tagline'), ...preload.tagline },
-        screen: { width: DESIGN_WIDTH, height: DESIGN_HEIGHT + extra },
+        screen: { width: DESIGN_WIDTH, height: designHeight + extra },
     };
 };

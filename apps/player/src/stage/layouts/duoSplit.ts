@@ -1,7 +1,7 @@
 import { DESIGN_WIDTH } from '../fitStage';
 import {
-    DUO_PANE,
     DUO_PANE_HEIGHT,
+    PANE_BASE,
     PANE_WIDTH_PX,
     preloadFrom,
     TV_BOX,
@@ -21,7 +21,7 @@ import type { InfoLayout, PreloadLayout } from './types';
  * iPhone Duo 打開・橫（CR-030 D220）。數值以已確認嘅設計稿 _mockups_/iphone-duo/src/template.html 嘅
  * SPLIT、SPLIT_PANEL、SPLIT_DECK、SPLIT_BOOK、SPLIT_CONTROLS、SPLIT_STAGE 做準：
  * 右屏 = 成部唱片機（放大、可以跨摺位伸入左屏）；左屏 = 碟名、歌名、三粒細掣、旋鈕、分欄歌單欄；歌書喺左屏。
- * 每屏用自己嘅 1080 × 1552 座標（由 `DUO_PANE` 展開，同設計稿由 DUO_CLOSED 展開一樣）。
+ * 每屏用自己嘅 1080 × 1552 座標（由 `PANE_BASE` 展開，同設計稿由 DUO_CLOSED 展開一樣；闔上・直自己嘅補充唔帶入）。
  * MV 電視喺 `splitTv.ts`（T-091f）
  */
 
@@ -61,14 +61,14 @@ const PANE_RIGHT_SCREW_X = DESIGN_WIDTH - SCREW_INSET;
 const DECK_MACHINE_K = 0.857;
 
 export const SPLIT_DECK: SplitDeckLayout = {
-    ...DUO_PANE,
+    ...PANE_BASE,
     id: 'splitDeck',
     // 轉盤頂 193、底 1417；左邊去到 −307（摺位 + 伸入左屏，左屏歌單欄右邊 820 之外）
     disc: { x: 305, y: 805, r: 600 },
     platter: { r: 612 },
     // 左右反轉（J 頭向左）再轉 39.2°，軸心喺碟右上；底座右邊 1013；收埋時臂向下偏右（139.2）
     arm: {
-        ...DUO_PANE.arm,
+        ...PANE_BASE.arm,
         x: 934,
         y: 362,
         base: 79,
@@ -79,12 +79,12 @@ export const SPLIT_DECK: SplitDeckLayout = {
         scale: DECK_MACHINE_K,
     },
     // 碟疊喺兩邊；鄰碟中心距 ≈ 800 ≥ 碟 + 圓標
-    orbit: { ...DUO_PANE.orbit, r: 1572, startDeg: -90, stepDeg: 29.5 },
+    orbit: { ...PANE_BASE.orbit, r: 1572, startDeg: -90, stepDeg: 29.5 },
     // 碟大咗：細唱片機同「播放中」歌名向上移；唱臂軸心 = 手機 (668, −684) 相對碟心 × 0.857
     miniTurntable: {
-        ...DUO_PANE.miniTurntable,
+        ...PANE_BASE.miniTurntable,
         y: 190,
-        arm: { ...DUO_PANE.miniTurntable.arm, pivot: { x: 877, y: 219 } },
+        arm: { ...PANE_BASE.miniTurntable.arm, pivot: { x: 877, y: 219 } },
     },
     // 淨係右邊兩角。右屏冇控件：zoneIndex 指住右下嗰粒（周圍冇嘢）
     screws: {
@@ -101,15 +101,15 @@ export const SPLIT_DECK: SplitDeckLayout = {
 
 /** 冇唱臂喺左屏：碟名同歌名用盡闊度（碟名同手機一樣到 W − 70） */
 const FULL_WIDTH_INFO: InfoLayout = {
-    ...DUO_PANE.info,
-    title: { ...DUO_PANE.info.title, maxRight: PHONE_LAYOUT.info.title.maxRight },
-    song: { ...DUO_PANE.info.song, maxRight: 1000 },
+    ...PANE_BASE.info,
+    title: { ...PANE_BASE.info.title, maxRight: PHONE_LAYOUT.info.title.maxRight },
+    song: { ...PANE_BASE.info.song, maxRight: 1000 },
 };
 
 export const SPLIT_CONTROLS: SplitControlsLayout = {
-    ...DUO_PANE,
+    ...PANE_BASE,
     id: 'splitControls',
-    knob: { ...DUO_PANE.knob, x: 300 },
+    knob: { ...PANE_BASE.knob, x: 300 },
     // 淨係左邊兩角
     screws: {
         points: [
@@ -121,7 +121,7 @@ export const SPLIT_CONTROLS: SplitControlsLayout = {
     info: FULL_WIDTH_INFO,
     // 分欄：11 行 × 3 欄 = 33 首；右邊 820 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
     heldTracks: {
-        ...DUO_PANE.heldTracks,
+        ...PANE_BASE.heldTracks,
         x: 74,
         right: 820,
         top: 300,
@@ -129,7 +129,7 @@ export const SPLIT_CONTROLS: SplitControlsLayout = {
         bottomOpen: 990,
         size: 26,
         pitch: 50,
-        number: { ...DUO_PANE.heldTracks.number, width: 52 },
+        number: { ...PANE_BASE.heldTracks.number, width: 52 },
         grid: { rows: 11, cols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, topSong: 440 },
     },
     columnAlways: true,
@@ -140,19 +140,19 @@ export const SPLIT_CONTROLS: SplitControlsLayout = {
  * y 989（W-131，B-157 用戶揀 A：曲詞編監 430 → 446 同手機，歌詞成組落一格 900 → 989）
  */
 const BOOK_ARC = { r: 1000, stepDeg: 5.1, centreRowX: 230, centreY: 989 } as const;
-const { booklet } = DUO_PANE;
+const { booklet } = PANE_BASE;
 const { lyrics } = booklet;
 
 export const SPLIT_BOOK: SplitBookLayout = {
-    ...DUO_PANE,
+    ...PANE_BASE,
     id: 'splitBook',
     // 虛擬碟心喺右邊（向唱機嗰邊）：歌詞似手機咁沿碟弧線排（ARC_BASE 180、ARC_DIR −1 同手機）
-    disc: { x: BOOK_ARC.centreRowX + BOOK_ARC.r, y: BOOK_ARC.centreY, r: DUO_PANE.disc.r },
+    disc: { x: BOOK_ARC.centreRowX + BOOK_ARC.r, y: BOOK_ARC.centreY, r: PANE_BASE.disc.r },
     arc: { r: BOOK_ARC.r, stepDeg: BOOK_ARC.stepDeg },
     info: FULL_WIDTH_INFO,
     // 以下兩項嚟自第二層面板基本表（SPLIT_PANEL）
     heldTracks: {
-        ...DUO_PANE.heldTracks,
+        ...PANE_BASE.heldTracks,
         x: 74,
         right: 1000,
         top: 140,
