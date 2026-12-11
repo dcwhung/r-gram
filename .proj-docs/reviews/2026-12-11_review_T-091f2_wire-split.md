@@ -101,3 +101,76 @@ context: "T-091f part 2: split stage wired via useStageMode/HomeStage, engines s
 blockers:
   - "W-150: user must choose A (accept interim + T-091g side TV), B (build side TV now) or C before merge to develop"
 ```
+
+---
+
+# Re-review — W-150 方案 B（側板電視）
+
+- 日期：2026-12-11　審閱者：code-reviewer（subagent）
+- 目標：`feature/t-091f2-wire-split` @ d584190；今輪 diff 9be819a..HEAD（30 檔 +1153 −250）；commit 3bd6081（`test:`）→ f816019（`feat:`）→ 442eb42（`test:`）→ d584190（`fix:`）。`feat:` / `fix:` 冇夾測試檔，TDD 次序啱
+- 範圍：只驗 W-150 嘅修正同佢嘅 diff，連開發者處理咗嘅 S-866、S-868；唔再搵其他新嘅 🟢
+- 總評：W-150 **已修**。側板電視嘅數字逐個對過設計稿，手機電視 markup 冇變，`tv--resumed` 冇卡死。冇 🔴 / 🟡，上面嘅 receipt 由下面呢個取代
+
+## Hard Gates（今輪）
+
+all pass —— `npm run lint`（eslint + prettier）0；`npm run typecheck`（`tsc -b`）0；`npx vitest related --run --project @r-gram/player <今輪改動檔>` 25 檔 265 個測試全綠；`components/tv`、`stage/layouts`、`AppSplit`、`HomeSceneMarkup` 17 檔 161 個全綠；coverage（`components/tv/**`、`stage/layouts/**`、`useTvRisen`）lines 99.4%、branch 93.8%，`useTvRisen.ts` lines 100%、branch 83%；`git diff origin/develop HEAD -- apps/player/src/app/__snapshots__/` 冇改（手機電視 markup 冇變）；冇新依賴；冇改 Worker；入 `develop` 唔使升播放端版本；`zh-Hant.ts` 冇改（`MV` 係固定標記，同手機 `TvStripText` 一樣）
+
+## 評分結果（re-review）
+
+| 維度 | 得分 | 滿分 | 備注 |
+|------|------|------|------|
+| 正確性 | 25 | 25 | W-150 已修；`tv--resumed` 收埋再開照正常升起（L2，見下面） |
+| 安全性 | 20 | 20 | 冇 I/O |
+| 可維護性 | 20 | 20 | `TV_SETS` 按款分零件，`TvBezel` / `TvGlass` 用 skin 參數，冇複製元件；刪咗 `splitTvFit` / `.tv-frame` |
+| 測試覆蓋 | 15 | 15 | 版面、skin、CSS、hook、App 轉機都有測試；S-873 補一個分支 |
+| 性能 | 10 | 10 | 機身照舊一層 SVG；`tv--risen` 照除 `will-change` |
+| 代碼風格 | 10 | 10 | |
+| **總分** | **100** | **100** | |
+
+**結果：✅ pass**
+
+## W-150 設計稿核對（L2：逐個數對 `realistic.js` 第 913–1012 行）
+
+- 機身：`H = 366.2 × 755 ÷ 1080`（`TV_ASPECT = SPLIT.H / UNIT_W`）；圓角 15.6；內線縮入 3.2、圓角 − 2.5；黑色面板縮入 8、圓角 `max(10, 15.6 − 8)` = 10；面板三個內陰影同設計稿一樣；外殼內光暗、外邊用 `TV_SKIN.shell`（同 `tvSetRealSide` 一樣）；冇落影、冇天線同腳
+- 顯像管：`bezel / bezelEdge / lip / glass` 四個 barrel 參數（1.4, 3, 22, 21 等）、`lip` 錯位 b/2、玻璃底線 2、`edge` 線 1.2 都啱；片 = 玻璃闊 − 2 × 8、16:9、上下置中；四邊遮罩、反光拉長（`gw / 249`、`gh / 218.3`，底線 translate `gh − 218.3`）同 `tvGlassRealHv` 一樣
+- 直板：(268, 13)、闊 85、高 `H − 26`、圓角 8；落影 (−1.5, 3, blur 2)、黑框 +1.7、光邊 +0.8（圓角跟住加）；旋鈕凹板 x `9 − 4`、y 6、h 98、r 5、`#121315`、內陰影 (0, 1.6, 2, .7)、邊 .18 / .6；喇叭柵 114–192 每 5.5（15 條，同 `for gy < bottom` 一樣）
+- 旋鈕：x 31.8、y 31 / 79、縮 0.72；icon dx 23、向上 6 / 4 × 0.85、縮 0.85；▶ ❚❚ ■ x 15.5 / 42.5 / 69.5、y 212、縮 0.8
+- MV 資訊：inset 14、rowDown 9、titleDown 23、lineDown 30、字級 7.5 / 11.25 / 6.75、基線 × 0.36、LED 2（光暈 +1.2、.6、blur 1.5）、MV 字 x = LED × 2 + 4、時間 spacing .8、進度線 1.2 / rx .6 / 底 .18、最短 `max(1.2, …)`；喺玻璃 clip 入面、反光後面畫，同設計稿次序一樣；以片中心開機／熄機
+- 44pt：`viewportPt = 876`（設計稿 `tvHit` 喺 TV_FIT scale 1）；掣間距 27 × k ≈ 79.6 > 44pt ≈ 54.2 單位；兩粒旋鈕、旋鈕同掣嘅感應範圍唔重疊（`splitTv.test` 有斷言）
+- 開發者自報：靜音 icon（設計稿冇畫）用喇叭 + 交叉，同手機 T-061 做法一致，見 S-875；進度線最短用 `line.h`，設計稿兩個都係 1.2，接受
+- 未做：瀏覽器截圖比對，交 QA S1（player-mv）對 `_mockups_/iphone-duo` 打開・橫電視
+
+## `tv--resumed`（S-866）正確性
+
+- `useTvRisen`：`split` 一轉 → `risen = 電視開住`；電視收埋（`tv = null`）→ 清返。臨時 renderHook（跑完已刪）：`[split, open]` 序列 (F,T)→(T,T)→(T,F)→(T,T) 得 `false, true, false, false`，即係收埋再開照由 `veil` 升起，唔會卡住
+- `tvClassName`：熄機優先，`closing` + `resumed` = `tv tv--closing`，熄機動畫照行（`useTvRise.test` 有表）
+- CSS：`.tv--resumed …{animation:none}` 喺 `.tv--open` 規則後面、同 specificity，蓋得到；`crt-flash` 補 `opacity: 0`；全部喺 `prefers-reduced-motion: no-preference` 入面，減少動態效果嘅路徑冇變
+- focus：重新 mount 照行 `useTvKeys`，focus 入電視、背後 inert；`AppSplit` 新測試證明轉兩次 `tv--risen`、MV `paused = false`、`plays` 冇加（S-868 已補）
+
+## 🟢 Suggestion / Observation（re-review）
+
+- S-873 `app/useTvRisen.ts:10`：「收埋就清返」嗰個分支冇測試覆蓋（branch 83%）；上面臨時測試證明行為啱，補返一個 renderHook 測試守住
+- S-874 `components/tv/SideScreenInfo.tsx:12` 同 `TvStripText.tsx:10` 各自定義 `MV_LABEL = 'MV'`，可以抽一個共用常數
+- S-875 側板電視靜音 icon（喇叭 + 交叉）係設計稿冇畫嘅：做法同手機一致，QA 截圖時順手請用戶確認
+- S-876 `useTvRisen`：如果轉機同開電視喺同一次 render 發生，新電視會直接係 `resumed`（唔行開場動畫）；實際上要同時㩒掣同轉機先會遇到，記低就得
+- S-870 已過時（`SplitTv` 冇再自己定 `CSS_PRECISION`）；S-866、S-868 已處理
+
+## Handoff receipt（re-review，取代上面嗰個）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T2
+ledger: n/a
+hard_gates:
+  lint: pass
+  type_check: pass
+  tests: pass
+  coverage: "99.4% lines / 93.8% branch (components/tv, stage/layouts, useTvRisen)"
+next_action: invoke_qa
+next_agent: quality-assurance
+branch: "feature/t-091f2-wire-split"
+context: "Re-review W-150 option B (9be819a..d584190): side TV numbers match realistic.js SIDE_TV_LAYOUT/setupSideTv/tvSetRealSide/tvSidePanel/tvScreenInfo/tvGlassRealHv; phone snapshot unchanged vs origin/develop; TDD order clean (feat/fix have no tests); tv--resumed verified (close then reopen rises normally, closing wins, reduced-motion untouched); S-866 and S-868 resolved. 0 critical, 0 warning. Backlog: S-873 (test useTvRisen reset branch), S-874 (shared MV_LABEL), S-875 (user to confirm muted icon), S-876 (theoretical same-render open+rotate). QA S1 player-mv: screenshot compare Duo 876x612 TV against _mockups_/iphone-duo. PR first line: Design Origin: mockup:_mockups_/iphone-duo/src/template.html"
+blockers: []
+```
