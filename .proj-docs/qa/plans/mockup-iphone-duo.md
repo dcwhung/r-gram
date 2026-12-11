@@ -2,7 +2,7 @@
 
 - Chain: iPhone Duo 版面設計稿 `_mockups_/iphone-duo/`（T-090）。新鏈：`_mockups_/` 唔屬任何功能鏈，`qa-ledger.sh impact` 預設 ignore；呢條鏈只係為 T-090 驗收開，冇 ledger 自動追蹤
 - AC（L1：T-090 任務原文 + 用戶 2026-12-10／11 喺 session 嘅決定 + 手機稿第 28 版 CR-028 + `.claude/CLAUDE.md`）:
-    - AC-1 範圍：只改 `_mockups_/iphone-duo/**` 同 `.proj-docs/{reviews,backlog.md}`；`_mockups_/home-turntable/`、`apps/`、`packages/` 零改動
+    - AC-1 範圍：只改 `_mockups_/iphone-duo/**` 同 `.proj-docs/{reviews,backlog.md,qa}`；`_mockups_/home-turntable/`、`apps/`、`packages/` 零改動
     - AC-2 Build：重跑 `src/build.py` 之後 `index.html` `git diff --exit-code` 乾淨
     - AC-3 姿勢同尺寸：闔上・直 426×612（1080×1552）；打開・直 612×876（1080×1546）；打開・橫 876×612（1080×755，每屏縮 0.4863，摺位 24 px）；`#device > svg` CSS px 啱；闔上・橫 612×426 出「請打直」（D20，`PHONE_MAX_SHORT_SIDE_PX` 500 不變）
     - AC-4 畫面：每個姿勢有齊手機稿嘅畫面；「跳去畫面」每格 render 得，0 error
@@ -12,6 +12,9 @@
     - AC-8 感應範圍：頁面「版面檢查」表 0 項唔符合；打開・直、打開・橫電視 ▶ ❚❚ ■ ≥ 44×44 CSS px
     - AC-9 介面文字中文書面語（已知例外 `轉去呢隻碟` → B-141）
     - AC-10 打開・橫弧線歌單開住（用戶 2026-12-11）：暗層蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗，同右屏、摺位暗度一致，唔會壓暗兩次 W-115）；碟名歌名白字喺暗層上面、唔接收㩒，歌單欄唔撞歌名（W-116）；㩒左屏旋鈕／細掣／歌單欄／碟名位全部落 `closelist` → 收歌單（veilOut + lineFold），嗰個掣冇反應；減少動態效果即時收
+    - AC-11 Preload 載入失敗（B-148，用戶 2026-12-11 睇截圖確認）：三個姿勢「跳去畫面」有「Preload（載入失敗）」一格，錯誤訊息喺上、重試掣喺下，取代進度線；唔疊 logo／「來自香港的樂隊」（連飄動 ±11）／App 名：`retry.y + hit/2 < name.y − name.size`、`message.y < retry.y − hit/2`；重試掣感應範圍高 × 每單位 CSS px ≥ 44（打開・橫 ≈ 0.811、闔上・直 ≈ 0.394、打開・直 ≈ 0.567）；文字同 `apps/player/src/i18n/zh-Hant.ts` `preload.failed`、`preload.retry` 一致；正常 Preload 照用縮細咗嘅 logo 組（打開・橫 `logoW` 320、`logoY` 255）
+    - AC-12 打開・橫歌單欄飄入（B-154，用戶 2026-12-11）：歌單欄頂 300 ↔ 440 轉位時三欄 `colFloatIn` 460 ms（`MOTION.gridFloatMs`），delay 0／460／920（`gridColumnStaggerMs`），easing `cubic-bezier(.22, .75, .25, 1)`，由右上（+170, −62）淡入；揀歌、開／收弧線歌單、開／收字母盤五個觸發都有；減少動態效果即跳（0 animation、transform 已喺新位）；轉碟（三個姿勢，同手機稿 `turnTo`）：新碟歌單先隱藏，停定 140 ms 先逐行飄落，中間冇一幀見到新碟歌單即刻出現
+    - AC-13 打開・橫歌書淨空（W-130／W-131／S-831，用戶 2026-12-11）：D201「第 nn 首」底 < 曲詞編監頂（446）；D203 曲詞編監（494）底 < 歌詞頂（有時間標記弧線第一行、冇時間標記欄頂 690）；普通歌上 4 下 3、上面第 4 行 opacity 0.1、上面行唔撞「監」，D203 上面只 3 行；下面 3 行唔撞旋鈕；歌詞右邊 ≤ 1080；打開・直 D203 唔出「原本嗰隻碟」行、曲詞編監位置同 D201 一樣；歌書頂部資訊打開・橫 `book-info-in／out`（淡入淡出）、打開・直 `lid-info-in／out`
 - Scope files:
     - `_mockups_/iphone-duo/src/{template.html,realistic.js,build.py}`
     - `_mockups_/iphone-duo/index.html`
@@ -22,7 +25,10 @@
         - 靜態：四個姿勢 `#device > svg` 尺寸同 viewBox；三個姿勢 × `#viewSelect` 每格；`#checkTable` 符合／唔符合；`#grid-rotate`；收 console／pageerror／requestfailed
         - 互動：三個姿勢各行一次 AC-5 流程，用 `page.mouse`（先用 `elementFromPoint` 確認落點係目標 `[data-act]`）；每步用 `document.getAnimations()` 記錄新開始嘅 animation／transition；再用 `reducedMotion: 'reduce'` 行一次
         - 打開・橫開弧線歌單（AC-10）：左屏各掣中心 `elementFromPoint` 落點、`page.mouse` 㩒、之後歌單狀態／掣狀態／`getAnimations()`；暗層 `opacity` 同摺位兩邊像素亮度；再用 `reducedMotion: 'reduce'` 行一次
+        - Preload（AC-11）：三個姿勢「Preload」同「Preload（載入失敗）」兩格，`getBBox` 量 logo、tagline、訊息、重試掣（感應 rect）、App 名，`getScreenCTM` 量每單位 CSS px；讀 template 嘅 `failure`／`PHONE_FAILURE` 數值套公式；文字對 `zh-Hant.ts`
+        - AC-12（打開・橫「歌單欄：32 首」）：真 pointer 行五個觸發，每 rAF 記 `[data-anim^="gridcol-"]` 嘅 transform、`col-float`、`getAnimations()`（名、duration、delay）、opacity；`reducedMotion: 'reduce'` 再行；三個姿勢字母盤開住㩒鄰碟，每 rAF 記新碟歌單行數同有效 opacity
+        - AC-13（打開・橫 D201／D203／D203 + 冇時間標記／歌書（㩒 i）；打開・直 D201／D203）：scrollIntoView 後用 `getBBox` × `getScreenCTM` 換做左屏 pane 座標（1080 闊），量「第 nn 首」、`.book-credit`、`.book-line`（opacity）、`.book-plain` 同 mask 頂、旋鈕，計重疊
         - 打開・橫：量 `[data-act]` 位置、`.book-dim` 範圍同 opacity、旋鈕同暗層 DOM 次序、電視 svg 闊度；截圖對照 AC-7
     - 截圖同 script 只存 scratchpad，唔入 repo
 - PWA gate: no（設計稿，唔係 app code）
-- Out of scope: 設計意見（用戶已確認）；打開・橫弧線歌單幾行頭一兩隻字落喺摺位（S-766，用戶 2026-12-11 已接受）；`apps/player` 實作（T-091）；B-140／B-142／B-143（review backlog）
+- Out of scope: 設計意見（用戶已確認）；打開・橫弧線歌單幾行頭一兩隻字落喺摺位（S-766，用戶 2026-12-11 已接受）；`apps/player` 實作（T-091）；B-140／B-142／B-143、B-161–B-163（review backlog）；W-130 比較格（上下各 6、上 6 下 3，用戶冇揀）只驗 render

@@ -32,8 +32,7 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-145 | Review／QA T-165（S-773） | 電腦（例如 1280 × 1024）出「請打直」時，橫向提示頁用手機大細（844 × 390，`rotateFit` 唔放大）擺正中，右邊有一條淺色帶（QA 截圖 R1）。等用戶睇過決定要唔要放大或者另外設計 | 用戶睇完截圖 |
 | B-146 | Review T-165（S-774） | `usePhoneLandscape`／`App.tsx` 嘅 `landscape` 而家代表「要出請打直」，可以改名做 `useNeedsPortrait`，連 `viewportEvents.ts` 註解 | 下次改 `stage/` 時 |
 | B-147 | Review T-165（S-775） | `deviceClass.ts` 嘅 `OPEN_LANDSCAPE_MIN_RATIO` 抄咗設計稿 1080 × 755；T-091 加 Duo 版面表之後改由表計出嚟，數字只放一處 | T-091 |
-| B-148 | Review T-091b（W-121） | Duo 打開・橫 Preload 載入失敗時，重試掣（y 645，感應 583–707）疊住「R Gram」App 名（頂 635）；闔上・直冇事。等用戶揀：A 喺 `duoSplit.ts` 另定位（約 message 545、retry 595、hit 60）；B 先喺 Duo 設計稿 `SPLIT_STAGE.PRELOAD` 畫失敗狀態再抄入表。兩個都要加 `retry.y + hit/2 < name.y − name.size` 淨空測試 | T-091f 接入 Preload 之前 |
-| B-149 | Review T-091b（S-800） | Duo 設計稿第 507、516 行註解：`DIM_HINGE` 寫「≈ 75」、「−307 = 75 + 232」，實際公式 = 60.85，應為 61 + 246（只改註） | 下次改 Duo 設計稿 |
+| B-148 | Review T-091b（W-121）、Review B-148（S-828） | 用戶揀 B，Duo 設計稿已畫好（2026-12-11）：打開・橫 Preload logo 組縮細 `logoW` 320、`logoY` 255（正常載入都用）；失敗 `message` { x 540, y 522（基線）, size 22, spacing 2 }、`retry` { x 540, y 588, size 22, spacing 4, width 176, height 56, stroke 2, hit 56 }。淨剩 app：抄入 `apps/player/src/stage/layouts/duoSplit.ts` `SPLIT_PRELOAD`，加 `retry.y + hit/2 < name.y − name.size` 同 `message.y < retry.y − hit/2` 淨空測試 | T-091f 接入 Preload 之前 |
 | B-150 | Review T-091b（S-801、S-802） | ① `deviceClass.ts` 為一個比例 import 成條版面表鏈，可以抽 `SPLIT` 闊高去細檔；② 加測試鎖 `SPLIT_CONTROLS` `topSong + rows × pitch` = `bottomIdle` 990 | T-091d |
 | B-151 | Review T-091c（S-811、S-813） | ① `StageSvg` 同 `SplitStageSvg` 重複約 12 行，可以抽共用 `StageCanvas`；② 分屏舞台全幅幼紋幾乎俾兩屏底色遮晒（設計稿 `wrap()` 冇畫），可以拎走省一層全幅混合 | T-091f |
 | B-152 | Review T-091c（S-812） | 手機 markup 快照靠 React 19 `useId` 計數，手機樹任何位加 `useId` 會令 7 個快照全部失效；`markupOf` 可以將 id 換成穩定 token；快照 547 KB 難睇 diff | 下次改 `HomeSceneMarkup.test.tsx` |
@@ -43,3 +42,9 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-156 | Review T-091e（W-130） | Duo 打開・橫歌書有時間標記歌詞繼承手機 `roll.visibleSteps` 6：第 4 行入曲詞編監、第 5–6 行疊旋鈕刻度兼出 1080。選項 A `SPLIT_BOOK` 設 3（跟設計稿 ±3）；B 保留 6 加遮罩；C 先改設計稿弧線。用戶要睇 preview 先決定 | T-091f 之前 |
 | B-157 | Review T-091e（W-131） | `SPLIT_BOOK` 曲詞編監淨空：D201 有備註「第 nn 首」行底 406 壓第一行曲詞編監頂 404；D203 曲詞編監下移時最後一行 622 掂歌詞欄頂。選項 A 先改設計稿（曲詞編監 446、歌詞落一格）再補 D201／D203 淨空測試；B 淨係 D203 時歌詞再落；C 接受。用戶要睇 preview 先決定 | T-091f 之前 |
 | B-158 | Review T-091e（S-830、S-833、S-834） | ① 分屏 `rollTextWidth` 用 `plain.right` 1000 封頂（自己理解，接受；可以逐行再 clamp）；② 弧線歌單歌號過咗摺位約 96 入左屏（照設計稿），QA 實機睇；③ 兩邊暗層喺摺位相接（525.2）有髮絲線，QA 用 dpr 3 截圖睇 | T-091f QA |
+| B-159 | Review B-148（S-826） | Duo 打開・橫重試掣 hit 56 = 掣高，感應範圍同外框完全重疊：接入 app 後 `preload.css` `:focus-visible` 虛線圈畫正喺同色外框上面，鍵盤 focus 睇唔出；44pt 只多 1.4 px。請用戶揀：hit 改 64（感應 556–620，仍然唔疊 App 名），或者另定 focus 樣式 | T-091f 之前 |
+| B-160 | Review B-148（S-827） | `_mockups_/iphone-duo/src/template.html`：重試掣感應範圍示意用粉紅虛線 `#e0457b`，其他感應範圍示意用藍 `#0a84ff`，兩套樣式兼寫死顏色；統一用同一個常數 | 下次改 Duo 設計稿 |
+| B-161 | Review B-154（W-140） | Duo 打開・直機蓋歌書：D203（Favourites 單曲有簡介）嘅「原本嗰隻碟」行（手機 y 442、字 22）喺機蓋縮細 25% 之後會撞歌詞第二行；設計稿暫時唔出（`LID_PANEL.NO_ORIGIN_LINE`，同之前一樣）。要用戶揀：A 機蓋用 y 約 396、字 18，兼且歌詞落一行；B 機蓋唔出呢行 | T-091 實作打開・直歌書之前 |
+| B-162 | Review B-154（S-840 至 S-843） | `_mockups_/iphone-duo/src/template.html` 細整理：「跳去畫面」之間唔做 FLIP（`samePosture` 要 `!preview.jump`）要寫明；`LYRIC_FADE.floor` 0.18 經 `n()` 變 0.2；兩格「上下各 6」比較只喺打開・橫列出；`gridSlide` JSDoc 位置、`TRACKLIST` 行兩段註解 | 下次改 Duo 設計稿 |
+| B-163 | Review B-154（S-844） | Duo／手機設計稿預覽：旋鈕拖住喺同一隻碟停超過 140 ms 再郁，已經開始嘅逐行飄落會俾下一下 pointermove 重畫截斷（手機稿一樣）；app 實作唔好抄，飄落開始後唔好因為指針移動重新開始 | T-091 實作轉碟時 |
+| B-164 | QA mockup-iphone-duo（S-847、S-848） | ① Duo 打開・橫播緊時開字母盤：第一欄 `colFloatIn` 同行嘅 `panelRowIn` 同時行，起點偏移疊埋（約兩倍 170, −62）；T-091 實作時揀一種。② 打開・直機蓋 D201／D203「第 02 首」底 375.1 同歌詞第一行頂 376.7 只差 1.6 單位（原本排位，冇重疊），實作時留意 | T-091 實作時 |
