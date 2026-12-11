@@ -237,10 +237,9 @@ body:not(.show-fold) .fold-guide { display: none; }
 
     <h2>要你揀／確認</h2>
     <ol class="lede">
-        <li><b>打開・橫：每邊 = 一個闔上・直畫面。</b>876 − 2 × 426 = 24 px 做摺位（約 29.6 設計單位，<code>HINGE_PX</code>），左欄用闔上・直嘅版面原封不動，右欄係第二層。內容唔過摺位。</li>
-        <li><b>打開・橫右欄平時（冇開歌單、歌書、電視）放歌單欄（純睇）</b>：同手機嘅歌單欄一樣，只係搬咗去右欄、播緊歌都見到；左欄就唔再出歌單欄同淺色層。另一個做法：右欄平時留空（只有底色），歌單欄照手機規則喺左欄出。</li>
-        <li><b>打開・橫開咗第二層時，左欄唔壓暗、電視開住時唔模糊</b>（兩邊同時睇得清）；左欄嘅掣照舊㩒得，唱片夾喺歌單開住時照舊係 play 掣。</li>
-        <li><b>打開・直（用戶 2026-12-10 改、已揀）：上機蓋、下唱盤。</b>機蓋淨係分區；歌書喺機蓋（暗底過摺位漸變返白）；弧線歌單同電視全畫面。</li>
+        <li><b>打開・橫（用戶 2026-12-10 已揀）：右屏成部唱片機，左屏資訊同控件。</b>876 − 2 × 426 = 24 px 做摺位（約 29.6 設計單位，<code>HINGE_PX</code>）；兩屏各用自己嘅 1080 × 1552 座標縮 <code>PANE_SCALE</code>。右屏（<code>SPLIT_DECK</code>）：轉盤、碟、唱臂（跟打開・直／HomeView：左右反轉、軸心喺碟右上），轉盤可以跨過摺位伸入左屏；字母盤開咗時碟疊喺左屏歌單後面見到。左屏（<code>SPLIT_CONTROLS</code>）：碟名、歌名、三粒細掣、旋鈕同字母盤、分欄歌單欄（一直顯示，第 2、3 欄實色淡邊框）。中間冇螺絲。</li>
+        <li><b>打開・橫第二層</b>：弧線歌單圍住右屏隻碟（暗層連摺位）；歌書喺左屏（<code>SPLIT_BOOK</code>：半透明暗層透出底下唱機，歌詞弧線圓心喺右邊；旋鈕喺暗層下面、三粒細掣喺上面），右屏唱機壓暗；MV 用打開・直嗰部側板電視佔滿兩屏（<code>SPLIT_TV</code>，1080 × 755）。</li>
+        <li><b>打開・直（用戶 2026-12-10 改、已揀）：上機蓋、下唱盤。</b>機蓋淨係分區；歌書喺機蓋（暗底過摺位漸變返白）；電視（側板款）喺機蓋，唱盤嗰半顯示 MV 資訊；弧線歌單全畫面。</li>
         <li><b>唱片機縮放 <code>MACHINE_K</code> = 0.81</b>（碟、轉盤、唱臂、碟疊按畫面高度 1552 ÷ 1920 縮細；旋鈕、細掣、字唔縮，感應範圍保持 ≥ 44pt）；電視縮 0.92（掣嘅感應範圍約 44pt）。</li>
     </ol>
 
@@ -264,15 +263,15 @@ body:not(.show-fold) .fold-guide { display: none; }
     <section id="sec-closed"><h2>闔上・直（426 × 612）</h2><p>覆蓋層，同手機一樣。</p><div class="grid" id="grid-closed"></div></section>
     <section id="sec-openPortrait"><h2>打開・直（612 × 876）</h2><p>好似一部打開咗蓋嘅唱片機（用戶 2026-12-10）：上半部係機蓋（碟名、歌名、歌單欄、細唱片機），下半部係唱盤（碟、唱臂、旋鈕、細掣）。虛線 = 摺位。用戶 2026-12-10 揀定：機蓋淨係分區；歌書喺機蓋出（暗底向下漸變返白，過摺位慢慢淡走），弧線歌單用返全畫面（沿唱盤嘅碟排，同闔上・直一樣）；電視全畫面（放入機蓋 ▶ ❚❚ ■ 會細過 44pt）。</p>
     <div class="grid" id="grid-openPortrait"></div></section>
-    <section id="sec-split"><h2>打開・橫（876 × 612）</h2><p>分欄：左欄唱片機、右欄歌單欄／弧線歌單／歌書／電視；中間 24 px 摺位唔放內容。</p><div class="grid landscape" id="grid-split"></div></section>
+    <section id="sec-split"><h2>打開・橫（876 × 612）</h2><p>右屏成部唱片機（可以跨摺位）、左屏碟名歌名同控件同歌單欄；歌書喺左屏、弧線歌單圍住右屏隻碟、MV 電視佔滿兩屏。</p><div class="grid landscape" id="grid-split"></div></section>
     <section id="sec-rotate"><h2>闔上・橫（612 × 426）</h2><p>D20 建議：當手機打橫，用現有嘅橫向提示頁（CR-025，<code>_mockups_/rotate-notice</code>；呢度只係示意文字同位置，畫法跟嗰份稿）。</p><div class="grid landscape" id="grid-rotate"></div></section>
 
     <h2>版面數字（抄入 <code>stage/layouts/duo*.ts</code>）</h2>
-    <p>手機值 → Duo 值；冇列出嘅數字同手機版（<code>stage/layouts/phone.ts</code>）一樣。打開・橫右欄嘅數字係右欄自己嘅 1080 × 1552 座標。</p>
+    <p>手機值 → Duo 值；冇列出嘅數字同手機版（<code>stage/layouts/phone.ts</code>）一樣。打開・橫兩屏嘅數字係各自嘅 1080 × 1552 座標；打開・直機蓋（<code>LID_PANEL</code>）係 1080 × 773。</p>
     <div class="table-wrap"><table class="layout-table" id="layoutTable"></table></div>
 
     <h2>版面檢查</h2>
-    <p>同手機稿「量度」一樣嘅規則，逐個姿勢計（打開・橫左欄 = 闔上・直）。</p>
+    <p>同手機稿「量度」一樣嘅規則，逐個姿勢計；打開・橫左屏冇轉盤，同轉盤有關嘅項目唔計（—）。</p>
     <div class="table-wrap"><table class="layout-table" id="checkTable"></table></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -322,8 +321,6 @@ body:not(.show-fold) .fold-guide { display: none; }
         <filter id="fShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
         <filter id="fShadowL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
         <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
-        <linearGradient id="gTitleHalo"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
-        <linearGradient id="gTitleHalo75"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient>
         <linearGradient id="gTitleHalo50"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
         <filter id="fSheen" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
         <filter id="fBackdrop" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="20"/></filter>
@@ -445,8 +442,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: 1546 - TV_BOX.body * TV_SCALE, scale: TV_SCALE },
     };
     /**
-     * 打開・直「第二層喺機蓋」方案：機蓋自己嘅 1080 × 773 座標。弧線圓心喺左邊遠處（同打開・橫右欄一樣），行距收窄到 72 先放得落；
-     * 碟名留喺頂（白字）；曲詞編監放右邊，唔撞弧線。電視掣喺機蓋入面會細過 44pt，所以兩個方案電視都係全畫面
+     * 打開・直「第二層喺機蓋」方案：機蓋自己嘅 1080 × 773 座標。弧線圓心喺左邊遠處，行距收窄到 72 先放得落；
+     * 碟名留喺頂（白字）；曲詞編監放右邊，唔撞弧線。電視（側板款）喺機蓋，▶ ❚❚ ■ 感應範圍 44 × 44 px
      */
     const LID_FADE_Y = 680; // 歌書暗底由呢度開始漸變返白（用戶 2026-12-10 黃線）
     const LID_ARC = { r: 1000, centreRowX: 130, centreY: 510, step: 2.3 }; // 歌書：歌資訊同歌詞縮細 25%（用戶 2026-12-10）：第一行 ≈ 390，行距 40，喺漸變（680）之前完
@@ -484,12 +481,11 @@ body:not(.show-fold) .fold-guide { display: none; }
      */
     const SPLIT_TV = { ...LID_PANEL, name: '打開・橫 MV 電視', H: SPLIT.H, PX_W: DUO_PX.split[0], PX_H: DUO_PX.split[1], TV_ASPECT: SPLIT.H / UNIT_W };
     /**
-     * 打開・橫右欄（自己嘅 1080 × 1552 座標）：弧線嘅圓心放喺摺位左邊遠處（DISC 只用嚟做圓心，唔畫碟），行由左向右讀、向右拱，
-     * 全部喺右欄入面；中心行喺右欄正中高度。歌單欄、曲詞編監、冇時間標記歌詞由頂排落。電視喺右欄正中。
+     * 第二層面板嘅基本表（自己嘅 1080 × 1552 座標）：而家只用嚟做打開・橫左屏歌書（SPLIT_BOOK）嘅底。
      */
     const SPLIT_ARC = { r: 1000, centreRowX: 130, step: 5.1 }; // 行距 1000 × 5.1° ≈ 89 單位（同手機）
     const SPLIT_PANEL = {
-        ...DUO_CLOSED, name: '打開・橫右欄',
+        ...DUO_CLOSED, name: '第二層面板（基本）',
         DISC: { x: SPLIT_ARC.centreRowX - SPLIT_ARC.r, y: DUO_CLOSED.H / 2, r: DUO_CLOSED.DISC.r },
         ARC_BASE: 0, ARC_DIR: 1,
         LIST: { r: SPLIT_ARC.r, step: SPLIT_ARC.step },
@@ -551,13 +547,13 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
 
     /* ---------- 頁面共用狀態（頁頂開關） ---------- */
-    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainText: [], plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real', halo: 'fade50' };
+    const ui = { fav: true, mode: 'order', showHit: false, showGap: false, plainScroll: 0, discStyle: 'by-category', favourites: true, skin: 'real' };
     const SHARED_BLURS = new Set();
     const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /**
      * 畫圖引擎：由手機稿抄過嚟嘅零件（只抄用得着嘅），版面數字由 L 嚟。
-     * 每個姿勢（同打開・橫右欄）各開一個；scene(st, fid) 砌一格畫面，fid 要全頁唯一。
+     * 每個姿勢（同第二層面板）各開一個；scene(st, fid) 砌一格畫面，fid 要全頁唯一。
      */
     let ENGINE_COUNT = 0; // 每個引擎自己嘅 id 前綴：幾個引擎嘅 SVG 喺同一頁，mask／clipPath id 唔可以撞（撞咗會用錯第一個，例如歌書冇時間標記嘅遮罩）
     const makeEngine = (L) => {
@@ -622,7 +618,6 @@ body:not(.show-fold) .fold-guide { display: none; }
             scaleRespreadMs: 400, // 新（第 22 版補一）：收藏第一首／全部取消時刻度重新分佈
             miniReturnMs: 500, // 新（第 22 版）：㩒細唱片機返去大唱片機：細唱片機由右上角放大返正中、手上隻碟滑走（同 discChangeMs 一樣長）
         };
-        const DIAL_HOLD_MS = 180; // input.dialHoldMs：㩒住幾耐開字母盤
         const TURN_THRESHOLD_PX = 6; // layout knob.turnThresholdPx：郁過幾多 px 當開始擰
         const SCREWS = L.SCREWS ?? [[62, 62], [62, H - 62], [W - 62, 62]]; // 右下角喺碟底下，見唔到（Duo 打開・直：左下係旋鈕，螺絲改喺右下，同 HomeView 一樣）
         const INK = '#111';
@@ -874,21 +869,6 @@ body:not(.show-fold) .fold-guide { display: none; }
             return seed / 4294967296;
         };
 
-        /* ---------- 車床拉絲面：一圈細扇形，明暗沿角度變 ---------- */
-        const buildLathe = () => {
-            const WEDGES = 96;
-            const step = 360 / WEDGES;
-            let wedges = '';
-            for (let i = 0; i < WEDGES; i += 1) {
-                const a = i * step;
-                const light = 0.76 + 0.15 * Math.cos(rad(2 * a)) + 0.045 * Math.cos(rad(6 * a + 40)) + 0.02 * Math.cos(rad(14 * a));
-                const v = Math.round(clamp01(light) * 255);
-                const [x1, y1] = polar(0, 0, 1, a - 0.2);
-                const [x2, y2] = polar(0, 0, 1, a + step + 0.2);
-                wedges += `<path d="M0 0L${x1.toFixed(4)} ${y1.toFixed(4)}A1 1 0 0 1 ${x2.toFixed(4)} ${y2.toFixed(4)}Z" fill="rgb(${v},${v},${v})"/>`;
-            }
-            document.getElementById('defs').insertAdjacentHTML('beforeend', `<g id="lathe">${wedges}</g>`);
-        };
 
         /* ---------- 零件 ---------- */
         const shadowClassic = (cx, cy, r, { dx = 5, dy = 9, opacity = 0.3, big = false } = {}) =>
@@ -1519,24 +1499,22 @@ body:not(.show-fold) .fold-guide { display: none; }
         const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20, ...L.TRACKLIST }; // 淺色層：由左 62% 直線淡到右邊 0%
         const trackPitch = () => TRACKLIST.pitch;
         /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
-        // fade50／fade75：最右 alpha 0.5／0.75（用戶 2026-12-04 比較）。fade：幼白邊由左至右漸變（每行跟自己歌名嘅闊度：最左 alpha 0 → 最右 alpha 1；用戶 2026-12-04）
-        const TITLE_HALO = { none: null, thin: { width: 6, paint: '#fff' }, fade: { width: 6, paint: 'url(#gTitleHalo)' }, fade75: { width: 6, paint: 'url(#gTitleHalo75)' }, fade50: { width: 6, paint: 'url(#gTitleHalo50)' }, thick: { width: 10, paint: '#fff' } };
+        // 用戶 2026-12-04 揀 fade50（D179）：幼白邊由左至右漸變，最左透明 → 最右 50%
+        const TITLE_HALO = { width: 6, paint: 'url(#gTitleHalo50)' };
         /** 打開・橫歌單欄：第 solidHaloFrom 欄起用實色淡邊框（同 fade50 最光嗰端一樣：白、50%），之前嘅欄照舊用漸變 */
         const GRID_SOLID_HALO = { paint: '#fff', opacity: 0.5 };
         const gridHalo = (col) => {
-            const halo = TITLE_HALO[ui.halo];
-            if (!halo || TRACKLIST.solidHaloFrom === undefined || col < TRACKLIST.solidHaloFrom) return titleHalo();
-            return ` stroke="${GRID_SOLID_HALO.paint}" stroke-opacity="${GRID_SOLID_HALO.opacity}" stroke-width="${halo.width}" stroke-linejoin="round" paint-order="stroke"`;
+            if (TRACKLIST.solidHaloFrom === undefined || col < TRACKLIST.solidHaloFrom) return titleHalo();
+            return ` stroke="${GRID_SOLID_HALO.paint}" stroke-opacity="${GRID_SOLID_HALO.opacity}" stroke-width="${TITLE_HALO.width}" stroke-linejoin="round" paint-order="stroke"`;
         };
         const titleHalo = () => {
-            const halo = TITLE_HALO[ui.halo];
-            return halo ? ` stroke="${halo.paint}" stroke-width="${halo.width}" stroke-linejoin="round" paint-order="stroke"` : '';
+            return ` stroke="${TITLE_HALO.paint}" stroke-width="${TITLE_HALO.width}" stroke-linejoin="round" paint-order="stroke"`;
         };
         /**
          * 歌單欄幾時出（第 19 版，一條規則）：揀緊碟（字母盤開住），或者顯示緊嘅碟未揀歌（冇歌載入、或者手上拎住另一隻碟）。
          * 揀咗歌（呢隻碟播緊 / 暫停緊）而冇開字母盤 = 左上係歌名，冇歌單欄。弧線歌單或者 MV 開住時收起（唔會同時有兩個歌單）
          */
-        const showsColumn = (st) => !st.noColumn && (L.COLUMN_ALWAYS || st.wheel > 0 || !st.song) && !st.list && !st.mv; // Duo：noColumn = 打開・橫左欄（歌單欄搬咗去右欄）
+        const showsColumn = (st) => !st.noColumn && (L.COLUMN_ALWAYS || st.wheel > 0 || !st.song) && !st.list && !st.mv; // Duo：noColumn = 打開・直歌書時唱盤嗰半唔畫歌單欄；COLUMN_ALWAYS = 打開・橫左屏一直顯示
         /** 歌單欄飄落：每行由右上（dx、dy）飄落自己嘅位置兼淡入；逐行遲 stagger 毫秒，成欄最多攤開 spread 毫秒。CSS 入面嘅數值同呢度一致 */
         const PANEL_FLOAT = { stagger: 60, spread: 560, duration: 460, dx: 170, dy: -62, settle: 140 }; // settle：旋鈕停定咁耐先出歌單欄；快擰途中唔顯示 // 第 2 版：由右上飄落，飄落途中同上一行嘅橫向距離大啲
         /** Duo 示範：columnCut = 只用頭幾首；columnPad = 補佔位歌名到幾多首（測試分欄 3 首 / 32 首） */
@@ -1708,9 +1686,8 @@ body:not(.show-fold) .fold-guide { display: none; }
          * y = 歌號／時間嗰行（368）；pitch = 行距；太長就截斷加「…」，唔超過唱臂泊位（SONG_FIT.right）
          */
         const NOTE = { y: 368, pitch: 38, size: 24, ...L.NOTE };
-        /** 歌單欄：簡介跟喺歌名後面（同一行）；弧線歌單：揀中嗰首歌名下面（dy）；right = 離畫面右邊留幾多 */
+        /** 歌單欄：簡介跟喺歌名後面（同一行） */
         const COLUMN_NOTE = { size: 22, gap: 16, opacity: 0.55 };
-        const LIST_NOTE = { size: 26, dy: 44, opacity: 0.72, right: 40 };
         const fitNote = (text, size, max) => {
             if (textWidth(text, size, 1) <= max) return text;
             let out = '';
@@ -2015,7 +1992,6 @@ body:not(.show-fold) .fold-guide { display: none; }
         const PH_BRIDGE = `${PH(8)}　${PH(7)}`;
         const PH_CHORUS = `(Placeholder) ${PH(6)}　${PH(6)}　${PH(5)}`;
         const PLAIN_SAMPLE = [4, 2, 4, 2, 2, 4, 4].flatMap((count, i) => [...Array(count).fill([PH_VERSE, PH_BRIDGE, PH_CHORUS][[0, 1, 2, 0, 1, 2, 2][i]]), '']).slice(0, -1);
-        const plainSource = () => (ui.plainText.length ? ui.plainText : PLAIN_SAMPLE);
         /** 一行歌詞斷成幾列：[文字, 縮入]；優先喺空格（全形／半形）斷，一句都放唔落先逐字斷 */
         const wrapLine = (line, size, width, indentEm = PLAIN.indent) => {
             const rows = [];
@@ -2035,14 +2011,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             rows.push([row.trim(), indent]);
             return rows;
         };
-        const plainRows = (layout) => plainSource().flatMap((line) => wrapLine(line, layout.size, layout.right - layout.x));
-        /** 列數、一個畫面見到幾多列、要捲幾多個畫面 */
-        const plainStats = () => {
-            const layout = PLAIN_LAYOUT;
-            const rows = plainRows(layout).length;
-            const visible = Math.floor((layout.bottom - layout.top) / (layout.size * PLAIN.pitch));
-            return { lines: plainSource().filter(Boolean).length, rows, visible, screens: Math.max(1, rows / visible) };
-        };
+        const plainRows = (layout) => PLAIN_SAMPLE.flatMap((line) => wrapLine(line, layout.size, layout.right - layout.x));
         let plainSeq = 0;
         const plainLyrics = (st) => {
             const layout = PLAIN_LAYOUT;
@@ -2117,7 +2086,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         const CLAMP_BAND = DISC.r * HUB.clear + 20; // 呢個高度範圍內嘅行，右邊去到唱片夾就要停
         let longSeq = 0;
         const longLyrics = (st) => {
-            const lines = plainSource().filter(Boolean);
+            const lines = PLAIN_SAMPLE.filter(Boolean);
             const now = Math.min(lines.length - 1, Math.round((st.longAt ?? 0.3) * (lines.length - 1)));
             const left = DISC.x - ARC.r;
             // 框入面可以用到唱片夾窿邊；續列唔縮入（幾列左邊對齊）
@@ -2680,7 +2649,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 if (st.layer === 'book') return buttons; // 歌書喺左屏：三粒細掣喺暗層上面，㩒 i 收歌書
                 return [screws(), updateButton(st), dialRing(st), dialHit(st), knob(st), favHeart(st), buttons, `<g data-swap="panel">${trackPanel(plain)}</g>`, plainInfo].join('');
             }
-            // Duo 打開・橫左欄（pane = 'machine'）：只畫唱片機；歌單、歌書、電視喺右欄（splitPanel）。左上資訊照主頁（黑字），電視開住時唱片機唔模糊
+            // pane = 'machine'：只畫唱片機（打開・直歌書時用，機蓋嘅字由機蓋自己畫）；電視開住時唱片機唔模糊
             if (st.pane === 'machine' && (st.list || st.booklet || st.mv)) {
                 const plain = { ...st, list: false, booklet: false };
                 if (st.hideInfo) return [turntable, buttons].join(''); // Duo 打開・直：機蓋嘅字由機蓋自己畫
@@ -2712,14 +2681,15 @@ body:not(.show-fold) .fold-guide { display: none; }
         };
 
         /**
-         * Duo 打開・橫右欄（pane = 'panel'）：用同一套零件，版面表係右欄嗰張（SPLIT_PANEL）。
-         * 冇嘢開 = 歌單欄（純睇，同手機嘅歌單欄一樣，只係搬咗過嚟）；弧線歌單、歌書：暗底；MV：電視喺右欄正中
+         * 第二層面板：打開・直機蓋（LID_PANEL：歌書、電視）、打開・橫左屏歌書（SPLIT_BOOK）、打開・橫電視（SPLIT_TV）。
+         * 冇嘢開 = 歌單欄；弧線歌單、歌書：暗底（PANEL_BARE／BOOK_NO_BG 唔畫底色）；MV：電視
          */
         const splitPanel = (st, fid) => {
             const bg = (L.PANEL_BARE || L.BOOK_NO_BG) && st.booklet ? '' : stageBg(); // BOOK_NO_BG：打開・橫左屏歌書唔畫底色，暗層透出底下伸過嚟嘅唱機（同手機一樣）
             if (st.mv) return `${bg}<g class="${st.mvClosing ? 'tv-drop' : st.mvFresh === false ? '' : 'tv-rise'}">${tvFit(st)}</g>`; // 預覽：mvFresh false = 已經升起咗，重畫唔再播
             const headMotion = st.booklet ? (st.bookClosing ? 'lid-info-out' : st.bookFresh ? 'lid-info-in' : '') : ''; // 歌書開／閂：左上白色歌資訊淡入上移／淡出落
-            const head = L.PANEL_INFO ? `<g class="${headMotion}" pointer-events="none">${info(st, st.booklet ? undefined : 'album')}</g>` : ''; // 打開・直機蓋：頂部照舊見到碟名；歌書連歌名、歌號時間（同手機歌書左上一樣）
+            // W-109：頭部唔接收㩒（唔遮住底下），但心形照舊㩒得
+            const head = L.PANEL_INFO ? `<g class="${headMotion}" pointer-events="none">${info(st, st.booklet ? undefined : 'album').replaceAll('<g data-act="heart"', '<g data-act="heart" pointer-events="visiblePainted"')}</g>` : ''; // 打開・直機蓋：頂部照舊見到碟名；歌書連歌名、歌號時間（同手機歌書左上一樣）
             if (st.list) return `${bg}${listLayer(st)}${head}`;
             if (st.booklet) return `${bg}${booklet(st)}${head}`;
             return `${bg}<g data-swap="panel">${trackPanel({ ...st, song: false, noColumn: false, panelBottom: TRACKLIST.bottomOpen })}</g>`;
@@ -3819,7 +3789,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['歌名好長（斷兩行）', '第 18 版：最細字都放唔落就斷做兩行；歌號同時間嗰行位置不變，心形跟住第二行尾；英文字同括號唔喺中間斬；兩行都放唔落先用「…」', { album: 'komorebi', song: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
         ['歌名好長 + 唱臂喺泊位', '第 18 版：第二行特登短啲，唱臂返回泊位（例如 MV 收返之後）都唔會遮住歌名同心形', { album: 'komorebi', song: true, paused: true, parked: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
         ['歌書（㩒 i）', '唱片機壓暗；曲詞編監喺左邊一欄；歌詞沿碟弧線排，而家嗰句 44 粗、最光（第 23 版補四：冇 highlight 框）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
-        ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲（見下面「試排版」）', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
+        ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排；唱片夾係 play 掣；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
         ['MV 電視', '互動格入面會由底部升起再開機；唱片機停低兼變模糊；▶ ❚❚ ■ 喺機身下面，右邊兩粒旋鈕係音量同快轉／倒轉', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片夾係 play + 停住嘅進度圈；要㩒先續播（再播時重新落針）', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
@@ -3857,7 +3827,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['單曲簡介：弧線歌單', '揀中嗰首嘅簡介喺左上歌名下面', { album: 'singles', song: true, wheel: 0, songNo: 4, songTitle: '心照一生', list: true, listOpen: true, listFocus: 3 }],
         ['歌單欄：3 首', '打開・直：機蓋入面分欄，歌少就一欄（其他姿勢照手機一欄）', { album: 'komorebi', song: false, wheel: 0, columnCut: 3 }],
         ['歌單欄：32 首', '打開・直：8 行 × 4 欄用盡闊度；放唔落嘅歌名用「…」（第 31、32 首係佔位）', { album: 'we-are-rubberband', song: false, wheel: 0, columnPad: 32 }],
-        ...LONGEST_ALBUM_TITLES.map((albumTitle) => [`最長碟名（播緊）：${albumTitle}`, '播緊：碟名縮字，停喺唱臂底座左邊（闔上・直、打開・橫左欄）；打開・直唱臂喺唱盤，用返全闊', { album: 'we-are-rubberband', song: true, songNo: 1, songTitle: '發現號', wheel: 0, albumTitle }]),
+        ...LONGEST_ALBUM_TITLES.map((albumTitle) => [`最長碟名（播緊）：${albumTitle}`, '播緊：碟名縮字，停喺唱臂底座左邊（闔上・直）；打開・直、打開・橫唱臂喺唱盤，碟名用返全闊，用返全闊', { album: 'we-are-rubberband', song: true, songNo: 1, songTitle: '發現號', wheel: 0, albumTitle }]),
         ...LONGEST_ALBUM_TITLES.map((albumTitle) => [`最長碟名：${albumTitle}`, '拎住另一隻碟（右上有細唱片機）：碟名縮字放喺細唱片機左邊；細唱片機頂喺碟名底線下面', { album: 'we-are-rubberband', song: false, wheel: 0, away: true, loaded: 'komorebi', albumTitle }]),
         ['冇封面嘅碟', '第 26 版：白色圓標 + 黑色 logo', { album: 'singles', song: true, wheel: 0, rowAlbum: 'komorebi' }],
         ['封面載入唔到', '黑膠 + 專輯色圓標', { album: 'komorebi-failed', song: true, wheel: 0, rowAlbum: 'komorebi' }],
@@ -3869,7 +3839,6 @@ body:not(.show-fold) .fold-guide { display: none; }
     const engines = {
         closed: makeEngine(DUO_CLOSED),
         openPortrait: makeEngine(DUO_OPEN_PORTRAIT),
-        splitPanel: makeEngine(SPLIT_PANEL),
         splitStage: makeEngine(SPLIT_STAGE),
         lidPanel: makeEngine(LID_PANEL),
         splitDeck: makeEngine(SPLIT_DECK),
@@ -3887,7 +3856,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const foldLine = (x1, y1, x2, y2) => `<g class="fold-guide"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${FOLD_STROKE.color}" stroke-width="${FOLD_STROKE.width}" stroke-dasharray="${FOLD_STROKE.dash}" opacity=".6"/></g>`;
     /*
      * 打開・直：上機蓋、下唱盤（用戶 2026-12-10 揀定）：
-     * 機蓋淨係分區（摺位一條幼線 + 陰影）；歌書喺機蓋出，暗底過摺位向下漸變返白（LID_FADE）；弧線歌單同電視全畫面（同闔上・直一樣）
+     * 機蓋淨係分區（摺位一條幼線 + 陰影）；歌書喺機蓋出，暗底過摺位向下漸變返白（LID_FADE）；電視喺機蓋、唱盤嗰半顯示 MV 資訊（mvDeck）；弧線歌單全畫面（同闔上・直一樣）
      */
     /*
      * 歌書暗底（用戶 2026-12-10）：一塊連續漸變，由頂到機蓋中間保持 0.8（同 dimLayer），之後緩出咁淡走，去到摺位下面 below 先完全冇；
@@ -4032,7 +4001,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             oneShot('listOpen', E().MOTION.listLineFanDelayMs + E().MOTION.listLineFanMs + 60);
         };
         if (!E().showsColumn(liveView()) || reducedMotion() || preview.posture === 'split') { open(); return; }
-        live.panelCollapse = true; // 歌單欄先收起，收埋先開弧線歌單（打開・橫：歌單欄喺右欄，直接換）
+        live.panelCollapse = true; // 歌單欄先收起，收埋先開弧線歌單（打開・橫：歌單欄喺左屏、弧線歌單喺右屏，唔使收，直接開）
         setTimeout(() => { open(); renderPreview(); }, E().MOTION.columnCollapseMs);
     };
     /** 弧線歌單揀歌：頭尾相接，接駁位（最後一首之後）跳過 */
@@ -4242,7 +4211,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
     /*
      * 擰旋鈕換碟（同手機稿一樣）：喺旋鈕或者字母盤上面按住轉圈 = 指針跟手指（刻度頭尾之間），碟名同碟疊跟最近嗰隻碟；
-     * 未開字母盤就即刻打開；鬆手吸附。座標用唱片機嗰個 svg（打開・橫 = 左欄）
+     * 未開字母盤就即刻打開；鬆手吸附。座標用旋鈕嗰個 svg（打開・橫 = 左屏，同闔上・直一樣 KNOB）
      */
     const KNOB_TURN_PX = 6; // 郁過幾多 px 當開始擰（手機稿 TURN_THRESHOLD_PX）
     const machineSvg = (device) => (preview.posture === 'split' ? device.querySelector('svg svg') : device.querySelector('svg'));
@@ -4361,8 +4330,8 @@ body:not(.show-fold) .fold-guide { display: none; }
     const renderPostureTable = () => {
         const rows = [
             [DUO_CLOSED, '覆蓋層（同手機）'],
-            [DUO_OPEN_PORTRAIT, '上機蓋、下唱盤；歌書喺機蓋，弧線歌單同電視全畫面'],
-            [SPLIT, `分欄：左唱片機、右第二層；摺位 ${HINGE_PX} px`],
+            [DUO_OPEN_PORTRAIT, '上機蓋、下唱盤；歌書同電視喺機蓋，弧線歌單全畫面'],
+            [SPLIT, `右屏唱片機（跨摺位）、左屏資訊同控件；歌書喺左屏，MV 佔滿兩屏；摺位 ${HINGE_PX} px`],
         ];
         document.getElementById('postureTable').innerHTML = rows.map(([L, layer]) =>
             `<tr><td>${L.name}</td><td>${L.PX_W} × ${L.PX_H}</td><td>${L.W} × ${L.H}${L === SPLIT ? `（每欄 1080 × ${DUO_CLOSED.H}，縮 ${PANE_SCALE.toFixed(4)}）` : ''}</td><td>${(L === SPLIT ? PX_PER_UNIT(DUO_CLOSED) : PX_PER_UNIT(L)).toFixed(3)} px（手機 0.361）</td><td>${layer}</td></tr>`).join('') +
@@ -4376,20 +4345,21 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARC_BASE: 180, ARC_DIR: -1, CREDITS: { x: 74, y: 446 }, PLAIN_LAYOUT: { x: 230, top: 690, bottom: 1650 }, PRELOAD: { logoW: 560, logoY: 860 }, TV_FIT: { x: 0, y: 928, scale: 1 },
     };
     const renderLayoutTable = () => {
-        const cols = [['手機', PHONE_VALUES], ['闔上・直', DUO_CLOSED], ['打開・直', DUO_OPEN_PORTRAIT], ['打開・橫右欄', SPLIT_PANEL]];
+        const cols = [['手機', PHONE_VALUES], ['闔上・直', DUO_CLOSED], ['打開・直', DUO_OPEN_PORTRAIT], ['打開・直機蓋', LID_PANEL], ['打開・橫右屏', SPLIT_DECK], ['打開・橫左屏', SPLIT_CONTROLS], ['打開・橫歌書', SPLIT_BOOK], ['打開・橫電視', SPLIT_TV]];
         document.getElementById('layoutTable').innerHTML =
             `<thead><tr><th>常數</th>${cols.map(([name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody>` +
             LAYOUT_KEYS.map((key) => `<tr><td><code>${key}</code></td>${cols.map(([, table]) => `<td><code>${fmt(table[key])}</code></td>`).join('')}</tr>`).join('') +
-            `<tr><td><code>HINGE_PX</code></td><td>—</td><td>—</td><td>—</td><td><code>${HINGE_PX}</code>（${fmt(SPLIT.hinge)} 單位）</td></tr></tbody>`;
+            `<tr><td><code>HINGE_PX</code></td>${cols.slice(0, -1).map(() => '<td>—</td>').join('')}<td><code>${HINGE_PX}</code>（${fmt(SPLIT.hinge)} 單位）</td></tr></tbody>`;
     };
     const renderCheckTable = () => {
-        const list = [['闔上・直（＝打開・橫左欄）', engines.closed], ['打開・直', engines.openPortrait]];
+        const list = [['闔上・直', engines.closed], ['打開・直', engines.openPortrait], ['打開・橫左屏', engines.splitControls]];
+        const noPlatter = (engine, name) => engine === engines.splitControls && /轉盤|碟邊/.test(name); // 左屏冇轉盤
         const names = list[0][1].checks().map(([name, , min]) => [name, min]);
         const results = list.map(([, engine]) => engine.checks());
         const cell = ([, value, min], engine) => `${Math.round(value)}（${Math.round(engine.ptOf(value))} px）${min === null ? '' : value >= min ? ' <b class="ok">符合</b>' : ' <b class="warn">唔符合</b>'}`;
         document.getElementById('checkTable').innerHTML =
             `<thead><tr><th>項目</th><th>要求</th>${list.map(([name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody>` +
-            names.map(([name, min], row) => `<tr><td>${name}</td><td>${min === null ? '—' : `≥ ${Math.round(min)}`}</td>${results.map((r, col) => `<td>${cell(r[row], list[col][1])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+            names.map(([name, min], row) => `<tr><td>${name}</td><td>${min === null ? '—' : `≥ ${Math.round(min)}`}</td>${results.map((r, col) => `<td>${noPlatter(list[col][1], name) ? '—' : cell(r[row], list[col][1])}</td>`).join('')}</tr>`).join('') + '</tbody>';
     };
 
     /* ---------- 開關 ---------- */
