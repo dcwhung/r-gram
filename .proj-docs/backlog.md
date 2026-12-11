@@ -42,7 +42,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-156 | Review T-091e（W-130） | Duo 打開・橫歌書有時間標記歌詞繼承手機 `roll.visibleSteps` 6：第 4 行入曲詞編監、第 5–6 行疊旋鈕刻度兼出 1080。選項 A `SPLIT_BOOK` 設 3（跟設計稿 ±3）；B 保留 6 加遮罩；C 先改設計稿弧線。用戶要睇 preview 先決定 | T-091f 之前 |
 | B-157 | Review T-091e（W-131） | `SPLIT_BOOK` 曲詞編監淨空：D201 有備註「第 nn 首」行底 406 壓第一行曲詞編監頂 404；D203 曲詞編監下移時最後一行 622 掂歌詞欄頂。選項 A 先改設計稿（曲詞編監 446、歌詞落一格）再補 D201／D203 淨空測試；B 淨係 D203 時歌詞再落；C 接受。用戶要睇 preview 先決定 | T-091f 之前 |
 | B-158 | Review T-091e（S-830、S-833、S-834） | ① 分屏 `rollTextWidth` 用 `plain.right` 1000 封頂（自己理解，接受；可以逐行再 clamp）；② 弧線歌單歌號過咗摺位約 96 入左屏（照設計稿），QA 實機睇；③ 兩邊暗層喺摺位相接（525.2）有髮絲線，QA 用 dpr 3 截圖睇 | T-091f QA |
-| B-159 | Review B-148（S-826） | Duo 打開・橫重試掣 hit 56 = 掣高，感應範圍同外框完全重疊：接入 app 後 `preload.css` `:focus-visible` 虛線圈畫正喺同色外框上面，鍵盤 focus 睇唔出；44pt 只多 1.4 px。請用戶揀：hit 改 64（感應 556–620，仍然唔疊 App 名），或者另定 focus 樣式 | T-091f 之前 |
 | B-160 | Review B-148（S-827） | `_mockups_/iphone-duo/src/template.html`：重試掣感應範圍示意用粉紅虛線 `#e0457b`，其他感應範圍示意用藍 `#0a84ff`，兩套樣式兼寫死顏色；統一用同一個常數 | 下次改 Duo 設計稿 |
 | B-162 | Review B-154（S-840 至 S-843） | `_mockups_/iphone-duo/src/template.html` 細整理：「跳去畫面」之間唔做 FLIP（`samePosture` 要 `!preview.jump`）要寫明；`LYRIC_FADE.floor` 0.18 經 `n()` 變 0.2；兩格「上下各 6」比較只喺打開・橫列出；`gridSlide` JSDoc 位置、`TRACKLIST` 行兩段註解 | 下次改 Duo 設計稿 |
 | B-163 | Review B-154（S-844） | Duo／手機設計稿預覽：旋鈕拖住喺同一隻碟停超過 140 ms 再郁，已經開始嘅逐行飄落會俾下一下 pointermove 重畫截斷（手機稿一樣）；app 實作唔好抄，飄落開始後唔好因為指針移動重新開始 | T-091 實作轉碟時 |
