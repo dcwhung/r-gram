@@ -1,6 +1,7 @@
 import { polar } from '../stage/geometry';
 import { PHONE_LAYOUT } from '../stage/layouts';
-import { rollAlpha, rollLook, rollRowPoint } from './rollPose';
+import { SPLIT_BOOK } from '../stage/layouts/duoSplit';
+import { rollAlpha, rollLayoutFor, rollLook, rollRowPoint } from './rollPose';
 
 const layout = PHONE_LAYOUT;
 const { roll, arc } = layout.booklet.lyrics;
@@ -57,5 +58,50 @@ describe('rollRowPoint', () => {
     it('should hide a row more than visibleSteps slots away', () => {
         expect(rollRowPoint(roll.visibleSteps + 0.01, layout).hidden).toBe(true);
         expect(rollRowPoint(-roll.visibleSteps - 0.01, layout).hidden).toBe(true);
+    });
+});
+
+/*
+ * W-130（B-156；Duo 設計稿 SPLIT_BOOK.LYRIC_ROWS、LYRIC_FADE、lyricOpacity()）：打開・橫歌書框上面 4 行、下面 3 行；
+ * 光暗 ±1 0.7、±2 0.5、±3 0.3，上面第 4 行 0.1（farAbove）；D203（曲詞編監落咗一行）上面只 3 行。
+ * 手機（冇 rows、冇 farAbove）照舊：上下各 visibleSteps、最淡 0.18
+ */
+describe('split booklet rows (W-130)', () => {
+    const split = SPLIT_BOOK.booklet.lyrics;
+    /** 設計稿 lyricOpacity(k) 照抄（k < 0 = 框上面） */
+    const mockup = (k: number) => (k < -3 ? 0.1 : Math.max(0.18, 0.7 - (Math.abs(k) - 1) * 0.2));
+
+    it.each([-4, -3, -2, -1, 1, 2, 3])('should match the mockup %s rows away', (k) => {
+        expect(rollAlpha(Math.abs(k), split.arc.fade, k < 0)).toBeCloseTo(mockup(k), 10);
+    });
+
+    it('should fade a far line above the frame on the phone like below it', () => {
+        expect(rollAlpha(4, arc.fade, true)).toBeCloseTo(0.18, 10);
+        expect(rollLook(4, layout, true)).toEqual(rollLook(4, layout));
+    });
+
+    it('should use the far-above floor for the look of a line above the frame', () => {
+        expect(rollLook(4, SPLIT_BOOK, true).plain).toBeCloseTo(0.1, 10);
+        expect(rollLook(4, SPLIT_BOOK).plain).toBeCloseTo(0.18, 10);
+    });
+
+    it('should show four rows above and three below the frame', () => {
+        expect(rollRowPoint(-4, SPLIT_BOOK).hidden).toBe(false);
+        expect(rollRowPoint(-4.01, SPLIT_BOOK).hidden).toBe(true);
+        expect(rollRowPoint(3, SPLIT_BOOK).hidden).toBe(false);
+        expect(rollRowPoint(3.01, SPLIT_BOOK).hidden).toBe(true);
+    });
+
+    it('should show three rows above under lowered credits (D203)', () => {
+        const lowered = rollLayoutFor(SPLIT_BOOK, true);
+        expect(rollRowPoint(-3, lowered).hidden).toBe(false);
+        expect(rollRowPoint(-3.01, lowered).hidden).toBe(true);
+        expect(rollRowPoint(3, lowered).hidden).toBe(false);
+        expect(rollLayoutFor(SPLIT_BOOK, false)).toBe(SPLIT_BOOK);
+    });
+
+    it('should keep the phone layout as it is, lowered or not', () => {
+        expect(rollLayoutFor(layout, true)).toBe(layout);
+        expect(rollLayoutFor(layout, false)).toBe(layout);
     });
 });

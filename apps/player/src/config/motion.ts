@@ -57,6 +57,13 @@ export const MOTION = {
         /** 每行遲幾耐出發（行多就縮短：成欄攤開唔超過 columnRowSpreadMs） */
         columnRowStaggerMs: 60,
         columnRowSpreadMs: 560,
+        /**
+         * Duo 打開・橫左屏分欄歌單欄頂 300 ↔ 440 轉位（B-154，用戶 2026-12-11；Duo 設計稿 MOTION.gridFloatMs、
+         * gridColumnStaggerMs）：每欄由右上（同逐行飄落一樣嘅起點）淡入飄去新位，每欄 460；一欄飄完先到下一欄
+         *（左 → 中 → 右：開始 0／460／920）
+         */
+        gridFloatMs: 460,
+        gridColumnStaggerMs: 460,
         /** 㩒碟面：歌單欄先向上收起兼淡出，收埋先開弧線歌單（D127；設計稿第 21 版 columnCollapseMs） */
         columnCollapseMs: 240,
         /*

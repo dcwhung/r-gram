@@ -68,4 +68,20 @@ describe('heldTracks.css', () => {
         expect(rule).toContain('backwards');
         expect(rule).not.toMatch(/\b(both|forwards)\b/);
     });
+
+    /*
+     * B-154（Duo 設計稿 col-float、colFloatIn）：分欄歌單欄轉位 = 每欄由右上（同逐行飄落一樣嘅起點）淡入飄去新位，
+     * gridFloatMs、cubic-bezier(.22, .75, .25, 1)，一欄遲 --col-delay；減少動態效果即跳；播完唔保留效果（U-37）
+     */
+    it('should float a moved grid column in with the grid float token only when motion is welcome', () => {
+        const at = CSS.indexOf('.grid-col-float {');
+        expect(at).toBeGreaterThan(CSS.indexOf('@media (prefers-reduced-motion: no-preference)'));
+        expect(at).toBeLessThan(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
+        const rule = declarationsOf('.grid-col-float {');
+        expect(rule).toContain('held-row-in var(--motion-scene-grid-float)');
+        expect(rule).toContain('cubic-bezier(0.22, 0.75, 0.25, 1)');
+        expect(rule).toContain('var(--col-delay)');
+        expect(rule).toContain('backwards');
+        expect(rule).not.toMatch(/\b(both|forwards)\b/);
+    });
 });

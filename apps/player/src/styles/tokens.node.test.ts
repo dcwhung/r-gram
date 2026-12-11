@@ -59,6 +59,7 @@ describe('tokens.css', () => {
         ['--motion-scene-scale-respread', MOTION.scene.scaleRespreadMs],
         ['--motion-scene-mini-return', MOTION.scene.miniReturnMs],
         ['--motion-scene-column-row-in', MOTION.scene.columnRowInMs],
+        ['--motion-scene-grid-float', MOTION.scene.gridFloatMs],
         ['--motion-scene-column-collapse', MOTION.scene.columnCollapseMs],
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
         ['--motion-scene-list-line-fan', MOTION.scene.listLineFanMs],

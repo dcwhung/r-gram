@@ -11,6 +11,9 @@ import {
 } from './duoSplit';
 import { PHONE_LAYOUT } from './phone';
 
+/** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
+const SPLIT_WIDTH_PX = 876;
+
 /*
  * Duo 打開・橫（CR-030 D220）：數值以設計稿 _mockups_/iphone-duo/src/template.html 嘅「打開・橫」常數
  *（SPLIT、SPLIT_PANEL、SPLIT_DECK、SPLIT_BOOK、SPLIT_CONTROLS、SPLIT_STAGE，約第 467–546 行）做準。
@@ -161,10 +164,11 @@ describe('SPLIT_CONTROLS', () => {
 });
 
 describe('SPLIT_BOOK', () => {
-    // 第 523–526 行：虛擬碟心 = (centreRowX + r, centreY) = (230 + 1000, 900)、碟半徑同闔上・直；ARC_BASE 180、ARC_DIR −1（同手機）
+    // 第 528–531 行：虛擬碟心 = (centreRowX + r, centreY) = (230 + 1000, 989)、碟半徑同闔上・直；ARC_BASE 180、ARC_DIR −1（同手機）
+    // W-131（B-157，用戶 2026-12-11 揀 A）：歌詞成組落一格（行距 89）：中心 900 → 989
     it('should put the virtual disc centre right of the left pane like the mockup', () => {
         expect(SPLIT_BOOK.id).toBe('splitBook');
-        expect(SPLIT_BOOK.disc).toEqual({ x: 1230, y: 900, r: 567 });
+        expect(SPLIT_BOOK.disc).toEqual({ x: 1230, y: 989, r: 567 });
     });
 
     // 第 485、490–491 行：SPLIT_ARC = { r: 1000, step: 5.1 }（LIST、ARC）
@@ -172,8 +176,8 @@ describe('SPLIT_BOOK', () => {
         expect(SPLIT_BOOK.arc).toEqual({ r: 1000, stepDeg: 5.1 });
     });
 
-    // 第 528–531 行：PANEL_INFO、DIM_NO_HOLE、BOOK_NO_BG；TITLE_RIGHT W − 70、SONG_FIT.right 1000；CREDITS = { x: 74, y: 430 }；
-    // PLAIN_LAYOUT = { x: 230, right: 1000, top: 620, bottom: 1250 }
+    // 第 533–536 行：PANEL_INFO、DIM_NO_HOLE、BOOK_NO_BG；TITLE_RIGHT W − 70、SONG_FIT.right 1000；
+    // W-131（B-157）：CREDITS = { x: 74, y: 446 }（同手機）；PLAIN_LAYOUT = { x: 230, right: 1000, top: 690, bottom: 1250 }
     it('should carry the booklet panel of the mockup', () => {
         expect(SPLIT_BOOK.panelInfo).toBe(true);
         expect(SPLIT_BOOK.dimHole).toBe(false);
@@ -183,15 +187,37 @@ describe('SPLIT_BOOK', () => {
         expect(SPLIT_BOOK.booklet.credits).toEqual({
             ...PHONE_LAYOUT.booklet.credits,
             x: 74,
-            y: 430,
+            y: 446,
         });
         expect(SPLIT_BOOK.booklet.lyrics.plain).toEqual({
             ...PHONE_LAYOUT.booklet.lyrics.plain,
             x: 230,
             right: 1000,
-            top: 620,
+            top: 690,
             bottom: 1250,
         });
+    });
+
+    /*
+     * W-130（B-156，用戶 2026-12-11 揀上 4 下 3）：第 537–538 行 LYRIC_ROWS = { above: 4, below: 3 }；D203（曲詞編監
+     * 落咗一行）時上面只 3 行。第 2020 行 LYRIC_FADE = { first: 0.7, step: 0.2, floor: 0.18, farAbove: 0.1 }：上面第 4 行 0.1
+     */
+    it('should show four timed rows above and three below, three above under lowered credits', () => {
+        const { roll, arc } = SPLIT_BOOK.booklet.lyrics;
+        expect(roll).toEqual({
+            ...PHONE_LAYOUT.booklet.lyrics.roll,
+            rows: { above: 4, below: 3, aboveLowered: 3 },
+        });
+        expect(arc).toEqual({
+            ...PHONE_LAYOUT.booklet.lyrics.arc,
+            fade: { ...PHONE_LAYOUT.booklet.lyrics.arc.fade, farAbove: 0.1 },
+        });
+    });
+
+    it('should keep the symmetric rows and the single fade floor of the phone', () => {
+        expect(PHONE_LAYOUT.booklet.lyrics.roll.rows).toBeUndefined();
+        expect(PHONE_LAYOUT.booklet.lyrics.arc.fade.farAbove).toBeUndefined();
+        expect(DUO_PANE.booklet.lyrics.roll.rows).toBeUndefined();
     });
 
     // 第 492 行（SPLIT_PANEL）：TRACKLIST = { x: 74, right: 1000, top: 140, bottomOpen: 1430, bottomIdle: 1430 }
@@ -215,11 +241,40 @@ describe('SPLIT_BOOK', () => {
 });
 
 describe('SPLIT_PRELOAD', () => {
-    // 第 543–546 行：SPLIT_STAGE.PRELOAD = { logoW: 380, logoY: 280, barW: 400, barUp: 150, nameUp: 86, noteUp: 48 }（H 755）
+    // 第 552–554 行：SPLIT_STAGE.PRELOAD = { logoW: 320, logoY: 255, barW: 400, barUp: 150, nameUp: 86, noteUp: 48 }（H 755）；
+    // B-148（用戶 2026-12-11）：logo 組縮細 380 → 320，正常載入同載入失敗都用
     it('should carry the single full-stage preload of the mockup', () => {
-        expect(SPLIT_PRELOAD.logo).toEqual({ ...PHONE_LAYOUT.preload.logo, y: 280, width: 380 });
+        expect(SPLIT_PRELOAD.logo).toEqual({ ...PHONE_LAYOUT.preload.logo, y: 255, width: 320 });
         expect(SPLIT_PRELOAD.bar).toEqual({ ...PHONE_LAYOUT.preload.bar, y: 755 - 150 });
         expect(SPLIT_PRELOAD.name.y).toBe(755 - 86);
         expect(SPLIT_PRELOAD.notice.y).toBe(755 - 48);
+    });
+
+    // 第 560–563 行（B-148 方案 B）：failure.message { x: W / 2, y: 522, size: 22, spacing: 2 }；
+    // retry { x: W / 2, y: 588, size: 22, spacing: 4, width: 176, height: 56, stroke: 2, hit: 56 }
+    it('should carry the smaller failure message and retry button of the mockup', () => {
+        expect(SPLIT_PRELOAD.failure).toEqual({
+            message: { x: 540, y: 522, size: 22, spacing: 2 },
+            retry: {
+                x: 540,
+                y: 588,
+                size: 22,
+                spacing: 4,
+                width: 176,
+                height: 56,
+                stroke: 2,
+                hit: 56,
+            },
+        });
+    });
+
+    // 同手機 Preload 一樣嘅淨空：重試掣感應範圍唔掂 App 名、訊息喺感應範圍上面、感應範圍夠 44pt（打開・橫 876 px 闊）
+    it('should keep the retry button clear of the app name with a 44pt touch area', () => {
+        const { failure, name } = SPLIT_PRELOAD;
+        const { hitPt } = PHONE_LAYOUT.clearance;
+        const minHit = (hitPt * SPLIT.width) / SPLIT_WIDTH_PX;
+        expect(failure.retry.hit).toBeGreaterThanOrEqual(minHit);
+        expect(failure.retry.y + failure.retry.hit / 2).toBeLessThan(name.y - name.size);
+        expect(failure.message.y).toBeLessThan(failure.retry.y - failure.retry.hit / 2);
     });
 });

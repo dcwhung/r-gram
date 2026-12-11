@@ -92,6 +92,7 @@
     --motion-scene-scale-respread: 400ms;
     --motion-scene-mini-return: 500ms;
     --motion-scene-column-row-in: 460ms;
+    --motion-scene-grid-float: 460ms;
     --motion-scene-column-collapse: 240ms;
     --motion-scene-list-veil: 300ms;
     --motion-scene-list-line-fan: 340ms;

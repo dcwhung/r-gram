@@ -126,9 +126,13 @@ export const SPLIT_CONTROLS: SplitControlsLayout = {
     columnAlways: true,
 };
 
-/** 歌書弧線（設計稿 SPLIT_ARC、SPLIT_BOOK_ARC）：行距 1000 × 5.1° ≈ 89（同手機）；中心行 x 230（讓開細掣）、y 900 */
-const BOOK_ARC = { r: 1000, stepDeg: 5.1, centreRowX: 230, centreY: 900 } as const;
+/**
+ * 歌書弧線（設計稿 SPLIT_ARC、SPLIT_BOOK_ARC）：行距 1000 × 5.1° ≈ 89（同手機）；中心行 x 230（讓開細掣）、
+ * y 989（W-131，B-157 用戶揀 A：曲詞編監 430 → 446 同手機，歌詞成組落一格 900 → 989）
+ */
+const BOOK_ARC = { r: 1000, stepDeg: 5.1, centreRowX: 230, centreY: 989 } as const;
 const { booklet } = DUO_PANE;
+const { lyrics } = booklet;
 
 export const SPLIT_BOOK: SplitBookLayout = {
     ...DUO_PANE,
@@ -155,10 +159,15 @@ export const SPLIT_BOOK: SplitBookLayout = {
     },
     booklet: {
         ...booklet,
-        credits: { ...booklet.credits, x: 74, y: 430 },
+        // D203（Favourites 單曲有簡介）成組再落一行（+ pitch 48 → 494）
+        credits: { ...booklet.credits, x: 74, y: 446 },
         lyrics: {
-            ...booklet.lyrics,
-            plain: { ...booklet.lyrics.plain, x: 230, right: 1000, top: 620, bottom: 1250 },
+            ...lyrics,
+            plain: { ...lyrics.plain, x: 230, right: 1000, top: 690, bottom: 1250 },
+            // W-130（B-156，用戶 2026-12-11 揀上 4 下 3；設計稿 LYRIC_ROWS、LYRIC_FADE.farAbove）：上面第 4 行最淡 0.1；
+            // D203 上面只 3 行，唔撞最後一行曲詞編監
+            arc: { ...lyrics.arc, fade: { ...lyrics.arc.fade, farAbove: 0.1 } },
+            roll: { ...lyrics.roll, rows: { above: 4, below: 3, aboveLowered: 3 } },
         },
     },
     panelInfo: true,
@@ -166,11 +175,32 @@ export const SPLIT_BOOK: SplitBookLayout = {
     backdrop: false,
 };
 
-/** 打開・橫嘅 Preload：成個舞台一個（唔分欄），logo 細啲（設計稿 SPLIT_STAGE.PRELOAD） */
-export const SPLIT_PRELOAD: PreloadLayout = preloadFrom(SPLIT_HEIGHT, {
-    logoY: 280,
-    logoWidth: 380,
-    barUp: 150,
-    nameUp: 86,
-    noticeUp: 48,
-});
+const PRELOAD_CENTRE = DESIGN_WIDTH / 2;
+
+/**
+ * 打開・橫嘅 Preload：成個舞台一個（唔分欄），logo 細啲（設計稿 SPLIT_STAGE.PRELOAD；B-148 用戶 2026-12-11：
+ * logo 組 380 → 320、中心 255，正常載入同載入失敗都用）。載入失敗（方案 B）：成組縮細到 0.733 倍，訊息喺上、
+ * 重試掣喺下，唔疊「來自香港的樂隊」同 App 名；感應範圍 = 掣高 56（876 px 闊 ≈ 45 px ≥ 44pt）
+ */
+export const SPLIT_PRELOAD: PreloadLayout = {
+    ...preloadFrom(SPLIT_HEIGHT, {
+        logoY: 255,
+        logoWidth: 320,
+        barUp: 150,
+        nameUp: 86,
+        noticeUp: 48,
+    }),
+    failure: {
+        message: { x: PRELOAD_CENTRE, y: 522, size: 22, spacing: 2 },
+        retry: {
+            x: PRELOAD_CENTRE,
+            y: 588,
+            size: 22,
+            spacing: 4,
+            width: 176,
+            height: 56,
+            stroke: 2,
+            hit: 56,
+        },
+    },
+};
