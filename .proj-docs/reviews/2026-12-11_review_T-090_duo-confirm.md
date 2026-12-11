@@ -97,3 +97,35 @@ next_action: invoke developer 修 W-115、W-116（每項一個 commit：fix: W-1
 report: .proj-docs/reviews/2026-12-11_review_T-090_duo-confirm.md
 context: 互動（closelist 落點、D216 收起、減少動態效果）已驗通過；兩個都係畫面缺陷
 ```
+
+## Re-review（2026-12-11，`4399d1e..1341177`）
+
+範圍：只驗 W-115、W-116 嘅修正，連 S-778、S-779 一齊睇；冇重新 review 成條 branch。
+
+| 項目 | 結果 | 證據 |
+| --- | --- | --- |
+| Build 重現 | pass | `python3 src/build.py && git diff --exit-code index.html` 冇 diff |
+| W-115 壓暗兩次 | ✅ 已修 | `spill` 改成 `st.booklet \|\| st.list ? '' : circle`。同一點重新取樣：左屏轉盤邊 (400,460) 136 → 27（透光 0.2，一層）；右屏 (766,200) 100 → 20，兩邊一致，摺位冇接縫 |
+| W-116 白字重疊 | ✅ 已修 | `plain.listShown = st.list`，`panelMetrics` 用 `topSong`（440）。未播歌時開弧線歌單：白字「01 下一位參賽者」喺年份下面，歌單欄由 440 開始，冇重疊。`listShown` 只喺 `part === 'controls'` 設定，`topSong` 只係打開・橫 `TRACKLIST` 有，其他姿勢唔受影響 |
+| S-778 | ✅ | 改名 `DIM_LAYER_OPACITY`，數值仍然係 0.8 |
+| S-779 | ✅ | JSDoc 返咗 `listMotion` 上面 |
+| 落點 / 過場 | pass | 左屏 16 個取樣點全部係 `closelist`；㩒左屏有 `.list-closing`，240 ms（`listCloseMs`）後收；三個姿勢冇 pageerror |
+
+Observation（唔 block，唔扣分）：
+- 歌單欄由 440 返去 300 係即時跳，冇過場，喺收起過場完咗嗰一刻發生（Playwright 量到左屏第 2 行 y 970 → 915 px）。開歌單時亦係即時跳，但嗰陣暗層由 0 開始淡入，所以會見到欄向下跳。呢個係 W-116 方案 A 本身嘅 trade-off。如果用戶介意，可以喺之後實作 Duo 時加過場，或者請用戶再決定。
+- 修正規範要求每個 review item 一個 commit，今次 4 項合埋喺 `1341177` 一個 commit。改動本身冇問題，只係記錄低流程上嘅偏差。
+
+結果：✅ pass（W-115、W-116 已修；冇新嘅 🔴 / 🟡）
+
+```
+HANDOFF_RECEIPT
+agent: code-reviewer
+task: T-090 Duo 設計稿確認 re-review（4399d1e..1341177）
+status: pass
+score: 100
+hard_gates: lint=n/a, typecheck=n/a, tests=pass(Playwright 互動驗證), coverage=n/a, no_critical=pass, security=n/a, build_repro=pass
+findings: W-115 fixed, W-116 fixed, S-778 fixed, S-779 fixed; observations: 歌單欄開收時即時跳位（W-116 trade-off）、4 項合一個 commit
+next_action: proceed（按 sw-post-review-handoff 交 QA / 開 PR → develop）
+report: .proj-docs/reviews/2026-12-11_review_T-090_duo-confirm.md
+context: 設計稿改動；互動同畫面已用 Playwright 驗
+```
