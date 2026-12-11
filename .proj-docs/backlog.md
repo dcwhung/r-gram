@@ -52,3 +52,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-170 | Review T-090 S-875 靜音 icon（S-877、S-878） | 設計稿細整理：① 手機稿 `realistic.js` 用 inline 三元揀 ×，Duo 用 `TV_ICONS.speakerMuted` + `speakerIcon(st)`，兩邊寫法統一；② 兩份 `template.html` 經典材質電視嘅 SPEAKER path 每個分支寫一次，抽一個常數（跟 app `TvGlyph`） | 下次改設計稿電視 icon 時 |
 | B-172 | T-095（S-890） | 電腦、平板 Duo 打開・橫嘅 Tab 次序係右屏（唱片夾 play、開啟歌單）先、左屏（選擇唱片、歌書、MV、播放模式）後：DOM 次序跟畫嘅次序（右屏唱機要喺左屏控件下面），同睇嘅次序（左至右）唔同。WCAG 2.4.3 只要求次序有意義。**用戶 2026-12-11 決定維持而家嘅次序**；要左屏先就要分開畫同 focus 次序（例如左屏控件 DOM 喺前、用另一層畫） | 記低；T-039（無障礙檢查）再睇 |
 | B-173 | T-095（S-891） | 摺位填咗右屏底色之後，左屏右邊同摺位之間有一級好淡嘅色差（兩屏各自嘅漸層光心喺各自右上，左屏右邊比右屏左邊光少少；以前夾住淺色帶睇唔出）。要完全連續就要成個舞台一個漸層。**用戶 2026-12-11 決定維持設計稿每屏一個漸層** | 記低 |
+| B-174 | Review T-166a（S-901、S-902、S-903） | ① `fitStage.ts` `designFit` 註解補完；`fitSplitStage` 嘅 `SPLIT_DESIGN_FIT` 改用 `designFit`；測試檔名對返模組名；② `useModeFocus.ts` 嘅 `shownStage` 係過渡：T-166c 只拎走 `closed` 嘅摺疊，`openPortrait` 留到 T-167g；③ iPad Stage Manager 視窗（觸控、任意大細）可能跌入 Duo 範圍（S-900 用戶已揀一律用） | ①② T-166c；③ 記低 |
