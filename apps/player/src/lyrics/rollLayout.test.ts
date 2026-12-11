@@ -1,4 +1,5 @@
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
+import { SPLIT_BOOK } from '../stage/layouts/duoSplit';
 import { PHONE_LAYOUT } from '../stage/layouts';
 import * as rollLayout from './rollLayout';
 import { rollItemPos, rollItems, rollTextWidth } from './rollLayout';
@@ -106,5 +107,13 @@ describe('rollItemPos', () => {
         list.forEach((item, index) =>
             expect(rollItemPos(list, item.centre)).toBeCloseTo(index, 10),
         );
+    });
+});
+
+/* Duo 打開・橫歌書（CR-030 T-091e）：虛擬碟心喺屏外，行闊去到寫死嘅右邊界（SPLIT_BOOK.PLAIN_LAYOUT right 1000） */
+describe('rollTextWidth with a fixed right edge', () => {
+    it('should run from the arc to the layout right edge', () => {
+        const { disc } = SPLIT_BOOK;
+        expect(rollTextWidth(SPLIT_BOOK)).toBe(1000 - (disc.x - SPLIT_BOOK.arc.r));
     });
 });
