@@ -4156,6 +4156,23 @@ body:not(.show-fold) .fold-guide { display: none; }
             }, E().MOTION.miniReturnMs);
         }));
     };
+    /**
+     * 揀碟時轉去另一隻碟（同手機稿 turnTo）：碟名即刻跟住變；新碟嘅歌單欄先收埋（panelHold），
+     * 停定 PANEL_SETTLE_MS 先逐行飄落（panelFresh），唔會「顯示 → 隱藏 → 飄落」。減少動態效果：即刻出
+     */
+    const PANEL_SETTLE_MS = 140; // 手機稿 PANEL_FLOAT.settle
+    let panelSettleTimer = 0;
+    const turnTo = (album) => {
+        if (album === live.album) return;
+        if (reducedMotion()) { live.album = album; return; }
+        Object.assign(live, { album, panelHold: true, panelFresh: false });
+        clearTimeout(panelSettleTimer);
+        panelSettleTimer = setTimeout(() => {
+            Object.assign(live, { panelHold: false, panelFresh: true });
+            renderPreview();
+            requestAnimationFrame(() => { live.panelFresh = false; }); // 只播一次
+        }, PANEL_SETTLE_MS);
+    };
     const ACTIONS = {
         heart: () => { ui.fav = !ui.fav; },
         mode: () => { ui.mode = E().MODES[(E().MODES.indexOf(ui.mode) + 1) % E().MODES.length]; },
@@ -4163,7 +4180,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             if (live.list || live.mv) return;
             setWheel(live.wheel > 0.5 ? 0 : 1);
         },
-        turn: (target) => { if (live.wheel === 1 && target.dataset.to) { live.album = target.dataset.to; live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); } },
+        turn: (target) => { if (live.wheel === 1 && target.dataset.to) turnTo(target.dataset.to); },
         favourites: () => {
             if (live.list || live.mv) return;
             const album = live.album === 'favourites' ? (live.backTo ?? 'komorebi') : 'favourites';
@@ -4330,7 +4347,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         const to = engine.stAngle(view, rows[rows.length - 1].pos);
         const pointer = Math.min(to, Math.max(from, deg)); // 到頭就停
         const nearest = rows.reduce((best, row) => (Math.abs(engine.stAngle(view, row.pos) - pointer) < Math.abs(engine.stAngle(view, best.pos) - pointer) ? row : best));
-        Object.assign(live, { pointerDeg: pointer, album: nearest.album });
+        live.pointerDeg = pointer;
+        turnTo(nearest.album);
     };
     const knob = { id: null, x: 0, y: 0, turning: false };
     /** 拖動：碟面上下撥換歌；弧線歌單開住時上下拖揀歌；旋鈕擰。拖過就唔當㩒 */
@@ -4372,7 +4390,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         device.addEventListener('pointerup', (event) => {
             if (event.pointerId === knob.id) {
                 knob.id = null;
-                if (knob.turning) { live.pointerDeg = null; live.panelFresh = !reducedMotion(); oneShot('panelFresh', 50); renderPreview(); } // 鬆手吸附
+                if (knob.turning) { live.pointerDeg = null; renderPreview(); } // 鬆手吸附（歌單欄由 turnTo 停定之後先飄落）
             }
             if (event.pointerId !== drag.id) return;
             const dy = event.clientY - drag.y;
