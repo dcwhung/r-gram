@@ -14,6 +14,23 @@ describe('sideFrame', () => {
             'translate(1608 512) rotate(40) scale(-1 1)',
         );
     });
+
+    // CR-030（T-091c）：Duo 打開・橫右屏唱臂（SPLIT_DECK.arm）連形狀縮放 ARM_SCALE 0.857
+    it('should scale the arm frame together with mirroring it', () => {
+        expect(sideFrame({ x: 934, y: 362 }, { side: 'left', turnDeg: 39.2 }, 0.857)).toBe(
+            'translate(934 362) rotate(39.2) scale(-0.857 0.857)',
+        );
+    });
+
+    it('should give a scaled right-side arm an outer frame without mirroring it', () => {
+        expect(sideFrame({ x: 935, y: 265 }, { side: 'right', turnDeg: 0 }, 0.81)).toBe(
+            'translate(935 265) rotate(0) scale(0.81 0.81)',
+        );
+    });
+
+    it('should leave an unscaled right-side arm without an outer frame', () => {
+        expect(sideFrame({ x: 900, y: 330 }, { side: 'right', turnDeg: 0 }, 1)).toBeNull();
+    });
 });
 
 describe('sideOffset', () => {
