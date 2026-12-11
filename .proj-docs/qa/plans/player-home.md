@@ -50,3 +50,4 @@
 - Out of scope（已知、已接受）：旋鈕、刻度、♥（T-036）；心形係佔位（T-070）；歌單、歌書、MV 畫面（T-037、T-072、T-060）；時間 0:00（冇播放，T-038）；production build 未揀得歌（T-037），歌名 `aria-label` 只由單元測試驗；W-031（括號斷位：spec 同設計稿講法唔同，等用戶）；S-127、S-130 – S-132；backlog B-055、B-056、B-063、B-064、B-070 – B-072
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-015／A-016／A-022；S-743 註解（`noteLine.ts`）；瀏覽器 smoke 主頁、播歌 OK
 - 2026-12-10（T-161，CR-026 D212；QA `2026-12-10_11-22_qa_T-161.md`）：只改 `InfoBlock.test.tsx` 嘅期望（細唱片機左移 32 → 歌名可用闊度少 32）；實作冇改。驗：coverage run
+- 2026-12-11（T-164，`fa0ab8f` → `ad3b2e2`）：`HomeScene` `useSwap` 接 `useFavouritesSwap`（屬 `player-favourites`）：`fadingView` 疊喺 `swapView` 之後；淡出期間 `unlessFading` 擋細唱片機同開歌單。AC 見 `plans/player-favourites.md` AC-10；QA `2026-12-11_01-20_qa_T-164.md`
