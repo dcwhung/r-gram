@@ -83,8 +83,10 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
+    svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; } /* 手機稿第 28 版（CR-028 D217） */
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
+@keyframes machineGrow { from { transform: var(--to); } to { transform: none; } }
 /* 第 22 版補一：刻度線重新分佈（有收藏 ↔ 冇收藏） */
 svg.live [data-anim^="tick-"] { transition: transform var(--motion-scale-respread) cubic-bezier(.4, 0, .2, 1), opacity var(--motion-scale-respread) ease; }
 svg.live [data-anim="machine"] { transition: transform var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1); }
@@ -122,7 +124,8 @@ tr:last-child td { border-bottom: 0; }
     svg.live [data-anim^="dialkey"] { transition: transform .26s cubic-bezier(.25, 1.4, .5, 1), opacity .18s ease; }
     svg.live [data-anim="dialplate"] { transition: transform .5s, opacity var(--motion-dial-plate-fade) ease; }
     svg.live .tv-rise { animation: tvRise .8s cubic-bezier(.3, 1.45, .55, 1) both; }
-    svg.live .tv-rise .tv-antenna { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
+    /* 手機稿第 28 版：天線彈出只喺啱啱開機（mvFresh）先播；㩒 ▶／❚❚ 重畫電視時唔再重播 */
+    svg.live .tv-rise .tv-antenna.antenna-fresh { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
     svg.live .tv-drop .tv-antenna { animation: antennaIn .15s ease-in both; }
     svg.live .tv-drop { animation: tvDrop .45s cubic-bezier(.55, 0, .9, .4) .17s both; }
     svg.live .tv-veil-in { animation: veilIn .5s ease both; }
@@ -140,6 +143,9 @@ tr:last-child td { border-bottom: 0; }
     svg.live .panel-collapse { animation: panelCollapse var(--motion-column-collapse) cubic-bezier(.4, 0, 1, 1) both; }
     svg.live .list-open .list-dim, svg.live .list-info-in { animation: veilIn var(--motion-list-veil) ease both; }
     svg.live .list-open .list-line { animation: lineFan var(--motion-list-line-fan) cubic-bezier(.2, .8, .3, 1) var(--motion-list-line-fan-delay) both; }
+    /* 手機稿第 28 版（CR-028 D216）：收弧線歌單 = 打開嘅倒轉 */
+    svg.live .list-closing .list-dim, svg.live .list-info-out { animation: veilOut var(--motion-list-veil-out) ease both; }
+    svg.live .list-closing .list-line { animation: lineFold var(--motion-list-line-fold) ease-in both; }
     /* 第 21 版：左上歌名前面嘅音量條，播緊時跳動（假動畫）；暫停（互動格 data-playing）或者減少動態效果就靜止 */
     svg .eq-on .eq-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: eqBounce var(--eq-ms) ease-in-out var(--eq-delay) infinite alternate; }
     /* 碟名下面嘅歌單欄：轉到另一隻碟時，歌名由右上一行一行飄落（用戶 2026-11-26；第 2 版改由右邊落） */
@@ -177,7 +183,8 @@ tr:last-child td { border-bottom: 0; }
 @keyframes mvDeckIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
 @keyframes mvDeckOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(60px); } }
 @keyframes versionGlow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s ease-in-out infinite; }
+/* 手機稿第 28 版：版本掣閃動只喺冇開「減少動態效果」時先閃 */
+@media (prefers-reduced-motion: no-preference) { svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s ease-in-out infinite; } }
 @keyframes crtOn { 0% { transform: scale(1, .012); opacity: 0; } 6% { opacity: 1; } 30% { transform: scale(1, .012); } 100% { transform: scale(1, 1); } }
 @keyframes crtOff { 0% { transform: scale(1, 1); } 45% { transform: scale(1, .012); } 82% { transform: scale(.012, .012); opacity: 1; } 100% { transform: scale(.012, .012); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -606,6 +613,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
             listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
             listLineFanDelayMs: 60,
+            listVeilOutMs: 240, // 手機稿第 28 版（CR-028 D216）：收弧線歌單：暗層同左上白字淡出
+            listLineFoldMs: 220, // 歌名沿弧線收返去中心位置兼淡出
+            listCloseMs: 240, // 成個歌單收返（完咗先真正閂；期間唔接受第二次㩒）
             eqBarMs: [430, 360, 520], // 新（loop）：音量條每條跳一下嘅時間（三條唔同步）
             flagWaveMs: 2600, // 新（loop）：Preload logo 同「來自香港的樂隊」飄一個來回（示意；正式 app 係布料旗）
             dialPlateFadeMs: 220, // 字母盤底盤淡入淡出；第 22 版補四：收字母盤時字母都用呢個時長同底盤一齊淡出
@@ -1465,7 +1475,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const style = discStyleFor(st, st.goingFrom);
             const to = miniMachineTransform();
             return (
-                `<g class="machine-shrink" style="--to: ${to}; transform: ${to}" pointer-events="none">${platter()}` +
+                `<g ${st.growingBack ? `class="machine-grow" style="--to: ${to}; transform: none"` : `class="machine-shrink" style="--to: ${to}; transform: ${to}"`} pointer-events="none">${platter()}` + // 手機稿第 28 版（D217）：轉返載入嘅碟 = 替身放大返正中
                 `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${discArt(ALBUMS[st.goingFrom].cover, `clip-${fid}-going`, { style })}</g>` +
                 `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(style, hubRadius(style))}</g></g>`
             );
@@ -2220,6 +2230,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             const count = st.listCut ?? (TRACKS[st.album] ?? { rows: [] }).rows.length;
             return count ? Math.min(count - 1, mod(Math.round(listFocusOf(st)), count + 1)) : 0;
         };
+        /** 手機稿第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class */
+        const listMotion = (st) => (st.listClosing ? ' class="list-closing"' : st.listOpen ? ' class="list-open"' : '');
         const listLayer = (st) => {
             const { accent } = ALBUMS[st.album];
             const all = (TRACKS[st.album] ?? { rows: [] }).rows;
@@ -2229,7 +2241,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             if (st.empty) {
                 const [x] = polar(arcX(), arcY(), LIST.r, ARC_BASE);
                 out += `<text x="${n(x)}" y="${n(arcY())}" dominant-baseline="central" font-family="${CJK}" font-weight="700" font-size="${LIST.focus}" fill="${PAPER}">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
-                return `<g data-swap="list"${st.listOpen ? ' class="list-open"' : ''}>${out}</g>`;
+                return `<g data-swap="list"${listMotion(st)}>${out}</g>`;
             }
             // 第 20 版：頭尾相接。圈 = 全部歌 + 一格接駁位（LIST_LOOP）；每格同一時間只出現一次
             const ring = rows.length + 1;
@@ -2262,7 +2274,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                     `<text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(numberSize)}" fill="${off ? '#9a978f' : accent}">${String(at + 1).padStart(2, '0')}</text>` +
                     `<text x="${n(x + numberSize * 1.25 + 18)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${title}</text>${noteSvg}</g>`);
             }
-            return `<g data-swap="list"${st.listOpen ? ' class="list-open"' : ''}>${out}</g>`;
+            return `<g data-swap="list"${listMotion(st)}>${out}</g>`;
         };
 
         /* ---------- MV 電視：層次同光暗照 v16 drawTV（倒角鋁殼 → 凹入深灰面板 → 暖白斜邊框 → 黑膠邊 → 玻璃） ---------- */
@@ -2335,7 +2347,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 antenna += `<path d="M-1.5 0l${dx} ${dy}" stroke="#f1f2f4" stroke-width="3" stroke-linecap="round"/>`;
                 antenna += metal(dx, dy, 10, { rot: 40, bevel: 0.2, withShadow: false });
             });
-            out += `<g transform="translate(${w / 2} 6)"><g class="tv-antenna">${antenna}</g></g>`;
+            out += `<g transform="translate(${w / 2} 6)"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${antenna}</g></g>`;
             out += `<rect x="${w / 2 - 44}" y="-14" width="88" height="30" rx="14" fill="url(#gCyl)" stroke="#6b6b6b" stroke-width="1"/>`;
             // 腳（喺機殼後面）
             out += tvLeg(176, 1) + tvLeg(w - 176, -1);
@@ -2616,7 +2628,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 screws(),
                 `<g data-swap="heldghost">${heldGhost(st, fid)}</g>`,
                 `<g data-anim="machine" style="transform: ${st.machineAt === 'mini' ? miniMachineTransform() : 'none'}">`,
-                `<g data-anim="platter" style="opacity: ${away ? 0 : 1}">${platter()}</g>`,
+                `<g data-anim="platter" style="opacity: ${away || st.growingBack ? 0 : 1}">${platter()}</g>`, // 第 28 版：替身放大緊時真嘅轉盤收埋
                 L.DECK_TOP ? `<clipPath id="deck-${fid}"><rect y="${L.DECK_TOP}" width="${W}" height="${H - L.DECK_TOP}"/></clipPath><g clip-path="url(#deck-${fid})">${discs(st, fid)}</g>` : discs(st, fid), // Duo 打開・直：轉碟時碟疊唔過摺位（用戶 2026-12-10）
                 '</g>',
                 `<g data-swap="machineghost">${machineGhost(st, fid)}</g>`,
@@ -2648,7 +2660,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                     screws(),
                     `<g data-swap="heldghost">${heldGhost(st, fid)}</g>`,
                     `<g data-anim="machine" style="transform: ${st.machineAt === 'mini' ? miniMachineTransform() : 'none'}">`,
-                    `<g data-anim="platter" style="opacity: ${away ? 0 : 1}">${platter()}</g>`,
+                    `<g data-anim="platter" style="opacity: ${away || st.growingBack ? 0 : 1}">${platter()}</g>`, // 第 28 版：替身放大緊時真嘅轉盤收埋
                     discs(st, fid),
                     '</g>',
                     `<g data-swap="machineghost">${machineGhost(st, fid)}</g>`,
@@ -2689,7 +2701,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             }
             // 歌單：三粒細掣一齊壓暗（喺暗層下面）；歌書：三粒細掣留喺暗層上面（i 著燈，㩒返就收起）
             // 第 21 版：弧線歌單打開（listOpen）：暗層下面墊一份黑字碟名（跟住暗層變暗），上面嗰份白字淡入（同歌書一樣）
-            if (st.list && st.listOpen) return [turntable, buttons, ghostOnly(info({ ...st, list: false }, 'album')), listLayer(st), `<g class="list-info-in">${infoLayer}</g>`].join('');
+            if (st.list && (st.listOpen || st.listClosing)) return [turntable, buttons, ghostOnly(info({ ...st, list: false }, 'album')), listLayer(st), `<g class="${st.listClosing ? 'list-info-out' : 'list-info-in'}">${infoLayer}</g>`].join(''); // 第 28 版：收返係打開嘅倒轉
             if (st.list) return [turntable, buttons, listLayer(st), infoLayer].join('');
             const panel = `<g data-swap="panel">${trackPanel(st)}</g>`;
             if (!st.booklet) return [turntable, buttons, panel, infoLayer, prevNext, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
@@ -3377,7 +3389,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         if (!PHONE_FILL) { // Duo 打開・直：電視貼實機蓋，冇落地陰影、天線、機腳
         out += `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
-        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
+        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${tvAntennaReal()}</g></g>`;
         out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
         out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
         // 機腳（R7）：喺機身後面；腳底貼地陰影
@@ -4100,10 +4112,16 @@ body:not(.show-fold) .fold-guide { display: none; }
             Object.assign(live, { album, booklet: false });
         },
         list: () => { if (!live.list && !live.mv && live.wheel === 0) openList(); },
-        closelist: () => { Object.assign(live, { list: false, listOpen: false }); },
+        // 手機稿第 28 版（CR-028 D216）：收弧線歌單先播收起動畫，完咗先真正閂；減少動態效果即時
+        closelist: () => {
+            if (live.listClosing) return;
+            if (reducedMotion()) { Object.assign(live, { list: false, listOpen: false }); return; }
+            Object.assign(live, { listClosing: true, listOpen: false });
+            setTimeout(() => { Object.assign(live, { list: false, listClosing: false }); renderPreview(); }, E().MOTION.listCloseMs);
+        },
         back: () => { if (live.song && live.album !== live.songAlbum && !live.list && !live.mv && !live.returning) returnToMachine(); },
         playpause: () => {
-            if (live.mv || live.wheel > 0) return;
+            if (live.mv || live.wheel > 0 || live.listClosing) return; // 第 28 版：收緊歌單時唔接受
             if (live.list) {
                 const focus = live.listFocus ?? 0;
                 if (!rowsOf(live.album)[focus] || rowsOf(live.album)[focus][1] === 'off') return; // 未有音檔嘅歌播唔到
@@ -4171,12 +4189,12 @@ body:not(.show-fold) .fold-guide { display: none; }
     let liveAway = false;
     let goingTimer = 0;
     /** 去細唱片機（同手機稿 startGoingMini）：大唱片機縮去右上角，縮到位先換成真嘅細唱片機 */
-    const startGoingMini = () => {
+    const startGoingMini = (growingBack = false) => {
         clearTimeout(goingTimer);
         liveFlags.going = 'true';
-        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum });
+        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum, growingBack });
         goingTimer = setTimeout(() => {
-            Object.assign(live, { goingMini: false, goingFrom: null });
+            Object.assign(live, { goingMini: false, goingFrom: null, growingBack: false });
             renderPreview();
             requestAnimationFrame(() => { delete liveFlags.going; document.querySelector('#device > svg')?.removeAttribute('data-going'); });
         }, E().MOTION.miniReturnMs);
@@ -4186,13 +4204,14 @@ body:not(.show-fold) .fold-guide { display: none; }
         const st = preview.jump ?? liveView();
         const away = Boolean(st.away);
         if (!preview.jump && away && !liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini();
+        else if (!preview.jump && !away && liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini(true); // 手機稿第 28 版（D217）：字母盤開住轉返載入嘅碟
         liveAway = away;
         const view = preview.jump ?? liveView();
         const fromMix = crossfadeBook(view);
         const { viewBox, inner } = markup(fromMix === null ? view : { ...view, bookPauseMix: fromMix }, LIVE_FID);
         const playing = Boolean(view.song && !view.paused && !view.mv) || Boolean(view.away && !view.loadedPaused);
         const device = document.getElementById('device');
-        const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
+        const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
         const before = signature === liveSignature && !reducedMotion() ? animStyles(device) : null;
         liveSignature = signature;
         const flags = Object.entries(liveFlags).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${v}"`).join('');
