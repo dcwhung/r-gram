@@ -83,6 +83,7 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
+    svg.live [data-anim="gridtop"] { transition: transform var(--motion-grid-slide) cubic-bezier(.4, 0, .2, 1); } /* B-154：歌單欄成欄滑；減少動態效果即跳 */
     svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; } /* 手機稿第 28 版（CR-028 D217） */
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
@@ -538,7 +539,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 }, // 冇唱臂，碟名同歌名用盡闊度
         COLUMN_ALWAYS: true, // 歌單欄一直喺左屏
         // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；右邊 820 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
-        TRACKLIST: { x: 74, right: 820, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 26, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1 }, // 第 5 輪：第 2、3 欄（index ≥ 1）嘅字用實色淡邊框（唔用由左至右嘅漸變），歌號都有
+        TRACKLIST: { x: 74, right: 820, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 26, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, slideTop: true }, // slideTop：欄頂轉位用滑（B-154） // 第 5 輪：第 2、3 欄（index ≥ 1）嘅字用實色淡邊框（唔用由左至右嘅漸變），歌號都有
     };
     /** 打開・橫嘅 Preload：成個畫面一個（唔分欄），logo 細啲 */
     const SPLIT_STAGE = {
@@ -620,6 +621,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             columnCollapseMs: 240, // 新：㩒碟面時歌單欄收起
             listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
             listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
+            gridSlideMs: 340, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 成欄滑落／滑返（同 listLineFanMs 一樣嘅 scene 級時長；easing cubic-bezier(.4, 0, .2, 1)）
             listLineFanDelayMs: 60,
             listVeilOutMs: 240, // 手機稿第 28 版（CR-028 D216）：收弧線歌單：暗層同左上白字淡出
             listLineFoldMs: 220, // 歌名沿弧線收返去中心位置兼淡出
@@ -1542,11 +1544,17 @@ body:not(.show-fold) .fold-guide { display: none; }
          * Duo 打開・直（用戶 2026-12-10）：機蓋入面嘅歌單欄用盡闊度分欄：每欄最多 gridRows 行，最多 gridCols 欄（8 × 4 = 32 首）；
          * 欄數 = 歌數 ÷ gridRows 向上取整，每欄行數平均；欄闊固定（歌少就只用左邊幾欄）；放唔落嘅歌名用「…」。純睇，唔捲
          */
+        /**
+         * Duo 打開・橫（B-154）：歌單欄頂由 panelMetrics 計（揀歌、開弧線歌單 300 → 440；開字母盤 440 → 300）；
+         * 行一律喺 TRACKLIST.top 畫，成欄用 data-anim="gridtop" translateY 滑過去（MOTION.gridSlideMs），逐行飄落（panel-row-in）唔變
+         */
+        const gridSlide = (top, inner) => (TRACKLIST.slideTop ? `<g data-anim="gridtop" style="transform: translateY(${n(top - TRACKLIST.top)}px)">${inner}</g>` : inner);
         const trackGrid = (st) => {
-            const { rows, top } = panelMetrics(st);
+            const { rows, top: gridTop } = panelMetrics(st);
+            const top = TRACKLIST.slideTop ? TRACKLIST.top : gridTop;
             const { accent } = ALBUMS[st.album];
             const { size, pitch, gridRows, gridCols, colGap } = TRACKLIST;
-            if (!rows.length) return `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
+            if (!rows.length) return gridSlide(gridTop, `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`);
             const shown = rows.slice(0, gridRows * gridCols);
             const cols = Math.ceil(shown.length / gridRows);
             const perCol = Math.ceil(shown.length / cols);
@@ -1566,7 +1574,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 out += `<g${float}><text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}"${TRACKLIST.solidHaloFrom === undefined ? '' : halo}>${String(i + 1).padStart(2, '0')}</text>` +
                     `<text x="${n(x + numberW)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${halo}>${esc(text)}</text></g>`;
             });
-            return `<g data-grid="tracks">${out}</g>`;
+            return gridSlide(gridTop, `<g data-grid="tracks">${out}</g>`);
         };
         const panelMetrics = (st) => {
             const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
@@ -2737,7 +2745,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         const splitPanel = (st, fid) => {
             const bg = (L.PANEL_BARE || L.BOOK_NO_BG) && st.booklet ? '' : stageBg(); // BOOK_NO_BG：打開・橫左屏歌書唔畫底色，暗層透出底下伸過嚟嘅唱機（同手機一樣）
             if (st.mv) return `${bg}<g class="${st.mvClosing ? 'tv-drop' : st.mvFresh === false ? '' : 'tv-rise'}">${tvFit(st)}</g>`; // 預覽：mvFresh false = 已經升起咗，重畫唔再播
-            const headMotion = st.booklet ? (st.bookClosing ? 'lid-info-out' : st.bookFresh ? 'lid-info-in' : '') : ''; // 歌書開／閂：左上白色歌資訊淡入上移／淡出落
+            const [infoIn, infoOut] = L.BOOK_NO_BG ? ['book-info-in', 'book-info-out'] : ['lid-info-in', 'lid-info-out']; // S-831（用戶 2026-12-11）：打開・橫左屏歌書跟手機淡入淡出；打開・直機蓋照舊滑入
+            const headMotion = st.booklet ? (st.bookClosing ? infoOut : st.bookFresh ? infoIn : '') : ''; // 歌書開／閂：左上白色歌資訊淡入上移／淡出落
             // W-109：頭部唔接收㩒（唔遮住底下），但心形照舊㩒得
             const head = L.PANEL_INFO ? `<g class="${headMotion}" pointer-events="none">${info(st, st.booklet ? undefined : 'album').replaceAll('<g data-act="heart"', '<g data-act="heart" pointer-events="visiblePainted"')}</g>` : ''; // 打開・直機蓋：頂部照舊見到碟名；歌書連歌名、歌號時間（同手機歌書左上一樣）
             if (st.list) return `${bg}${listLayer(st)}${head}`;
@@ -3184,11 +3193,15 @@ body:not(.show-fold) .fold-guide { display: none; }
         const playing = Boolean(view.song && !view.paused && !view.mv) || Boolean(view.away && !view.loadedPaused);
         const device = document.getElementById('device');
         const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
-        const before = signature === liveSignature && !reducedMotion() ? animStyles(device) : null;
+        const samePosture = liveSignature.split('|')[0] === preview.posture && !preview.jump;
+        // 成格重畫（歌書、歌單、電視開關）時都照樣滑嘅：歌單欄頂（B-154：開收弧線歌單時 300 ↔ 440）
+        const ALWAYS_FLIP = ['gridtop'];
+        const all = samePosture && !reducedMotion() ? animStyles(device) : [];
+        const before = signature === liveSignature ? all : all.filter(({ id }) => ALWAYS_FLIP.includes(id.split('#')[0]));
         liveSignature = signature;
         const flags = Object.entries(liveFlags).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${v}"`).join('');
         device.innerHTML = `<svg class="stage live" data-playing="${playing}" data-choosing="${view.wheel > 0}"${flags} width="${px[0]}" height="${px[1]}" viewBox="${viewBox}" role="img" aria-label="${esc(`${label}預覽`)}">${inner}</svg>`;
-        if (before) flipAnims(device, before);
+        if (before.length) flipAnims(device, before);
         document.getElementById('deviceNote').textContent = `${label}：${px[0]} × ${px[1]} CSS px`;
         if (fromMix !== null) {
             const mix = st.paused ? 1 : 0;
