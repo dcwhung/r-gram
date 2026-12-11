@@ -35,3 +35,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-148 | Review T-091b（W-121） | Duo 打開・橫 Preload 載入失敗時，重試掣（y 645，感應 583–707）疊住「R Gram」App 名（頂 635）；闔上・直冇事。等用戶揀：A 喺 `duoSplit.ts` 另定位（約 message 545、retry 595、hit 60）；B 先喺 Duo 設計稿 `SPLIT_STAGE.PRELOAD` 畫失敗狀態再抄入表。兩個都要加 `retry.y + hit/2 < name.y − name.size` 淨空測試 | T-091f 接入 Preload 之前 |
 | B-149 | Review T-091b（S-800） | Duo 設計稿第 507、516 行註解：`DIM_HINGE` 寫「≈ 75」、「−307 = 75 + 232」，實際公式 = 60.85，應為 61 + 246（只改註） | 下次改 Duo 設計稿 |
 | B-150 | Review T-091b（S-801、S-802） | ① `deviceClass.ts` 為一個比例 import 成條版面表鏈，可以抽 `SPLIT` 闊高去細檔；② 加測試鎖 `SPLIT_CONTROLS` `topSong + rows × pitch` = `bottomIdle` 990 | T-091d |
+| B-151 | Review T-091c（S-811、S-813） | ① `StageSvg` 同 `SplitStageSvg` 重複約 12 行，可以抽共用 `StageCanvas`；② 分屏舞台全幅幼紋幾乎俾兩屏底色遮晒（設計稿 `wrap()` 冇畫），可以拎走省一層全幅混合 | T-091f |
+| B-152 | Review T-091c（S-812） | 手機 markup 快照靠 React 19 `useId` 計數，手機樹任何位加 `useId` 會令 7 個快照全部失效；`markupOf` 可以將 id 換成穩定 token；快照 547 KB 難睇 diff | 下次改 `HomeSceneMarkup.test.tsx` |
+| B-153 | Review T-091c（S-815） | `Tonearm` 預設值用現有 `RIGHT_TURN` 常數代替 `'right'` 同 `0` | 下次改 Tonearm |
