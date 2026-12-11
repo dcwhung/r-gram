@@ -73,6 +73,15 @@
             var(--enter-delay) backwards;
     }
 
+    /*
+     * Duo 打開・橫分欄歌單欄頂轉位（B-154；Duo 設計稿 col-float）：每欄由右上（同逐行飄落一樣嘅起點）淡入飄去新位，
+     * 一欄遲 --col-delay（元件畀：左 → 中 → 右）；同樣唔保留效果（U-37）。減少動態效果：即跳
+     */
+    .grid-col-float {
+        animation: held-row-in var(--motion-scene-grid-float) cubic-bezier(0.22, 0.75, 0.25, 1)
+            var(--col-delay) backwards;
+    }
+
     .held-ghosts {
         animation: held-ghost-out var(--motion-scene-chrome-fade) ease both;
     }
