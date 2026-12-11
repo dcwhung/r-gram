@@ -29,4 +29,16 @@ describe('tv.css side TV screen info', () => {
         const rule = /^\.tv-screen-info\s*\{([^}]*)\}/m.exec(TV_CSS)?.[1] ?? '';
         expect(rule.replace(/\s+/g, '')).toContain('transform-origin:00;');
     });
+
+    // S-866：轉機後重新 mount 嘅電視（tv--resumed）唔再行升起、天線、開機、閃白、模糊層淡入
+    it('should not replay the opening when the TV comes back after a rotation', () => {
+        const block = motionBlock();
+        ['tv-veil', 'tv-motion', 'tv-antenna', 'tv-crt', 'tv-screen-info', 'tv-crt-flash'].forEach(
+            (part) =>
+                expect(block).toMatch(
+                    new RegExp(`\\.tv--resumed\\.${part}[,{][^}]*animation:none`),
+                ),
+        );
+        expect(block).toMatch(/\.tv--resumed\.tv-crt-flash\{[^}]*opacity:0/);
+    });
 });

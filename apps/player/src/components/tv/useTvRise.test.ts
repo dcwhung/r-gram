@@ -62,7 +62,7 @@ describe('useTvRise', () => {
     it('should start risen with nothing left to step when it was already up', () => {
         const clock = frames();
         const { result } = renderHook(() => useTvRise(true));
-        expect(result.current.rise).toBe('risen');
+        expect(result.current.rise).toBe('resumed');
         expect(clock.pending()).toBe(0);
     });
 
@@ -97,6 +97,8 @@ describe('tvClassName', () => {
         ['open', 'waiting', 'tv tv--waiting'],
         ['open', 'rising', 'tv tv--open'],
         ['open', 'risen', 'tv tv--open tv--risen'],
+        ['open', 'resumed', 'tv tv--open tv--risen tv--resumed'],
+        ['closing', 'resumed', 'tv tv--closing'],
         ['closing', 'veil', 'tv tv--closing'],
         ['closing', 'waiting', 'tv tv--closing'],
         ['closing', 'risen', 'tv tv--closing'],
