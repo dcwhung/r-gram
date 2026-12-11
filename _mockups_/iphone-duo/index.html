@@ -1557,7 +1557,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         };
         const panelMetrics = (st) => {
             const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
-            const top = st.panelTop ?? (st.away && TRACKLIST.topAway ? TRACKLIST.topAway : st.song && !st.away && !(st.wheel > 0) && TRACKLIST.topSong ? TRACKLIST.topSong : TRACKLIST.top); // topSong：打開・橫左屏播緊時讓位畀歌名（字母盤開咗冇歌名，就貼返碟名） // Duo 打開・直：拎住另一隻碟時讓位畀細唱片機（topAway）
+            const top = st.panelTop ?? (st.away && TRACKLIST.topAway ? TRACKLIST.topAway : (st.song || st.listShown) && !st.away && !(st.wheel > 0) && TRACKLIST.topSong ? TRACKLIST.topSong : TRACKLIST.top); // topSong：打開・橫左屏播緊時讓位畀歌名（字母盤開咗冇歌名，就貼返碟名） // Duo 打開・直：拎住另一隻碟時讓位畀細唱片機（topAway）
             // 底：字母盤開住（冇細掣）到旋鈕上面（bottomOpen）；鬆咗手（有細掣）縮短讓位畀三粒細掣（bottomIdle），拎住另一隻碟都一樣。
             // 頂唔變：泊位嘅唱臂可以疊喺歌單上面（唔係掣）
             const room = (st.panelBottom ?? (st.wheel > 0 ? TRACKLIST.bottomOpen : TRACKLIST.bottomIdle)) - top;
@@ -2162,18 +2162,18 @@ body:not(.show-fold) .fold-guide { display: none; }
         /* ---------- 歌單（㩒碟面）：唱片機壓暗，歌名沿碟弧線排，揀中嗰首喺中心位置（唱片夾 = play 掣；第 23 版補四起冇框） ---------- */
 
         /** 暗層，中間留返唱片夾個窿；㩒暗位 = 收返 */
-        const LIST_DIM_OPACITY = 0.8; // 暗層（弧線歌單、歌書）
+        const DIM_LAYER_OPACITY = 0.8; // 暗層（弧線歌單、歌書）嘅透明度
         const dimLayer = (st, act) => {
             if (L.PANEL_BARE && st.booklet) return ''; // Duo 打開・直機蓋歌書：暗層係外面嗰塊連續漸變
             const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
             const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截（只限轉盤個圓入面）
             const d = L.DIM_NO_HOLE ? `M0 0H${W}V${H}H0z` : `M${left} 0H${W}V${H}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
-            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity="${LIST_DIM_OPACITY}"${act ? ` data-act="${act}"` : ''}/>`;
+            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity="${DIM_LAYER_OPACITY}"${act ? ` data-act="${act}"` : ''}/>`;
             if (!L.DIM_SPILL) return path;
             const clipId = `${EID}-dimspill`;
-            // 摺位都要壓暗（L.DIM_HINGE）；歌書時左屏有自己嘅暗層，唔使再蓋伸過去嗰截轉盤
+            // 摺位都要壓暗（L.DIM_HINGE）；歌書同弧線歌單時左屏有自己嘅暗層，唔使再蓋伸過去嗰截轉盤（W-115：否則壓暗兩次）
             const hinge = L.DIM_HINGE ?? 0;
-            const spill = st.booklet ? '' : `<circle cx="${DISC.x}" cy="${DISC.y}" r="${PLATTER.r}"/>`;
+            const spill = st.booklet || st.list ? '' : `<circle cx="${DISC.x}" cy="${DISC.y}" r="${PLATTER.r}"/>`;
             return `<clipPath id="${clipId}${st.booklet ? '-b' : ''}"><rect x="${-hinge}" width="${W + hinge}" height="${H}"/>${spill}</clipPath><g clip-path="url(#${clipId}${st.booklet ? '-b' : ''})">${path}</g>`;
         };
 
@@ -2201,16 +2201,16 @@ body:not(.show-fold) .fold-guide { display: none; }
             const count = st.listCut ?? (TRACKS[st.album] ?? { rows: [] }).rows.length;
             return count ? Math.min(count - 1, mod(Math.round(listFocusOf(st)), count + 1)) : 0;
         };
-        /** 手機稿第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class */
         /**
          * 打開・橫弧線歌單開住（用戶 2026-12-11）：跟手機，暗層蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗），㩒左屏任何位 = 先收弧線歌單（D216 收起過場），
          * 唔會觸發嗰個掣；碟名同歌名照手機用白字喺暗層上面（只係睇，唔接收㩒）
          */
         const splitListCover = (st) => {
             const infoMotion = st.listClosing ? 'list-info-out' : st.listOpen ? 'list-info-in' : '';
-            const dim = `<rect width="${W}" height="${H}" fill="#000" opacity="${LIST_DIM_OPACITY}" data-act="closelist"/>`;
+            const dim = `<rect width="${W}" height="${H}" fill="#000" opacity="${DIM_LAYER_OPACITY}" data-act="closelist"/>`;
             return `<g${listMotion(st)}><g class="list-dim">${dim}</g></g><g class="${infoMotion}" pointer-events="none">${info(st)}</g>`;
         };
+        /** 手機稿第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class */
         const listMotion = (st) => (st.listClosing ? ' class="list-closing"' : st.listOpen ? ' class="list-open"' : '');
         const listLayer = (st) => {
             const { accent } = ALBUMS[st.album];
@@ -2652,7 +2652,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 return deck + `<g data-swap="prevnext">${swiping ? swipeArcPreview(st) : ''}</g>`;
             }
             if (st.part === 'controls') {
-                const plain = { ...st, list: false, booklet: false };
+                const plain = { ...st, list: false, booklet: false, listShown: st.list }; // listShown：弧線歌單開住（W-116：歌單欄讓位畀白字歌名）
                 const plainInfo = `<g data-swap="info">${info(plain, 'album')}</g><g data-anim="songfade" style="opacity: ${fade}"${fade === 0 ? ' pointer-events="none"' : ''}><g data-swap="songinfo">${info(plain, 'song')}</g></g>`;
                 // 打開・橫：底色另外畫（stageBg 喺唱機下面），等伸過摺位嘅碟喺歌單後面見到（同手機一樣睇到碟面）
                 if (st.layer === 'bg') return stageBg();
