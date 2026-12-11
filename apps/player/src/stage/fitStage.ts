@@ -34,6 +34,8 @@ export interface StageInsets {
     bottom: number;
 }
 
+export const NO_INSETS: StageInsets = { top: 0, bottom: 0 };
+
 const DESIGN_FIT: StageFit = {
     unit: 1,
     heightUnits: DESIGN_HEIGHT,
@@ -43,12 +45,10 @@ const DESIGN_FIT: StageFit = {
     bleedTop: 0,
     bleedBottom: 0,
 };
-const NO_INSETS: StageInsets = { top: 0, bottom: 0 };
-
-const isUsable = (value: number) => Number.isFinite(value) && value > 0;
+export const isUsable = (value: number) => Number.isFinite(value) && value > 0;
 
 /** 用唔到嘅 inset（NaN、負數）當 0；兩邊加埋食晒成個畫面就當冇 inset */
-const usableInsets = ({ top, bottom }: StageInsets, viewportHeight: number): StageInsets => {
+export const usableInsets = ({ top, bottom }: StageInsets, viewportHeight: number): StageInsets => {
     const safe = { top: isUsable(top) ? top : 0, bottom: isUsable(bottom) ? bottom : 0 };
     return safe.top + safe.bottom < viewportHeight ? safe : NO_INSETS;
 };

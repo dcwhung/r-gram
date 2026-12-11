@@ -1008,7 +1008,7 @@ player-list	S1	apps/player/src/app/DiscFace.test.tsx	bac53508a778e68a244793aefa8
 player-list	S1	apps/player/src/app/useListClosing.ts	fc10903c7768ca6441e694547acbcd8ae33ca467a92e62daf478b9d204164120	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
 player-list	S1	apps/player/src/app/useListClosing.test.ts	a1f42a2406378001e946a62a9d5b12bffb083428aac7c19b153c74da8dcc2745	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
 player-list	S1	apps/player/src/app/useArcListHandlers.ts	953afd88358b289709ee08f89eadd0a445cedd95b551836c06224d4373d4d7af	23b8f3a	2026-12-11T01:31:05Z	.proj-docs/qa/2026-12-11_01-20_qa_T-164.md
-player-pwa	S1	.proj-docs/qa/plans/player-pwa.md	03fdc1aa245d56bfdfc2c6096a0569131f5d896702732669da15501c02bb154d	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+player-pwa	S1	.proj-docs/qa/plans/player-pwa.md	99b753cab15b9c736e2a747ec4be75c677153740b8df2dd01c0896ddaf497fb3	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
 player-pwa	S1	apps/player/index.html	10a1bef41118638cd355e1b52e2b377bd40ef0224301168428c8dd143ccdb1e1	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/public/icons/apple-touch-icon.png	dac356d816a2d504a5efaeb2ee1a81bdb940d200465793357fa178470eae38ed	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/public/icons/icon-16.png	8446bec88dc9e60a837842149cb897e98be3c5d01cc381031fd8c6fea221b89e	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
@@ -1066,16 +1066,16 @@ player-pwa	S1	apps/player/src/pwa/updateManager.test.ts	ac8c4241f6abb0b3c5cbb142
 player-pwa	S1	apps/player/src/pwa/updateManager.ts	17a5e8e97c9a79e95a435a79b670ef1799e20b06da86bd3e850fc08f66b17b01	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/src/pwa/useUpdates.ts	75b7cf632ddc358bb04d92db7ded04847cac7e072f0c4aaede36252d19207518	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/src/pwa/vercelHeaders.node.test.ts	a338d7b252258175fc737dccf46d2665c4979798c00fbb515ac0dc8d3c60cd9d	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
-player-pwa	S1	apps/player/src/stage/deviceClass.test.ts	48f1a924350dde962a7ab624cfc45c21fbbd4e94b2b33067877895f3e0926d28	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
-player-pwa	S1	apps/player/src/stage/deviceClass.ts	6d79cc56e0cdccb0489ac5fed85f362227365fd6ba5e7157886c13bd6eb1e61a	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+player-pwa	S1	apps/player/src/stage/deviceClass.test.ts	aebc8db1ff505954a1fbc121a62585b1183c0552704be8da512ff9986f1ddd07	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
+player-pwa	S1	apps/player/src/stage/deviceClass.ts	959b38dc5a7324a74b86b017227ad5907357991271f71cd4acecb546b14db234	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
 player-pwa	S1	apps/player/src/stage/layouts/rotateNotice.ts	d579ca314cdf54b747b94ed1c272245670d50429dad81793c4ea4c7bc0efb1d6	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/src/stage/usePhoneLandscape.test.ts	37515a98de20369a7a062cdb5daee8610e82ee1969a8139eb327bb62791b5e85	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
-player-pwa	S1	apps/player/src/stage/usePhoneLandscape.ts	b0b4f7504da547c0b717a3193219ecfe822b1152a0d57fb9f8711b8f539f17d5	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+player-pwa	S1	apps/player/src/stage/usePhoneLandscape.ts	01f500262771fc44a8a441b6a0798486afbec1264bb709eeb27284d9b4037ad6	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
 player-pwa	S1	apps/player/vercel.json	4f2eb4eec0d61f33fa2b6842411c0dd80f06690e780a820a20c3acb1397e05f1	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/vite.config.ts	5013ca68c6881bf4b59ea3b22a249d03c5a795283a69d60d6c2af045b0c4c4ab	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/src/pwa/idleReload.ts	f08b37b29845b3753573496690f0e7ea8162b5e4ae294e9c2905218aab3b741c	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-pwa	S1	apps/player/src/pwa/idleReload.test.ts	3a23aa891f8f3de55f384420f49d3263c6b521b29ba4e9d77e47d38eec2ba788	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
-player-foundation	S1	.proj-docs/qa/plans/player-foundation.md	711061b589ba116e04e7330f1525f6199d098481085e2d8adaf303cd83431325	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+player-foundation	S1	.proj-docs/qa/plans/player-foundation.md	5768ee8b00e8362ea5bd5c49b4a5773df368270a10c300245cf549c6e8aae668	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
 player-foundation	S1	apps/player/package.json	cfb710b6811acc69d861071bee56979fc17fdd3fe7c4e348670ea6533aa961e6	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/components/metal/paper.ts	a46f5c5ba699887e9c5ad2c4184e85ea13db12f73c7cd27e6ca2b39859a05e3f	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/config/motion.test.ts	7c8359bcf74eac3eaf3f60fcdfb1d37fa0ae385896c64e2dcb3d71571180a521	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
@@ -1098,7 +1098,7 @@ player-foundation	S1	apps/player/src/i18n/zh-Hant.ts	392008b9f4dc12e07574b39ac85
 player-foundation	S1	apps/player/src/stage/Stage.test.tsx	ada2162d5ac83308f130e639a14145bbab906eea96384cc86333a9ed3146bd92	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/stage/Stage.tsx	f5ec8a6b411aac2457533beef2e313f0b75e8f600904aaf4239ac042ffc82580	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/stage/fitStage.test.ts	87ede60761388de98803ad286f53648bc7e2d0bc071b8c25dd1a269bcef17716	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
-player-foundation	S1	apps/player/src/stage/fitStage.ts	43c83bc5fe259a7399290eeddd7e90643d836dacdfef74f3c911041e0dab9886	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
+player-foundation	S1	apps/player/src/stage/fitStage.ts	67079eafeebf9bcd853fd8c1c4ea3671fa7762661f4f5dc30c942e3269b1ba1b	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
 player-foundation	S1	apps/player/src/stage/geometry.test.ts	8662990129e485fe2aad930c107360e1a5d002d6ca9b6c70e2301ce107ad6c99	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/stage/geometry.ts	78747a4b1a9d20b1a6407f41eea84d32d80215baaf1a2f9663ab3e75a86d817b	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
 player-foundation	S1	apps/player/src/stage/layouts/bleedClearance.test.ts	918f2bb9807631df8f605442e5fb38b2eb1f848af4bd140287cf307c58357c07	427a52c	2026-12-11T02:09:22Z	.proj-docs/qa/2026-12-11_02-08_qa_T-165.md
@@ -1159,3 +1159,7 @@ mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	d2ea8620090a5837b596
 mockup-iphone-duo	S1	_mockups_/iphone-duo/src/realistic.js	a19f66040c67ddc4ff7bab5e7196c7ba53dbf7f5d887149e03bc671d388dd595	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
 mockup-iphone-duo	S1	_mockups_/iphone-duo/src/build.py	b9214d2ce9b17fdcf3e78408f7e35132dfc54f48ff39b4aef1130e8977494040	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
 mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	6652d2fd3c8f9810a9ebb42483495122b303f5e4be118921b5f07225f8c4ce12	9e152ba	2026-12-11T08:05:18Z	.proj-docs/qa/2026-12-11_08-04_qa_mockup-iphone-duo.md
+player-foundation	S1	apps/player/src/stage/fitSplitStage.ts	0c0290d9be2bdcdf9098c6b6faf104e5c377fdfe41eee774e4655b508be169f6	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
+player-foundation	S1	apps/player/src/stage/fitSplitStage.test.ts	0e697438b9207dcb2f848f722f0c6c871c19e5764981f6532cd06f8ee16aba57	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
+player-foundation	S1	apps/player/src/stage/useStageMode.ts	6b8e11e5604f8dda15515ceeff74df68317cdf6c7193d919dff1adae24cabaa1	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
+player-foundation	S1	apps/player/src/stage/useStageMode.test.ts	2c4fe19cfa67ed39130cb08ee9cb0569ba4bf6579640177dfd9301a6b546e60a	4f462f9	2026-12-11T08:00:40Z	.proj-docs/qa/2026-12-11_08-00_qa_T-091a.md
