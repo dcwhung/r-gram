@@ -99,3 +99,39 @@ next_agent: null
 branch: "feature/T-090-duo-mockup"
 context: "Duo 設計稿 B-154/S-831/W-131/W-130 數值同動畫全部驗過，closed/openPortrait 零改變；W-140（D203 原本嗰隻碟喺打開・直機蓋撞歌詞第二行）建議 merge 前修或者問用戶機蓋位置；S-840–S-843 入 backlog"
 ```
+
+## Re-review（2026-12-11，`git diff 87f8480 7d13926 -- _mockups_`；2268e5c、7d13926；merge develop 唔睇）
+
+- 範圍：B-154 改版（逐欄由右上飄入）、W-140 方案 B、轉碟時先隱藏後飄落（`turnTo`）
+- Hard gates：all pass —— `python3 src/build.py && git diff --exit-code index.html` 0；`git diff --check` 乾淨；lint / type / unit n/a（`_mockups_` 唔屬 workspace）；Playwright 全部場景 0 error
+- 其他姿勢：87f8480 對 7d13926，3 個姿勢 × 61 個畫面，等動畫停定（1300 ms）再比：markup 撇除自動 id 同 `gridcol` 包裝之後，只有 openPortrait 兩個 D203 畫面唔同（拎走「單曲」一行，冇其他增減）；文字位置只有呢兩格變（split「封面載入唔到」markup 一樣，係渲染抖動）
+
+**W-140 → ✅ fixed**：`LID_PANEL.NO_ORIGIN_LINE`；openPortrait D203 冇「單曲」，closed、split 照出（各 1 行）；backlog B-161 已記
+
+**B-154 改版（L2）**：「歌單欄：32 首」開始，開收弧線歌單、揀歌、開收字母盤 5 個觸發：外層 `gridcol-0/1/2` 加 `col-float`、0 個 transition；入面 `<g>` `colFloatIn` 300 ms、delay 0 / 300 / 600、keyframe easing `cubic-bezier(0.22, 0.75, 0.25, 1)`；外層 translateY 0 ↔ 140 px 即刻到位；飄入期間 1 s 內冇其他重畫（MutationObserver 0 次）。`reducedMotion: 'reduce'`：冇 `col-float`、0 個 animation，即跳
+
+**turnTo（L2）**：字母盤開住㩒 singles：0 ms 歌單欄冇（`panelHold`）→ 214 ms 出 26 行、13 行 `panel-row-in`，最後一行 endTime 977 ms，中途冇重畫截斷；舊版（87f8480）係 26 ms 即刻出。旋鈕拖過幾隻碟：途中冇歌單，停定先出；reduced 即刻出。同手機稿 `turnTo` 一樣做法
+
+**🟢 Observation（唔扣分，唔觸發 re-review）**
+- S-844　旋鈕拖住喺同一隻碟停 > 140 ms 再郁：已經開始嘅逐行飄落俾下一下 pointermove 重畫截斷，行即刻到位（量到 1151 ms 8 行飄緊 → 1212 ms 0 行）。手機稿 `turnTo` 一樣（`requestAnimationFrame` 清 `panelFresh`），屬兩份設計稿共通，實作唔使抄
+- S-845　機蓋唔出「原本嗰隻碟」行之後，`creditsShifted` 仍然令機蓋右邊曲詞編監落一行（D203 曲 316 vs D201 280）；唔撞嘢，但同「同改之前一樣」唔完全一致，可以一併入 B-161
+- S-846　名字未跟改版：`MOTION.gridSlideMs` / `--motion-grid-slide`、`gridSlide()`、`TRACKLIST.slideTop` 而家係「飄入」唔係「滑」；`turnTo` 冇好似手機稿咁清 `booklet`、`listScroll`（字母盤開住時唔會有，冇影響）
+
+**Re-review 結果：✅ pass**（W-140 已修；新改動冇 🔴 / 🟡；100/100）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: n/a
+ledger: n/a
+hard_gates:
+  lint: n/a
+  type_check: n/a
+  tests: n/a
+  coverage: n/a
+next_action: merge_develop
+next_agent: null
+branch: "feature/T-090-duo-mockup"
+context: "Re-review 87f8480..7d13926：W-140 已修（機蓋唔出原本嗰隻碟）；逐欄飄入 300 ms delay 0/300/600、reduced 即跳；轉碟先隱藏 140 ms 後逐行飄落；其他姿勢零改變；S-844–S-846 入 backlog"
+```

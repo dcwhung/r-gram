@@ -46,3 +46,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-160 | Review B-148（S-827） | `_mockups_/iphone-duo/src/template.html`：重試掣感應範圍示意用粉紅虛線 `#e0457b`，其他感應範圍示意用藍 `#0a84ff`，兩套樣式兼寫死顏色；統一用同一個常數 | 下次改 Duo 設計稿 |
 | B-161 | Review B-154（W-140） | Duo 打開・直機蓋歌書：D203（Favourites 單曲有簡介）嘅「原本嗰隻碟」行（手機 y 442、字 22）喺機蓋縮細 25% 之後會撞歌詞第二行；設計稿暫時唔出（`LID_PANEL.NO_ORIGIN_LINE`，同之前一樣）。要用戶揀：A 機蓋用 y 約 396、字 18，兼且歌詞落一行；B 機蓋唔出呢行 | T-091 實作打開・直歌書之前 |
 | B-162 | Review B-154（S-840 至 S-843） | `_mockups_/iphone-duo/src/template.html` 細整理：「跳去畫面」之間唔做 FLIP（`samePosture` 要 `!preview.jump`）要寫明；`LYRIC_FADE.floor` 0.18 經 `n()` 變 0.2；兩格「上下各 6」比較只喺打開・橫列出；`gridSlide` JSDoc 位置、`TRACKLIST` 行兩段註解 | 下次改 Duo 設計稿 |
+| B-163 | Review B-154（S-844） | Duo／手機設計稿預覽：旋鈕拖住喺同一隻碟停超過 140 ms 再郁，已經開始嘅逐行飄落會俾下一下 pointermove 重畫截斷（手機稿一樣）；app 實作唔好抄，飄落開始後唔好因為指針移動重新開始 | T-091 實作轉碟時 |
