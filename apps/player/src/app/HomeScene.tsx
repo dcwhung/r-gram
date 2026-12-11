@@ -8,6 +8,7 @@ import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
 import { TopGroup, type UpdateAction } from './TopGroup';
 import { type HomeHandlers, Turntable } from './Turntable';
+import { useArcListHandlers } from './useArcListHandlers';
 import { useBookletClosing } from './useBookletClosing';
 import { useListOpener } from './useListOpener';
 import { useSpindleFocus } from './useSpindleFocus';
@@ -54,19 +55,16 @@ const useSwap = (shown: HomeView) => {
 const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
     const { swap, view } = useSwap(shown);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
-    // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）
+    // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）；收返先行收起動畫（T-163）再交 focus（S-074）
     const opener = useListOpener(spindleRef, {
         hasColumn: view.trackColumn !== null,
         onOpenList: handlers.onOpenList,
     });
     const booklet = useBookletClosing(view.bookletOpen, handlers.onBooklet);
-    // 收返歌單（S-074、T-037）：focus 交返碟面；揀咗歌播：交畀唱片夾（播放／暫停）
-    const listHandlers = {
-        onCloseList: opener.closeList(handlers.onCloseList),
-        onFocusListTrack: handlers.onFocusListTrack,
-        onPlayListTrack: (trackId: string) =>
-            focusSpindleAfter(() => handlers.onPlayListTrack(trackId))(),
-    };
+    const arc = useArcListHandlers(view.listOpen, handlers, {
+        closeList: opener.closeList(handlers.onCloseList),
+        focusSpindleAfter,
+    });
     return (
         <StageSvg
             top={
@@ -75,7 +73,8 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     view={view}
                     measure={measure}
                     onReturnToLoaded={focusSpindleAfter(handlers.onReturnToLoaded)}
-                    listHandlers={listHandlers}
+                    listHandlers={arc.list}
+                    listClosing={arc.closing}
                     onFavourite={handlers.onFavourite}
                     update={update}
                     chrome={handlers}
@@ -89,7 +88,11 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    handlers={{ ...handlers, onOpenList: opener.openList }}
+                    handlers={{
+                        ...handlers,
+                        onOpenList: opener.openList,
+                        onSpindle: arc.onSpindle,
+                    }}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
                     collapsing={opener.collapsing}

@@ -271,7 +271,7 @@ describe('InfoBlock while holding another disc', () => {
         expect(sizeOf(title, false)).toBe(88);
         const held = sizeOf(title, true);
         expect(held).toBeLessThan(88);
-        expect(widthAt(title, held, 1)).toBeLessThanOrEqual(790 - 70);
+        expect(widthAt(title, held, 1)).toBeLessThanOrEqual(758 - 70);
     });
 
     it('should keep a short title at full size', () => {

@@ -49,6 +49,7 @@
     - `test:` commit 之前要過 `npm run lint`（連 Prettier）：測試檔嘅格式改動屬於 `test:` commit，`feat:` / `fix:` commit 唔好夾測試檔嘅格式修正（backlog B-130）。
     - 被測模組未存在時，`test:` commit 嘅 `npm run typecheck` 可以失敗（import 唔到）；照樣保留「`test:` 然後 `feat:` / `fix:`」嘅次序，唔好為咗過 typecheck 將兩個 commit 合併。
 - 改 Worker 行為（`apps/api/src`，或者會入 Worker bundle 嘅 `packages/catalog` 改動）嘅批次：升 `apps/api/package.json` 嘅 patch version（連 `package-lock.json`），等 `/api/health` 嘅 `version` 分得出新舊 Worker；review checklist 要核對（backlog B-104）。淨改測試、文件或者註解唔使升。
+- 播放端版本（`apps/player/package.json` 嘅 `version`，連 `package-lock.json`；右上版本號同 Preload 顯示嘅就係佢）：**每次入 `main`（發佈 PR `develop` → `main` 或者 `hotfix/`）都要升**，按 SemVer：bug fix 升 PATCH、新功能升 MINOR、唔向後兼容升 MAJOR（用戶 2026-12-10）。日常入 `develop` 嘅 PR 唔升；review checklist 要核對。
 
 ## 寫 code 嘅規則
 
