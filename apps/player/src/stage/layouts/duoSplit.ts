@@ -1,0 +1,176 @@
+import { DESIGN_WIDTH } from '../fitStage';
+import {
+    DUO_PANE,
+    DUO_PANE_HEIGHT,
+    PANE_WIDTH_PX,
+    preloadFrom,
+    TV_BOX,
+    TV_LEFT,
+    TV_SCALE,
+} from './duoPane';
+import { PHONE_LAYOUT, SCREW_INSET } from './phone';
+import type {
+    SplitBookLayout,
+    SplitControlsLayout,
+    SplitDeckLayout,
+    SplitStageLayout,
+} from './splitTypes';
+import type { InfoLayout, PreloadLayout } from './types';
+
+/*
+ * iPhone Duo 打開・橫（CR-030 D220）。數值以已確認嘅設計稿 _mockups_/iphone-duo/src/template.html 嘅
+ * SPLIT、SPLIT_PANEL、SPLIT_DECK、SPLIT_BOOK、SPLIT_CONTROLS、SPLIT_STAGE 做準：
+ * 右屏 = 成部唱片機（放大、可以跨摺位伸入左屏）；左屏 = 碟名、歌名、三粒細掣、旋鈕、分欄歌單欄；歌書喺左屏。
+ * 每屏用自己嘅 1080 × 1552 座標（由 `DUO_PANE` 展開，同設計稿由 DUO_CLOSED 展開一樣）。
+ * MV 側板電視（設計稿 SPLIT_TV）喺 T-091f 先入表
+ */
+
+/** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
+const SPLIT_WIDTH_PX = 876;
+/** 中間摺位（CSS px）：876 − 2 × 426 = 24 */
+export const HINGE_PX = SPLIT_WIDTH_PX - PANE_WIDTH_PX * 2;
+/** 每屏 = 一個闔上・直畫面（426 px 闊）放喺 876 px 闊嘅舞台 */
+export const PANE_SCALE = PANE_WIDTH_PX / SPLIT_WIDTH_PX;
+/** 打開・橫舞台高度（設計單位；設計稿 SPLIT.H） */
+const SPLIT_HEIGHT = 755;
+
+const paneWidth = DESIGN_WIDTH * PANE_SCALE;
+
+export const SPLIT: SplitStageLayout = {
+    width: DESIGN_WIDTH,
+    height: SPLIT_HEIGHT,
+    pane: { width: paneWidth, height: DUO_PANE_HEIGHT * PANE_SCALE },
+    left: { x: 0 },
+    right: { x: DESIGN_WIDTH - paneWidth },
+    hinge: { x: paneWidth, width: DESIGN_WIDTH - paneWidth * 2 },
+};
+
+const PANE_BOTTOM_SCREW_Y = DUO_PANE_HEIGHT - SCREW_INSET;
+const PANE_RIGHT_SCREW_X = DESIGN_WIDTH - SCREW_INSET;
+
+/** 唱片機放大：碟 600 ÷ 手機 700 */
+const DECK_MACHINE_K = 0.857;
+
+export const SPLIT_DECK: SplitDeckLayout = {
+    ...DUO_PANE,
+    id: 'splitDeck',
+    // 轉盤頂 193、底 1417；左邊去到 −307（摺位 + 伸入左屏，左屏歌單欄右邊 820 之外）
+    disc: { x: 305, y: 805, r: 600 },
+    platter: { r: 612 },
+    // 左右反轉（J 頭向左）再轉 39.2°，軸心喺碟右上；底座右邊 1013；收埋時臂向下偏右（139.2）
+    arm: {
+        ...DUO_PANE.arm,
+        x: 934,
+        y: 362,
+        base: 79,
+        parkDeg: 139.2,
+        playDeg: 99.2,
+        side: 'left',
+        turnDeg: 39.2,
+        scale: DECK_MACHINE_K,
+    },
+    // 碟疊喺兩邊；鄰碟中心距 ≈ 800 ≥ 碟 + 圓標
+    orbit: { ...DUO_PANE.orbit, r: 1572, startDeg: -90, stepDeg: 29.5 },
+    // 碟大咗：細唱片機同「播放中」歌名向上移；唱臂軸心 = 手機 (668, −684) 相對碟心 × 0.857
+    miniTurntable: {
+        ...DUO_PANE.miniTurntable,
+        y: 190,
+        arm: { ...DUO_PANE.miniTurntable.arm, pivot: { x: 877, y: 219 } },
+    },
+    // 淨係右邊兩角。右屏冇控件：zoneIndex 指住右下嗰粒（周圍冇嘢）
+    screws: {
+        points: [
+            { x: PANE_RIGHT_SCREW_X, y: SCREW_INSET },
+            { x: PANE_RIGHT_SCREW_X, y: PANE_BOTTOM_SCREW_Y },
+        ],
+        zoneIndex: 1,
+    },
+    // 弧線歌單圍住碟（碟半徑 × 0.794）；右屏冇歌書歌詞（歌書喺左屏）
+    arc: { r: 476, stepDeg: 15.4 },
+    dim: { spill: 400, hinge: SPLIT.hinge.width / PANE_SCALE },
+};
+
+/** 冇唱臂喺左屏：碟名同歌名用盡闊度（碟名同手機一樣到 W − 70） */
+const FULL_WIDTH_INFO: InfoLayout = {
+    ...DUO_PANE.info,
+    title: { ...DUO_PANE.info.title, maxRight: PHONE_LAYOUT.info.title.maxRight },
+    song: { ...DUO_PANE.info.song, maxRight: 1000 },
+};
+
+export const SPLIT_CONTROLS: SplitControlsLayout = {
+    ...DUO_PANE,
+    id: 'splitControls',
+    knob: { ...DUO_PANE.knob, x: 300 },
+    // 淨係左邊兩角
+    screws: {
+        points: [
+            { x: SCREW_INSET, y: SCREW_INSET },
+            { x: SCREW_INSET, y: PANE_BOTTOM_SCREW_Y },
+        ],
+        zoneIndex: 1,
+    },
+    info: FULL_WIDTH_INFO,
+    // 分欄：11 行 × 3 欄 = 33 首；右邊 820 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
+    heldTracks: {
+        ...DUO_PANE.heldTracks,
+        x: 74,
+        right: 820,
+        top: 300,
+        bottomIdle: 990,
+        bottomOpen: 990,
+        size: 26,
+        pitch: 50,
+        number: { ...DUO_PANE.heldTracks.number, width: 52 },
+        grid: { rows: 11, cols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, topSong: 440 },
+    },
+    columnAlways: true,
+};
+
+/** 歌書弧線（設計稿 SPLIT_ARC、SPLIT_BOOK_ARC）：行距 1000 × 5.1° ≈ 89（同手機）；中心行 x 230（讓開細掣）、y 900 */
+const BOOK_ARC = { r: 1000, stepDeg: 5.1, centreRowX: 230, centreY: 900 } as const;
+const { booklet } = DUO_PANE;
+
+export const SPLIT_BOOK: SplitBookLayout = {
+    ...DUO_PANE,
+    id: 'splitBook',
+    // 虛擬碟心喺右邊（向唱機嗰邊）：歌詞似手機咁沿碟弧線排（ARC_BASE 180、ARC_DIR −1 同手機）
+    disc: { x: BOOK_ARC.centreRowX + BOOK_ARC.r, y: BOOK_ARC.centreY, r: DUO_PANE.disc.r },
+    arc: { r: BOOK_ARC.r, stepDeg: BOOK_ARC.stepDeg },
+    info: FULL_WIDTH_INFO,
+    // 以下兩項嚟自第二層面板基本表（SPLIT_PANEL）
+    heldTracks: {
+        ...DUO_PANE.heldTracks,
+        x: 74,
+        right: 1000,
+        top: 140,
+        bottomOpen: 1430,
+        bottomIdle: 1430,
+    },
+    tvFit: {
+        x: TV_LEFT,
+        y:
+            (DUO_PANE_HEIGHT - (TV_BOX.body + TV_BOX.antenna) * TV_SCALE) / 2 +
+            TV_BOX.antenna * TV_SCALE,
+        scale: TV_SCALE,
+    },
+    booklet: {
+        ...booklet,
+        credits: { ...booklet.credits, x: 74, y: 430 },
+        lyrics: {
+            ...booklet.lyrics,
+            plain: { ...booklet.lyrics.plain, x: 230, right: 1000, top: 620, bottom: 1250 },
+        },
+    },
+    panelInfo: true,
+    dimHole: false,
+    backdrop: false,
+};
+
+/** 打開・橫嘅 Preload：成個舞台一個（唔分欄），logo 細啲（設計稿 SPLIT_STAGE.PRELOAD） */
+export const SPLIT_PRELOAD: PreloadLayout = preloadFrom(SPLIT_HEIGHT, {
+    logoY: 280,
+    logoWidth: 380,
+    barUp: 150,
+    nameUp: 86,
+    noticeUp: 48,
+});

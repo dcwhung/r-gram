@@ -20,6 +20,7 @@ export type {
     DiscStylesLayout,
     FavouritesLogoLayout,
     FontWeights,
+    HeldTracksGridLayout,
     HeldTracksLayout,
     InfoLayout,
     LayoutId,
@@ -32,10 +33,17 @@ export type {
     SkipPreviewLayout,
     StageLayout,
     TextLine,
+    TvFitLayout,
     TypographyLayout,
     UpdateButtonLayout,
     WeightLayout,
 } from './types';
+export type {
+    SplitBookLayout,
+    SplitControlsLayout,
+    SplitDeckLayout,
+    SplitStageLayout,
+} from './splitTypes';
 export { PHONE_LAYOUT };
 
 /** 所有版面。加裝置 = 加一份表再放入呢度；淨空規則測試會自動包埋 */

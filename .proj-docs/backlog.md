@@ -32,3 +32,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-145 | Review／QA T-165（S-773） | 電腦（例如 1280 × 1024）出「請打直」時，橫向提示頁用手機大細（844 × 390，`rotateFit` 唔放大）擺正中，右邊有一條淺色帶（QA 截圖 R1）。等用戶睇過決定要唔要放大或者另外設計 | 用戶睇完截圖 |
 | B-146 | Review T-165（S-774） | `usePhoneLandscape`／`App.tsx` 嘅 `landscape` 而家代表「要出請打直」，可以改名做 `useNeedsPortrait`，連 `viewportEvents.ts` 註解 | 下次改 `stage/` 時 |
 | B-147 | Review T-165（S-775） | `deviceClass.ts` 嘅 `OPEN_LANDSCAPE_MIN_RATIO` 抄咗設計稿 1080 × 755；T-091 加 Duo 版面表之後改由表計出嚟，數字只放一處 | T-091 |
+| B-148 | Review T-091b（W-121） | Duo 打開・橫 Preload 載入失敗時，重試掣（y 645，感應 583–707）疊住「R Gram」App 名（頂 635）；闔上・直冇事。等用戶揀：A 喺 `duoSplit.ts` 另定位（約 message 545、retry 595、hit 60）；B 先喺 Duo 設計稿 `SPLIT_STAGE.PRELOAD` 畫失敗狀態再抄入表。兩個都要加 `retry.y + hit/2 < name.y − name.size` 淨空測試 | T-091f 接入 Preload 之前 |
+| B-149 | Review T-091b（S-800） | Duo 設計稿第 507、516 行註解：`DIM_HINGE` 寫「≈ 75」、「−307 = 75 + 232」，實際公式 = 60.85，應為 61 + 246（只改註） | 下次改 Duo 設計稿 |
+| B-150 | Review T-091b（S-801、S-802） | ① `deviceClass.ts` 為一個比例 import 成條版面表鏈，可以抽 `SPLIT` 闊高去細檔；② 加測試鎖 `SPLIT_CONTROLS` `topSong + rows × pitch` = `bottomIdle` 990 | T-091d |

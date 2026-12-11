@@ -3,6 +3,7 @@
  * 按視窗縮放，保持比例，上下左右置中；上下延伸到螢幕邊（同 fitStage 一樣，等底色同暗層蓋到邊）。
  */
 import {
+    centreOffset,
     DESIGN_WIDTH,
     isUsable,
     NO_INSETS,
@@ -10,9 +11,10 @@ import {
     type StageInsets,
     usableInsets,
 } from './fitStage';
+import { SPLIT } from './layouts/duoSplit';
 
-/** Duo 打開・橫設計舞台高度（設計單位） */
-export const SPLIT_DESIGN_HEIGHT = 755;
+/** Duo 打開・橫設計舞台高度（設計單位；幾何表 `layouts/duoSplit.ts` 嘅 SPLIT，S-793） */
+export const SPLIT_DESIGN_HEIGHT = SPLIT.height;
 
 const SPLIT_DESIGN_FIT: StageFit = {
     unit: 1,
@@ -24,9 +26,6 @@ const SPLIT_DESIGN_FIT: StageFit = {
     bleedBottom: 0,
 };
 
-/** 置中時一邊嘅空位：剩低嘅位平均分兩邊 */
-const HALF = 2;
-
 export const fitSplitStage = (
     viewportWidth: number,
     viewportHeight: number,
@@ -36,8 +35,8 @@ export const fitSplitStage = (
     const { top, bottom } = usableInsets(insets, viewportHeight);
     const height = viewportHeight - top - bottom;
     const unit = Math.min(viewportWidth / DESIGN_WIDTH, height / SPLIT_DESIGN_HEIGHT);
-    const offsetX = (viewportWidth - DESIGN_WIDTH * unit) / HALF;
-    const offsetY = top + (height - SPLIT_DESIGN_HEIGHT * unit) / HALF;
+    const offsetX = centreOffset(viewportWidth - DESIGN_WIDTH * unit);
+    const offsetY = top + centreOffset(height - SPLIT_DESIGN_HEIGHT * unit);
     const bleedBottomPx = viewportHeight - offsetY - SPLIT_DESIGN_HEIGHT * unit;
     return {
         ...SPLIT_DESIGN_FIT,

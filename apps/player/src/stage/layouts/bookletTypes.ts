@@ -45,6 +45,8 @@ export interface ArcLyricsLayout {
  */
 export interface PlainLyricsLayout {
     x: number;
+    /** 右邊界寫死（Duo 打開・橫歌書 PLAIN_LAYOUT.right；CR-030）；冇 = 唱片夾窿左邊 hubGap */
+    right?: number;
     top: number;
     bottom: number;
     size: number;

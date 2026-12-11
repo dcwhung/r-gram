@@ -47,6 +47,9 @@ const DESIGN_FIT: StageFit = {
 };
 export const isUsable = (value: number) => Number.isFinite(value) && value > 0;
 
+/** 置中時一邊嘅空位：剩低嘅位（free）平均分兩邊 */
+export const centreOffset = (free: number) => free / 2;
+
 /** 用唔到嘅 inset（NaN、負數）當 0；兩邊加埋食晒成個畫面就當冇 inset */
 export const usableInsets = ({ top, bottom }: StageInsets, viewportHeight: number): StageInsets => {
     const safe = { top: isUsable(top) ? top : 0, bottom: isUsable(bottom) ? bottom : 0 };
@@ -71,7 +74,7 @@ export const fitStage = (
     const unit = isTall ? viewportWidth / DESIGN_WIDTH : height / DESIGN_HEIGHT;
     const bleed = { offsetY: top, bleedTop: top / unit, bleedBottom: bottom / unit };
     if (!isTall) {
-        const offsetX = (viewportWidth - DESIGN_WIDTH * unit) / 2;
+        const offsetX = centreOffset(viewportWidth - DESIGN_WIDTH * unit);
         return { ...DESIGN_FIT, unit, offsetX, ...bleed };
     }
     const heightUnits = height / unit;
