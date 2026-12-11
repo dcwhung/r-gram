@@ -91,3 +91,47 @@ blockers:
   - "W-110 頁面打開・橫說明、版面表、檢查表仲係舊方案（:239-241, :266, :270, :274, :3315, :3329, :3336）"
   - "W-111 死碼：DIAL_HOLD_MS、buildLathe、LIST_NOTE、plainStats、engines.splitPanel、TITLE_HALO 未用款 + gTitleHalo/gTitleHalo75、ui.plainText、「試排版」引用"
 ```
+
+## Re-review（2026-12-11，commit `28e845e`）
+
+- 範圍：`git diff 8a65524 28e845e`，只改咗 `_mockups_/iphone-duo/{src/template.html,index.html}`（+76／−136）。`git diff origin/develop...28e845e` 除咗 `_mockups_/iphone-duo/` 同本報告，冇其他檔。只驗 W-109 至 W-111 同佢哋嘅 diff。
+- Hard gates：all pass／n/a。`python3 src/build.py && git diff --exit-code index.html` 結果係 414 KB、exit 0。Playwright 喺 normal 同 `reducedMotion: reduce` 兩種設定都係 0 console error 同 0 pageerror。每個姿勢 50 格；預覽尺寸冇變。版面檢查表 20 項符合、0 項唔符合。
+
+| 項目 | 結論（L2） |
+| --- | --- |
+| ✅ W-109 | `splitPanel` 嘅 `head` 照舊係 `pointer-events="none"`，入面 `data-act="heart"` 加咗 `pointer-events="visiblePainted"`。我用真 pointer 試：播歌 → 開歌書 → 㩒心形，三個姿勢嘅 `aria-pressed` 都由 false 變 true（打開・直同打開・橫上次唔郁）。打開・直同打開・橫用 i 開、收歌書照舊得，頭部冇遮住底下嘅掣 |
+| ✅ W-110 | 以下幾處已改做定案，同畫出嚟嘅格一致：<br>· 「要你揀」1、2 條<br>· 打開・橫 section 說明<br>· 版面數字說明<br>· 姿勢表（「右屏唱片機（跨摺位）、左屏資訊同控件；歌書喺左屏，MV 佔滿兩屏」）<br>· 打開・直「電視全畫面」嘅舊講法<br>· 相關註解<br>版面表而家有 9 欄：常數、手機、闔上・直、打開・直、打開・直機蓋、打開・橫右屏、打開・橫左屏、打開・橫歌書、打開・橫電視；`HINGE_PX` 嗰行對齊 9 格。檢查表加咗「打開・橫左屏」（`engines.splitControls`），同轉盤、碟邊有關嘅 5 項顯示「—」，其餘全部符合 |
+| ✅ W-111 | 已刪 `DIAL_HOLD_MS`、`buildLathe`、`LIST_NOTE`、`plainStats`、`plainSource`、`ui.plainText`、`ui.halo`、`engines.splitPanel`、`gTitleHalo`、`gTitleHalo75` 同「試排版」引用。`TITLE_HALO` 只留 fade50（D179）。template + realistic.js 再掃一次，冇剩只宣告冇用嘅名 |
+
+🟢（唔阻，入 backlog）：
+- S-764 `src/template.html:549` `ui.plainScroll` 冇人讀（`plainLyrics` 讀嘅係 `st.plainScroll`），可以一齊刪。
+- S-764 `src/template.html:2780` 說明重複咗「用返全闊，用返全闊」。
+
+S-759 至 S-763 照第一輪建議入 backlog。
+
+**Re-review 結果：✅ pass（100/100）**：上一輪 3 個 🟡 全部修正，冇新嘅 🔴／🟡。
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T1
+ledger: n/a
+hard_gates:
+  lint: n/a
+  type_check: n/a
+  tests: n/a
+  coverage: n/a
+next_action: merge_develop
+next_agent: null
+branch: "feature/T-090-duo-mockup"
+context: "T-090 Duo 設計稿 re-review @28e845e：W-109（歌書心形）、W-110（打開・橫說明／表）、W-111（死碼）已修正並驗證；build 可重現，0 error，檢查表 0 唔符合；S-759 至 S-764 入 backlog"
+```
+
+## 跟進（2026-12-11）
+
+| 項目 | 處理 |
+| --- | --- |
+| S-760 | 用戶 2026-12-11 接受：打開・橫弧線歌單落入摺位嘅字唔使改，唔入 backlog |
+| S-764 | 已即刻修（刪 `ui.plainScroll`、說明重複字），唔入 backlog |
+| S-759、S-761、S-762、S-763 | 入 backlog B-140 至 B-143 |
