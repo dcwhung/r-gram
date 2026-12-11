@@ -84,7 +84,7 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
-    svg.live .col-float > g { animation: colFloatIn var(--motion-grid-slide) cubic-bezier(.22, .75, .25, 1) var(--col-delay, 0ms) both; } /* B-154（用戶 2026-12-11）：歌單欄頂轉位時逐欄由右上斜斜飄入（同 panelRowIn 一樣），左欄飄完先到中欄、再到右欄；減少動態效果即跳 */
+    svg.live .col-float > g { animation: colFloatIn var(--motion-grid-float) cubic-bezier(.22, .75, .25, 1) var(--col-delay, 0ms) both; } /* B-154（用戶 2026-12-11）：歌單欄頂轉位時逐欄由右上斜斜飄入（同 panelRowIn 一樣），左欄飄完先到中欄、再到右欄；減少動態效果即跳 */
     svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; } /* 手機稿第 28 版（CR-028 D217） */
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
@@ -545,7 +545,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 }, // 冇唱臂，碟名同歌名用盡闊度
         COLUMN_ALWAYS: true, // 歌單欄一直喺左屏
         // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；右邊 820 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
-        TRACKLIST: { x: 74, right: 820, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 26, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, slideTop: true }, // slideTop：欄頂轉位用滑（B-154） // 第 5 輪：第 2、3 欄（index ≥ 1）嘅字用實色淡邊框（唔用由左至右嘅漸變），歌號都有
+        TRACKLIST: { x: 74, right: 820, top: 300, topSong: 440, bottomIdle: 990, bottomOpen: 990, size: 26, pitch: 50, numberW: 52, gridRows: 11, gridCols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, floatTop: true }, // floatTop：欄頂轉位時逐欄飄入（B-154） // 第 5 輪：第 2、3 欄（index ≥ 1）嘅字用實色淡邊框（唔用由左至右嘅漸變），歌號都有
     };
     /** 打開・橫嘅 Preload：成個畫面一個（唔分欄），logo 細啲 */
     const SPLIT_STAGE = {
@@ -627,8 +627,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             columnCollapseMs: 240, // 新：㩒碟面時歌單欄收起
             listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
             listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
-            gridSlideMs: 300, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 轉位時，每欄由右上（+170, −62）淡入飄去新位，每欄 300；easing 同 panelRowIn cubic-bezier(.22, .75, .25, 1)
-            gridColumnStaggerMs: 300, // 一欄飄完先到下一欄（左 → 中 → 右）：開始 0／300／600，三欄全部完 900
+            gridFloatMs: 460, // Duo 打開・橫（用戶 2026-12-11，B-154）：左屏分欄歌單欄頂 300 ↔ 440 轉位時，每欄由右上（+170, −62）淡入飄去新位，每欄 460（同 panelRowIn）；easing cubic-bezier(.22, .75, .25, 1)
+            gridColumnStaggerMs: 460, // 一欄飄完先到下一欄（左 → 中 → 右）：開始 0／460／920，三欄全部完 1380
             listLineFanDelayMs: 60,
             listVeilOutMs: 240, // 手機稿第 28 版（CR-028 D216）：收弧線歌單：暗層同左上白字淡出
             listLineFoldMs: 220, // 歌名沿弧線收返去中心位置兼淡出
@@ -1555,15 +1555,15 @@ body:not(.show-fold) .fold-guide { display: none; }
         /**
          * Duo 打開・橫（B-154）：歌單欄頂由 panelMetrics 計（揀歌、開弧線歌單 300 → 440；開字母盤 440 → 300）；
          * 行一律喺 TRACKLIST.top 畫，每欄外層 data-anim="gridcol-n" 用 translateY 放去新位；欄頂變咗時預覽加 class col-float，
-         * 入面嗰層由右上飄入（用戶 2026-12-11；MOTION.gridSlideMs，一欄遲 MOTION.gridColumnStaggerMs）。逐行飄落（panel-row-in）唔變
+         * 入面嗰層由右上飄入（用戶 2026-12-11；MOTION.gridFloatMs，一欄遲 MOTION.gridColumnStaggerMs）。逐行飄落（panel-row-in）唔變
          */
-        const gridSlide = (top, inner, col = 0) => (TRACKLIST.slideTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms"><g>${inner}</g></g>` : inner);
+        const gridFloat = (top, inner, col = 0) => (TRACKLIST.floatTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms"><g>${inner}</g></g>` : inner);
         const trackGrid = (st) => {
             const { rows, top: gridTop } = panelMetrics(st);
-            const top = TRACKLIST.slideTop ? TRACKLIST.top : gridTop;
+            const top = TRACKLIST.floatTop ? TRACKLIST.top : gridTop;
             const { accent } = ALBUMS[st.album];
             const { size, pitch, gridRows, gridCols, colGap } = TRACKLIST;
-            if (!rows.length) return gridSlide(gridTop, `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`);
+            if (!rows.length) return gridFloat(gridTop, `<text x="${TRACKLIST.x}" y="${n(top + pitch / 2)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="#777">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`);
             const shown = rows.slice(0, gridRows * gridCols);
             const cols = Math.ceil(shown.length / gridRows);
             const perCol = Math.ceil(shown.length / cols);
@@ -1583,7 +1583,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                 columns[col] += `<g${float}><text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(size * TRACKLIST.number)}" fill="${off ? '#b0b0ac' : accent}"${TRACKLIST.solidHaloFrom === undefined ? '' : halo}>${String(i + 1).padStart(2, '0')}</text>` +
                     `<text x="${n(x + numberW)}" y="${n(y)}" dominant-baseline="central" font-family="${MIXED}" font-weight="500" font-size="${size}" fill="${INK}" opacity="${off ? 0.32 : 0.9}"${halo}>${esc(text)}</text></g>`;
             });
-            return `<g data-grid="tracks">${columns.map((inner, c) => gridSlide(gridTop, inner, c)).join('')}</g>`;
+            return `<g data-grid="tracks">${columns.map((inner, c) => gridFloat(gridTop, inner, c)).join('')}</g>`;
         };
         const panelMetrics = (st) => {
             const rows = demoRows(st, st.empty ? [] : (TRACKS[st.album] ?? { rows: [] }).rows); // 第 22 版：empty（例如 ♥ 碟冇收藏）就冇歌
@@ -2011,7 +2011,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         const LYRICS = ['歌詞第一行（佔位）', '歌詞第二行（佔位）', '歌詞第三行（佔位）', '正在播放的一行', '歌詞第五行（佔位）', '歌詞第六行（佔位）', '歌詞第七行（佔位）'];
         const LYRIC_NOW = 3;
         /** D203：左上同時有簡介同原本嗰隻碟 → 曲詞編監成組落一行 */
-        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom);
+        const creditsShifted = (st) => Boolean(st.songNote && st.songFrom && !L.NO_ORIGIN_LINE); // S-845：機蓋唔出原本嗰隻碟行，就唔使落
         /** 歌書弧線嘅行：[字, k]，k = 同而家嗰行相差幾行；W-130 示範可以多過 LYRICS（用佔位字補） */
         const lyricWindow = ({ above, below }) => Array.from({ length: above + below + 1 }, (_, i) => {
             const k = i - above;
