@@ -143,6 +143,25 @@ describe('HomeScene choosing a disc', () => {
         expect(handlers.onFavourites).toHaveBeenCalledTimes(1);
     });
 
+    // Review W-109（設計稿 swapping 擋住 back、list）：淡出緊時㩒細唱片機、碟面都唔理，免得換碟用錯狀態
+    it('should ignore the mini turntable and the disc face while fading for the ♥ swap', () => {
+        vi.useFakeTimers();
+        [handlers.onFavourites, handlers.onReturnToLoaded, handlers.onOpenList].forEach((handler) =>
+            handler.mockClear(),
+        );
+        const document = withFavourites(sampleDocument(), [{ trackId: 'room-01', addedAt: 1 }]);
+        const stage: StageState = { ...INITIAL_STAGE, scene: 'home', viewAlbumId: 'room' };
+        const { container } = render(scene(homeView(document, stage, PLAYING)));
+        fireEvent.click(screen.getByRole('button', { name: '前往「我的收藏」' }));
+        fireEvent.click(screen.getByRole('button', { name: '返回播放中的唱片：apollo-18 1' }));
+        const face = part(container, 'disc-face');
+        if (face) fireEvent.click(face);
+        expect(handlers.onReturnToLoaded).not.toHaveBeenCalled();
+        expect(handlers.onOpenList).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(MOTION.scene.chromeFadeMs));
+        expect(handlers.onFavourites).toHaveBeenCalledTimes(1);
+    });
+
     it('should open the letter dial and fade the tonearm and small buttons while choosing', () => {
         const { container } = render(scene(viewOf('room', null, { scene: 'discChange' })));
         expect(part(container, 'dial-plate')).toHaveAttribute('data-open', 'true');
