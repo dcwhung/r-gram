@@ -4017,7 +4017,7 @@ R-32 關閉。
 
 ## CR-029：電腦、平板打橫跟 Duo「打開・橫」，唔夠闊出「請打直」
 
-> 本節修訂：C11（電腦嘅版面來源）、FR-018 後半（「未有專屬版面嘅裝置置中」只剩直度）、FR-029（電腦版面唔另出 mockup）、§CR-009／§CR-010「邊啲算手機打橫」一行入面「平板、電腦打橫照舊直度舞台置中」。
+> 本節修訂：C11（電腦嘅版面來源）、FR-018 後半（「未有專屬版面嘅裝置置中」只剩直度）、FR-029（電腦版面唔另出 mockup）、D20 嘅「平板用最接近嘅版面置中」（只剩直度）、Design Source 表嘅 `_mockups_/desktop/`、§CR-009／§CR-010「邊啲算手機打橫」一行入面「平板、電腦打橫照舊直度舞台置中」。
 > 來源：用戶 2026-12-11：電腦版樣式跟 Duo「打開・橫」做；細過「打開・橫」尺寸仲係橫向，就跟「闔上・橫」顯示（即係出「請打直」，D20）。用戶同日答：門檻按比例、電腦同平板都適用、唔出電腦設計稿，直接寫 app。
 
 ### Change Request 影響評估
@@ -4656,7 +4656,7 @@ R-32 關閉。
 | P1 | FR-026 | 電視兩粒旋鈕：音量、跳段 | US-007 ✅ C9；~~音量要真機試驗~~ ⚠️ CR-010：真機過咗；音量同靜音用 gain（D104）。⚠️ CR-011：模糊 `backdrop-filter`（D113）；旋鈕操作定案（D114、D115） |
 | P1 | FR-027 | iPhone Duo 版面 | US-015 ✅ C11；要先出 mockup |
 | P1 | FR-028 | HomeView 版面 | US-015 ✅ C11；要先出 mockup |
-| P1 | FR-029 | 電腦版面 | US-015 ✅ C11；要先出 mockup |
+| P1 | FR-029 | 電腦版面 | US-015 ✅ C11；~~要先出 mockup~~ ⚠️ CR-029：跟 Duo 打開・橫，唔另出 mockup（D218、D219） |
 | P1 | FR-017 | Info 專輯資料 + App 名 + 非官方聲明 | US-009；要先出 mockup |
 | P1 | FR-030 | Info 畫面顯示當前歌嘅 credit（曲 / 詞 / 編 / 監） | US-009 ✅ C13、🅰️ D21；同 FR-017 一齊出 mockup |
 | P0 | FR-018 | 手機打橫顯示「請打直」（~~⚠️ CR-009（D96）：手機打橫畫面唔跟住轉（Android PWA 鎖直；其他由 app 反方向轉 90 度）~~ ⚠️ CR-010（D101）：撤回 CR-009，回復「請將裝置轉為直向」）；未有專屬版面嘅裝置用最接近嘅版面置中 | US-015 ✅ C11 |
@@ -4797,7 +4797,7 @@ R-32 關閉。
 | D18 | 字體 | HANDOFF §8 | ~~先用裝置已安裝嘅 Lubalin Graph，冇就用 Rokkitt（開源，隨 app 提供）；中文 Noto Sans HK~~ ⚠️ **已由 CR-004 D45 取代（用戶 2026-11-25 確認）**：裝置已安裝嘅 Lubalin Graph → 媒體 bucket 嘅字體檔（可選，用戶自己上載）→ 內建 Rokkitt；中文 Noto Sans HK 不變 | 自用階段唔買 web font 授權 |
 | D19 | Favourites 碟細節 | v1.1 新增 | 歌按收藏先後排；碟面同強調色用自己嘅設計；播緊時左上顯示歌名 + 原本碟名；冇收藏時隻碟照留、歌單出提示 | 用戶只定咗「Wheel 最後一隻碟」同「Favourite 掣直接去」；其餘喺 P-5 mockup 確認。⚠️ CR-013（D141）：冇收藏 = 冇 ♥ 碟 |
 | D21 | 歌曲 credit 喺播放端邊度顯示 | v1.2 新增 | 放喺 Info 畫面：上半係專輯資料，下半係當前歌嘅曲 / 詞 / 編 / 監；主頁同歌單唔加字 | 用戶只提供咗資料，未講顯示位置；主頁已經多掣，Info 畫面本身係放資料嘅位。喺 P-2 mockup 確認 |
-| D20 | iPhone Duo 姿勢、平板 | v1.1 新增 | Duo 做闔上・直、打開・直、打開・橫三種；闔上・橫當手機橫版（出「請打直」；~~⚠️ CR-009 D96：畫面唔跟住轉~~ ⚠️ CR-010 D101：回復「請打直」）；平板用最接近嘅版面置中 | 用戶話唔做手機橫版；喺 P-7 mockup 確認 |
+| D20 | iPhone Duo 姿勢、平板 | v1.1 新增 | Duo 做闔上・直、打開・直、打開・橫三種；闔上・橫當手機橫版（出「請打直」；~~⚠️ CR-009 D96：畫面唔跟住轉~~ ⚠️ CR-010 D101：回復「請打直」）；平板用最接近嘅版面置中（⚠️ CR-029：平板打橫夠闊用 Duo 打開・橫、唔夠闊出「請打直」，D218、D219） | 用戶話唔做手機橫版；喺 P-7 mockup 確認 |
 
 ---
 
@@ -4932,7 +4932,7 @@ R-32 關閉。
 | 播放端：收藏心形掣 + Favourites 碟（FR-016、FR-023） | ~~`proposal` → `mockup:_mockups_/favourites/index.html`~~ CR-002：併入 `mockup:_mockups_/home-turntable/index.html` | 見 P-5（已取代）；已確認 |
 | 播放端：Shuffle / Repeat（FR-024） | ~~`proposal` → `mockup:_mockups_/play-modes/index.html`~~ CR-002：併入 `mockup:_mockups_/home-turntable/index.html`（播放模式） | 見 P-6（已取代）；已確認 |
 | 播放端：電視旋鈕操作（FR-026） | `proposal` → 併入 `_mockups_/r-gram/index.html` 修訂版 | 外觀已有（v16）；只補操作方式。⚠️ CR-011：唔出 mockup；操作見 D114、D115（用戶實機接受） |
-| 播放端：iPhone Duo / HomeView / 電腦版面（FR-027–FR-029） | `proposal` → `mockup:_mockups_/iphone-duo/`、`_mockups_/home-view/`、`_mockups_/desktop/` | 見 P-7 |
+| 播放端：iPhone Duo / HomeView / 電腦版面（FR-027–FR-029） | `proposal` → `mockup:_mockups_/iphone-duo/`、`_mockups_/home-view/`、~~`_mockups_/desktop/`~~（⚠️ CR-029：電腦用 `_mockups_/iphone-duo/` 嘅打開・橫） | 見 P-7 |
 | 播放端：「請打直」提示（FR-018） | ~~`proposal` → 併入手機 mockup 修訂版~~ ~~⚠️ CR-009：作廢（D96：畫面唔跟住轉，唔使設計稿；畫面同直向一樣）~~ ⚠️ CR-010（D101）：恢復；照 T-039 已做嘅樣（`components/rotate-notice`），🅰️ 唔另外出設計稿 | 一行置中字「請將裝置轉為直向」 |
 | 管理端全部畫面（FR-101–FR-131） | ⚠️ CR-007：`mockup:_mockups_/admin/index.html` **第 4 版**（commit `8fb28a7`），**等用戶確認**（畫面見 §CR-007「管理端畫面」）。之前：第 2 版（commit `d60b02b`）；第 1 版 2026-11-25 因為風格被否決；第 3 版（`29309fd`）由 CR-007 取代 | 見 P-3（CR-003 改寫）。確認之前唔寫管理端 UI code；D37 已確認：副題行已加入設計稿（commit `82000ed`），文字框下面嘅細控件未畫，要補。⚠️ CR-004：設計稿仲要補畫：掃描結果加「封面」同「歌曲文字」兩部分；專輯資料表格加發行類別、序號、預期資料夾名（Implementation Plan T-050）。設計稿入面嘅示範資料係舊 seed（17 張、262 首），數字同實際會唔同，唔影響版面。⚠️ CR-005：專輯頁封面位加「第二張封面」一格、掃描結果加第二張封面同「已略過」（冇音檔）一類、封面細過 1200 嘅放大提示。⚠️ CR-006：專輯表格刪「類型」、「發行日期」換做「年份」；歌曲表冇拖動排序、展開行加歌號；掃描結果加「將會新增歌曲」同「音檔已不在資料夾」 |
 | 播放端：刻度弧固定、暫停時嘅唱臂、歌書開住時暫停、冇歌專輯嘅歌單；純文字歌詞嘅歌書（直身一欄）、有時間標記嘅長行（框入面斷行）、唱針開場、碟多時嘅字母盤（CR-003） | `mockup:_mockups_/home-turntable/index.html` **第 17 版，用戶 2026-11-25 已確認**（source：`src/template.html`；第 16 版 commit `e6f367c`、`7ecf24b`；第 17 版 commit `3cfc327` 至 `9d0c9d6`） | **播放端而家嘅 Design Source**：第 17 版包埋第 12–16 版已確認嘅全部場景。第 17 版新增嘅常數：`PLAIN_LAYOUT`、`PLAIN`、`wrapLine`（D38）；`LONG`（D22）；`ARM_IN`、`armSwing`／`armDrop`（FR-040）；`DIAL_ALL_UP_TO`、`DIAL_MAX_LETTERS`、`DIAL_CLEARANCE`、`dialShowsLetter`、`DIAL_DOT`（D28）。頁面入面嘅「試排版」只係設計輔助，唔係產品功能 |
