@@ -95,6 +95,7 @@ describe('HomeScene', () => {
 
 /* T-036：轉碟（旋鈕、刻度、♥、字母盤、其他碟）；Functional Spec US-003、D52 */
 describe('HomeScene choosing a disc', () => {
+    afterEach(() => vi.useRealTimers());
     const PLAYING: PlaybackState = {
         ...IDLE_PLAYBACK,
         status: 'playing',
@@ -123,6 +124,23 @@ describe('HomeScene choosing a disc', () => {
         );
         fireEvent.click(screen.getByRole('button', { name: '前往「我的收藏」' }));
         expect(handlers.onFavourites).toHaveBeenCalled();
+    });
+
+    // T-164（CR-028；設計稿 swapAlbum）：播緊時㩒 ♥：唱臂、細掣、歌名先淡出，淡完（chromeFadeMs）先換碟
+    it('should fade the chrome out before swapping to the Favourites disc while playing', () => {
+        vi.useFakeTimers();
+        handlers.onFavourites.mockClear();
+        const document = withFavourites(sampleDocument(), [{ trackId: 'room-01', addedAt: 1 }]);
+        const stage: StageState = { ...INITIAL_STAGE, scene: 'home', viewAlbumId: 'apollo-18' };
+        const { container } = render(scene(homeView(document, stage, PLAYING)));
+        expect(part(container, 'chrome-arm')).toHaveAttribute('data-hidden', 'false');
+        fireEvent.click(screen.getByRole('button', { name: '前往「我的收藏」' }));
+        expect(handlers.onFavourites).not.toHaveBeenCalled();
+        expect(part(container, 'chrome-arm')).toHaveAttribute('data-hidden', 'true');
+        expect(part(container, 'chrome-buttons')).toHaveAttribute('data-hidden', 'true');
+        expect(part(container, 'song-fade')).toHaveAttribute('data-hidden', 'true');
+        act(() => vi.advanceTimersByTime(MOTION.scene.chromeFadeMs));
+        expect(handlers.onFavourites).toHaveBeenCalledTimes(1);
     });
 
     it('should open the letter dial and fade the tonearm and small buttons while choosing', () => {
