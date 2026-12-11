@@ -36,3 +36,4 @@
 - PWA gate: no。Security / Data gate: no（歌名經 React 文字節點）。Performance gate: no（捲動唔量字，`useArcTitles` 由單元測試鎖住）
 - Out of scope（已知、已接受）：W-052（字母盤開住㩒碟面，等用戶）；S-200（吸附冇過場）、S-201、S-206；S-215（飄落途中捲動）；真正出聲（T-038）；Favourites 歌單（T-070）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-009 `useModalKeys`、A-010 `arc-list/useStable.ts` 刪（改 `src/hooks/useLatest`）；瀏覽器 smoke 開歌單、Esc 收 OK
+- 2026-12-11（T-164，`3e612d5`）：`useListOpener.ts` 加 `arcListHandlers`（由 `HomeScene` 搬出，行為冇改：收返 focus 交返碟面、揀歌播 focus 交畀唱片夾）。驗：`npm run coverage`（`HomeScene`／歌單測試）；瀏覽器只驗 ♥ 淡出期間㩒碟面唔開歌單（W-109）；QA `2026-12-11_01-20_qa_T-164.md`
