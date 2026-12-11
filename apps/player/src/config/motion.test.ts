@@ -87,6 +87,16 @@ describe('motion tokens', () => {
         expect(scene.columnCollapseMs).toBeLessThanOrEqual(FEEDBACK_MAX_MS);
     });
 
+    // T-163（CR-028 D216）：設計稿第 28 版：收弧線歌單係打開嘅倒轉，同歌書收返一樣（暗層 240、歌名收返 220），
+    // 收完（listCloseMs）先轉場景狀態：每部分都喺佢之內完
+    it('should close the arc list like the booklet (mockup version 28)', () => {
+        const { scene } = MOTION;
+        expect(scene).toMatchObject({ listVeilOutMs: 240, listLineFoldMs: 220, listCloseMs: 240 });
+        expect(scene.listVeilOutMs).toBe(scene.bookletVeilOutMs);
+        expect(scene.listLineFoldMs).toBe(scene.bookletLineFoldMs);
+        expect(Math.max(scene.listVeilOutMs, scene.listLineFoldMs)).toBe(scene.listCloseMs);
+    });
+
     // T-127（D142）：設計稿第 22 版補一 MOTION.miniReturnMs：大唱片機 ↔ 細唱片機過場（同 discChangeMs 一樣長）
     it('should move between the big and the mini turntable over the mockup duration', () => {
         expect(MOTION.scene.miniReturnMs).toBe(500);
