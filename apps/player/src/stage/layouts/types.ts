@@ -5,7 +5,8 @@
 import type { BookletLayout } from './bookletTypes';
 import type { TvLayout } from './tvTypes';
 
-export type LayoutId = 'phone';
+/** 手機直度；Duo 闔上・直（`duoPane`）同打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書；CR-030） */
+export type LayoutId = 'phone' | 'duoPane' | 'splitDeck' | 'splitControls' | 'splitBook';
 
 export interface Point {
     x: number;
@@ -220,12 +221,28 @@ export interface HeldTracksLayout {
     dragThresholdPx: number;
     entrance: { dx: number; dy: number };
     halo: { width: number; colour: string; opacity: number };
+    /** Duo 打開・橫左屏嘅分欄歌單欄（CR-030；手機冇） */
+    grid?: HeldTracksGridLayout;
     /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
      * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
      * 畫嘅時候冇字距）
      */
     note: { size: number; gap: number; opacity: number; minChars: number; fitSpacing: number };
+}
+
+/**
+ * 分欄歌單欄（Duo 設計稿 TRACKLIST.gridRows…、trackGrid()；CR-030）：每欄最多 `rows` 行、最多 `cols` 欄；
+ * 欄闊 = (right − x) ÷ max(欄數, `widthCols`)（歌少用闊欄）；欄之間 `colGap`；第 `solidHaloFrom` 欄起歌名白邊用實色
+ *（之前嘅欄用漸變）；播緊時欄頂喺 `topSong`（讓位畀歌名）。純睇、唔捲
+ */
+export interface HeldTracksGridLayout {
+    rows: number;
+    cols: number;
+    widthCols: number;
+    colGap: number;
+    solidHaloFrom: number;
+    topSong: number;
 }
 
 /**
@@ -370,6 +387,11 @@ export interface TypographyLayout {
     weights: FontWeights;
 }
 
+/** 電視縮放擺位（Duo 設計稿 tvFit()）：translate(x, y) scale(scale) */
+export interface TvFitLayout extends Point {
+    scale: number;
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 字重表（`typography.ts`） */
@@ -403,6 +425,11 @@ export interface StageLayout {
         base: number;
         parkDeg: number;
         playDeg: number;
+        /** 冇 = 手機（J 頭向右）；`left` = 左右反轉再轉 `turnDeg`（Duo 打開・橫右屏，設計稿 bigArm()；CR-030） */
+        side?: ArmSide;
+        turnDeg?: number;
+        /** 唱臂形狀（`skin/tonearm.ts`）嘅縮放；冇 = 1（Duo 設計稿 realistic.js ARM_RS：ARM_SCALE ?? MACHINE_K） */
+        scale?: number;
     };
     /**
      * 轉碟時其他碟沿弧線排（設計稿 discPose()、orbitTransform()）：弧線半徑、而家隻碟（轉盤中心）喺弧上嘅角度、
@@ -487,6 +514,8 @@ export interface StageLayout {
     booklet: BookletLayout;
     /** MV 電視（T-060） */
     tv: TvLayout;
+    /** 成部電視（連天線、腳）縮放後擺喺邊；冇 = 照 `tv` 原位（Duo 設計稿 TV_FIT；CR-030） */
+    tvFit?: TvFitLayout;
     /** 淨空同感應範圍規則（Functional Spec CR-002） */
     clearance: {
         /** 掣（連光圈）同 CD */
