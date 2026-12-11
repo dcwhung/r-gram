@@ -604,6 +604,7 @@ Mockup Binding 縮寫：**HT** = `_mockups_/home-turntable/index.html`（source�
 | T-091d | **左屏控件同分欄歌單欄**：資訊、三粒細掣、旋鈕同字母盤（驅動右屏碟疊）、`TrackGrid`（純睇、唔捲）；右屏細唱片機同 `heldGhost`（拎住另一隻碟，設計稿右屏 deck 有；S-810） | feature | Frontend | `_mockups_/iphone-duo/` 打開・橫（D220） | 1 | T-091c | P1 | **新（CR-030）**。TDD（`test:` 先）；手機零改變（markup 快照）。QA 鏈：player-holding、player-dial、player-home |
 | T-091e | **弧線歌單同歌書**：暗層連摺位；左屏當暗位（D221）；歌書喺左屏、心形㩒得；接左屏蓋層（`splitListCover`、設計稿 `layer` = book／list／bgKnob）、`useArcListHandlers`（`onSpindle`、收返過場、交 focus）、`BookletLayer` 配已建嘅 `useBookletClosing`；定 D127（先收歌單欄）喺分屏用唔用（S-821）→ **唔用**：設計稿 `openList()` 喺 `posture === 'split'` 直接開，歌單欄留喺左屏暗層下面（S-835）；分屏歌書頂部資訊用手機淡入，唔用設計稿 `lid-info` 滑入（S-831，用戶 2026-12-11） | feature | Frontend | `_mockups_/iphone-duo/` 打開・橫（D220） | 1 | T-091c | P1 | **新（CR-030）**。TDD（`test:` 先）；手機零改變（markup 快照）。QA 鏈：player-list、player-booklet |
 | T-091f | **MV 側板電視、Preload、接入 App**：`stageMode === split` 先用 `SplitScene`；截圖比對手機零改變；B-141 | feature | Frontend | `_mockups_/iphone-duo/` 打開・橫（D220） | 1.5 | T-091d、T-091e | P1 | **新（CR-030）**。TDD（`test:` 先）；手機零改變（markup 快照）。QA 鏈：player-mv、player-startup、player-pwa、player-core |
+| T-095 | **電腦、平板打橫套用 Duo 打開・橫**（CR-029 D218、D219）：T-091f 已經經 `stageMode` 接入；今次補：① 摺位用右屏底色同幼紋填滿（B-166 ①，用戶 2026-12-11）；② `useStageMode` 同 `useStageFit` 讀同一個 viewport（`readViewportSize`，B-166 ②）；③ 轉舞台時被拆走嘅 focus 交去新舞台同一粒掣（`useModeFocus`，B-167／S-869）；④ 滑鼠、觸控板、鍵盤、超闊、高 dpr 檢查 | feature | Frontend | `_mockups_/iphone-duo/` 打開・橫（D220） | 1 | T-091f、T-165 | P1 | **進行中（branch `feature/t-095-desktop-split`）**。TDD（`test:` 先）；手機零改變（markup 快照、393 × 852 截圖逐 pixel 一樣）；「請打直」（T-165）不變。QA 鏈：player-foundation（`PaneBackdrop`、`viewportHeight`）、player-skin（`StageGrain`）、player-pwa（`useStageMode`）、player-core（`App`、`SplitDeck`、`useModeFocus`） |
 
 **T-108 驗收標準**（Functional Spec §CR-008 決定 1–8）
 
@@ -1801,3 +1802,4 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | v1.33 | 2026-12-11 | **CR-028**（Functional Spec v1.40；用戶 2026-12-11）：過場檢查之後加 T-163（收弧線歌單過場）、T-164（♥ 碟換碟先淡出再換）；播放端設計稿第 28 版用戶 2026-12-11 已確認 |
 | v1.34 | 2026-12-11 | **CR-029**（Functional Spec v1.41；用戶 2026-12-11）：加 T-165（電腦、平板打橫唔夠闊出「請打直」）；T-094 取消；T-095 改做套用 T-091 嘅 Duo 打開・橫版面（1 人日） |
 | v1.35 | 2026-12-11 | **CR-030**（Functional Spec v1.42；用戶 2026-12-11）：Duo 設計稿確認；T-091 只做打開・橫，拆做 T-091a 至 T-091f；最後一步先接入 App |
+| v1.36 | 2026-12-11 | 加 T-095 任務行（CR-029：電腦、平板套用 Duo 打開・橫；摺位底色、viewport 來源、轉舞台 focus） |
