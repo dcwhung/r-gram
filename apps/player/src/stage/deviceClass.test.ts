@@ -1,6 +1,12 @@
-import { isPhoneLandscape, PHONE_MAX_SHORT_SIDE_PX } from './deviceClass';
+import {
+    isPhoneLandscape,
+    needsPortrait,
+    OPEN_LANDSCAPE_MIN_RATIO,
+    PHONE_MAX_SHORT_SIDE_PX,
+} from './deviceClass';
 
 const touch = (width: number, height: number) => ({ width, height, coarsePointer: true });
+const mouse = (width: number, height: number) => ({ width, height, coarsePointer: false });
 
 describe('isPhoneLandscape (Functional Spec US-015, FR-018)', () => {
     it.each([
@@ -41,5 +47,45 @@ describe('isPhoneLandscape (Functional Spec US-015, FR-018)', () => {
 
     it('should be false for a square screen such as HomeView', () => {
         expect(isPhoneLandscape(touch(544, 544))).toBe(false);
+    });
+});
+
+describe('needsPortrait (CR-029 D219: landscape narrower than the Duo open-landscape stage)', () => {
+    it('should keep the Duo open-landscape stage ratio (1080 × 755)', () => {
+        expect(OPEN_LANDSCAPE_MIN_RATIO).toBeCloseTo(1080 / 755, 6);
+    });
+
+    it('should still ask a phone turned sideways to turn upright', () => {
+        expect(needsPortrait(touch(852, 393))).toBe(true);
+    });
+
+    it.each([
+        ['a 5:4 desktop monitor', mouse(1280, 1024)],
+        ['a half-width desktop window', mouse(960, 900)],
+        ['a 4:3 tablet', touch(1080, 810)],
+        ['a 12.9-inch tablet', touch(1366, 1024)],
+    ])('should ask %s in landscape to turn upright', (_name, viewport) => {
+        expect(needsPortrait(viewport)).toBe(true);
+    });
+
+    it.each([
+        ['a full-HD desktop', mouse(1920, 1080)],
+        ['a short wide desktop window', mouse(852, 393)],
+        ['an 11-inch tablet', touch(1180, 820)],
+        ['an open iPhone Duo in landscape', touch(876, 612)],
+    ])('should not ask %s that is wide enough', (_name, viewport) => {
+        expect(needsPortrait(viewport)).toBe(false);
+    });
+
+    it('should not ask when the ratio is exactly the Duo open-landscape stage', () => {
+        expect(needsPortrait(mouse(1080, 755))).toBe(false);
+    });
+
+    it.each([
+        ['a portrait desktop window', mouse(800, 1000)],
+        ['a portrait tablet', touch(820, 1180)],
+        ['a square screen such as HomeView', touch(544, 544)],
+    ])('should not ask %s', (_name, viewport) => {
+        expect(needsPortrait(viewport)).toBe(false);
     });
 });

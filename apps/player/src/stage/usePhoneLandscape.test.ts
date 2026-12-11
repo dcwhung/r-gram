@@ -41,6 +41,18 @@ describe('usePhoneLandscape', () => {
         expect(result.current).toBe(true);
     });
 
+    it('should ask a narrow landscape desktop window to turn upright (CR-029 D219)', () => {
+        stubPointer(false);
+        setViewport(1280, 1024);
+        const { result } = renderHook(() => usePhoneLandscape());
+        expect(result.current).toBe(true);
+        act(() => {
+            setViewport(1920, 1080);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(result.current).toBe(false);
+    });
+
     it('should treat a browser without matchMedia as having no touch screen', () => {
         vi.stubGlobal('matchMedia', undefined);
         setViewport(852, 393);
