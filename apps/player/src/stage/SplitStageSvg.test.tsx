@@ -34,12 +34,12 @@ describe('SplitStageSvg', () => {
 
     it('should paint the stage background and grain under the content', () => {
         const svg = renderSvg();
-        const background = svg.querySelector(':scope > rect');
+        const background = svg.querySelector(':scope > rect') as SVGRectElement;
         expect(background).toHaveAttribute('fill', `url(#${DEF.stage})`);
         expect(svg.querySelector(`radialGradient#${DEF.stage}`)).not.toBeNull();
         const content = svg.querySelector('[data-part="content"]');
         expect(
-            background?.compareDocumentPosition(content as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+            background.compareDocumentPosition(content as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
         expect(content?.parentElement).toBe(svg);
     });
