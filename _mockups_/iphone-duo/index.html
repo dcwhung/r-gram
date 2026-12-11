@@ -504,7 +504,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ...DUO_CLOSED, name: '打開・橫右屏（唱機）',
         // 用戶 2026-12-10：唱機放大、可以跨摺位（伸入左屏），成個橫向畫面似一部唱機；第 2 輪：再放大到黃線（轉盤頂 193、底 1417），唱臂向左移
         MACHINE_K: 0.857, // 碟 600 ÷ 手機 700
-        DISC: { x: 305, y: 805, r: 600 }, // 第 3 輪：唱臂唔郁、唱機向左移 50，拉開唱臂同轉盤；轉盤左邊去到 −307（摺位 75 + 伸入左屏 232，左屏歌單欄右邊 820 之外）
+        DISC: { x: 305, y: 805, r: 600 }, // 第 3 輪：唱臂唔郁、唱機向左移 50，拉開唱臂同轉盤；轉盤左邊去到 −307（摺位 61 + 伸入左屏 246，左屏歌單欄右邊 820 之外）
         PLATTER: { r: 612 },
         // 唱臂大細同上一版一樣（× 0.857），軸心 (934, 362) 唔郁（相對碟心 (629, −443)），底座右邊 1013（黃線）
         // 唱針落喺碟半徑約 0.55 嘅位；收埋時臂向下偏右 10°（park 139.2），離轉盤邊有位
@@ -514,7 +514,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         MINI_ARM: { pivot: { x: 877, y: 219 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.857
         SCREWS: [[UNIT_W - 62, 62], [UNIT_W - 62, 1552 - 62]], // 淨係右邊兩角（中間嗰四粒唔要）
         DIM_SPILL: 400, // 暗層向左伸過摺位（只喺轉盤個圓入面見到）
-        DIM_HINGE: SPLIT.hinge.w / PANE_SCALE, // 摺位闊（右屏座標 ≈ 75）：暗層連摺位一齊蓋，唔好疊到左屏（第 4 輪）
+        DIM_HINGE: SPLIT.hinge.w / PANE_SCALE, // 摺位闊（右屏座標 29.6 ÷ 0.4863 ≈ 61）：暗層連摺位一齊蓋，唔好疊到左屏（第 4 輪）
         LIST: { r: 476, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794）
         MINI: { ...DUO_CLOSED.MINI, y: 190 }, // 拎住另一隻碟：碟大咗，細唱片機同「播放中」歌名要向上移，唔好俾手上隻碟蓋住
     };
@@ -544,7 +544,17 @@ body:not(.show-fold) .fold-guide { display: none; }
     /** 打開・橫嘅 Preload：成個畫面一個（唔分欄），logo 細啲 */
     const SPLIT_STAGE = {
         ...DUO_CLOSED, name: '打開・橫（全畫面）', H: SPLIT.H, PX_W: SPLIT.PX_W, PX_H: SPLIT.PX_H,
-        PRELOAD: { logoW: 380, logoY: 280, barW: 400, barUp: 150, nameUp: 86, noteUp: 48 },
+        PRELOAD: {
+            logoW: 380, logoY: 280, barW: 400, barUp: 150, nameUp: 86, noteUp: 48,
+            /*
+             * 載入失敗（用戶 2026-12-11 揀方案 B，B-148）：logo 同「來自香港的樂隊」下面同 App 名上面只得約 120，疊唔落手機嘅「訊息喺上、掣喺下」，
+             * 改做同一行：訊息喺左、重試掣喺右，取代進度線。掣心 y 580，感應範圍 76（× 0.811 px ≈ 62 px ≥ 44pt），底 618 < App 名頂 635
+             */
+            failure: {
+                message: { x: 400, y: 586, size: 30, spacing: 3 }, // 基線；同掣入面「重試」視覺上同一高度
+                retry: { x: 692, y: 580, size: 30, spacing: 6, width: 240, height: 76, stroke: 3, hit: 76 },
+            },
+        },
     };
 
     /* ---------- 頁面共用狀態（頁頂開關） ---------- */
@@ -634,6 +644,8 @@ body:not(.show-fold) .fold-guide { display: none; }
             emptyFavourites: '尚未收藏歌曲',
             emptyAlbum: '尚未有歌曲',
             unofficial: '歌迷自製　非官方',
+            preloadFailed: '未能載入唱片資料', // apps/player zh-Hant preload.failed
+            preloadRetry: '重試', // preload.retry
             bandTagline: '來自香港的樂隊',
             noLyrics: '此曲沒有歌詞',
             elapsedTotal: (elapsed, total) => `${elapsed} / ${total}`,
@@ -2418,6 +2430,29 @@ body:not(.show-fold) .fold-guide { display: none; }
          */
         const LOGO_WORDMARK = { from: 4 / 640, to: 635 / 640 };
         const PRELOAD = { logoW: 560, logoY: 860, taglineSize: 28, taglineGap: 58, taglineFill: '#c4c1ba', ...L.PRELOAD };
+        /** 載入失敗：手機 app（phone.ts preload.failure）訊息喺進度線上面 50、重試掣喺下面 40；直身版面跟手機（由畫面底量） */
+        const PHONE_FAILURE = { messageAbove: 50, retryBelow: 40, size: 30, retry: { spacing: 6, width: 240, height: 76, stroke: 3, hit: 124 }, messageSpacing: 3 };
+        const preloadFailure = () => {
+            if (PRELOAD.failure) return PRELOAD.failure;
+            const barY = H - PRELOAD.barUp;
+            const { size, retry } = PHONE_FAILURE;
+            return {
+                message: { x: W / 2, y: barY - PHONE_FAILURE.messageAbove, size, spacing: PHONE_FAILURE.messageSpacing },
+                retry: { x: W / 2, y: barY + PHONE_FAILURE.retryBelow, size, ...retry },
+            };
+        };
+        /** 錯誤訊息同重試掣（取代進度線；畫法同 apps/player LoadFailure）；感應範圍淨係示意 */
+        const failureMarkup = () => {
+            const { message, retry } = preloadFailure();
+            const hitW = retry.width + retry.hit - retry.height;
+            return (
+                `<text x="${message.x}" y="${message.y}" text-anchor="middle" font-family="${MIXED}" font-size="${message.size}" fill="${PAPER}" letter-spacing="${message.spacing}">${T.preloadFailed}</text>` +
+                `<g data-preload="retry" role="button" aria-label="${T.preloadRetry}">` +
+                `<rect x="${n(retry.x - hitW / 2)}" y="${n(retry.y - retry.hit / 2)}" width="${n(hitW)}" height="${retry.hit}" rx="${retry.hit / 2}" fill="transparent"${ui.showHit ? ' stroke="#e0457b" stroke-dasharray="8 6" stroke-width="2"' : ''}/>` +
+                `<rect x="${retry.x - retry.width / 2}" y="${retry.y - retry.height / 2}" width="${retry.width}" height="${retry.height}" rx="${retry.height / 2}" fill="none" stroke="${PAPER}" stroke-width="${retry.stroke}"/>` +
+                `<text x="${retry.x}" y="${retry.y}" text-anchor="middle" dominant-baseline="central" font-family="${MIXED}" font-size="${retry.size}" fill="${PAPER}" letter-spacing="${retry.spacing}">${T.preloadRetry}</text></g>`
+            );
+        };
         const FLAG_WAVE = { amplitude: 11, period: 680, pad: 60, soften: 0.7 }; // soften：位移之後輕輕模糊，邊唔會起鋸齒
         /** 波紋：一張橫向 sin 嘅位移圖（紅色 channel），一路向左推；綠色 channel 固定 128 = 唔橫移 */
         const flagWaveFilter = (id, box) => {
@@ -2437,7 +2472,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             );
         };
         /** Preload：logo 喺畫面中間偏上（PRELOAD.logoY），進度線同 App 名由畫面底向上量（PRELOAD.barUp、nameUp、noteUp） */
-        const preloadScene = (fid) => {
+        const preloadScene = (fid, failed = false) => {
             const logoW = PRELOAD.logoW;
             const logoH = logoW * LOGO.aspect;
             const logoX = (W - logoW) / 2;
@@ -2452,8 +2487,10 @@ body:not(.show-fold) .fold-guide { display: none; }
                 `<g filter="url(#fFlagWave-${fid})" data-preload="flag">` +
                 `<image href="${LOGO.href}" x="${logoX}" y="${n(PRELOAD.logoY - logoH / 2)}" width="${logoW}" height="${n(logoH)}"/>` +
                 `<text data-preload="tagline" x="${n(wordX)}" y="${n(taglineY)}" font-family="${CJK}" font-size="${PRELOAD.taglineSize}" fill="${PRELOAD.taglineFill}" textLength="${n(wordW)}" lengthAdjust="spacing">${T.bandTagline}</text></g>` +
-                `<path d="M${BAR.x} ${BAR.y}h${BAR.w}" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>` +
-                `<path d="M${BAR.x} ${BAR.y}h${n(BAR.w * BAR.progress)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` +
+                (failed
+                    ? failureMarkup()
+                    : `<path d="M${BAR.x} ${BAR.y}h${BAR.w}" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>` +
+                      `<path d="M${BAR.x} ${BAR.y}h${n(BAR.w * BAR.progress)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`) +
                 `<text x="${W / 2}" y="${H - PRELOAD.nameUp}" text-anchor="middle" font-family="${SLAB}" font-size="34" fill="${PAPER}" letter-spacing="2">R Gram</text>` +
                 `<text x="${W / 2}" y="${H - PRELOAD.noteUp}" text-anchor="middle" font-family="${MIXED}" font-size="22" fill="#8f8c85" letter-spacing="3">${T.unofficial}  ·  ${VERSION.text}</text>`
             );
@@ -3845,7 +3882,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['封面載入唔到', '黑膠 + 專輯色圓標', { album: 'komorebi-failed', song: true, wheel: 0, rowAlbum: 'komorebi' }],
     ];
     const PRELOAD_VIEW = ['Preload', '開 app 載入：logo 同「來自香港的樂隊」飄揚；底部進度線、App 名、「歌迷自製　非官方」同版本', { preload: true }];
-    const ALL_VIEWS = [...VIEWS, ...EXTRA_VIEWS, PRELOAD_VIEW];
+    const PRELOAD_FAILED_VIEW = ['Preload（載入失敗）', '冇 catalog：錯誤訊息同重試掣取代進度線，唔疊 logo 同 App 名（打開・橫：同一行，訊息左、掣右；直身跟手機：訊息上、掣下）', { preload: true, failed: true }];
+    const ALL_VIEWS = [...VIEWS, ...EXTRA_VIEWS, PRELOAD_VIEW, PRELOAD_FAILED_VIEW];
 
     /* ---------- 引擎 ---------- */
     const engines = {
@@ -3906,7 +3944,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         const engine = engines[key];
         const state = resolveState(engine, st);
         let inner;
-        if (st.preload) inner = engine.preloadScene(fid);
+        if (st.preload) inner = engine.preloadScene(fid, Boolean(st.failed));
         else if (key === 'openPortrait') inner = openPortraitInner(engine, state, fid);
         else inner = engine.scene(state, fid);
         const fold = key === 'openPortrait' ? foldLine(0, engine.H / 2, engine.W, engine.H / 2) : '';
@@ -3918,7 +3956,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="${spill ? 'visible' : 'hidden'}">${content}</svg>`;
     };
     const splitMarkup = (st, fid) => {
-        if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid) };
+        if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid, Boolean(st.failed)) };
         const rightFid = fid === LIVE_FID ? LIVE_FID : `${fid}-r`;
         const { x, w } = SPLIT.hinge;
         const hinge = `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
