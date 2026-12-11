@@ -1789,4 +1789,4 @@ Step 1（T-001、T-002）同 Step 2 嘅頭一段（T-020、T-021、T-030、T-031
 | v1.30 | 2026-12-09 | **CR-025**（Functional Spec v1.37、Technical Spec v1.33；用戶 2026-12-09 確認橫向提示頁設計稿 `_mockups_/rotate-notice/index.html`）：加 T-160（橫向提示頁：左邊細唱機、右邊播放資訊、跟住轉歌、冇歌載入 app icon、兩行提示）；加 U-38（iPhone 覆檢）；+1.5 人日；只改播放端，冇 migration |
 | v1.31 | 2026-12-10 | **CR-026**（Functional Spec v1.38；用戶 2026-12-10）：加 T-161（細唱片機唱臂跟橫向提示頁、唱臂 `side` flag、反向落影向左下）；播放端設計稿第 27 版用戶 2026-12-10 確認。P-7：T-090（iPhone Duo）、T-092（HomeView）mockup 由兩個 session 同時做，共用決定見 `plans/2026-12-10_01-56_p7-shared-decisions.md`（branch `feature/p7-shared-decisions`） |
 | v1.32 | 2026-12-10 | **CR-027**（Functional Spec v1.39、Technical Spec v1.34；用戶 2026-12-10）：加 T-162（閒置 ≥ 30 分鐘返前台重新載入） |
-| v1.33 | 2026-12-11 | **CR-028**（Functional Spec v1.40；用戶 2026-12-11）：過場檢查之後加 T-163（收弧線歌單過場）、T-164（♥ 碟換碟先淡出再換）；播放端設計稿第 28 版等用戶確認 |
+| v1.33 | 2026-12-11 | **CR-028**（Functional Spec v1.40；用戶 2026-12-11）：過場檢查之後加 T-163（收弧線歌單過場）、T-164（♥ 碟換碟先淡出再換）；播放端設計稿第 28 版用戶 2026-12-11 已確認 |
