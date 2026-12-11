@@ -182,12 +182,29 @@ describe('App split MV TV', () => {
         await playFirstTrack();
         await userEvent.click(button('觀看 MV'));
         const tv = screen.getByRole('group', { name: 'MV 電視' });
-        expect(container.querySelector('[data-part="tv-frame"]')).toContainElement(tv);
+        expect(tv.querySelector('[data-part="tv-side-panel"]')).not.toBeNull();
         expect(tv.contains(document.activeElement)).toBe(true);
         expect(layer()).toHaveAttribute('inert');
         await userEvent.click(button('關閉電視'));
         expect(screen.queryByRole('group', { name: 'MV 電視' })).toBeNull();
         expect(layer()).not.toHaveAttribute('inert');
         expect(document.activeElement).toBe(button('觀看 MV'));
+    });
+
+    // S-866、S-868：電視開住時轉機：MV 照播（冇停、冇再叫 play），電視一出就係升完嘅樣
+    it('should keep the MV playing and the TV up while the viewport turns', async () => {
+        const { tv } = await renderHome();
+        await playFirstTrack();
+        await userEvent.click(button('觀看 MV'));
+        const plays = tv.element.plays.length;
+        expect(tv.element.paused).toBe(false);
+        await resize(393, 852);
+        const group = screen.getByRole('group', { name: 'MV 電視' });
+        expect(group).toHaveClass('tv--risen');
+        expect(group.querySelector('[data-part="tv-side-panel"]')).toBeNull();
+        await resize(876, 612);
+        expect(screen.getByRole('group', { name: 'MV 電視' })).toHaveClass('tv--risen');
+        expect(tv.element.paused).toBe(false);
+        expect(tv.element.plays).toHaveLength(plays);
     });
 });
