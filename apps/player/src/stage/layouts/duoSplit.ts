@@ -45,6 +45,15 @@ export const SPLIT: SplitStageLayout = {
     hinge: { x: paneWidth, width: DESIGN_WIDTH - paneWidth * 2 },
 };
 
+/**
+ * 成個打開・橫舞台喺一屏座標（屏單位）嘅闊同右屏左邊：弧線歌單同歌書得一塊暗層，由右屏或者左屏伸出去蓋成個舞台
+ *（S-892，用戶 2026-12-11：兩屏暗層相接會有髮絲線）
+ */
+export const SPLIT_SPAN = {
+    width: SPLIT.width / PANE_SCALE,
+    rightPaneX: (SPLIT.right.x - SPLIT.left.x) / PANE_SCALE,
+} as const;
+
 const PANE_BOTTOM_SCREW_Y = DUO_PANE_HEIGHT - SCREW_INSET;
 const PANE_RIGHT_SCREW_X = DESIGN_WIDTH - SCREW_INSET;
 

@@ -1,6 +1,7 @@
 import { Booklet } from '../components/booklet/Booklet';
 import { VersionText } from '../components/info-block/VersionText';
-import { SPLIT_BOOK, SPLIT_CONTROLS } from '../stage/layouts/duoSplit';
+import type { VeilShape } from '../components/booklet/BookletParts';
+import { SPLIT_BOOK, SPLIT_CONTROLS, SPLIT_DECK, SPLIT_SPAN } from '../stage/layouts/duoSplit';
 import { PaneBackdrop } from '../stage/PaneBackdrop';
 import type { TextMeasure } from '../utils/textMeasure';
 import { creditsLowered } from './bookletView';
@@ -18,6 +19,16 @@ interface SplitBookletProps {
     /** 有新版本等緊：版本號喺版本掣入面（左屏歌書開住冇畫），呢度唔寫 */
     updating: boolean;
 }
+
+/**
+ * 歌書暗層（S-892，用戶 2026-12-11）：成個舞台一塊（左屏、摺位、右屏唱機），兩屏暗層相接唔會有髮絲線；
+ * 左屏碟心係虛擬唔開窿（SPLIT_BOOK.dimHole），右屏唱片夾留窿（播／停照睇得到、照㩒得，決定 5）
+ */
+const STAGE_VEIL: VeilShape = {
+    right: SPLIT_SPAN.width,
+    hole: SPLIT_BOOK.dimHole,
+    holeFrom: { layout: SPLIT_DECK, dx: SPLIT_SPAN.rightPaneX },
+};
 
 /** 左上白字嘅過場（同手機 TopGroup 歌書嘅一樣：booklet.css） */
 const infoClass = (closing: boolean) =>
@@ -45,7 +56,7 @@ export const SplitBooklet = ({ view, measure, handlers, booklet, updating }: Spl
                 positionSec={view.positionSec}
                 paused={view.paused}
                 creditsLowered={creditsLowered(view)}
-                veilHole={SPLIT_BOOK.dimHole}
+                veil={STAGE_VEIL}
             />
             {SPLIT_BOOK.panelInfo && (
                 <g className={infoClass(booklet.closing)}>

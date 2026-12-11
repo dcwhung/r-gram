@@ -12,6 +12,7 @@ import type { HomeView } from './homeView';
 import { SplitBooklet } from './SplitBooklet';
 import { SplitControls } from './SplitControls';
 import { SplitDeck } from './SplitDeck';
+import { SplitArcList } from './SplitArcList';
 import { type ListMotion, SplitListCover } from './SplitListCover';
 import type { UpdateAction } from './TopGroup';
 import type { HomeHandlers } from './Turntable';
@@ -71,7 +72,7 @@ interface LeftPaneProps {
 
 /**
  * 左屏上面嗰層（喺右屏唱機上面）：平時 = 控件（SplitControls）；歌書開住 = 歌書（取代控件，設計稿 layer 'book'）；
- * 弧線歌單開住 = 控件上面再蓋一層唔裁屏邊嘅暗層（D221，設計稿 layer 'list'；底下嘅嘢讀屏唔讀，W-132）。
+ * 弧線歌單開住 = 控件上面：成個舞台一塊暗層同歌名（SplitArcList，S-892），再上面左屏「暗位」同白字（D221；W-132）。
  * 歌書收埋之後 focus 交返 i 掣（同手機 BookletLayer 一樣；i 掣由歌書層搬返控件，所以喺呢度包住兩層）
  */
 const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
@@ -92,6 +93,11 @@ const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
                     </g>
                 </PaneFrame>
             )}
+            <SplitArcList
+                {...{ view, measure }}
+                listHandlers={machine.arc.list}
+                motion={machine.listMotion}
+            />
             {(view.booklet || view.listOpen) && (
                 <PaneFrame side="left" spill>
                     <SplitBooklet {...{ view, measure, booklet, updating }} handlers={deck} />
@@ -110,8 +116,8 @@ const LeftPanes = ({ machine, measure, liveTurn, update }: LeftPaneProps) => {
 
 /**
  * Duo 打開・橫主頁（CR-030 D220；設計稿 splitMarkup）：1080 × 755 舞台分兩屏，中間摺位冇嘢。
- * 次序：左屏底色（歌書開住：連旋鈕，喺暗層下面）→ 右屏成部唱片機（SplitDeck：可以跨摺位伸入左屏；弧線歌單
- * 圍住呢度隻碟）→ 左屏內容（LeftPanes：控件、歌書或者弧線歌單嘅暗層）。
+ * 次序：左屏底色（歌書開住：連旋鈕，喺暗層下面）→ 右屏成部唱片機（SplitDeck：可以跨摺位伸入左屏）→
+ * 左屏內容（LeftPanes：控件；歌書或者弧線歌單 = 成個舞台一塊暗層，S-892）。
  * 擰緊時碟疊跟手指嘅位置（liveTurn）喺呢度建立：左屏旋鈕寫、右屏碟疊讀。App 經 SplitHome 接入（T-091f）
  */
 export const SplitScene = ({ view: shown, handlers, measure, update = null }: SplitSceneProps) => {
@@ -132,17 +138,10 @@ export const SplitScene = ({ view: shown, handlers, measure, update = null }: Sp
                 )}
             </PaneFrame>
             <SplitDeck
-                {...{ view, measure, liveTurn }}
-                {...{
-                    spindleRef: machine.spindleRef,
-                    faceRef: machine.faceRef,
-                    swap: machine.swap,
-                }}
+                {...{ view, measure, liveTurn, spindleRef: machine.spindleRef }}
+                {...{ faceRef: machine.faceRef, swap: machine.swap }}
                 handlers={machine.deck}
                 onReturn={machine.onReturn}
-                booklet={machine.booklet}
-                listHandlers={machine.arc.list}
-                listMotion={machine.listMotion}
             />
             <LeftPanes {...{ machine, measure, liveTurn, update }} />
         </SplitStageSvg>
