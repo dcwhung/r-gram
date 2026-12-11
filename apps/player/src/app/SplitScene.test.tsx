@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { fitSplitStage } from '../stage/fitSplitStage';
@@ -42,12 +42,7 @@ const renderSplit = (playback: PlaybackState = IDLE_PLAYBACK, stage: Partial<Sta
     );
     const { container } = render(
         <StageContext.Provider value={fitSplitStage(876, 612)}>
-            <SplitScene
-                view={view}
-                handlers={handlers}
-                measure={estimateTextWidth}
-                controls={<g data-part="controls-slot" />}
-            />
+            <SplitScene view={view} handlers={handlers} measure={estimateTextWidth} />
         </StageContext.Provider>,
     );
     const panes = [...container.querySelectorAll<SVGSVGElement>('[data-part="pane"]')];
@@ -83,12 +78,14 @@ describe('SplitScene panes', () => {
         expect(part('pane-backdrop', panes[2])).toBeNull();
     });
 
-    // 左屏控件（資訊、細掣、旋鈕、分欄歌單欄）係 T-091d：而家淨係留位
-    it('should put the controls slot in the top left pane only', () => {
+    // T-091d：左屏控件（資訊、細掣、旋鈕同字母盤、分欄歌單欄）淨係喺上面嗰個左屏
+    it('should put the controls in the top left pane only', () => {
         const { panes, part } = renderSplit();
-        expect(part('controls-slot', panes[2])).not.toBeNull();
-        expect(part('controls-slot', panes[0])).toBeNull();
-        expect(part('controls-slot', panes[1])).toBeNull();
+        expect(part('knob-hit', panes[2])).not.toBeNull();
+        expect(part('track-grid', panes[2])).not.toBeNull();
+        expect(part('knob-hit', panes[0])).toBeNull();
+        expect(part('knob-hit', panes[1])).toBeNull();
+        expect(part('track-grid', panes[1])).toBeNull();
     });
 });
 
@@ -132,7 +129,8 @@ describe('SplitScene turntable pane', () => {
 
     it('should leave the dial, the knob and the track column scrim out of the turntable pane', () => {
         const { part } = renderSplit();
-        expect(screen.queryByRole('slider')).toBeNull();
+        expect(part('knob-hit')).toBeNull();
+        expect(part('dial-plate')).toBeNull();
         expect(part('held-scrim')).toBeNull();
     });
 });

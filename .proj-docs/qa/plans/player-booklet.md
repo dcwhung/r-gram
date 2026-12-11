@@ -36,3 +36,4 @@
 - Out of scope（已知、已接受）：S-278（歌書冇分 chunk）；試排版（設計輔助）；真歌詞、真 Worker 歌詞端點（API-072 屬 `api-catalog`）；iPhone 真機手感
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-009 `useModalKeys`／`useFocusReturn`、A-013 `parseLyricsJson` 改用 `@r-gram/catalog`、A-016 字重表、A-021 `fetchWithTimeout`；瀏覽器 smoke 開收歌書 OK
 - 2026-12-11（T-091b，CR-030；QA `2026-12-11_08-41_qa_T-091b.md`）：`stage/layouts/bookletTypes.ts` `PlainLyricsLayout` 加 optional `right`（Duo 打開・橫歌書 `SPLIT_BOOK` 用；手機冇 = 照舊用唱片夾窿左邊 `hubGap`）。歌書 code 未讀呢個欄（T-091e 先接）；驗：typecheck、`@r-gram/player` 全綠、393 × 852 像素零差
+- 2026-12-11（T-091d，CR-030 D220；QA `2026-12-11_10-40_qa_T-091d.md`）：`app/BookletLayer.tsx` 三粒細掣搬去 `MachineButtons`（`player-home`），行為不變。驗：`HomeSceneMarkup.test` 快照逐字、player full suite

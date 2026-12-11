@@ -38,3 +38,5 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-151 | Review T-091c（S-811、S-813） | ① `StageSvg` 同 `SplitStageSvg` 重複約 12 行，可以抽共用 `StageCanvas`；② 分屏舞台全幅幼紋幾乎俾兩屏底色遮晒（設計稿 `wrap()` 冇畫），可以拎走省一層全幅混合 | T-091f |
 | B-152 | Review T-091c（S-812） | 手機 markup 快照靠 React 19 `useId` 計數，手機樹任何位加 `useId` 會令 7 個快照全部失效；`markupOf` 可以將 id 換成穩定 token；快照 547 KB 難睇 diff | 下次改 `HomeSceneMarkup.test.tsx` |
 | B-153 | Review T-091c（S-815） | `Tonearm` 預設值用現有 `RIGHT_TURN` 常數代替 `'right'` 同 `0` | 下次改 Tonearm |
+| B-154 | Review T-091d（S-820） | Duo 打開・橫左屏分欄歌單欄頂揀歌／開弧線歌單時由 300 即跳去 440（設計稿一樣，Duo QA 見到）。等用戶揀：A 維持即跳；B（reviewer 建議）成欄 `translateY` 滑落，時長用 `config/motion.ts` token，reduced-motion 即跳，先改設計稿；C 欄頂變就重新逐行飄落 | T-091f 之前 |
+| B-155 | Review T-091d（S-825） | `useShownTitles.ts` 嘅純函數 `fontsOf` 搬去純模組（例如 `held-tracks/columnFonts.ts`） | 下次改 held-tracks |

@@ -146,6 +146,13 @@ describe('SPLIT_CONTROLS', () => {
         });
     });
 
+    // B-150 ②（S-802）：播緊時 11 行由歌名下面（topSong）排落去，最底一行啱啱到欄底
+    it('should fit eleven rows between the song name and the column bottom', () => {
+        const { grid, pitch, bottomIdle, bottomOpen } = SPLIT_CONTROLS.heldTracks;
+        expect((grid?.topSong ?? 0) + (grid?.rows ?? 0) * pitch).toBe(bottomIdle);
+        expect(bottomOpen).toBe(bottomIdle);
+    });
+
     it('should keep the closed pane buttons and machine', () => {
         expect(SPLIT_CONTROLS.buttons).toEqual(DUO_PANE.buttons);
         expect(SPLIT_CONTROLS.disc).toEqual(DUO_PANE.disc);
