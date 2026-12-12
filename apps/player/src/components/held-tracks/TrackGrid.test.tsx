@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MOTION } from '../../config/motion';
 import type { HeldTrackRow, TrackColumnView } from '../../app/heldTracksView';
+import { DUO_OPEN_PORTRAIT } from '../../stage/layouts/duoOpenPortrait';
 import { SPLIT_CONTROLS as LAYOUT } from '../../stage/layouts/duoSplit';
 import { estimateTextWidth } from '../../utils/textMeasure';
 import { TrackGrid } from './TrackGrid';
@@ -200,5 +201,82 @@ describe('TrackGrid column float', () => {
         const empty = container.querySelector('[data-part="held-empty"]');
         expect(empty?.closest('[data-part="grid-col"]')).toHaveClass('grid-col-float');
         expect(xy(empty ?? undefined)).toEqual(['74', '465']);
+    });
+});
+
+/*
+ * T-167d（CR-030 D220；設計稿 DUO_OPEN_PORTRAIT.TRACKLIST、trackGrid()）：打開・直機蓋用盡闊度（74–1006）分欄：
+ * 8 行 × 最多 4 欄 = 32 首；欄闊固定 (1006 − 74) ÷ 4 = 233（歌少就只用左邊幾欄）；放唔落嘅歌唔畫、歌名太長用「…」。
+ * S-924：設計稿冇 solidHaloFrom，歌名全部用漸變白邊，歌號冇白邊
+ */
+describe('TrackGrid in the Duo open portrait lid', () => {
+    const LID = DUO_OPEN_PORTRAIT;
+    const COL_WIDTH = (1006 - 74) / 4;
+    const renderLid = (view: TrackColumnView, top = LID.heldTracks.top) => {
+        const result = render(
+            <svg>
+                <TrackGrid
+                    layout={LID}
+                    held={view}
+                    top={top}
+                    albumTitle="ROOM"
+                    measure={estimateTextWidth}
+                />
+            </svg>,
+        );
+        const all = (name: string) => [
+            ...result.container.querySelectorAll<SVGTextElement>(`[data-part="${name}"]`),
+        ];
+        return { ...result, all };
+    };
+
+    it('should keep a few tracks in one column on the left', () => {
+        const { all } = renderLid(held(rowsOf(3)));
+        expect(all('held-number').map(xy)).toEqual([
+            ['74', '313'],
+            ['74', '359'],
+            ['74', '405'],
+        ]);
+        expect(all('held-title')[0]).toHaveAttribute('x', '120');
+    });
+
+    it('should fill eight rows by four columns and leave out the tracks that do not fit', () => {
+        const { all } = renderLid(held(rowsOf(40)));
+        const numbers = all('held-number');
+        expect(numbers).toHaveLength(32);
+        expect(numbers.map((text) => text.getAttribute('x'))).toEqual(
+            [0, 1, 2, 3].flatMap((col) => Array<string>(8).fill(String(74 + col * COL_WIDTH))),
+        );
+        expect(numbers[7]).toHaveAttribute('y', String(290 + 46 * 7.5));
+        expect(numbers[31]).toHaveTextContent('32');
+    });
+
+    it('should cut a title that does not fit its column with an ellipsis', () => {
+        const { all } = renderLid(held([...rowsOf(31), row(32, true, LONG_TITLE)]));
+        const title = all('held-title')[31]?.textContent ?? '';
+        expect(title.endsWith('…')).toBe(true);
+        expect(
+            estimateTextWidth(title, { family: 'mixed', size: 24, weight: 500, spacing: 0 }),
+        ).toBeLessThanOrEqual(COL_WIDTH - 46 - 16);
+    });
+
+    it('should halo every title with the left-to-right fade and leave the numbers bare', () => {
+        const { all, container } = renderLid(held(rowsOf(32)));
+        expect(all('held-number').every((text) => !text.hasAttribute('stroke'))).toBe(true);
+        const ids = new Set(all('held-title').map((text) => text.getAttribute('stroke')));
+        expect(ids.size).toBe(1);
+        const id = /url\(#(.+)\)/.exec([...ids][0] ?? '')?.[1];
+        const stops = [
+            ...(container.querySelector(`[id="${id}"]`)?.querySelectorAll('stop') ?? []),
+        ];
+        expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0', '0.5']);
+    });
+
+    it('should start the rows lower when the column makes room for the mini turntable', () => {
+        const { all } = renderLid(held(rowsOf(8)), 360);
+        expect(all('held-number').map((text) => text.getAttribute('y'))[0]).toBe('383');
+        expect(all('held-number').map((text) => text.getAttribute('y'))[7]).toBe(
+            String(360 + 46 * 7.5),
+        );
     });
 });

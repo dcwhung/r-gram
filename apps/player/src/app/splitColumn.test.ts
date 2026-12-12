@@ -1,8 +1,9 @@
 import { makeAlbum, makeDocument, sampleDocument } from '../catalog/testing/catalogFixtures';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
+import { DUO_OPEN_PORTRAIT } from '../stage/layouts/duoOpenPortrait';
 import { SPLIT_CONTROLS } from '../stage/layouts/duoSplit';
 import { homeView } from './homeView';
-import { gridTop, splitColumnView } from './splitColumn';
+import { gridShown, gridTop, splitColumnView } from './splitColumn';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
 
 const PLAYING: PlaybackState = {
@@ -97,5 +98,51 @@ describe('gridTop', () => {
     it('should use the plain top for a column without a grid', () => {
         const plain = { ...column, grid: undefined };
         expect(gridTop(viewOf({ selectedTrackId: 'apollo-18-01' }, PLAYING), plain)).toBe(300);
+    });
+});
+
+/*
+ * T-167d（CR-030 D220；設計稿 DUO_OPEN_PORTRAIT.TRACKLIST.topAway、panelMetrics()）：打開・直機蓋嘅分欄歌單欄
+ * 平時貼住碟名（top 290）；拎住另一隻碟（右上有細唱片機）時欄頂讓位到 topAway 360，字母盤開住都一樣（設計稿 away）
+ */
+describe('gridTop in the Duo open portrait lid', () => {
+    const lid = DUO_OPEN_PORTRAIT.heldTracks;
+
+    it('should start right under the album name before a song is chosen', () => {
+        expect(gridTop(viewOf({}), lid)).toBe(290);
+    });
+
+    it('should make room for the mini turntable while holding another disc', () => {
+        expect(gridTop(viewOf({ viewAlbumId: 'room' }, PLAYING), lid)).toBe(360);
+    });
+
+    it('should keep making room for the mini turntable while the dial is open on another disc', () => {
+        const view = viewOf({ scene: 'discChange', viewAlbumId: 'room' }, PLAYING);
+        expect(gridTop(view, lid)).toBe(360);
+    });
+
+    it('should stay under the album name while the dial is open on the loaded disc', () => {
+        const view = viewOf({ scene: 'discChange', selectedTrackId: 'apollo-18-01' }, PLAYING);
+        expect(gridTop(view, lid)).toBe(290);
+    });
+});
+
+/*
+ * 歌單欄幾時出：打開・橫左屏一直出（設計稿 COLUMN_ALWAYS = SPLIT_CONTROLS.columnAlways）；
+ * 打開・直跟手機（設計稿 showsColumn()：揀咗歌而字母盤冇開就冇）
+ */
+describe('gridShown', () => {
+    const PLAYING_HERE = viewOf({ selectedTrackId: 'apollo-18-01' }, PLAYING);
+
+    it('should always show the open landscape left-pane grid', () => {
+        expect(gridShown(PLAYING_HERE, SPLIT_CONTROLS)).toBe(true);
+    });
+
+    it('should follow the phone column rule in the open portrait lid', () => {
+        expect(gridShown(viewOf({}), DUO_OPEN_PORTRAIT)).toBe(true);
+        expect(gridShown(PLAYING_HERE, DUO_OPEN_PORTRAIT)).toBe(false);
+        const dial = viewOf({ scene: 'discChange', selectedTrackId: 'apollo-18-01' }, PLAYING);
+        expect(gridShown(dial, DUO_OPEN_PORTRAIT)).toBe(true);
+        expect(gridShown(viewOf({ scene: 'list' }), DUO_OPEN_PORTRAIT)).toBe(false);
     });
 });
