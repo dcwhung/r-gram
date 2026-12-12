@@ -24,3 +24,4 @@
 - PWA gate: no。Security / Data gate: no。Performance gate: no
 - Out of scope: 各 workspace 入面嘅 code 同設定（`catalog-core`、`player-foundation`、`api-auth`）；`deploy-api.yml`（T-028）；`vercel.json`（T-041）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-003 `scripts/dev/build-test-catalog.{mjs,test.mjs}` 已刪（出 scope）；CI／根設定其餘冇改
+- 2026-12-12（T-168 S3，`d0d2263`）：base 之前已入 develop 嘅 `ci.yml` 註解（`1c4a659`，main 唔跑 CI 嘅說明）同今次 `package-lock.json` 淨 `apps/player` version 1.1.0 一行。驗：CI `48983910027` @`d0d2263` lint、typecheck 綠；本機 `npm run coverage` 入面 `@r-gram/repo-scripts` 全綠；QA `2026-12-12_qa_T-168_release-1.1.0.md`

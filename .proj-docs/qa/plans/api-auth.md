@@ -34,3 +34,4 @@
 - Security / Data gate: yes（登入、session、redirect、輸入）；由上面嘅 test 覆蓋
 - Out of scope: 真 Google 來回（要用戶嘅 OAuth client：U-4、U-5）；部署（T-028；backlog B-016）；`/catalog/v1/*`（T-026）；專輯 API（`api-albums`）；歌曲 API（T-023 起）；`seed/*.json`
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-018／A-019 共用檔 `src/lib/credits.ts`、`src/lib/d1.ts` 同 `test/credits.test.ts`、`test/d1Rows.test.ts` 入 scope；Worker 版本 1.0.1（B-104）
+- 2026-12-12（T-168 S3，`d0d2263`）：`wrangler.toml` 淨加一行註解（`f2f6e15`，部署 branch = `main`；T0，冇改設定值）。驗：本機 `npm run coverage` 入面 `@r-gram/api`（workerd）全綠；CI `48983910027` lint、typecheck 綠；QA `2026-12-12_qa_T-168_release-1.1.0.md`
