@@ -164,6 +164,8 @@ export const OPEN_PORTRAIT_BASE: StageLayout = {
             solidHaloFrom: GRID_COLS,
             numberHalo: false,
             topSong: COLUMN_TOP,
+            // 設計稿淨 floatTop（打開・橫）先飄：欄頂 290 ↔ 360 即時跳（S-938）
+            floatTop: false,
         },
     },
     // 弧線歌單（全畫面，用戶揀）：沿唱盤嘅碟排，弧線比碟闊少少；行距同手機一樣（約 89）

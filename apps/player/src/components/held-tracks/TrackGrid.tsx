@@ -111,12 +111,12 @@ const GridBody = ({ layout, grid, held, top, albumTitle, measure, floats }: Grid
  * 每欄最多 grid.rows 行、最多 grid.cols 欄；第 solidHaloFrom 欄之前歌名白邊漸變，之後實色（打開・直全部漸變）。
  * 純睇、唔捲（放唔落嘅歌唔畫）：行唔㩒得、唔入 Tab 次序。冇歌 = 一行灰字。
  * 以碟同出現次數做 key render（同手機歌單欄一樣：換碟、打開字母盤 = 重新飄落）。
- * 欄頂轉位（B-154）：逐欄由右上飄去新位（GridColumn）
+ * 欄頂轉位（B-154）：版面有 `grid.floatTop`（打開・橫）就逐欄由右上飄去新位（GridColumn）；冇（打開・直）即時跳（S-938）
  */
 export const TrackGrid = (props: TrackGridProps) => {
     const { layout, held, top } = props;
-    const floats = useGridFloat(top);
     const grid = layout.heldTracks.grid;
+    const floats = useGridFloat(top, grid?.floatTop ?? false);
     if (!grid) return null;
     if (held.rows.length === 0) {
         const shifted = { ...layout, heldTracks: { ...layout.heldTracks, top } };

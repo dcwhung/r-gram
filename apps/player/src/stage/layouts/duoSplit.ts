@@ -146,6 +146,7 @@ export const SPLIT_CONTROLS: SplitControlsLayout = {
             solidHaloFrom: 1,
             numberHalo: true,
             topSong: 440,
+            floatTop: true,
         },
     },
     columnAlways: true,
