@@ -9,7 +9,6 @@ import { DUO_LID, LID_HEIGHT } from '../stage/layouts/duoLid';
 import { DUO_OPEN_PORTRAIT, DUO_OPEN_PORTRAIT_HEIGHT } from '../stage/layouts/duoOpenPortrait';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
-import { HomeScene } from './HomeScene';
 import { homeView } from './homeView';
 import { OpenPortraitScene } from './OpenPortraitScene';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
@@ -370,16 +369,15 @@ describe('OpenPortraitScene lid booklet D203', () => {
             vi.fn(() => Promise.resolve(new Response(JSON.stringify({ synced: true, lines })))),
         );
         const paused = { status: 'paused', pauseReason: 'user', positionSec: 60 } as const;
-        // OpenPortraitScene 未有 clock（App 接入係 T-167g）：直接用佢下面嘅 HomeScene + DUO_OPEN_PORTRAIT 畀時鐘
+        // W-173 交接（T-167g）：App 嘅時鐘經 OpenPortraitScene 交落 HomeScene（直排唱緊嗰句靠佢）
         const nowY = async (note: string | null) => {
             const view = favouriteView({ note, lyrics: 'fedcba9876543210.json', playback: paused });
             const { container, unmount } = render(
                 <StageContext.Provider value={DESIGN_FIT}>
-                    <HomeScene
+                    <OpenPortraitScene
                         view={view}
                         handlers={handlers()}
                         measure={estimateTextWidth}
-                        layout={DUO_OPEN_PORTRAIT}
                         clock={() => paused.positionSec}
                     />
                 </StageContext.Provider>,
