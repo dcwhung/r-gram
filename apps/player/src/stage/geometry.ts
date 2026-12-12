@@ -221,7 +221,10 @@ export const heldColumnBottom = (
     extraUnits = 0,
 ): number => (dialOpen ? heldTracks.bottomOpen : heldTracks.bottomIdle) + extraUnits;
 
-/** 歌單欄一行嘅透明範圍右邊（由畫面左邊起；唔係掣，擋住下面嘅碟面，B-086 ①） */
+/** 歌單欄一行嘅透明範圍左邊：手機由畫面左邊起；HomeView 由位置條起（設計稿 W-107） */
+export const heldRowHitLeft = ({ heldTracks }: StageLayout): number => heldTracks.hitLeft ?? 0;
+
+/** 歌單欄一行嘅透明範圍右邊（唔係掣，擋住下面嘅碟面，B-086 ①） */
 export const heldRowHitRight = ({ heldTracks }: StageLayout): number =>
     heldTracks.right + heldTracks.rowReach;
 

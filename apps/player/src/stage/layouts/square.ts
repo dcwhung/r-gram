@@ -93,6 +93,7 @@ const MINI_TITLE_GAP = 20;
 /** 歌單欄（HV_PANEL）：喺細掣右邊；字母盤開住時停喺字母盤上面；位置條喺歌號左邊 22（HV_PANEL_BAR_GAP） */
 const PANEL = { x: 200, right: 500, top: 258, bottomOpen: 650, bottomIdle: 800 } as const;
 const PANEL_BAR_GAP = 22;
+const PANEL_BAR_X = PANEL.x - PANEL_BAR_GAP;
 
 /** 弧線歌單、歌書歌詞（HV_ARC）：半徑；弧線最高去到 topY（左上資訊下面），見幾多行由佢計 */
 const ARC_RADIUS = 378;
@@ -236,7 +237,9 @@ export const SQUARE: StageLayout = {
         ...PANEL,
         size: FAR_TYPE.panel,
         pitch: Math.round(FAR_TYPE.panel * PER_SIZE.panel),
-        bar: { ...phone.heldTracks.bar, x: PANEL.x - PANEL_BAR_GAP },
+        bar: { ...phone.heldTracks.bar, x: PANEL_BAR_X },
+        // 設計稿 W-107：每行透明範圍由位置條起，唔遮左邊三粒細掣（T-093c）
+        hitLeft: PANEL_BAR_X,
     },
     preload: PRELOAD_LAYOUT,
     arc: { r: ARC_RADIUS, stepDeg: ARC_STEP },

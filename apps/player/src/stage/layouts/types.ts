@@ -240,6 +240,11 @@ export interface HeldTracksLayout {
     /** 拎住另一隻碟時嘅欄頂：讓位畀細唱片機（Duo 打開・直設計稿 TRACKLIST.topAway；冇 = 照用 `top`） */
     topAway?: number;
     /**
+     * 每行透明範圍嘅左邊（HomeView 設計稿 W-107：由位置條 barX 起，唔遮欄左邊嘅三粒細掣；T-093c）。
+     * 冇 = 0（畫面左邊；手機、Duo 細掣喺欄下面）
+     */
+    hitLeft?: number;
+    /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
      * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
      * 畫嘅時候冇字距）
