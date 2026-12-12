@@ -30,9 +30,7 @@ export const updatePillBox = ({ info }: StageLayout, textWidth: number): UpdateP
     const { update, version } = info;
     const glyphs = textWidth - version.spacing;
     const w = update.padX * 2 + glyphs;
-    // HomeView：版本號上移咗，掣照設計稿留喺原位（`update.y`）
-    const baseline = update.y ?? version.y;
-    const mid = baseline + update.midDy;
+    const mid = version.y + update.midDy;
     return {
         x: update.right - w,
         y: mid - update.h / 2,
@@ -41,13 +39,14 @@ export const updatePillBox = ({ info }: StageLayout, textWidth: number): UpdateP
         rx: update.h / 2,
         mid,
         textX: update.right - update.padX + version.spacing,
-        textY: baseline,
+        textY: version.y,
     };
 };
 
-/** 感應範圍（設計稿 updateButton() 嘅 hit）：高 `hit`、最少同樣咁闊，再向右伸到畫面邊 */
+/** 感應範圍（設計稿 updateButton() 嘅 hit）：高 `hit`、最少同樣咁闊，再向右伸到畫面邊；頂唔高過舞台頂 */
 export const updateHitBox = ({ info }: StageLayout, pill: UpdatePillBox): UpdateHitBox => {
     const { update } = info;
     const w = Math.max(pill.w, update.hit) + (DESIGN_WIDTH - update.right);
-    return { x: DESIGN_WIDTH - w, y: pill.mid - update.hit / 2, w, h: update.hit };
+    // HomeView 掣貼近舞台頂：感應範圍頂停喺 0（高度唔變），唔伸出舞台（bleedClearance）
+    return { x: DESIGN_WIDTH - w, y: Math.max(0, pill.mid - update.hit / 2), w, h: update.hit };
 };

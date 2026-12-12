@@ -114,10 +114,6 @@ export interface UpdateButtonLayout {
     midDy: number;
     stroke: number;
     hit: number;
-    /**
-     * 掣嘅基線（字同膠囊跟佢）；冇 = 版本號基線。HomeView 設計稿嘅版本號跟左上資訊上移咗，版本掣（updateButton()）冇跟
-     */
-    y?: number;
 }
 
 /**
@@ -168,12 +164,14 @@ export type ArmSide = 'right' | 'left';
 
 /**
  * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
- * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`（表有 `scale` 就用佢縮放）
  */
 export interface SideArmLayout {
     pivot: Point;
     turnDeg: number;
     parkDeg: number;
+    /** 唱臂形狀縮放；冇 = 跟主畫面 `arm.scale`（HomeView：跟碟嘅比例，W-175） */
+    scale?: number;
 }
 
 /**

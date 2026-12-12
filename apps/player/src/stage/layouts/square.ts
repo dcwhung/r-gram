@@ -83,6 +83,8 @@ const NEAREST_SCREW = 0;
 /** 左上資訊（連版本號）整組上移（HV_INFO_DY）；歌名連心形右界（HV_SONG_RIGHT：唱臂底座左邊） */
 const INFO_DY = -72;
 const SONG_RIGHT = 900;
+/** 版本掣右邊（HV_UPDATE_PILL_RIGHT；手機 1034）：上移之後同右上螺絲一樣高，收入螺絲左邊 */
+const UPDATE_PILL_RIGHT = 1016;
 /** 碟名縮字下限：設計稿冇下限，最長碟名拎住另一隻碟時縮到約 37.7（S-905 做法；手機 48 會截短） */
 const TITLE_MIN_SIZE = 37;
 /** 拎住另一隻碟時碟名停喺細唱片機左邊幾遠（設計稿 info()：MINI.x − MINI.r − 20） */
@@ -137,6 +139,8 @@ const MINI: MiniTurntableLayout = {
     title: { ...phoneMini.title, size: FAR_TYPE.miniTitle, minSize: FAR_TYPE.miniLabel },
     arm: {
         ...phoneMini.arm,
+        // W-175：設計稿 miniArm() 嘅 armScale = HV_SCALE（唔係大唱臂 0.6）
+        scale: MACHINE_SCALE,
         pivot: {
             x: DISC.x + (phoneMini.arm.pivot.x - phone.disc.x) * MACHINE_SCALE,
             y: DISC.y + (phoneMini.arm.pivot.y - phone.disc.y) * MACHINE_SCALE,
@@ -146,7 +150,7 @@ const MINI: MiniTurntableLayout = {
 
 const { title, song } = phoneInfo;
 
-/** 左上資訊：歌名兩行、歌號行跟遠距離字級；版本號跟住上移，版本掣（設計稿 updateButton()）照未上移嘅基線 */
+/** 左上資訊：歌名兩行、歌號行跟遠距離字級；版本號同版本掣跟住上移（用戶 2026-12-12） */
 const INFO: InfoLayout = {
     ...phoneInfo,
     title: {
@@ -183,7 +187,7 @@ const INFO: InfoLayout = {
     },
     listNumber: { ...phoneInfo.listNumber, size: FAR_TYPE.songMin },
     version: { ...phoneInfo.version, y: shift(phoneInfo.version.y), size: FAR_TYPE.version },
-    update: { ...phoneInfo.update, y: phoneInfo.version.y },
+    update: { ...phoneInfo.update, right: UPDATE_PILL_RIGHT },
 };
 
 /** Preload：位置跟 HV_PRELOAD；失敗訊息同重試掣設計稿冇畫（D230），同手機一樣離進度線嘅距離；字用遠距離字級 */
