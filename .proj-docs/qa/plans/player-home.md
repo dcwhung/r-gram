@@ -56,3 +56,4 @@
 - 2026-12-11（T-091d，CR-030 D220；QA `2026-12-11_10-40_qa_T-091d.md`）：三粒細掣由 `BookletLayer` 抽出做 `app/MachineButtons.tsx`（`ChromeFade` + `SmallButtons`，13 個 prop 逐字搬；手機同 Duo 左屏共用），Scope 加呢個檔；`HomeScene` 改用 `useSceneSwap`（`player-holding`）。驗：`HomeSceneMarkup.test` 快照逐字、player full suite、真 app 手機 393×852 各狀態同 develop 像素一樣
 - 2026-12-11（T-091f part 2；QA `2026-12-11_18-20_qa_T-091f2.md`）：`HomeScene` 淨加 `tvRisen` prop 傳畀 `Tv`（S-866）；手機 393 × 852 播緊／電視／靜音／收埋四格同 develop build 像素一樣
 - 2026-12-11（T-166b；QA `2026-12-11_qa_T-166b_duo-closed-layout.md`；review `reviews/2026-12-11_review_T-166b_duo-closed-layout.md` 100）：新 `app/Turntable.test.ts`（`isLowerHalf`：手機同 `DUO_PANE` 都淨係左下螺絲跟唱片機）入 scope；`Turntable.tsx` 冇改
+- 2026-12-12（T-167b；QA `2026-12-12_qa_T-167b_open-portrait-scene.md`）：`HomeScene` 淨加可選 `over` prop 經 `Machine` 傳畀 `StageSvg`（Duo 打開・直摺位）；冇畀 = 同之前一樣。驗：`HomeSceneMarkup` 快照逐字、player full suite、手機 393×852 各狀態同 develop build 像素一樣
