@@ -36,8 +36,11 @@ export interface StageInsets {
 
 export const NO_INSETS: StageInsets = { top: 0, bottom: 0 };
 
-/** 用唔到嘅 viewport（0、負數、NaN）就用設計尺寸 */
-const designFit = (designHeight: number): StageFit => ({
+/**
+ * 設計尺寸原樣（unit 1、冇多出嚟、冇置中、冇延伸）：用唔到嘅 viewport（0、負數、NaN）就用佢；
+ * 比設計比例闊嘅畫面同 Duo 打開・橫（fitSplitStage）以佢做底，再蓋上 unit、offset、延伸（B-174 ①）
+ */
+export const designFit = (designHeight: number): StageFit => ({
     unit: 1,
     heightUnits: designHeight,
     extraUnits: 0,
