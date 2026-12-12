@@ -25,7 +25,7 @@ const keyframes = (name: string) => {
 describe('mvDeck.css', () => {
     it('should fade the deck info in moving up with the mockup timings', () => {
         expect(motionBlock()).toContain(
-            '.mv-deck--in{animation:mv-deck-invar(--motion-scene-mv-deck-in)cubic-bezier(0.2,0.8,0.3,1)var(--motion-scene-mv-deck-in-delay)both;}',
+            '.mv-deck--in{animation:mv-deck-invar(--motion-scene-mv-deck-in)var(--ease-settle)var(--motion-scene-mv-deck-in-delay)both;}',
         );
         expect(keyframes('mv-deck-in')).toBe(
             '@keyframesmv-deck-in{from{opacity:0;transform:translateY(60px);}to{opacity:1;transform:none;}}',
