@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { heldRowHitRight } from '../../stage/geometry';
+import { heldRowHitLeft, heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { px } from '../svgNumber';
 
@@ -29,9 +29,9 @@ export const ColumnFrame = ({ layout, room }: { layout: StageLayout; room: numbe
         data-part="held-frame"
         aria-hidden="true"
         pointerEvents="none"
-        x={0}
+        x={heldRowHitLeft(layout)}
         y={layout.heldTracks.top}
-        width={heldRowHitRight(layout)}
+        width={heldRowHitRight(layout) - heldRowHitLeft(layout)}
         height={px(room)}
         fill="none"
     />

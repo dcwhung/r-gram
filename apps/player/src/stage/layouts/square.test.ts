@@ -4,6 +4,8 @@ import { updateHitBox, updatePillBox } from '../../components/update-button/upda
 import {
     armScreenDeg,
     buttonOuterRadius,
+    heldRowHitLeft,
+    heldRowHitRight,
     hitSizeUnits,
     miniHitBox,
     polar,
@@ -46,6 +48,8 @@ const MOCKUP = {
     songTwoLines: { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 },
     panelBarGap: 22,
     panel: { x: 200, right: 500, top: 258, bottomOpen: 650, bottomIdle: 800 },
+    /** 第 1347 行 TRACKLIST.rowPad：每行透明範圍伸出 right 幾多 */
+    panelRowPad: 20,
     phoneListVisible: 4.3,
     phoneRollVisible: 6,
     typePitch: { song: 38 / 32, note: 38 / 24, panel: 66 / 28 },
@@ -315,7 +319,15 @@ describe('SQUARE', () => {
             size: FAR.panel,
             pitch: Math.round(FAR.panel * MOCKUP.typePitch.panel),
             bar: { ...held.bar, x: MOCKUP.panel.x - MOCKUP.panelBarGap },
+            hitLeft: MOCKUP.panel.x - MOCKUP.panelBarGap,
         });
+    });
+
+    // 第 1416 行（W-107）：每行透明範圍由位置條（barX）起到 right + rowPad，唔遮左邊三粒細掣
+    it('should start each held row touch area at the position bar, as the mockup does', () => {
+        const barX = MOCKUP.panel.x - MOCKUP.panelBarGap;
+        expect(heldRowHitLeft(SQUARE)).toBe(barX);
+        expect(heldRowHitRight(SQUARE)).toBe(MOCKUP.panel.right + MOCKUP.panelRowPad);
     });
 
     // 第 414 行 HV_ARC；第 2698–2703 行：行距跟字級換算做角度、上下見幾多行由 topY 計

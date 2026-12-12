@@ -4,6 +4,7 @@ import {
     heartHitPoint,
     heartPoint,
     heldColumnBottom,
+    heldRowHitLeft,
     heldRowHitRight,
     miniHitBox,
     miniLabelX,
@@ -21,6 +22,7 @@ import {
 import { px } from '../components/svgNumber';
 import { DUO_OPEN_PORTRAIT } from './layouts/duoOpenPortrait';
 import { PHONE_LAYOUT } from './layouts/phone';
+import { SQUARE } from './layouts/square';
 
 const { knob, scale, dial } = PHONE_LAYOUT;
 const angleOf = (point: { x: number; y: number }) =>
@@ -269,5 +271,11 @@ describe('held track column geometry', () => {
     // 設計稿：每行透明範圍 width = right + 20（擋住碟面）
     it('should cover the whole row to a little past the right edge of the text', () => {
         expect(heldRowHitRight(PHONE_LAYOUT)).toBe(620);
+    });
+
+    // 手機由畫面左邊起；HomeView 由位置條起（設計稿 W-107，T-093c）
+    it('should start the row touch area at the screen edge unless the layout moves it', () => {
+        expect(heldRowHitLeft(PHONE_LAYOUT)).toBe(0);
+        expect(heldRowHitLeft(SQUARE)).toBe(SQUARE.heldTracks.bar.x);
     });
 });
