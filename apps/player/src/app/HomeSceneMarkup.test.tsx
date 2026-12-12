@@ -1,10 +1,14 @@
 import { render } from '@testing-library/react';
+import { vi } from 'vitest';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { estimateTextWidth } from '../utils/textMeasure';
 import { HomeScene } from './HomeScene';
 import { homeView } from './homeView';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
+
+// 快照唔跟 package.json 版本：升版本唔應該令快照失敗（CUI-0003）
+vi.mock('../config/appVersion', () => ({ APP_VERSION: '0.0.0-snapshot' }));
 
 const handlers = {
     onSpindle: () => {},
