@@ -38,6 +38,7 @@ export type {
     SideArmLayout,
     SkipLayout,
     SkipPreviewLayout,
+    SkipWashScope,
     StageLayout,
     TextLine,
     TvFitLayout,

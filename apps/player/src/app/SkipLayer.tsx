@@ -6,6 +6,7 @@ import type { StageLayout } from '../stage/layouts';
 import type { TextMeasure } from '../utils/textMeasure';
 import type { DiscFaceSkip } from './DiscFace';
 import type { HomeView } from './homeView';
+import { useSkipOverPortal } from './skipOver';
 import { useSkip } from './useSkip';
 
 export interface SkipHandlers {
@@ -43,7 +44,7 @@ export const useTurntableSkip = (
     });
     const face = { canSkip: view.canSkip, ...skip.swipe, onKeyDown: skip.onKeyDown };
     const armPose = skip.needleLifted && view.armPose === 'playing' ? 'lifted' : view.armPose;
-    const preview =
+    const preview = useSkipOverPortal(
         skip.drag && view.skip ? (
             <SkipPreview
                 layout={layout}
@@ -52,6 +53,7 @@ export const useTurntableSkip = (
                 motion={skip.motion}
                 measure={measure}
             />
-        ) : null;
+        ) : null,
+    );
     return { face, armPose, preview };
 };

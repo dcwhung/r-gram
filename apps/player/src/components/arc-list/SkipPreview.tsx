@@ -3,12 +3,11 @@ import type { SkipView } from '../../app/homeView';
 import { t } from '../../i18n/t';
 import type { StageLayout } from '../../stage/layouts';
 import type { TextMeasure } from '../../utils/textMeasure';
-import { ringPath } from '../disc/ringPath';
 import { Icon, ICON_GRID } from '../icons/Icon';
-import { dimHoleRadius, hubKindFor } from '../spindle/hubKind';
 import type { SkipDrag, SkipMotion } from './skipMotion';
 import { applySkipPreview, collectSkipNodes } from './skipPreviewDom';
 import { type SkipRowLabel, skipRowLabel, skipSide } from './skipPreviewRows';
+import { SkipWash } from './SkipWash';
 import { useArcTitles } from './useArcTitles';
 import './arcList.css';
 
@@ -61,7 +60,8 @@ const rowRange = (layout: StageLayout) => {
 };
 
 /**
- * 碟面上下撥嘅弧線預覽（T-140；Functional Spec D163；設計稿第 24 版 B2 swipeArcPreview()）：碟面淡淡哋壓暗，
+ * 碟面上下撥嘅弧線預覽（T-140；Functional Spec D163；設計稿第 24 版 B2 swipeArcPreview()）：碟面（HomeView 成個舞台，
+ * T-093d）淡淡哋壓暗，
  * 出弧線歌單嘅幾行（同歌單一樣嘅字款同排法），跟手指移一行；目標行（下一首、上一首、重頭播起）前面有實心雙三角
  *（專輯色）。純畫面：aria-hidden、唔入 Tab、唔接 pointer。行嘅字只喺方向／目標變先 render；撥嘅進度由
  * motion 直接改屬性（唔經 React render）
@@ -83,17 +83,9 @@ export const SkipPreview = ({ layout, skip, drag, motion, measure }: SkipPreview
         apply();
         return motion.subscribe(apply);
     }, [rows, layout, motion, side]);
-    const { disc } = layout;
     return (
         <g ref={root} data-part="skip-preview" aria-hidden="true" pointerEvents="none">
-            <path
-                data-skip="wash"
-                className="skip-wash"
-                fillRule="evenodd"
-                d={ringPath(disc.r, dimHoleRadius(layout, hubKindFor()))}
-                transform={`translate(${disc.x} ${disc.y})`}
-                fillOpacity={0}
-            />
+            <SkipWash layout={layout} />
             {rows.map(({ j, label }) =>
                 label ? (
                     <SkipRow

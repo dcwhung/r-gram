@@ -391,7 +391,15 @@ export interface SkipPreviewLayout {
     reach: number;
     edge: number;
     iconLead: number;
+    /**
+     * 壓暗幾大（T-093d；CR-031 D228）：`disc` = 淨係碟面（手機、Duo：弧線喺碟面上）；`stage` = 成個舞台（HomeView
+     * HV_SWIPE_WASH：弧線最左喺碟外面淺色底），兩款都喺唱片壓碟留窿
+     */
+    washScope: SkipWashScope;
 }
+
+/** 撥嘅預覽壓暗範圍：碟面｜成個舞台 */
+export type SkipWashScope = 'disc' | 'stage';
 
 /** 量字用嘅字重（A-016；設計稿 template.html 嘅 font-weight） */
 export interface FontWeights {

@@ -1,10 +1,10 @@
 import { t } from '../../i18n/t';
-import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { spindleHitRadius } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { pressable } from '../pressable';
 import { dimHoleRadius, type HubKind, hubKindFor } from '../spindle/hubKind';
 import { px } from '../svgNumber';
+import { veilPath } from './veilPath';
 
 /**
  * 暗層個窿嘅半徑（設計稿第 21 版補一 dimHoleRadius()；D124）：壓碟 + dimGap（CD 開關 = 透明膠圈）。
@@ -42,16 +42,12 @@ export const ArcVeil = ({
     onClose: () => void;
     left?: number;
 }) => {
-    const { disc } = layout;
-    const clear = px(hubClearRadius(layout));
-    const hole = `M${px(disc.x - clear)} ${disc.y}a${clear} ${clear} 0 1 0 ${px(clear * 2)} 0a${clear} ${clear} 0 1 0 ${px(-clear * 2)} 0z`;
-    const x = px(left);
     return (
         <path
             data-part="arc-veil"
             className="arc-veil"
             fillRule="evenodd"
-            d={`M${x} ${px(top)}H${DESIGN_WIDTH}V${px(top + height)}H${x}z${hole}`}
+            d={veilPath(layout, hubClearRadius(layout), { top, height, left })}
             fill="#000"
             opacity={layout.list.veil}
             aria-label={t('list.close')}
