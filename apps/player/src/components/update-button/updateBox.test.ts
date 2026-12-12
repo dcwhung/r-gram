@@ -1,6 +1,7 @@
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { hitSizeUnits, miniHitBox } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { SQUARE } from '../../stage/layouts/square';
 import { updateHitBox, updatePillBox } from './updateBox';
 
 const { update, version } = PHONE_LAYOUT.info;
@@ -31,6 +32,15 @@ describe('updatePillBox', () => {
         expect(box.textX).toBe(update.right - update.padX + version.spacing);
         expect(box.textY).toBe(version.y);
     });
+
+    // T-093b：HomeView 版本掣跟版本號一齊上移（用戶 2026-12-12）：基線同版本號一樣
+    it('should follow the moved version baseline of the square layout', () => {
+        const box = updatePillBox(SQUARE, TEXT_WIDTH);
+        const { version, update: square } = SQUARE.info;
+        expect(version.y).toBe(46);
+        expect(box.textY).toBe(version.y);
+        expect(box.mid).toBe(version.y + square.midDy);
+    });
 });
 
 describe('updateHitBox', () => {
@@ -47,6 +57,42 @@ describe('updateHitBox', () => {
         const hit = updateHitBox(PHONE_LAYOUT, updatePillBox(PHONE_LAYOUT, SHORT_TEXT_WIDTH));
         expect(hit.h).toBeGreaterThanOrEqual(hitSizeUnits(PHONE_LAYOUT));
         expect(hit.w).toBeGreaterThanOrEqual(hitSizeUnits(PHONE_LAYOUT));
+    });
+
+    /*
+     * T-093b：HomeView 掣貼近舞台頂（膠囊中線 37）：感應範圍伸出舞台頂嗰截切走（bleedClearance），
+     * 剩返嘅（設計稿量度約 y 0–98）仍然 ≥ 44 CSS px；手機唔使切（頂 48）
+     */
+    it('should cut the touch area at the stage top and keep it at least 44 CSS px tall', () => {
+        const box = updatePillBox(SQUARE, TEXT_WIDTH);
+        const hit = updateHitBox(SQUARE, box);
+        expect(box.mid - SQUARE.info.update.hit / 2).toBeLessThan(0);
+        expect(hit.y).toBe(0);
+        expect(hit.h).toBe(box.mid + SQUARE.info.update.hit / 2);
+        expect(hit.h).toBe(98);
+        expect(hit.h).toBeGreaterThanOrEqual(hitSizeUnits(SQUARE));
+        expect(updateHitBox(PHONE_LAYOUT, updatePillBox(PHONE_LAYOUT, TEXT_WIDTH)).y).toBe(48);
+    });
+
+    // 用戶 2026-12-12：掣跟版本號上移之後，感應範圍同細唱片機嘅感應範圍唔重疊（設計稿量度相隔 52）
+    it('should leave the 52-unit gap of the mockup above the square mini turntable', () => {
+        const hit = updateHitBox(SQUARE, updatePillBox(SQUARE, TEXT_WIDTH));
+        expect(miniHitBox(SQUARE).top - (hit.y + hit.h)).toBe(52);
+    });
+
+    /*
+     * 明文例外（S-959）：感應範圍向右伸到畫面邊（x 1080），蓋住右上角螺絲 (1040, 40)。螺絲係裝飾、唔係掣；
+     * 用戶 2026-12-12 決定掣同版本號一樣高。膠囊本身照離螺絲 13（square.test）
+     */
+    it('should cover the decorative top-right screw of square only with its touch area (accepted exception)', () => {
+        const box = updatePillBox(SQUARE, TEXT_WIDTH);
+        const hit = updateHitBox(SQUARE, box);
+        const [, screw] = SQUARE.screws.points;
+        expect(screw).toEqual({ x: 1040, y: 40 });
+        const covers = (s: { x: number; y: number }) =>
+            s.x >= hit.x && s.x <= hit.x + hit.w && s.y >= hit.y && s.y <= hit.y + hit.h;
+        expect(screw && covers(screw)).toBe(true);
+        expect(box.x + box.w).toBe(1016);
     });
 
     it('should stay clear of the mini turntable below it', () => {

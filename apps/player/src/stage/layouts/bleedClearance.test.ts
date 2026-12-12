@@ -13,6 +13,7 @@ import { DUO_OPEN_PORTRAIT_HEIGHT } from './duoOpenPortrait';
 import { DUO_PANE_HEIGHT } from './duoPane';
 import { SPLIT } from './duoSplit';
 import { LAYOUTS } from './index';
+import { SQUARE_DESIGN_HEIGHT } from './square';
 import type { LayoutId, Point, StageLayout } from './types';
 
 /**
@@ -28,7 +29,10 @@ const DESIGN_HEIGHTS: Record<LayoutId, number> = {
     splitTv: SPLIT.height,
     duoOpenPortrait: DUO_OPEN_PORTRAIT_HEIGHT,
     duoLid: LID_HEIGHT,
+    square: SQUARE_DESIGN_HEIGHT,
 };
+/** HomeView（CR-031）嘅電視由 T-093f 加（設計稿 HV_TV_BODY）：呢步照手機值（喺 1080 高嘅舞台外面），電視唔驗 */
+const TV_PENDING: readonly LayoutId[] = ['square'];
 const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id];
 
 /** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度計，即係安全區底） */
@@ -102,6 +106,10 @@ const tvBoxes = (layout: StageLayout): Box[] => {
     ];
 };
 
+/** 版面自己嘅電視（未做完嘅 = 冇） */
+const ownTvBoxes = (layout: StageLayout): Box[] =>
+    TV_PENDING.includes(layout.id) ? [] : tvBoxes(layout);
+
 /*
  * T-117 驗收 A3（review W-073）：舞台延伸到螢幕頂同底之後，延伸部分有畫嘢但㩒唔到（擋板）。
  * 所以每個感應範圍都要喺設計框（安全區）入面：唔可以伸入上下延伸，否則嗰部分會畀擋板食咗。
@@ -122,7 +130,7 @@ const zonedBoxes = (layout: StageLayout): [Box, Zone][] => {
     const { fold } = layout;
     const deck = fold ? { top: fold.y, bottom: whole.bottom } : whole;
     const lid = fold ? { top: 0, bottom: fold.y } : whole;
-    const tv = fold ? tvBoxes(DUO_LID) : tvBoxes(layout);
+    const tv = fold ? tvBoxes(DUO_LID) : ownTvBoxes(layout);
     return [
         ...machineBoxes(layout).map((box): [Box, Zone] => [box, deck]),
         ...topBoxes(layout).map((box): [Box, Zone] => [box, lid]),
@@ -144,6 +152,11 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
                 expect(box.right).toBeLessThanOrEqual(DESIGN_WIDTH);
             },
         );
+
+        // S-956：HomeView 電視由 T-093f 加（呢步照手機值，喺舞台外面），未驗嘅記低
+        if (TV_PENDING.includes(layout.id)) {
+            it.todo('should keep the TV touch targets inside the design box (T-093f)');
+        }
 
         /*
          * 感應範圍跟住掣本身（設計稿畫喺邊就㩒邊）：細掣、唱片夾、旋鈕嘅感應圈以掣嘅中心做圓心。

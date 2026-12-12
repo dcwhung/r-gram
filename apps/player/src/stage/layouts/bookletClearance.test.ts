@@ -6,6 +6,7 @@ import { rollLook, rollRowPoint } from '../../lyrics/rollPose';
 import { DESIGN_WIDTH } from '../fitStage';
 import { buttonOuterRadius } from '../geometry';
 import { LAYOUTS } from './index';
+import type { LayoutId, StageLayout } from './types';
 
 /** 字形喺基線上面最多伸幾多（字級嘅比例） */
 const ASCENT_EM = 1;
@@ -47,58 +48,106 @@ const SWEEP_STEP = 0.05;
  */
 const BOOKLET_ON_STAGE = LAYOUTS.filter((layout) => !layout.fold);
 
+/**
+ * HomeView（CR-031）未做完嘅歌書（S-956：用 skipIf／todo，報告見到幾多條未驗）：曲詞編監搬去右下（D227、設計稿
+ * HV_CREDITS）要加右下錨點，由 T-093e 接；呢步照手機值（左上），同曲詞編監有關嘅淨空跳過。T-093e 做完拎走
+ */
+const CREDITS_PENDING: readonly LayoutId[] = ['square'];
+const pending = (layout: StageLayout) => CREDITS_PENDING.includes(layout.id);
+/**
+ * 直身一欄嘅例外（用戶 2026-12-12 接受）：HomeView 設計稿 HV_PLAIN（x 185、y 330–1040）離細掣光圈 28.5（< controlGap 40）、
+ * 底去到旋鈕刻度旁邊；歌書暗層蓋住細掣同旋鈕，所以唔驗「細掣右邊留 controlGap」同「旋鈕刻度上面」，淨驗唔掂細掣光圈
+ */
+const PLAIN_COLUMN_EXCEPTION: readonly LayoutId[] = ['square'];
+const plainException = (layout: StageLayout) => PLAIN_COLUMN_EXCEPTION.includes(layout.id);
+/** 最後一行曲詞編監嘅基線（落咗一行 = D203）；未做完嘅版面 = 0（淨驗唔出舞台頂，下面嘅 todo 記住未驗） */
+const lastCreditY = (layout: StageLayout) =>
+    pending(layout) ? 0 : (creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0);
+
 describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
     'booklet of layout %s',
     (_id, layout) => {
         const column = plainColumn(layout, 0);
         const hubClear = layout.disc.r * layout.hub.clear;
 
+        // 例外（用戶 2026-12-12）：細掣喺暗層下面，直身一欄淨係唔掂細掣光圈
+        if (plainException(layout)) {
+            it('should keep the plain column off the small button rings (accepted exception: the booklet veil covers buttons and knob)', () => {
+                const buttonRight = Math.max(...layout.buttons.items.map((button) => button.x));
+                expect(column.x).toBeGreaterThan(buttonRight + buttonOuterRadius(layout));
+            });
+        }
+
+        if (pending(layout)) {
+            it.todo(
+                'should keep every lyric row below the last credit line (T-093e: credits move to the bottom right)',
+            );
+        }
+
         it('should stop the plain column before the spindle (hub window − 20)', () => {
             expect(column.right).toBe(layout.disc.x - hubClear - layout.booklet.lyrics.hubGap);
         });
 
-        it('should keep the plain column right of the small buttons with the control gap', () => {
-            const buttonRight = Math.max(...layout.buttons.items.map((button) => button.x));
-            expect(column.x - (buttonRight + buttonOuterRadius(layout))).toBeGreaterThanOrEqual(
-                layout.clearance.controlGap,
-            );
-        });
+        it.skipIf(plainException(layout))(
+            'should keep the plain column right of the small buttons with the control gap',
+            () => {
+                const buttonRight = Math.max(...layout.buttons.items.map((button) => button.x));
+                expect(column.x - (buttonRight + buttonOuterRadius(layout))).toBeGreaterThanOrEqual(
+                    layout.clearance.controlGap,
+                );
+            },
+        );
 
         // 刻度弧跨過旋鈕正上面（185°–376.25°），所以最高嘅刻度線頂 = 旋鈕中心 − 長刻度
-        it('should end the plain column above the knob scale', () => {
-            expect(column.bottom).toBeLessThan(layout.knob.y - layout.scale.long);
-        });
+        it.skipIf(plainException(layout))(
+            'should end the plain column above the knob scale',
+            () => {
+                expect(column.bottom).toBeLessThan(layout.knob.y - layout.scale.long);
+            },
+        );
 
         // T-159（D201）：歌書左上有簡介時「第 nn 首」行下移一行，都要喺第一行曲詞編監上面
-        it('should keep the moved track line above the first credit line', () => {
-            const { track, note } = layout.info;
-            const { credits } = layout.booklet;
-            const firstTop = credits.y - Math.max(credits.label, credits.value);
-            expect(track.y + note.pitch).toBeLessThan(firstTop);
-        });
+        it.skipIf(pending(layout))(
+            'should keep the moved track line above the first credit line',
+            () => {
+                const { track, note } = layout.info;
+                const { credits } = layout.booklet;
+                const firstTop = credits.y - Math.max(credits.label, credits.value);
+                expect(track.y + note.pitch).toBeLessThan(firstTop);
+            },
+        );
 
         // D203（B-129）：Favourites 單曲有簡介：原本嗰隻碟行（第 nn 首行下面）喺移低咗嘅第一行曲詞編監上面
-        it('should keep the original-album line above the lowered first credit line', () => {
-            const { track, note, origin } = layout.info;
-            const first = creditRows(FOUR_CREDITS, layout, perChar, true)[0];
-            const { label, value } = layout.booklet.credits;
-            const firstTop = (first?.y ?? 0) - Math.max(label, value);
-            expect(first?.y).toBe(layout.booklet.credits.y + layout.booklet.credits.pitch);
-            expect(track.y + note.pitch + origin.belowTrack).toBeLessThan(firstTop);
-        });
+        it.skipIf(pending(layout))(
+            'should keep the original-album line above the lowered first credit line',
+            () => {
+                const { track, note, origin } = layout.info;
+                const first = creditRows(FOUR_CREDITS, layout, perChar, true)[0];
+                const { label, value } = layout.booklet.credits;
+                const firstTop = (first?.y ?? 0) - Math.max(label, value);
+                expect(first?.y).toBe(layout.booklet.credits.y + layout.booklet.credits.pitch);
+                expect(track.y + note.pitch + origin.belowTrack).toBeLessThan(firstTop);
+            },
+        );
 
-        it('should start the plain column below the lowered last credit line', () => {
-            const last = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1);
-            expect(last).toBeDefined();
-            expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
-        });
+        it.skipIf(pending(layout))(
+            'should start the plain column below the lowered last credit line',
+            () => {
+                const last = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1);
+                expect(last).toBeDefined();
+                expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
+            },
+        );
 
-        it('should start the plain column below the last credit line', () => {
-            const rows = creditRows(FOUR_CREDITS, layout, perChar);
-            const last = rows.at(-1);
-            expect(last).toBeDefined();
-            expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
-        });
+        it.skipIf(pending(layout))(
+            'should start the plain column below the last credit line',
+            () => {
+                const rows = creditRows(FOUR_CREDITS, layout, perChar);
+                const last = rows.at(-1);
+                expect(last).toBeDefined();
+                expect(column.top - ASCENT_EM * column.size).toBeGreaterThan(last?.y ?? 0);
+            },
+        );
 
         // T-138（CR-017 D155、A5）；D203（B-129）：曲詞編監用移低咗嗰個（最緊）。見到嘅每一列（離框 ≤ visibleSteps 格），用最大嘅樣（44 粗、成個行闊）計
         it('should keep every visible row on the stage, off the record weight, below the credits and above the knob', () => {
@@ -106,7 +155,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             const width = rollTextWidth(layout);
             const half = booklet.lyrics.arc.now / 2;
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0;
+            const lastCredit = lastCreditY(layout);
             const steps = booklet.lyrics.roll.visibleSteps;
             for (let k = -steps; k <= steps; k += 1) {
                 const point = rollRowPoint(k, layout);
@@ -133,7 +182,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             const measure = (text: string, size: number) => perChar(text, size);
             const items = rollItems(LONG_LINES, layout, measure);
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0;
+            const lastCredit = lastCreditY(layout);
             const slots = (items.at(-1)?.slot0 ?? 0) + (items.at(-1)?.rows.length ?? 0);
             expect(items.some((item) => item.rows.length >= 3)).toBe(true);
             for (let p = -1; p <= slots; p += SWEEP_STEP) {

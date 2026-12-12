@@ -7,7 +7,7 @@ import type { TvLayout } from './tvTypes';
 
 /**
  * 手機直度；Duo 闔上・直（`duoPane`）、打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書）同電視、
- * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）
+ * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）；HomeView 正方形（`square`；CR-031）
  */
 export type LayoutId =
     | 'phone'
@@ -17,7 +17,8 @@ export type LayoutId =
     | 'splitBook'
     | 'splitTv'
     | 'duoOpenPortrait'
-    | 'duoLid';
+    | 'duoLid'
+    | 'square';
 
 export interface Point {
     x: number;
@@ -163,12 +164,14 @@ export type ArmSide = 'right' | 'left';
 
 /**
  * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
- * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`（表有 `scale` 就用佢縮放）
  */
 export interface SideArmLayout {
     pivot: Point;
     turnDeg: number;
     parkDeg: number;
+    /** 唱臂形狀縮放；冇 = 跟主畫面 `arm.scale`（HomeView：跟碟嘅比例，W-175） */
+    scale?: number;
 }
 
 /**
