@@ -108,3 +108,42 @@ HANDOFF_RECEIPT:
   next_agent: quality-assurance
   context: "T-093b 95 分。W-175（細唱片機反向唱臂經 sideArm 用咗 SQUARE.arm.scale 0.6，設計稿 miniArm() 用 HV_SCALE 0.5；L2 臨時測試實測 0.6）建議入 develop 前修：test: + fix: 各一 commit，方案 A（SideArmLayout 加 optional scale，SQUARE 填 MACHINE_SCALE）；修完只驗 W-175。其餘數值逐個對設計稿同 applyType() 公式；手機／Duo 表同數值測試冇改，快照照過；TDD 紅燈 = square 未存在 + armScreenDeg 未有。S-958 兩個設計稿層面嘅開放問題要問用戶。QA 鏈：player-foundation（layouts、geometry、useStageFit）、player-pwa（updateBox，S-957）。"
 ```
+
+## Re-review W-175、S-956、S-958 嘅決定（2026-12-12）
+
+- Commit（喺 ae6a24e 上面）：70ac3ae `test:` → e859c0f `fix:`（W-175；版本掣跟版本號上移、右邊 1016；S-956）→ 44b343c `test:` → c93ed5e `fix:`（S-959：感應範圍喺舞台頂切走；螺絲例外；直身一欄例外）
+- 設計稿：`origin/feature/T-092-homeview-mockup` ec30503（用戶 2026-12-12 決定）：`updateButton()` 跟 `HV_INFO_DY` 上移（y 118 → 46）、`HV_UPDATE_PILL_RIGHT` 1016（螺絲 x 1040、半徑 11，留 13）；直身一欄維持 x 185、底 1040。
+- **TDD**：worktree 跑 70ac3ae：7 紅，全部係行為（`sideArm().scale` 0.6 ≠ 0.5、版本掣 118 ≠ 46、`right` 1034、感應範圍 170 > 細唱片機頂 150、細唱片機表冇 `scale`）；44b343c：2 紅，都係行為（`h` 122 ≠ 98、相隔 28 ≠ 52：e859c0f 嘅做法係將感應範圍推落，c93ed5e 改做切走）。兩個 `fix:` 都冇改測試檔。
+- **W-175 ✅**：`SideArmLayout.scale` optional；`SQUARE.miniTurntable.arm.scale = MACHINE_SCALE`（0.5）；`sideArm` 用 `scale ?? arm.scale`。`armFrame.test`：HomeView 0.5、手機 `undefined`、闔上・直 0.81。
+- **版本掣**：`update.y` 欄拎走，`updatePillBox` 返返用 `version.y`（同手機一樣嘅代碼路徑）；HomeView 膠囊中線 37、右邊 1016，同設計稿 ec30503 一致。
+- **S-959 感應範圍**：`updateHitBox` 頂 = `max(0, mid − hit/2)`，高 = 底 − 頂：HomeView y 0–98（設計稿 rect −24 至 98，舞台外嗰截本來就㩒唔到），98 ≥ 44 CSS px（87.4 單位）、離細唱片機感應範圍 52。臨時測試逐份版面計：手機、闔上・直、打開・直、`splitDeck`／`splitControls`／`splitBook` 全部照舊 y 48、h 122，**唔變**。
+- **螺絲例外**：感應範圍伸到畫面邊、蓋住右上螺絲（裝飾，唔係控件）；膠囊本身離螺絲 13。寫成明文例外測試，合理（同 `BELOW_44PT_EXCEPTIONS` 做法一樣）。
+- **直身一欄例外**：`it.skipIf` 跳過「留 `controlGap`」同「旋鈕刻度上面」兩條，另加「唔掂細掣光圈」（185 > 156.5）做下限；理由（歌書暗層蓋住細掣同旋鈕、用戶接受）寫喺測試。
+- **S-956 ✅**：曲詞編監相關 4 條改 `it.skipIf`、另加 2 條 `it.todo`（歌詞行喺曲詞編監下面 → T-093e；電視感應範圍 → T-093f）；報告見到 6 skipped、2 todo。
+- **Hard gates**：lint ✅、typecheck ✅；`vitest related`（9 個改動檔）124 檔 1939 passed／6 skipped／2 todo ✅；`HomeSceneMarkup`、`AppPwa` 17 測試 ✅（diff 冇快照）。
+- 冇新 finding（`square.test` `MOCKUP` 註解嘅設計稿行號喺 ec30503 之後差 3 行，唔影響）。
+- **W-175 ✅ 已修**；S-956 已做；S-958 已由用戶決定並落實（S-959 係 developer 實作時開嘅號）；S-957 留 backlog（QA 範圍加 player-pwa，`updateBox.ts`）。分數 95 → **100**。
+
+```yaml
+HANDOFF_RECEIPT:
+  from: code-reviewer
+  task: T-093b
+  branch: feature/t-093b-square-layout
+  head: c93ed5e
+  status: pass
+  score: 100
+  hard_gates:
+    lint: pass
+    typecheck: pass
+    tests: pass  # vitest related 124 檔 1939 passed / 6 skipped / 2 todo + HomeSceneMarkup/AppPwa 17
+    coverage: pass  # sideArm scale 兩邊、updateHitBox 切同唔切兩邊都有測試
+    no_critical: pass
+    security_scan: n/a
+  findings:
+    critical: []
+    warning: []  # W-175 fixed
+    suggestion: [S-957]
+  next_action: merge_develop
+  next_agent: quality-assurance
+  context: "T-093b re-review 100。W-175 已修（細唱片機唱臂 0.5）；版本掣跟版本號上移、右邊 1016（設計稿 ec30503，用戶決定）；感應範圍喺舞台頂切走 → y 0–98、離細唱片機 52，手機同 Duo 全部版面照舊 y 48 h 122；螺絲同直身一欄係明文例外；S-956 改 skipIf/todo。TDD：70ac3ae 7 紅、44b343c 2 紅，全部行為。QA 鏈：player-foundation（layouts）、player-pwa（updateBox，S-957）、player-core（tonearm/armFrame）。"
+```
