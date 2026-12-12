@@ -74,3 +74,10 @@ export const trackLine = (no: number | null, time: string | null): string => {
     const padded = padTrackNumber(no);
     return time ? t('track.position', { no: padded, time }) : t('track.number', { no: padded });
 };
+
+/** 「播放中：第 07 首 · 0:43 / 4:31」（橫向提示頁、Duo 打開・直機蓋歌資訊卡共用，T-167c）；冇歌號就淨係狀態 */
+export const statusLine = (view: RotateView): string => {
+    const status = t(view.statusKey);
+    const track = trackLine(view.trackNo, view.elapsedText);
+    return track ? t('rotate.statusLine', { status, track }) : status;
+};

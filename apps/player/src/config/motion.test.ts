@@ -250,4 +250,14 @@ describe('motion tokens', () => {
         expect(scene.skipFadeMs).toBe(scene.dialPlateFadeMs);
         expect(scene.skipNeedleLiftMs).toBe(scene.needleDropMs * 2);
     });
+
+    // T-167c：Duo 設計稿打開・直 cardOut .3s；cardIn .4s 延 .06s；閂歌書／收字母盤時碟名 veilIn .3s
+    it('should move the lid now-playing card with the timings of the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({
+            cardOutMs: 300,
+            cardInMs: 400,
+            cardInDelayMs: 60,
+            cardVeilInMs: 300,
+        });
+    });
 });
