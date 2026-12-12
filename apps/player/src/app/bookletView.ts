@@ -46,3 +46,19 @@ export const creditsLowered = ({
     track: Pick<CatalogTrack, 'note'> | null;
     origin: string | null;
 }): boolean => track !== null && Boolean(origin) && noteOf(track) !== null;
+
+/**
+ * 左上有「原本嗰隻碟」一行（Favourites 單曲，有冇簡介都係；同 SongLines 一樣睇 `origin`）：HomeView 歌書歌詞讓開佢
+ *（CUI-0004）。曲詞編監照舊淨跟 creditsLowered()（手機、Duo 唔變）
+ */
+export const hasOriginLine = ({
+    track,
+    origin,
+}: {
+    track: Pick<CatalogTrack, 'note'> | null;
+    origin: string | null;
+}): boolean => track !== null && Boolean(origin);
+
+/** D201：左上有單曲簡介（「第 nn 首」行移低一行）；HomeView 歌書歌詞讓開佢（W-176） */
+export const hasIntroNote = ({ track }: { track: Pick<CatalogTrack, 'note'> | null }): boolean =>
+    track !== null && noteOf(track) !== null;

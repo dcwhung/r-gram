@@ -2,7 +2,7 @@
  * 幾何計算（純函數）：由幾何表計位置同量度淨空。元件同 clearance.test.ts 共用，
  * 量度方法同設計稿嘅量度表一致（_mockups_/home-turntable/src/template.html「量度」一節）。
  */
-import { clamp01, DEG_TO_RAD, lerp } from '../utils/math';
+import { clamp01, DEG_TO_RAD, HALF_TURN_DEG, lerp } from '../utils/math';
 import { DESIGN_WIDTH } from './fitStage';
 import type { Point, StageLayout } from './layouts/types';
 
@@ -17,6 +17,15 @@ export const polar = (centre: Point, radius: number, deg: number): Point => ({
 /** 唱臂中線（由軸心以 deg 伸出嘅直線）喺 x 嘅高度（y）：用嚟驗左上歌名同泊位嘅唱臂唔重疊 */
 export const armCentreYAt = ({ arm }: StageLayout, deg: number, x: number): number =>
     arm.y + (x - arm.x) * Math.tan(deg * DEG_TO_RAD);
+
+/**
+ * 唱臂角度（唱臂座標）→ 畫面角度：外層 transform（components/tonearm/armFrame 嘅 sideFrame：rotate(turnDeg) scale(±1 1)）
+ * 先左右反轉（`left`：180° − 角度）再轉 turnDeg；主畫面冇外層，角度唔變
+ */
+export const armScreenDeg = ({ arm }: StageLayout, deg: number): number => {
+    const turn = arm.turnDeg ?? 0;
+    return arm.side === 'left' ? turn + HALF_TURN_DEG - deg : turn + deg;
+};
 
 /** 圓喺高度 y 嘅左邊緣（x 座標） */
 export const circleLeftAt = (centre: Point, radius: number, y: number): number =>
@@ -212,7 +221,10 @@ export const heldColumnBottom = (
     extraUnits = 0,
 ): number => (dialOpen ? heldTracks.bottomOpen : heldTracks.bottomIdle) + extraUnits;
 
-/** 歌單欄一行嘅透明範圍右邊（由畫面左邊起；唔係掣，擋住下面嘅碟面，B-086 ①） */
+/** 歌單欄一行嘅透明範圍左邊：手機由畫面左邊起；HomeView 由位置條起（設計稿 W-107） */
+export const heldRowHitLeft = ({ heldTracks }: StageLayout): number => heldTracks.hitLeft ?? 0;
+
+/** 歌單欄一行嘅透明範圍右邊（唔係掣，擋住下面嘅碟面，B-086 ①） */
 export const heldRowHitRight = ({ heldTracks }: StageLayout): number =>
     heldTracks.right + heldTracks.rowReach;
 

@@ -174,6 +174,7 @@ const SKIP_PREVIEW = {
     reach: 0.6,
     edge: 0.5,
     iconLead: 0.36,
+    washScope: 'disc',
 } as const;
 
 /*

@@ -1,8 +1,10 @@
 import {
     armCentreYAt,
+    armScreenDeg,
     heartHitPoint,
     heartPoint,
     heldColumnBottom,
+    heldRowHitLeft,
     heldRowHitRight,
     miniHitBox,
     miniLabelX,
@@ -18,7 +20,9 @@ import {
     stackPositionAt,
 } from './geometry';
 import { px } from '../components/svgNumber';
+import { DUO_OPEN_PORTRAIT } from './layouts/duoOpenPortrait';
 import { PHONE_LAYOUT } from './layouts/phone';
+import { SQUARE } from './layouts/square';
 
 const { knob, scale, dial } = PHONE_LAYOUT;
 const angleOf = (point: { x: number; y: number }) =>
@@ -34,6 +38,16 @@ describe('geometry helpers', () => {
         expect(armCentreYAt(PHONE_LAYOUT, 176, 470)).toBeCloseTo(
             330 + 430 * Math.tan((4 * Math.PI) / 180),
         );
+    });
+
+    /*
+     * 唱臂外層（components/tonearm/armFrame sideFrame：rotate(turnDeg) scale(±1 1)）：主畫面角度唔變；
+     * 反向唱臂（`left`）先左右反轉（180° − 角度）再轉 turnDeg（T-093b：HomeView 泊位喺畫面上向下）
+     */
+    it('should turn a tonearm angle into the screen angle through the side frame', () => {
+        expect(armScreenDeg(PHONE_LAYOUT, 176)).toBe(176);
+        const { arm } = DUO_OPEN_PORTRAIT;
+        expect(armScreenDeg(DUO_OPEN_PORTRAIT, arm.parkDeg)).toBeCloseTo(180 - 131.5 + 39.2);
     });
 
     it('should convert polar to stage coordinates with y pointing down', () => {
@@ -257,5 +271,11 @@ describe('held track column geometry', () => {
     // 設計稿：每行透明範圍 width = right + 20（擋住碟面）
     it('should cover the whole row to a little past the right edge of the text', () => {
         expect(heldRowHitRight(PHONE_LAYOUT)).toBe(620);
+    });
+
+    // 手機由畫面左邊起；HomeView 由位置條起（設計稿 W-107，T-093c）
+    it('should start the row touch area at the screen edge unless the layout moves it', () => {
+        expect(heldRowHitLeft(PHONE_LAYOUT)).toBe(0);
+        expect(heldRowHitLeft(SQUARE)).toBe(SQUARE.heldTracks.bar.x);
     });
 });

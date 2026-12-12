@@ -2,7 +2,6 @@ import type { ComponentType, ReactNode } from 'react';
 import { Tv, type TvHandlers, type TvLayerProps } from '../components/tv/Tv';
 import { PlaybackClock } from '../lyrics/PlaybackClock';
 import { PHONE_LAYOUT, type StageLayout } from '../stage/layouts';
-import { StageSvg } from '../stage/StageSvg';
 import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
 import { TopGroup, type UpdateAction } from './TopGroup';
@@ -11,6 +10,7 @@ import { useArcListHandlers } from './useArcListHandlers';
 import { useBookletClosing } from './useBookletClosing';
 import { unlessFading } from './useFavouritesSwap';
 import { useListOpener } from './useListOpener';
+import { SkipOverStage } from './skipOver';
 import { useSceneSwap } from './useSceneSwap';
 import { useSpindleFocus } from './useSpindleFocus';
 import type { TvView } from './tvView';
@@ -67,7 +67,8 @@ const Machine = ({ view: shown, handlers, measure, layout, update, over }: Machi
     const deck = { ...handlers, onOpenList, onSpindle: arc.onSpindle, onFavourites };
     const onReturn = unlessFading(fading, focusSpindleAfter(handlers.onReturnToLoaded));
     return (
-        <StageSvg
+        <SkipOverStage
+            wanted={layout.skipPreview.washScope === 'stage'}
             top={
                 <TopGroup
                     layout={layout}

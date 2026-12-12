@@ -2,7 +2,7 @@ import { memo } from 'react';
 import type { HeldTrackRow as Row } from '../../app/heldTracksView';
 import { t } from '../../i18n/t';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
-import { heldRowHitRight } from '../../stage/geometry';
+import { heldRowHitLeft, heldRowHitRight } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
@@ -57,7 +57,7 @@ const RowNote = ({
 };
 
 /**
- * 透明範圍（由畫面左邊到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D179）、
+ * 透明範圍（由畫面左邊（HomeView：位置條）到 right + rowReach）、歌號（專輯色）、歌名（放唔落用「…」；有白邊，歌號冇，D179）、
  * 單曲簡介（T-159）。
  * 範圍唔係掣：只係蓋住下面嘅碟面，㩒落歌單欄唔會開弧線歌單（B-086 ①）；喺度拖照捲
  */
@@ -77,9 +77,9 @@ export const RowBody = ({ layout, row, y, accent, shown, haloId }: BodyProps) =>
             />
             <rect
                 data-part="held-hit"
-                x={0}
+                x={heldRowHitLeft(layout)}
                 y={px(y - column.pitch / 2)}
-                width={heldRowHitRight(layout)}
+                width={heldRowHitRight(layout) - heldRowHitLeft(layout)}
                 height={column.pitch}
                 fill={CLEAR_FILL}
             />

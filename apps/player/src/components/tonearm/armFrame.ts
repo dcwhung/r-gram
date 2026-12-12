@@ -36,15 +36,17 @@ export interface ArmTurn {
     turnDeg: number;
 }
 
-/** 反向唱臂（D211）：形狀、播放角度跟主畫面 `arm`，軸心同泊位用 `side` 版面嘅 */
+/** 反向唱臂（D211）：形狀、播放角度跟主畫面 `arm`，軸心、泊位（同有就連縮放）用 `side` 版面嘅 */
 export const sideArm = (
     arm: StageLayout['arm'],
-    { pivot, parkDeg }: SideArmLayout,
+    { pivot, parkDeg, scale }: SideArmLayout,
 ): StageLayout['arm'] => ({
     ...arm,
     x: pivot.x,
     y: pivot.y,
     parkDeg,
+    // W-175：HomeView 細唱片機唱臂跟碟嘅比例（設計稿 miniArm() 嘅 HV_SCALE），唔跟大唱臂 0.6
+    scale: scale ?? arm.scale,
 });
 
 /** 主畫面嘅唱臂：冇外層 */

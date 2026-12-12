@@ -7,7 +7,7 @@ import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
 import { TopInfo } from './TopInfo';
 import type { HomeHandlers } from './Turntable';
-import { creditsLowered } from './bookletView';
+import { creditsLowered, hasIntroNote, hasOriginLine } from './bookletView';
 import { LidBooklet } from './LidBooklet';
 import { hasLidBooklet } from './lidView';
 import { MachineButtons } from './MachineButtons';
@@ -49,6 +49,8 @@ const PhoneBooklet = ({ layout, view, measure, booklet }: PhoneBookletProps) =>
                 positionSec={view.positionSec}
                 paused={view.paused}
                 creditsLowered={creditsLowered(view)}
+                introNote={hasIntroNote(view)}
+                originLine={hasOriginLine(view)}
             />
         </>
     );

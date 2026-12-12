@@ -113,14 +113,16 @@ const Handle = () => (
 
 interface TvDialFaceProps {
     tv: TvLayout;
+    /** 旋鈕中心 x；冇 = 音量旋鈕嘅 `knobs.x`（HomeView 快轉／倒轉喺 seekX，T-093f） */
+    x?: number;
     y: number;
     /** 把手轉咗幾多度（0 = 向上） */
     turn: number;
 }
 
 /** 一粒大旋鈕嘅樣：盤同帽唔轉；把手落影喺畫面方向（光喺右上，落左下），把手本身跟 turn 轉 */
-export const TvDialFace = ({ tv, y, turn }: TvDialFaceProps) => {
-    const { x, ticks: count, faceScale = 1 } = tv.knobs;
+export const TvDialFace = ({ tv, x = tv.knobs.x, y, turn }: TvDialFaceProps) => {
+    const { ticks: count, faceScale = 1 } = tv.knobs;
     const k = ratio(tvSkinK(tv.w) * faceScale);
     const spin = `rotate(${ratio(turn)}) scale(${k})`;
     return (

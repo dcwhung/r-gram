@@ -11,6 +11,9 @@
     - AC-7 版面數字係有名常數（`HV_*`）
     - AC-8 載入 0 console／page error；互動格㩒碟、碟心、i、MV、模式、旋鈕無 error 而且有反應；頁面淨空表全部「符合」
     - AC-9（2026-12-11 加，CR-028；L1：手機稿第 28 版 `_mockups_/home-turntable/src/template.html`「第 28 版」）：收弧線歌單 = 打開嘅倒轉（暗層／左上白字 veilOut 240、歌名 lineFold 220 ease-in，~240 後先卸；期間再㩒暗層或 ▶ 無效）；D217 字母盤開住轉返載入嘅碟 → 替身 machineGrow 500 `cubic-bezier(.3,.7,.3,1)`、真轉盤收埋；天線 N/A，MV ▶／❚❚ 唔重播升起；版本掣閃動只喺冇減少動態效果；減少動態效果全部即時
+    - AC-10（2026-12-12 加，T-093b；L1：用戶決定 2026-12-12，見 `template.html` lede 同 `HV_UPDATE_PILL_RIGHT`）：版本掣（有新版本）跟左上資訊組上移 `HV_INFO_DY`（掣框 y 8–66、感應範圍 y ≤ 98），右邊 1016；感應範圍唔疊細唱片機 `data-act="back"`（頂 150）；歌單開住冇感應範圍
+    - AC-11（2026-12-12 加，T-093e；L1：用戶決定 2026-12-12，見 `template.html` lede、`HV_BOOK_ABOVE`、`HV_INFO_EXTRA`；次序跟 Functional Spec D202／D203 同 app `SongLines`）：單曲有簡介 → 歌書弧線上面最多 4 行、直身歌詞欄頂 330 + 48；Favourites 單曲有簡介 → 左上次序 簡介 → 歌號行 → 原本嗰隻碟（最低一行 y 406）、弧線上面最多 3 行、欄頂 330 + 97；冇簡介照舊（約 4.8 行、欄頂 330）。建議字級下掃成段歌詞捲動（`fillBookletRoll` t 0 → 結尾，步 0.05 秒）量弧線行同左上文字唔疊（em box 允許輕微相交，截圖確認字形唔疊）
+    - AC-12（2026-12-12 加，review S-974／S-976／S-977；L1：Functional Spec D203（Favourites 嘅歌左上有原本嗰隻碟）、D231（淨空）、`template.html` lede「Review S-977」）：Favourites 嘅歌冇簡介都畫原本嗰隻碟（歌號行 y 309 → 原本嗰隻碟 y 358）、弧線上面 `HV_BOOK_ABOVE.favourites` 3 行、直身欄頂 +49；有簡介照 AC-11；`bookAboveSteps` 唔多過 `ROLL.visibleSteps`（手機字級 3.9）；格 tag 數字由 `HV_INFO_EXTRA`／`HV_BOOK_ABOVE` 讀。兩個字級都掃成段捲動量弧線行對原本嗰隻碟（連最長真碟名「終於好天氣（方皓玟 × RubberBand） · 2016」）同直身欄頂對左上最低一行
 - Scope files:
     - `_mockups_/home-view/src/{template.html,realistic.js,build.py,fonts.css,logo-full.png}`
     - `_mockups_/home-view/index.html`
@@ -20,6 +23,8 @@
     - 動畫：抽 `*Ms:` 數值同 CSS `animation/transition` 時長，同 `_mockups_/home-turntable/src/template.html` diff
     - Playwright（`require('playwright')`，`chromium.launch()` 冇 option）：`file://…/home-view/index.html` → 收 console／pageerror；`#live` 尺寸；卡片標題；`ul.facts` 嘅 符合／唔符合；喺 `#live` 用真 pointer（`page.mouse.click` 喺元素中心）㩒 list / playpause / info / mv / mode / wheel，對照 `home-turntable` 同一動作；`reducedMotion: 'reduce'` context 再載一次（㩒碟面要偏離中心，例如高度 15%，中心係碟心 ▶）
     - AC-9：喺頁內用 `requestAnimationFrame` 記錄每格 `getComputedStyle(...).animationName/Duration` 同歌單掛載時間；字母盤用 ArrowRight／ArrowLeft 轉走再轉返；MV 標記 `.tv-rise` 節點，㩒 ▶／❚❚ 後睇係咪同一節點、冇 running 動畫
+    - 格對比（防「其他格冇變」）：base = `origin/main` 版 `index.html`；兩邊 `reducedMotion: 'reduce'` + `page.clock.install` + `runFor(3000)`，移除今次新加嘅 lede（避免小數位移），逐個 `article.card` 截圖比 bytes／PIL 差異；`#loopGrid` 自動示範 base 對 base 都唔穩定，唔計
+    - AC-11：頁內 hook（喺 IIFE 尾加 `window.__hv = { scene, fillBookletRoll, … }` 嘅 scratchpad 副本）掃 t，兩個字級都量；格對比時先移走 tag 有 `T-093e` 嘅新格（否則下面嘅格有小數位移）；之後每批新格同樣按 tag 移走（例如 `S-977`）
     - 截圖只存 scratchpad，唔入 repo
 - PWA gate: no（設計稿，唔係 app code）
 - Out of scope: 設計意見（第 9 稿已由用戶 2026-12-10 確認）；歌詞／credit 細過 14 px（用戶要求）；`apps/player` 實作（T-093 之後）

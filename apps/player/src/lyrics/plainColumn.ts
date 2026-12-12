@@ -32,6 +32,20 @@ export const plainColumn = (layout: StageLayout, extraUnits: number): PlainColum
     };
 };
 
+/**
+ * 左上資訊多咗行時直身一欄用嘅版面（HomeView：plain.infoDrop）：有單曲簡介（D201）欄頂移低 infoDrop.note，
+ * 有原本嗰隻碟一行（`origin`；Favourites 單曲，有冇簡介都係，CUI-0004）多移 infoDrop.origin；
+ * 冇 infoDrop（手機、Duo）或者兩樣都冇 = 原本嗰個（同一個物件）
+ */
+export const plainForInfo = (layout: StageLayout, note: boolean, origin: boolean): StageLayout => {
+    const { lyrics } = layout.booklet;
+    const drop = lyrics.plain.infoDrop;
+    if (!drop || (!note && !origin)) return layout;
+    const top = lyrics.plain.top + (note ? drop.note : 0) + (origin ? drop.origin : 0);
+    const plain = { ...lyrics.plain, top };
+    return { ...layout, booklet: { ...layout.booklet, lyrics: { ...lyrics, plain } } };
+};
+
 export const plainRows = (
     lines: readonly { text: string }[],
     layout: StageLayout,

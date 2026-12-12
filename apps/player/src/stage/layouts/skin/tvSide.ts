@@ -4,11 +4,11 @@
  * 規則同手機電視（`tv.ts`）一樣：預覽 px（原點 = 機身左上），元件包 scale(k)，k = tv.w ÷ w；
  * 落影 dx 寫正數（畫嘅時候 shadowX 反轉）。同手機一樣嘅數直接由 `TV_SKIN`、`TV_PARTS` 攞
  */
-import { ratio } from '../../../components/svgNumber';
 import type { InsetSpec } from '../../../components/textures/realFilters';
 import { DESIGN_WIDTH } from '../../fitStage';
 import { SPLIT } from '../duoSplit';
 import { type BarrelSpec, TV_SKIN } from './tv';
+import { stretchedGlass, type TvPictureBox } from './tvGlassStretch';
 import { TV_PARTS } from './tvParts';
 
 /**
@@ -36,10 +36,8 @@ const barrelOf = (w: number, h: number, rest: readonly [number, number, number, 
 const glassShapeOf = (screenH: number) =>
     barrelOf(screenW - BEZEL_WIDTH * 2, screenH - BEZEL_WIDTH * 2, [2.4, 5.5, 24, 22]);
 
-type Picture = { x: number; y: number; w: number; h: number };
-
 /** 片（玻璃座標）：玻璃闊 − 兩邊留位、16:9、上下置中 */
-const pictureOf = (glassShape: BarrelSpec): Picture => {
+const pictureOf = (glassShape: BarrelSpec): TvPictureBox => {
     const pictureW = glassShape.w - PICTURE_PAD * 2;
     return {
         x: PICTURE_PAD,
@@ -67,52 +65,14 @@ const bezelOf = (screenH: number) => ({
     back: { ...TV_SKIN.bezel.back, width: 2 },
 });
 
-/** 畫面四邊微彎嘅遮罩（tvGlassRealHv：跟片計） */
-const edgeMasks = (picture: Picture) => {
-    const [x0, x1] = [picture.x - 1.7, picture.x + picture.w + 1.3];
-    const [y0, y1] = [picture.y - 3.3, picture.y + picture.h + 3.5];
-    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
-    const r = ratio;
-    return [
-        {
-            d: `M${r(x0)} ${r(y0)}H${r(x1)}V${r(y0 + 7.4)}Q${r(cx)} ${r(y0)} ${r(x0)} ${r(y0 + 7.4)}z`,
-            fill: '#0c0c0d',
-        },
-        {
-            d: `M${r(x0)} ${r(y1)}H${r(x1)}V${r(y1 - 7.6)}Q${r(cx)} ${r(y1 - 0.2)} ${r(x0)} ${r(y1 - 7.6)}z`,
-            fill: '#0a0a0b',
-        },
-        {
-            d: `M${r(x0)} ${r(y0)}H${r(x0 + 4.2)}Q${r(x0 + 0.4)} ${r(cy)} ${r(x0 + 4.2)} ${r(y1 - 0.2)}H${r(x0)}z`,
-            fill: '#0b0b0c',
-        },
-        {
-            d: `M${r(x1)} ${r(y0)}H${r(x1 - 4.2)}Q${r(x1 - 0.4)} ${r(cy)} ${r(x1 - 4.2)} ${r(y1 - 0.2)}H${r(x1)}z`,
-            fill: '#0b0b0c',
-        },
-    ];
-};
-
-/** 柔光同反光線跟玻璃闊高拉長（手機玻璃 249 × 218.3）：頂兩條、底一條（貼玻璃底）、左邊一條 */
+/** 玻璃（tvGlassRealHv）：遮罩跟片、柔光同反光線跟玻璃闊高拉長（`stretchedGlass`） */
 const glassOf = (screenH: number) => {
-    const glassShape = glassShapeOf(screenH);
-    const picture = pictureOf(glassShape);
-    const wide = `scale(${ratio(glassShape.w / TV_SKIN.glass.shape.w)} 1)`;
-    const tall = `scale(1 ${ratio(glassShape.h / TV_SKIN.glass.shape.h)})`;
-    const bottomGleam = `translate(0 ${ratio(glassShape.h - TV_SKIN.glass.shape.h)}) ${wide}`;
-    const gleamTransforms = [wide, wide, bottomGleam, tall];
-    return {
-        ...TV_SKIN.glass,
+    const shape = glassShapeOf(screenH);
+    return stretchedGlass({
         at: { x: SCREEN.x + BEZEL_WIDTH, y: SCREEN.y + BEZEL_WIDTH },
-        shape: glassShape,
-        picture,
-        edgeMasks: edgeMasks(picture),
-        spec: { ...TV_SKIN.glass.spec, transform: wide },
-        gleams: TV_SKIN.glass.gleams.map((gleam, i) => ({
-            ...gleam,
-            transform: gleamTransforms[i],
-        })),
-    };
+        shape,
+        picture: pictureOf(shape),
+    });
 };
 
 /** 右邊直板（tvSidePanel）：落影、黑框、光邊、內光暗同手機控制板一樣；上面旋鈕凹板，中間喇叭柵 */

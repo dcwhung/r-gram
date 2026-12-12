@@ -5,6 +5,7 @@ import { PreloadScreen } from '../components/flag/PreloadScreen';
 import type { MvController } from '../mv/mvController';
 import type { PlaybackController } from '../playback/playbackController';
 import { RotateNotice } from '../components/rotate-notice/RotateNotice';
+import { SquareTv } from '../components/tv/SquareTv';
 import { rotateView } from '../components/rotate-notice/rotateView';
 import { UpdateNotice } from '../components/update-button/UpdateNotice';
 import { NO_UPDATES, type UpdatePort, useLaunchEnd, useUpdateStatus } from '../pwa/useUpdates';
@@ -45,7 +46,9 @@ type SceneProps = ComponentProps<typeof SplitHome>;
 const HomeStage = ({ mode, ...scene }: SceneProps & { mode: StageMode }) => {
     if (mode === 'split') return <SplitHome {...scene} />;
     if (mode === 'openPortrait') return <OpenPortraitScene {...scene} />;
-    return <HomeScene layout={sceneLayout(mode)} {...scene} />;
+    // HomeView：同一個 HomeScene（轉模式唔重建），電視換正面控制板款（CR-031 D229）
+    const TvLayer = mode === 'square' ? SquareTv : undefined;
+    return <HomeScene layout={sceneLayout(mode)} TvLayer={TvLayer} {...scene} />;
 };
 
 /**
@@ -53,7 +56,8 @@ const HomeStage = ({ mode, ...scene }: SceneProps & { mode: StageMode }) => {
  * 歌書（T-072）喺主頁入面；MV 電視（T-060）喺主頁上面。
  * PWA（T-039、S-197、T-109）：Preload 期間搵到新版就自動換；主頁出咗之後有新版，右上版本號變成更新掣
  *（另外有讀屏通知）；手機打橫用「請打直」蓋住舞台；夠闊嘅打橫用 Duo 打開・橫舞台（T-091f）；
- * Duo 闔上・直用 1080 × 1552 舞台（T-166c）；Duo 打開・直用 1080 × 1546 舞台（T-167g）。
+ * Duo 闔上・直用 1080 × 1552 舞台（T-166c）；Duo 打開・直用 1080 × 1546 舞台（T-167g）；HomeView 範圍
+ *（520–568 × 520–568，連闊略大過高）用 1080 × 1080 舞台，唔出「請打直」（T-093g；CR-031 D223）。
  */
 export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) => {
     const { home, preload } = useBoot(startup, playback, mv);

@@ -13,6 +13,7 @@ import { DUO_OPEN_PORTRAIT_HEIGHT } from './duoOpenPortrait';
 import { DUO_PANE_HEIGHT } from './duoPane';
 import { SPLIT } from './duoSplit';
 import { LAYOUTS } from './index';
+import { SQUARE_DESIGN_HEIGHT } from './square';
 import type { LayoutId, Point, StageLayout } from './types';
 
 /**
@@ -28,6 +29,7 @@ const DESIGN_HEIGHTS: Record<LayoutId, number> = {
     splitTv: SPLIT.height,
     duoOpenPortrait: DUO_OPEN_PORTRAIT_HEIGHT,
     duoLid: LID_HEIGHT,
+    square: SQUARE_DESIGN_HEIGHT,
 };
 const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id];
 
@@ -98,7 +100,8 @@ const tvBoxes = (layout: StageLayout): Box[] => {
     return [
         ...tv.buttons.xs.map((x, index) => at(`tv button ${index}`, { x, y: tv.buttons.y }, half)),
         at('tv volume', { x: tv.knobs.x, y: tv.knobs.volumeY }, knobHalf),
-        at('tv seek', { x: tv.knobs.x, y: tv.knobs.seekY }, knobHalf),
+        // HomeView 正面控制板款（T-093f）：兩粒旋鈕並排（seekX）
+        at('tv seek', { x: tv.knobs.seekX ?? tv.knobs.x, y: tv.knobs.seekY }, knobHalf),
     ];
 };
 

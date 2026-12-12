@@ -43,9 +43,11 @@ export const updatePillBox = ({ info }: StageLayout, textWidth: number): UpdateP
     };
 };
 
-/** 感應範圍（設計稿 updateButton() 嘅 hit）：高 `hit`、最少同樣咁闊，再向右伸到畫面邊 */
+/** 感應範圍（設計稿 updateButton() 嘅 hit）：高 `hit`、最少同樣咁闊，再向右伸到畫面邊；伸出舞台頂嗰截切走 */
 export const updateHitBox = ({ info }: StageLayout, pill: UpdatePillBox): UpdateHitBox => {
     const { update } = info;
     const w = Math.max(pill.w, update.hit) + (DESIGN_WIDTH - update.right);
-    return { x: DESIGN_WIDTH - w, y: pill.mid - update.hit / 2, w, h: update.hit };
+    // HomeView 掣貼近舞台頂：伸出舞台頂嗰截切走（bleedClearance；設計稿量度約 y 0–98）
+    const top = Math.max(0, pill.mid - update.hit / 2);
+    return { x: DESIGN_WIDTH - w, y: top, w, h: pill.mid + update.hit / 2 - top };
 };

@@ -10,3 +10,4 @@
 - Commands: CI run（同 SHA）引用；未有就本機 `npm run lint`、`npm run typecheck`、`npm run coverage`、兩個 build、`python3 -m unittest discover -s _design_/tools`；PWA harness 喺 scratchpad
 - Out of scope: S2 journey（`plans/duo-integration.md`）；各鏈 S1；真機（U-39，用戶）
 - 2026-12-12（T-168，`d0d2263` → CUI-0003 `7ec9aca` → `8e0e686`）：AC-1–AC-4 pass；CI `48986251009` @`8e0e686` 464 files / 5998 tests；QA `2026-12-12_qa_T-168_release-1.1.0.md`
+- 2026-12-12：由 `release-1.2.0`（T-169）取代；ledger 行已拎走

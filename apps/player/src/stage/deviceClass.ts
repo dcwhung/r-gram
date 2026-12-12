@@ -59,6 +59,17 @@ export const OPEN_LANDSCAPE_RANGE: SizeRange = {
     height: { min: 600, max: 640 },
 };
 
+/**
+ * HomeView 正方形畫面（T-093a；CR-031 D222–D224；設計稿 `_mockups_/home-view/` 嘅 HV_SCREEN_PX 544 × 544）：
+ * 沿用 903-player `config/layout.ts` 嘅 `SQUARE_QUERY`。範圍入面一律用 `square`，排喺「請打直」之前
+ *（闊略大過高都係，例如瀏覽器工具列食咗高度）；唔分觸控定滑鼠（D223）。
+ * ⚠️ 未喺真機驗證（R-11、U-40）
+ */
+export const SQUARE_RANGE: SizeRange = {
+    width: { min: 520, max: 568 },
+    height: { min: 520, max: 568 },
+};
+
 const inSpan = (value: number, { min, max }: SpanPx): boolean => value >= min && value <= max;
 
 const inRange = ({ width, height }: ViewportInfo, range: SizeRange): boolean =>
@@ -79,15 +90,18 @@ const isNarrowLandscape = (viewport: ViewportInfo): boolean =>
     viewport.width / viewport.height < OPEN_LANDSCAPE_MIN_RATIO &&
     !inRange(viewport, OPEN_LANDSCAPE_RANGE);
 
-/** 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊 */
+/**
+ * 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊。HomeView 範圍入面唔出（D223，T-093g：闊略大過高嘅 544 × 530
+ * 都用 `square`），同 `stageMode` 一致（usePhoneLandscape 用佢決定出唔出 RotateNotice）
+ */
 export const needsPortrait = (viewport: ViewportInfo): boolean =>
-    isPhoneLandscape(viewport) || isNarrowLandscape(viewport);
+    !inRange(viewport, SQUARE_RANGE) && (isPhoneLandscape(viewport) || isNarrowLandscape(viewport));
 
 /**
  * 用邊個舞台：直度（手機版）、Duo 打開・橫（兩屏）、出「請打直」（CR-030 T-091a）、
- * Duo 闔上・直、打開・直（T-166a；名跟設計稿 POSTURES）
+ * Duo 闔上・直、打開・直（T-166a；名跟設計稿 POSTURES）、HomeView 正方形（T-093a；名跟 Technical Spec `LayoutMode`）
  */
-export type StageMode = 'portrait' | 'split' | 'rotate' | 'closed' | 'openPortrait';
+export type StageMode = 'portrait' | 'split' | 'rotate' | 'closed' | 'openPortrait' | 'square';
 
 /** 直度（闊 ≤ 高）：先睇 Duo 尺寸範圍，範圍外照舊手機版（手機、平板、電腦直度唔變，D219） */
 const portraitMode = (viewport: ViewportInfo): StageMode => {
@@ -96,8 +110,12 @@ const portraitMode = (viewport: ViewportInfo): StageMode => {
     return 'portrait';
 };
 
-/** 唔使「請打直」嘅打橫 = 夠闊（或者 Duo 打開・橫範圍），用 Duo 打開・橫（D218）；其他用直度 */
+/**
+ * HomeView 範圍最先（D223，排喺「請打直」之前）；唔使「請打直」嘅打橫 = 夠闊（或者 Duo 打開・橫範圍），
+ * 用 Duo 打開・橫（D218）；其他用直度
+ */
 export const stageMode = (viewport: ViewportInfo): StageMode => {
+    if (inRange(viewport, SQUARE_RANGE)) return 'square';
     if (needsPortrait(viewport)) return 'rotate';
     return viewport.width > viewport.height ? 'split' : portraitMode(viewport);
 };

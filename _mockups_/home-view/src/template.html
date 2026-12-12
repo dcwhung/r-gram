@@ -196,6 +196,8 @@ tr:last-child td { border-bottom: 0; }
 <div class="wrap">
     <h1>R Gram HomeView 版面</h1>
     <p class="lede">HomeView 螢幕 <b>544 × 544 CSS px</b>（正方形；尺寸係 903-player 喺模擬器量度嘅值，未喺真機驗證，R-11）。設計單位 1080 × 1080。功能、文字、動畫同手機版一樣，只改版面：成部唱片機俯視圖放喺正方形入面；歌單、歌書、MV 電視照舊用覆蓋層。</p>
+    <p class="lede"><b>2026-12-12（用戶喺 T-093b 決定）：</b>有新版本時嘅更新掣同版本號一樣，跟左上資訊組上移 72（y 118 → 46），感應範圍（約 y 0–98）唔再同右上細唱片機重疊；掣右邊由 1034 收到 1016，唔壓住右上角螺絲。歌書直身歌詞欄（x 185、底 1040）維持設計稿。</p>
+    <p class="lede"><b>2026-12-12（用戶喺 T-093e 決定）：</b>歌書弧線上面嘅行數按情況：冇單曲簡介照舊（約 4.8 行）；單曲有簡介（左上歌號行落到 y 357）只顯示整行 4 行；Favourites 單曲有簡介 3 行。冇時間標記同暫停嘅直身歌詞欄（y 330 起），有單曲簡介時欄頂跟左上資訊一齊落 48，Favourites 單曲有簡介再落 49，唔疊左上文字。見下面「單曲簡介」最後四格。同日再改：Favourites 單曲有簡介時左上次序跟 app（手機 D203）：簡介 → 歌號行 → 原本嗰隻碟（最低一行仍然 y 406）。Review S-977：Favourites 嘅歌冇簡介都一律有原本嗰隻碟一行（歌號 y 309 → 原本嗰隻碟 y 358），弧線上面一律 3 行，直身歌詞欄頂落 49。</p>
 
     <div class="bar" role="group" aria-label="預覽設定">
         <span role="radiogroup" aria-label="字級" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">字級：
@@ -400,6 +402,8 @@ tr:last-child td { border-bottom: 0; }
     const HV_BUTTON_Y = [460, 580, 700]; // 第 9 稿：向下移 60，同左上歌號嗰行拉開距離
     const HV_SCREW_INSET = 40;
     const HV_INFO_DY = -72; // 左上資訊（碟名、歌名、歌號）整組向上移：手機版 y 192 / 244 / 318 / 368 → 120 / 172 / 246 / 296
+    /** 更新掣右邊（手機 1034）：上移到 y 46 之後同右上螺絲（x 1040、半徑 11）一樣高，所以收入螺絲左邊再留 13 */
+    const HV_UPDATE_PILL_RIGHT = 1016;
     const HV_SONG_RIGHT = 900; // 歌名（連心形）右邊上限：唱臂軸心喺右上（y 330），歌名嗰行喺佢上面
     const HV_MINI = { x: 900, y: 250, r: 100 }; // 第 27 版：成部細唱片機向左移（手機 930 → 898），泊位嘅反向唱臂喺右邊唔出畫面、唔疊唱盤
     /** 手機稿第 27 版細唱片機唱臂（= rotateNotice.ts 嘅 arm）；playDeg = 手機唱臂播放角度（反向臂用返手機嘅角度，因為軸心同碟嘅相對位置一樣） */
@@ -421,6 +425,15 @@ tr:last-child td { border-bottom: 0; }
     const HV_CREDITS = { pad: 70, labelGapPerSize: 44 / 24 };
     /** 歌詞冇時間標記（同暫停時直排）：細掣右邊、左上資訊下面，到畫面底 */
     const HV_PLAIN_HUB_GAP = 12; // 直身一欄右邊同唱片夾窿之間（手機 20）：HomeView 欄窄，收細啲
+    /*
+     * T-093e（用戶 2026-12-12）：單曲有簡介時左上資訊多一行（歌號行落到 y 357）；Favourites 嘅歌一律喺歌號行下面多一行原本嗰隻碟（跟 app D203，有冇簡介都有；review S-977）。
+     * ① 歌書弧線上面最多見幾多行：冇簡介 = 照算（約 4.8 行）；有簡介 = 整行 4 行；Favourites 嘅歌 = 3 行（下面不變）。
+     * ② 直身歌詞欄（冇時間標記／暫停直排）頂跟左上資訊一齊落：有簡介 +noteDy；Favourites 嘅歌再 +originDy。
+     */
+    const HV_BOOK_ABOVE = { note: 4, favourites: 3 };
+    const HV_INFO_EXTRA = { noteDy: 48, originDy: 49 };
+    /** 示範：Favourites 播緊嗰首（心照一生）原本嗰隻碟；card 冇畀 songFrom 就用呢個 */
+    const HV_FAVOURITES_SONG_FROM = '單曲 · 2015';
     const HV_PLAIN = { x: 185, top: 330, bottom: 1040 };
     /** 歌名斷兩行時：第一行向上移 lift、歌號同時間嗰行（NOTE.y）向下移，跟字級加大（手機 22 / 368） */
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
@@ -624,6 +637,8 @@ tr:last-child td { border-bottom: 0; }
     // 第 21 版：冇歌詞嘅歌（示範：當 KOMOREBI 第 11 首冇歌詞；唔係真資料）——i 掣變灰㩒唔到
     const NO_LYRICS = { komorebi: [10] };
     const hasLyrics = (album, no) => !(NO_LYRICS[album] ?? []).includes(no - 1);
+    /** Favourites 播緊嘅歌：原本嗰隻碟（左上歌號行下面嗰行）；其他碟 = null */
+    const songOrigin = (st) => (st?.album === 'favourites' ? st.songFrom ?? HV_FAVOURITES_SONG_FROM : null);
     // 歌單：歌名沿住同碟同心嘅弧線排（半徑同歌書一樣；字級、行距、框高、淡出沿用 v16 歌單）
     const LIST = { r: HV_ARC.r, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }; // 第 23 版補四：冇框，拎走 frame
     /** MV 電視喺舞台嘅位置同闊度（畫法同其他數值喺 realistic.js 嘅 HV_TV_LAYOUT） */
@@ -747,7 +762,7 @@ tr:last-child td { border-bottom: 0; }
        第 4 稿（用戶 2026-11-26）：唔做立體掣、唔做光暈——透明底、膠囊形框線、橙黃字，純色；成粒掣一明一暗。
        掣畫喺唱片機嗰層（updateButton），永遠喺暗層下面：歌單／歌書開住時跟住變暗，㩒唔到 */
     const VERSION = { x: 1008, y: 118, size: 22, spacing: 3, text: 'v0.1.0' };
-    const UPDATE_PILL = { size: 26, charW: 0.4, padX: 26, h: 58, right: 1034, midDy: -9, stroke: 3, color: '#f09a00', hit: 122 };
+    const UPDATE_PILL = { size: 26, charW: 0.4, padX: 26, h: 58, right: HV_UPDATE_PILL_RIGHT, midDy: -9, stroke: 3, color: '#f09a00', hit: 122 };
     const updatePillBox = () => {
         const P = UPDATE_PILL;
         const textW = [...VERSION.text].length * (P.size * P.charW + VERSION.spacing); // 幼身 slab 數字比 textWidth() 估嘅窄
@@ -767,7 +782,8 @@ tr:last-child td { border-bottom: 0; }
             `<text x="${n(box.textX)}" y="${VERSION.y}" text-anchor="middle" font-family="${SLAB}" font-size="${P.size}" fill="${P.color}" letter-spacing="${VERSION.spacing}">${VERSION.text}</text>`;
         const hitW = Math.max(box.w, P.hit) + (W - P.right);
         const hit = covered ? '' : `<rect data-hit="update" x="${n(W - hitW)}" y="${n(box.mid - P.hit / 2)}" width="${n(hitW)}" height="${P.hit}" fill="transparent"/>`;
-        return `<g data-update="button" role="button" aria-label="已有新版本，立即更新並重新載入"${covered ? ' pointer-events="none"' : ''}><g class="version-glow">${body}</g>${hit}</g>`;
+        // HomeView（用戶 2026-12-12，T-093b）：同版本號一齊跟左上資訊組上移 HV_INFO_DY（y 118 → 46），感應範圍唔再疊細唱片機（由 y 150 起）
+        return `<g transform="translate(0 ${HV_INFO_DY})" data-update="button" role="button" aria-label="已有新版本，立即更新並重新載入"${covered ? ' pointer-events="none"' : ''}><g class="version-glow">${body}</g>${hit}</g>`;
     };
     const versionMark = (st, dark) =>
         st.update
@@ -1566,8 +1582,11 @@ tr:last-child td { border-bottom: 0; }
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
         const meta = `${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
         const note = st.songNote ? noteLine(st.songNote) : null;
+        // T-093e（跟 app D203）：Favourites 嘅歌一律：（簡介 →）歌號行 → 原本嗰隻碟（再落 HV_INFO_EXTRA.originDy）；review S-977
+        const origin = st.noteAt !== 'below' ? songOrigin(st) : null;
         const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
         out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="3">${meta}</text>`;
+        if (origin) out += `<text x="74" y="${metaY + HV_INFO_EXTRA.originDy}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="2">${esc(origin)}</text>`;
         if (note) {
             const noteY = st.noteAt !== 'below' ? NOTE.y : NOTE.y + NOTE.pitch;
             out += `<text x="74" y="${noteY}" font-family="${MIXED}" font-size="${NOTE.size}" fill="${soft}" letter-spacing="1">${esc(note)}</text>`;
@@ -1748,10 +1767,16 @@ tr:last-child td { border-bottom: 0; }
         rows.push([row.trim(), indent]);
         return rows;
     };
+    /** T-093e：直身歌詞欄跟左上資訊一齊落（單曲簡介、Favourites 原本嗰隻碟） */
+    const infoExtraDrop = (st) => (st?.songNote ? HV_INFO_EXTRA.noteDy : 0) + (songOrigin(st) ? HV_INFO_EXTRA.originDy : 0);
+    const plainLayoutFor = (st) => ({ ...PLAIN_LAYOUT, top: PLAIN_LAYOUT.top + infoExtraDrop(st) });
+    /** T-093e：歌書弧線上面最多見幾多行 */
+    const bookAboveSteps = (st) => Math.min(ROLL.visibleSteps, songOrigin(st) ? HV_BOOK_ABOVE.favourites : st?.songNote ? HV_BOOK_ABOVE.note : ROLL.visibleSteps); // S-974：唔多過照算
+
     const plainRows = (layout) => plainSource().flatMap((line) => wrapLine(line, layout.size, layout.right - layout.x));
     let plainSeq = 0;
     const plainLyrics = (st) => {
-        const layout = PLAIN_LAYOUT;
+        const layout = plainLayoutFor(st);
         const rows = plainRows(layout);
         const pitch = layout.size * PLAIN.pitch;
         const room = layout.bottom - layout.top;
@@ -1786,8 +1811,7 @@ tr:last-child td { border-bottom: 0; }
     const columnRows = (items) => items.flatMap((item, i) => (item.empty ? [['', 0, i]]
         : wrapLine(item.text, PLAIN_LAYOUT.size, PLAIN_LAYOUT.right - PLAIN_LAYOUT.x).map(([text, indent]) => [text, indent, i])));
     /** 欄可以捲幾多（hidden）同打開時自動捲去邊（auto） */
-    const columnRange = (items, current) => {
-        const layout = PLAIN_LAYOUT;
+    const columnRange = (items, current, layout = PLAIN_LAYOUT) => {
         const rows = columnRows(items);
         const pitch = layout.size * PLAIN.pitch;
         const room = layout.bottom - layout.top;
@@ -1798,9 +1822,8 @@ tr:last-child td { border-bottom: 0; }
         return { rows, pitch, hidden, auto };
     };
     let columnSeq = 0;
-    const pausedColumn = (items, current, scroll = 0) => {
-        const layout = PLAIN_LAYOUT;
-        const { rows, pitch, hidden, auto } = columnRange(items, current);
+    const pausedColumn = (items, current, scroll = 0, layout = PLAIN_LAYOUT) => {
+        const { rows, pitch, hidden, auto } = columnRange(items, current, layout);
         const offset = Math.min(hidden, Math.max(0, auto + scroll));
         const id = `pcol-${(columnSeq += 1)}`;
         let text = '';
@@ -1880,6 +1903,7 @@ tr:last-child td { border-bottom: 0; }
         let lines = '';
         LYRICS.forEach((text, i) => {
             const k = i - LYRIC_NOW;
+            if (-k > bookAboveSteps(st)) return; // T-093e：上面行數按情況
             const now = k === 0;
             const [x, y] = polar(0, 0, ARC.r, 180 - k * ARC.step);
             lines +=
@@ -1889,7 +1913,7 @@ tr:last-child td { border-bottom: 0; }
         // 第 24 版補一：暫停 = 直排（同冇時間標記一樣嘅欄），兩層交叉淡入淡出（data-anim → CSS transition，MOTION.chromeFadeMs）
         const mix = bookPauseMix(st);
         out += `<g data-anim="bookroll" style="opacity: ${n(1 - mix)}"><g transform="translate(${DISC.x} ${DISC.y})">${lines}</g></g>`;
-        out += `<g data-anim="bookcolumn" style="opacity: ${n(mix)}" pointer-events="none">${pausedColumn(LYRICS.map((text) => ({ text, empty: false })), LYRIC_NOW)}</g>`;
+        out += `<g data-anim="bookcolumn" style="opacity: ${n(mix)}" pointer-events="none">${pausedColumn(LYRICS.map((text) => ({ text, empty: false })), LYRIC_NOW, 0, plainLayoutFor(st))}</g>`;
         return `<g class="${bookMotion(st, 'book')}">${out}</g>`;
     };
     /* ---------- 第 23 版：有時間標記嘅歌詞連續捲動（好似片尾字幕）。歌詞係佔位，唔係真歌詞 ---------- */
@@ -2029,7 +2053,7 @@ tr:last-child td { border-bottom: 0; }
             item.rows.forEach((row, r) => {
                 const el = root.querySelector(`[data-roll-row="${i}-${r}"]`);
                 const u = (item.slot0 + r - p) * ARC.step; // 每列當獨立一行：同句與句之間一樣 9.2°
-                if (Math.abs(u) > ROLL.visibleSteps * ARC.step) { el.setAttribute('visibility', 'hidden'); return; }
+                if (u > ROLL.visibleSteps * ARC.step || -u > bookAboveSteps(st) * ARC.step) { el.setAttribute('visibility', 'hidden'); return; } // T-093e：上面行數按情況
                 const [x, y] = polar(DISC.x, DISC.y, ARC.r, 180 - u);
                 el.setAttribute('visibility', 'visible');
                 el.setAttribute('transform', `translate(${n(x)} ${n(y)}) scale(${scale.toFixed(3)})`);
@@ -2406,10 +2430,23 @@ tr:last-child td { border-bottom: 0; }
         { title: '歌單欄', tag: '簡介跟喺歌名後面，細啲、淡啲；放唔落截斷', st: { song: false } },
         { title: '弧線歌單', tag: '揀中嗰首嘅簡介喺左上歌名下面（弧線行唔加，免得撞下一行）', st: { list: true, listOpen: true, listFocus: 3 } },
         { title: '歌書（i 掣）', tag: '左上同主頁一樣（黑底白字）', st: { booklet: true, songNote: '簡介佔位：電影主題曲' } },
+        { title: '歌書弧線 + 單曲簡介', tag: 'T-093e：左上多一行簡介，弧線上面只顯示整行 4 行', st: { booklet: true, roll: true, songNote: '簡介佔位：電影主題曲' }, roll: 0 },
+        { title: '歌書直排 + 單曲簡介（暫停）', tag: `T-093e：直身歌詞欄頂跟左上資訊一齊落 ${HV_INFO_EXTRA.noteDy}`, st: { booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲' }, roll: 1 },
+        { title: 'Favourites（冇簡介）：歌書弧線', tag: `S-977：Favourites 一律有原本嗰隻碟一行；弧線上面只顯示 ${HV_BOOK_ABOVE.favourites} 行`, st: { album: 'favourites', booklet: true, roll: true }, roll: 0 },
+        { title: 'Favourites（冇簡介）+ 暫停（直排）', tag: `S-977：直身歌詞欄頂落 ${HV_INFO_EXTRA.originDy}，唔疊原本嗰隻碟`, st: { album: 'favourites', booklet: true, roll: true, paused: true }, roll: 1 },
+        { title: 'Favourites 單曲 + 簡介：歌書弧線', tag: `T-093e：歌號行下面再多一行原本嗰隻碟；弧線上面只顯示 ${HV_BOOK_ABOVE.favourites} 行`, st: { album: 'favourites', booklet: true, roll: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 0 },
+        { title: 'Favourites 單曲 + 簡介 + 暫停（直排）', tag: `T-093e：直身歌詞欄頂再落 ${HV_INFO_EXTRA.originDy}（共 ${HV_INFO_EXTRA.noteDy + HV_INFO_EXTRA.originDy}），唔疊左上文字`, st: { album: 'favourites', booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 1 },
     ];
-    const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra }, i) => {
+    const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra, roll }, i) => {
         const st = { song: true, wheel: 0, album: 'singles', songNo: 4, songTitle: '心照一生', ...extra };
-        return `<article class="card"><h3>${title}</h3><p class="tag">${tag}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${scene(st, `note-${i}`)}</svg></article>`;
+        let markup = scene(st, `note-${i}`);
+        if (roll !== undefined) { // 有時間標記嘅歌書：填弧線（roll 0）或者直排（roll 1）
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.innerHTML = markup;
+            fillBookletRoll(svg, st, PAUSE_DEMO.t, roll, 0);
+            markup = svg.innerHTML;
+        }
+        return `<article class="card"><h3>${title}</h3><p class="tag">${tag}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${markup}</svg></article>`;
     }).join('');
     const noCoverGrid = () => {
         let out = '';
@@ -2494,7 +2531,7 @@ tr:last-child td { border-bottom: 0; }
         rollApply(root, layout, rollPosition(t, layout, false), st);
         layer.setAttribute('opacity', String(n(1 - mix)));
         const column = root.querySelector('[data-roll="column"]');
-        column.innerHTML = pausedColumn(PAUSE_ROWS, rollCurrentItem(t, PAUSE_ROWS), scroll);
+        column.innerHTML = pausedColumn(PAUSE_ROWS, rollCurrentItem(t, PAUSE_ROWS), scroll, plainLayoutFor(st));
         column.setAttribute('opacity', String(n(mix)));
     };
     const pauseLyricsGrid = () => [

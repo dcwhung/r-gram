@@ -1,4 +1,7 @@
-import { sideFrame, sideOffset } from './armFrame';
+import { PHONE_LAYOUT } from '../../stage/layouts';
+import { DUO_PANE } from '../../stage/layouts/duoPane';
+import { SQUARE } from '../../stage/layouts/square';
+import { sideArm, sideFrame, sideOffset } from './armFrame';
 
 /*
  * CR-026 D213、D214：反向唱臂（J 頭向左）外層 = 軸心、轉 turnDeg、左右反轉。
@@ -53,5 +56,30 @@ describe('sideOffset', () => {
         };
         expect(back.x).toBeCloseTo(-11, 6);
         expect(back.y).toBeCloseTo(8, 6);
+    });
+});
+
+/*
+ * 細唱片機嘅反向唱臂（D211）：軸心同泊位跟 `miniTurntable.arm`，形狀縮放有就跟佢（W-175：HomeView 設計稿 miniArm()
+ * 用 HV_SCALE = 350 / 700，唔跟大唱臂嘅 0.6）；冇就跟大唱臂（手機 1、Duo 0.81，唔變）
+ */
+describe('sideArm', () => {
+    it('should draw the HomeView mini arm at the disc scale of the mockup', () => {
+        expect(sideArm(SQUARE.arm, SQUARE.miniTurntable.arm).scale).toBe(350 / 700);
+        expect(SQUARE.arm.scale).toBe(0.6);
+    });
+
+    it('should keep the main arm scale for the phone and the Duo pane', () => {
+        expect(sideArm(PHONE_LAYOUT.arm, PHONE_LAYOUT.miniTurntable.arm).scale).toBeUndefined();
+        expect(sideArm(DUO_PANE.arm, DUO_PANE.miniTurntable.arm).scale).toBe(0.81);
+    });
+
+    it('should take the pivot and park angle of the side layout', () => {
+        const { pivot, parkDeg } = SQUARE.miniTurntable.arm;
+        expect(sideArm(SQUARE.arm, SQUARE.miniTurntable.arm)).toMatchObject({
+            x: pivot.x,
+            y: pivot.y,
+            parkDeg,
+        });
     });
 });

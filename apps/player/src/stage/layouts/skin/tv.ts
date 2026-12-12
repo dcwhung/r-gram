@@ -38,6 +38,27 @@ export interface TvGleam {
     round: boolean;
 }
 
+/** 機身同黑色面板（`TvBody`）：手機 TV_SKIN；HomeView 正面控制板款 SQUARE_TV_SKIN（T-093f） */
+export interface TvBodySkin {
+    w: number;
+    h: number;
+    corner: number;
+    shell: {
+        shadows: readonly TvShadow[];
+        thickness: readonly { dy: number; color: string }[];
+        insets: readonly InsetSpec[];
+        edge: { color: string; width: number };
+        lines: readonly { inset: number; corner: number; color: string; width: number }[];
+    };
+    front: {
+        box: { x: number; y: number; w: number; h: number; corner: number };
+        lips: readonly { dx: number; dy: number; color: string }[];
+        topShade: { dy: number; std: number; color: string };
+        edge: { color: string; width: number };
+        insets: readonly InsetSpec[];
+    };
+}
+
 export const TV_SKIN = {
     /** 機身（預覽 px）；k = 幾何表 tv.w ÷ w */
     w: 366.2,

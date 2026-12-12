@@ -14,6 +14,8 @@ interface TvStripProps {
     tv: TvLayout;
     view: TvView;
     measure: TextMeasure;
+    /** 凹刻虛線（手機有；HomeView 正面控制板款冇，T-093f） */
+    dashes?: boolean;
 }
 
 /** 歌名放唔落（撞到時間）就截短（設計稿寫死字級，冇講長歌名） */
@@ -96,14 +98,14 @@ const Dashes = ({ tv }: { tv: TvLayout }) => {
 };
 
 /** 機身下面：凹槽進度線（專輯色）、指示燈（著燈色）、`MV` + 歌名、已播時間、凹刻虛線（US-007） */
-export const TvStrip = (props: TvStripProps) => {
+export const TvStrip = ({ dashes = true, ...props }: TvStripProps) => {
     const { tv, view } = props;
     return (
         <g data-part="tv-strip">
             <Progress tv={tv} view={view} />
             <TvLed tv={tv} glow={view.glow} />
             <TvStripText tv={tv} title={fittedTitle(props)} time={view.timeText} />
-            <Dashes tv={tv} />
+            {dashes && <Dashes tv={tv} />}
         </g>
     );
 };

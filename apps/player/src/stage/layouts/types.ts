@@ -7,7 +7,7 @@ import type { TvLayout } from './tvTypes';
 
 /**
  * 手機直度；Duo 闔上・直（`duoPane`）、打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書）同電視、
- * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）
+ * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）；HomeView 正方形（`square`；CR-031）
  */
 export type LayoutId =
     | 'phone'
@@ -17,7 +17,8 @@ export type LayoutId =
     | 'splitBook'
     | 'splitTv'
     | 'duoOpenPortrait'
-    | 'duoLid';
+    | 'duoLid'
+    | 'square';
 
 export interface Point {
     x: number;
@@ -163,12 +164,14 @@ export type ArmSide = 'right' | 'left';
 
 /**
  * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
- * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`（表有 `scale` 就用佢縮放）
  */
 export interface SideArmLayout {
     pivot: Point;
     turnDeg: number;
     parkDeg: number;
+    /** 唱臂形狀縮放；冇 = 跟主畫面 `arm.scale`（HomeView：跟碟嘅比例，W-175） */
+    scale?: number;
 }
 
 /**
@@ -236,6 +239,11 @@ export interface HeldTracksLayout {
     grid?: HeldTracksGridLayout;
     /** 拎住另一隻碟時嘅欄頂：讓位畀細唱片機（Duo 打開・直設計稿 TRACKLIST.topAway；冇 = 照用 `top`） */
     topAway?: number;
+    /**
+     * 每行透明範圍嘅左邊（HomeView 設計稿 W-107：由位置條 barX 起，唔遮欄左邊嘅三粒細掣；T-093c）。
+     * 冇 = 0（畫面左邊；手機、Duo 細掣喺欄下面）
+     */
+    hitLeft?: number;
     /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
      * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
@@ -383,7 +391,15 @@ export interface SkipPreviewLayout {
     reach: number;
     edge: number;
     iconLead: number;
+    /**
+     * 壓暗幾大（T-093d；CR-031 D228）：`disc` = 淨係碟面（手機、Duo：弧線喺碟面上）；`stage` = 成個舞台（HomeView
+     * HV_SWIPE_WASH：弧線最左喺碟外面淺色底），兩款都喺唱片壓碟留窿
+     */
+    washScope: SkipWashScope;
 }
+
+/** 撥嘅預覽壓暗範圍：碟面｜成個舞台 */
+export type SkipWashScope = 'disc' | 'stage';
 
 /** 量字用嘅字重（A-016；設計稿 template.html 嘅 font-weight） */
 export interface FontWeights {

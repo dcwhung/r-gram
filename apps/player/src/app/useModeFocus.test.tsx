@@ -161,6 +161,12 @@ describe('useFocusedStageMode', () => {
 
     afterEach(() => vi.unstubAllGlobals());
 
+    const resizeTo = (width: number, height: number) =>
+        act(() => {
+            setViewport(width, height);
+            window.dispatchEvent(new Event('resize'));
+        });
+
     it('should give the portrait stage for a phone', () => {
         stubTouch();
         setViewport(393, 852);
@@ -186,6 +192,47 @@ describe('useFocusedStageMode', () => {
         setViewport(width, height);
         const { result } = renderHook(() => useFocusedStageMode());
         expect(result.current).toBe('closed');
+    });
+
+    /*
+     * T-093g（CR-031 D223）：HomeView 接入 App：範圍入面（連 544 × 530 闊略大過高）= `square`，唔再當直度或者
+     *「請打直」（T-093a 嘅臨時對應已拎走）
+     */
+    it.each([
+        [544, 544],
+        [544, 530],
+        [530, 544],
+    ])('should give the square stage for a square screen at %i × %i', (width, height) => {
+        stubTouch();
+        setViewport(width, height);
+        const { result } = renderHook(() => useFocusedStageMode());
+        expect(result.current).toBe('square');
+    });
+
+    /** 每個舞台重建一次（最壞情況）：有 focus 嘅掣被拆走，focus 跌去 body */
+    const RebuiltScene = () => {
+        const mode = useFocusedStageMode();
+        return (
+            <div key={mode} inert={mode === 'rotate'}>
+                <svg>
+                    <g role="button" tabIndex={0} aria-label="收藏" />
+                </svg>
+            </div>
+        );
+    };
+
+    // 電腦視窗拉入 HomeView 範圍再拉出：轉舞台一樣，focus 跟去新舞台同一粒掣
+    it('should move the focus to the same control as a window is dragged into and out of the square range', () => {
+        stubTouch();
+        setViewport(393, 852);
+        const view = render(<RebuiltScene />);
+        const heartNow = () => view.container.querySelector<SVGElement>('[aria-label="收藏"]');
+        heartNow()?.focus();
+        resizeTo(544, 544);
+        expect(document.activeElement).toBe(heartNow());
+        expect(document.activeElement).not.toBe(document.body);
+        resizeTo(393, 852);
+        expect(document.activeElement).toBe(heartNow());
     });
 
     it('should still give the split stage for an open Duo in landscape', () => {

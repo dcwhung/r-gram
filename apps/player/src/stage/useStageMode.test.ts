@@ -49,6 +49,18 @@ describe('useStageMode', () => {
         expect(result.current).toBe('openPortrait');
     });
 
+    /* T-093a：HomeView 正方形畫面（範圍排喺「請打直」之前） */
+    it('should move into the square stage from a phone', () => {
+        stubPointer(true);
+        setViewport(393, 852);
+        const { result } = renderHook(() => useStageMode());
+        act(() => {
+            setViewport(544, 530);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(result.current).toBe('square');
+    });
+
     it('should follow a change of the primary pointer', () => {
         const query = stubPointer(false);
         setViewport(852, 393);
