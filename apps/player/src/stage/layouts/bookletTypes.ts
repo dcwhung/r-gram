@@ -78,6 +78,11 @@ export interface RollLyricsLayout {
     maxTravelS: number;
     hubGap: number;
     visibleSteps: number;
+    /**
+     * 行闊嘅右邊界寫死（Duo 打開・直機蓋：同歌名一樣停喺左欄 590，唔伸入右邊嘅曲詞編監，S-923）；
+     * 冇 = plain.right，再冇就係唱片壓碟前面
+     */
+    right?: number;
     /** 上下唔同行數（冇 = 上下各 `visibleSteps`，手機） */
     rows?: RollRowsLayout;
 }

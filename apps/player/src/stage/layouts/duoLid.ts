@@ -32,6 +32,9 @@ const ORIGIN = { y: 396, size: 18 } as const;
 /** 設計稿 booklet()：冇 LYRIC_ROWS = 上下各 3 行（LYRICS 7 行、LYRIC_NOW 3） */
 const LYRIC_ROWS_EACH_SIDE = 3;
 
+/** 機蓋左欄右邊（設計稿 SONG_FIT.right）：歌名同有時間標記嘅歌詞都唔伸入右邊嘅曲詞編監（620） */
+const LEFT_COLUMN_RIGHT = 590;
+
 const { info, booklet } = OPEN_PORTRAIT_BASE;
 const { lyrics } = booklet;
 /** 設計稿 ARC = { now: 33, other: 24 }；冇歌詞嘅提示字級設計稿冇畫，跟手機（32 = other）用 other */
@@ -46,7 +49,15 @@ export const DUO_LID: LidPanelLayout = {
     info: {
         ...info,
         // 歌名唔好伸入右邊嘅曲詞編監
-        song: { ...info.song, x: 110, y: 300, size: 33, minSize: 24, maxRight: 590, pitch: 28 },
+        song: {
+            ...info.song,
+            x: 110,
+            y: 300,
+            size: 33,
+            minSize: 24,
+            maxRight: LEFT_COLUMN_RIGHT,
+            pitch: 28,
+        },
         bars: { ...info.bars, step: 10, width: 6, height: 22 },
         note: { ...info.note, ...NOTE },
         track: { ...info.track, y: NOTE.y },
@@ -60,7 +71,9 @@ export const DUO_LID: LidPanelLayout = {
             arc: { ...lyrics.arc, ...LYRIC_SIZE, nowMin: LYRIC_SIZE.other },
             // 喺曲詞編監（右邊 296–404）下面先開始；漸變（LID_FADE_Y）之前完
             plain: { ...lyrics.plain, x: 130, right: 1000, top: 430, bottom: 680, size: 22 },
-            roll: { ...lyrics.roll, visibleSteps: LYRIC_ROWS_EACH_SIDE },
+            // S-923：第 −3 行（y ≈ 390）同曲詞編監（296–404）同高，長句會伸入 x ≥ 620；斷行停喺左欄（設計稿冇畫長句，
+            // 跟「曲詞編監放右邊，唔撞弧線」同歌名嘅右邊界）
+            roll: { ...lyrics.roll, visibleSteps: LYRIC_ROWS_EACH_SIDE, right: LEFT_COLUMN_RIGHT },
         },
     },
     tv: sideTvLayout(LID_HEIGHT),

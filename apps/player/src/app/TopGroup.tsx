@@ -5,6 +5,7 @@ import { UpdateButton } from '../components/update-button/UpdateButton';
 import type { StageLayout } from '../stage/layouts';
 import type { TextMeasure } from '../utils/textMeasure';
 import { BookletLayer } from './BookletLayer';
+import { hasLidBooklet } from './lidView';
 import type { HomeView } from './homeView';
 import { TopInfo as Info } from './TopInfo';
 import { ArcList, ListInfoGhost, TrackColumn } from './TopLists';
@@ -60,15 +61,21 @@ interface InfoLayerProps {
     motion: string | undefined;
     /** 冇新版本：右上顯示版本號（有新版本時係版本掣） */
     versionShown: boolean;
+    /**
+     * 收埋（Duo 打開・直歌書喺機蓋出：機蓋嘅字由機蓋歌書自己畫，設計稿 hideInfo）。照 mount 住：
+     * 機蓋歌資訊卡要知道上一次係歌書（閂返 = 卡入場，useNowCard）
+     */
+    hidden?: boolean;
 }
 
 /**
  * 左上資訊同右上版本號（歌單、歌書開住係白字）。Duo 打開・直播緊、暫停時歌名嗰部分係機蓋歌資訊卡
  *（T-167c，useNowCard）
  */
-const InfoLayer = ({ parts, motion, versionShown }: InfoLayerProps) => {
+const InfoLayer = ({ parts, motion, versionShown, hidden = false }: InfoLayerProps) => {
     const { layout, view } = parts;
     const card = useNowCard(layout, view);
+    if (hidden) return null;
     const dark = view.listOpen || view.booklet !== null;
     return (
         <g className={motion}>
@@ -120,6 +127,8 @@ export const TopGroup = (props: TopGroupProps) => {
                 measure={measure}
                 handlers={props.chrome}
                 booklet={booklet}
+                onFavourite={props.onFavourite}
+                updating={Boolean(update)}
             />
             <ArcList {...parts} listHandlers={props.listHandlers} motion={listMotion} />
             <TrackColumn {...parts} collapsing={props.collapsing} />
@@ -127,6 +136,7 @@ export const TopGroup = (props: TopGroupProps) => {
                 parts={parts}
                 motion={infoMotion(view, listMotion, booklet.closing)}
                 versionShown={!update}
+                hidden={hasLidBooklet(layout) && view.booklet !== null}
             />
         </>
     );
