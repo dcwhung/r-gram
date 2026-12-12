@@ -1,0 +1,29 @@
+/*
+ * 卡片式入場、離場（S-941；Duo 設計稿 打開・直 cardIn／cardOut、lid-info-in／lid-info-out 同一對）：
+ * 淡入上移 24 單位、淡出落 24 單位。機蓋歌資訊卡（nowCard.css）同機蓋歌書白字（lidBooklet.css）共用；
+ * 用嘅元件 import 呢個檔。時長、曲線、減少動態效果由用嘅 rule 決定
+ */
+@keyframes card-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 起點寫明：離開緊嘅歌資訊卡本身係 opacity 0（減少動態效果即時睇唔到），唔可以由佢開始 */
+@keyframes card-sink-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}

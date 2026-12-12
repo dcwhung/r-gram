@@ -23,3 +23,14 @@ export const TitleHalo = ({ id, halo }: { id: string; halo: HeldTracksLayout['ha
         <stop offset={1} stopColor={halo.colour} stopOpacity={halo.opacity} />
     </linearGradient>
 );
+
+/**
+ * 實色淡邊框（Duo 打開・橫分欄歌單欄第 `solidHaloFrom` 欄起；設計稿 GRID_SOLID_HALO：白、50%）：
+ * 同 TitleHalo 一樣嘅顏色同透明度，但成條一樣（唔漸變），咁 `haloProps` 同 CSS 嘅 stroke-opacity 照用
+ */
+export const SolidHalo = ({ id, halo }: { id: string; halo: HeldTracksLayout['halo'] }) => (
+    <linearGradient id={`${id}-halo`} data-part="held-solid-halo">
+        <stop offset={0} stopColor={halo.colour} stopOpacity={halo.opacity} />
+        <stop offset={1} stopColor={halo.colour} stopOpacity={halo.opacity} />
+    </linearGradient>
+);

@@ -16,6 +16,7 @@ interface HeaderRule {
 }
 interface VercelConfig {
     headers?: HeaderRule[];
+    git?: { deploymentEnabled?: Record<string, boolean> };
 }
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -97,6 +98,21 @@ describe('player vercel.json', () => {
             expect(headerOf(source, 'Cache-Control')).toBe(NO_CACHE);
         },
     );
+});
+
+/** Claude cloud session 嘅 branch 前綴：每次 push 都唔應該出 preview（慳 build 同 storage） */
+const CLAUDE_BRANCHES = 'claude/*';
+
+describe('player vercel.json git deployments', () => {
+    it('should skip preview deployments for Claude session branches', () => {
+        expect(config.git?.deploymentEnabled?.[CLAUDE_BRANCHES]).toBe(false);
+    });
+
+    it('should not disable the production or develop branches', () => {
+        const enabled = config.git?.deploymentEnabled ?? {};
+        expect(enabled['main']).not.toBe(false);
+        expect(enabled['develop']).not.toBe(false);
+    });
 });
 
 describe('player vercel.json CSP', () => {

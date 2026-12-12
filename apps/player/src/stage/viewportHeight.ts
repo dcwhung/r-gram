@@ -81,11 +81,27 @@ export const readStageHeight = (): StageHeight => {
     return pickStageHeight(inner, true, readFullScreenHeight());
 };
 
+/** 舞台用嘅 viewport 大細（CSS px） */
+export interface ViewportSize {
+    width: number;
+    height: number;
+}
+
+/**
+ * 舞台嘅 viewport：闊 = innerWidth，高 = readStageHeight()。揀舞台（useStageMode）同計縮放（useStageFit）
+ * 都讀呢度，主畫面 app 唔會一個用 innerHeight、一個用全螢幕高度（B-166 ②）
+ */
+export const readViewportSize = (): ViewportSize => ({
+    width: window.innerWidth,
+    height: readStageHeight().height,
+});
+
 /**
  * useStageFit 嘅快照（`useSyncExternalStore` 要求冇變時係同一個值：用字串）：
  * `闊 高 頂部安全區 底部安全區`
  */
 export const viewportKey = (): string => {
     const { top, bottom } = readSafeAreaInsets();
-    return [window.innerWidth, readStageHeight().height, top, bottom].join(' ');
+    const { width, height } = readViewportSize();
+    return [width, height, top, bottom].join(' ');
 };

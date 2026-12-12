@@ -133,4 +133,27 @@ describe('Stage bleed', () => {
             expect(screen.getByTestId('stage')).not.toContainElement(guard as HTMLElement);
         });
     });
+
+    // T-091f（CR-030）：Duo 打開・橫用 1080 × 755 嘅舞台（fitSplitStage），上下左右置中
+    it('should fit the split stage when asked for the Duo open landscape stage', () => {
+        setViewport(876, 612);
+        render(<Stage mode="split">content</Stage>);
+        expect(unitOf(frame())).toBeCloseTo(Math.min(876 / 1080, 612 / 755), 4);
+        expect(unitsOf('--stage-height-units')).toBe(755);
+        expect(unitsOf('--stage-extra')).toBe(0);
+    });
+
+    // T-166c（CR-030 D220）：Duo 闔上・直用 1080 × 1552 嘅舞台（fitPaneStage）
+    it('should fit the closed pane stage when asked for the Duo closed stage', () => {
+        setViewport(426, 612);
+        render(<Stage mode="closed">content</Stage>);
+        expect(unitOf(frame())).toBeCloseTo(612 / 1552, 4);
+        expect(unitsOf('--stage-height-units')).toBe(1552);
+    });
+
+    it('should fit the phone stage by default', () => {
+        setViewport(426, 612);
+        render(<Stage>content</Stage>);
+        expect(unitsOf('--stage-height-units')).toBe(1920);
+    });
 });

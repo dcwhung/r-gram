@@ -14,7 +14,8 @@ const PLATTER_RADIUS = 716;
 const KNOB_Y = 1784;
 const KNOB_RADIUS = 76;
 const BUTTON_COLUMN_X = 112;
-const SCREW_INSET = 62;
+/** 螺絲離畫面邊（Duo 設計稿 SCREWS 都係 62；B-140） */
+export const SCREW_INSET = 62;
 /** 唱臂：軸心、底座半徑、泊位角度；播放角度 = J 位主管方向（設計稿第 25 版 ARM_REAL.play；CR-019 D173） */
 const ARM = { x: 900, y: 330, base: 92, parkDeg: 176, playDeg: 99.2 } as const;
 /*
@@ -32,7 +33,8 @@ const TITLE_MIN_SIZE = 48;
  * 拎住另一隻碟時碟名停喺細唱片機左邊 MINI_TITLE_GAP 之外（設計稿 info()：MINI.x − MINI.r − 20）。
  */
 const MINI = {
-    x: 930,
+    /* CR-026 D212（設計稿第 27 版）：930 → 898，成部向左移，留位俾泊位嘅唱臂喺唱盤右邊（唔出畫面、唔疊唱盤） */
+    x: 898,
     y: 322,
     r: 120,
     labelGap: 28,
@@ -53,6 +55,11 @@ const MINI = {
         stop: 0.86,
         corner: 1.5,
     },
+    /*
+     * CR-026 D211（設計稿第 27 版 MINI_ARM）：同橫向提示頁一樣：軸心喺碟右上、碟外面 (1608, 512)，
+     * 左右反轉（J 頭向左）再轉 40°；播完泊喺 154°
+     */
+    arm: { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 },
 } as const;
 const MINI_TITLE_GAP = 20;
 

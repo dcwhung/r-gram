@@ -192,8 +192,8 @@ const choosingView = (
 const knownLength = (durationSec: number | null): durationSec is number =>
     durationSec !== null && Number.isFinite(durationSec) && durationSec > 0;
 
-/** 左上「第 nn 首 · 」後面嘅時間（D130）：已播 / 全長；全長未知只出已播 */
-const elapsedText = (positionSec: number, durationSec: number | null) =>
+/** 左上「第 nn 首 · 」後面嘅時間（D130）：已播 / 全長；全長未知只出已播（Duo 打開・直 MV 資訊都用，T-167f） */
+export const elapsedText = (positionSec: number, durationSec: number | null) =>
     knownLength(durationSec)
         ? t('track.elapsedTotal', {
               elapsed: formatTime(positionSec),

@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { SPLIT_DECK } from '../../stage/layouts/duoSplit';
 import type { ArmLeadIn, ArmPose } from './armPose';
 import { Tonearm } from './Tonearm';
 
@@ -153,5 +154,109 @@ describe('Tonearm moving out of sight', () => {
 
     it('should move with a transition otherwise', () => {
         expect(renderArm('playing')('arm')).not.toHaveAttribute('data-instant');
+    });
+});
+
+/*
+ * CR-026 D214：`side` 控制方向。右（預設）= 主畫面，冇外層；左 = 軸心喺 arm、轉 turnDeg、左右反轉（J 頭向左），
+ * 唱臂喺外層入面由原點畫。D213：落影（臂、底座）換算返畫面方向，照舊向左下
+ */
+describe('Tonearm side', () => {
+    const LEFT_ARM = { ...PHONE_LAYOUT.arm, x: 1608, y: 512, parkDeg: 154 };
+    const renderLeft = (pose: ArmPose) => {
+        const { container } = render(
+            <svg>
+                <Tonearm arm={LEFT_ARM} side="left" turnDeg={40} pose={pose} glow="#24f96f" />
+            </svg>,
+        );
+        return (name: string) => container.querySelector<SVGElement>(`[data-part="${name}"]`);
+    };
+
+    it('should draw the main arm on the right without an outer frame by default', () => {
+        expect(renderArm('playing')('arm-side')).toBeNull();
+    });
+
+    it('should mirror the left arm around its pivot and turn it by turnDeg', () => {
+        const part = renderLeft('playing');
+        expect(part('arm-side')).toHaveAttribute('data-side', 'left');
+        expect(part('arm-side')).toHaveAttribute(
+            'transform',
+            'translate(1608 512) rotate(40) scale(-1 1)',
+        );
+        expect(part('arm-side')?.contains(part('arm-base'))).toBe(true);
+        expect(part('arm')?.style.transform).toBe('translate(0px, 0px) rotate(99.2deg)');
+        expect(part('arm-base')).toHaveAttribute(
+            'transform',
+            'translate(0 0) scale(2.7481) translate(-327.5 -239.3)',
+        );
+    });
+
+    it('should park the left arm at its own park angle', () => {
+        expect(renderLeft('parked')('arm')?.style.transform).toBe(
+            'translate(0px, 0px) rotate(154deg)',
+        );
+    });
+
+    // (−11, 8)、(−18, 14) 預覽 px 轉返 −40° 再左右反轉，× 1080 / 393
+    it.each<[ArmPose, string]>([
+        ['playing', 'translate(9px, 36.3px)'],
+        ['lifted', 'translate(13.2px, 61.3px)'],
+    ])('should keep the arm shadow to the lower left on screen when %s', (pose, offset) => {
+        expect(renderLeft(pose)('arm-shadow')?.style.transform).toBe(offset);
+    });
+
+    // 底座兩層落影 (−7, 10)、(−1.5, 2.5) 同樣換算：喺軸心 (327.5, 239.3) 旁邊
+    it('should keep the base shadow to the lower left on screen', () => {
+        const drops = renderLeft('playing')('arm-base')?.querySelectorAll(':scope > circle');
+        expect(drops?.[0]).toHaveAttribute('cx', '326.4');
+        expect(drops?.[0]).toHaveAttribute('cy', '251.5');
+        expect(drops?.[1]).toHaveAttribute('cx', '327');
+        expect(drops?.[1]).toHaveAttribute('cy', '242.2');
+    });
+});
+
+/*
+ * CR-030（T-091c）：大唱臂由版面讀 `side`、`turnDeg`、`scale`（Duo 打開・橫右屏 SPLIT_DECK.arm，設計稿 bigArm()
+ * 同 realistic.js ARM_RS = RS × ARM_SCALE）：外層 = 軸心、轉 turnDeg、左右反轉同縮放；版面冇呢幾項 = 手機照舊
+ */
+describe('Tonearm side from the layout', () => {
+    const renderWith = (props: Partial<Parameters<typeof Tonearm>[0]>) => {
+        const { container } = render(
+            <svg>
+                <Tonearm arm={SPLIT_DECK.arm} pose="playing" glow="#24f96f" {...props} />
+            </svg>,
+        );
+        return (name: string) => container.querySelector<SVGElement>(`[data-part="${name}"]`);
+    };
+
+    it('should mirror, turn and scale the arm as the layout says', () => {
+        const part = renderWith({});
+        expect(part('arm-side')).toHaveAttribute('data-side', 'left');
+        expect(part('arm-side')).toHaveAttribute(
+            'transform',
+            'translate(934 362) rotate(39.2) scale(-0.857 0.857)',
+        );
+        expect(part('arm')?.style.transform).toBe('translate(0px, 0px) rotate(99.2deg)');
+    });
+
+    it('should scale a right-side arm without mirroring it', () => {
+        const arm = { ...PHONE_LAYOUT.arm, scale: 0.81 };
+        expect(renderWith({ arm })('arm-side')).toHaveAttribute(
+            'transform',
+            'translate(900 330) rotate(0) scale(0.81 0.81)',
+        );
+    });
+
+    // 細唱片機（MiniTurntable）由主唱臂展開，再用 props 指定自己嘅方向同角度
+    it('should let the side and turn props win over the layout', () => {
+        const part = renderWith({ side: 'left', turnDeg: 40 });
+        expect(part('arm-side')).toHaveAttribute(
+            'transform',
+            'translate(934 362) rotate(40) scale(-0.857 0.857)',
+        );
+    });
+
+    it('should keep the phone arm without an outer frame', () => {
+        expect(renderWith({ arm: PHONE_LAYOUT.arm })('arm-side')).toBeNull();
     });
 });

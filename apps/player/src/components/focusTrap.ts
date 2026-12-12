@@ -13,9 +13,19 @@ const TAB_STOPS = '[tabindex="0"]';
 export const isButtonNow = (element: Element): boolean =>
     element.closest('[aria-hidden="true"], [inert]') === null;
 
+/**
+ * 舞台嘅最外層 <svg>：Duo 打開・橫每屏係舞台入面一個巢狀 <svg>（PaneFrame，CR-030），Tab 要喺成個舞台兜圈
+ *（例如左屏歌書 → 右屏唱片夾）；手機冇巢狀，即係 ownerSVGElement
+ */
+const stageOf = (root: SVGGElement | null): SVGSVGElement | null => {
+    let stage = root?.ownerSVGElement ?? null;
+    while (stage?.ownerSVGElement) stage = stage.ownerSVGElement;
+    return stage;
+};
+
 /** Tab 喺舞台入面兜圈：最後一個之後返第一個，反之亦然 */
 export const trapTab = (root: SVGGElement | null, event: KeyboardEvent): void => {
-    const stage = root?.ownerSVGElement;
+    const stage = stageOf(root);
     if (!stage) return;
     const stops = [...stage.querySelectorAll<SVGElement>(TAB_STOPS)].filter(isButtonNow);
     if (stops.length === 0) return;

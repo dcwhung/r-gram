@@ -21,11 +21,25 @@ export interface BookletCreditsLayout {
     maxRight: number;
 }
 
-/** 離框越遠越淡：離框 1 行係 `near`，之後每行減 `step`，最淡 `min` */
+/**
+ * 離框越遠越淡：離框 1 行係 `near`，之後每行減 `step`，最淡 `min`。
+ * `farAbove`：框上面嘅句最淡去到幾多（Duo 打開・橫歌書 LYRIC_FADE.farAbove，W-130：上面第 4 行 0.1）；冇 = `min`
+ */
 export interface LyricFade {
     near: number;
     step: number;
     min: number;
+    farAbove?: number;
+}
+
+/**
+ * 框上下各見幾多格（Duo 打開・橫歌書 LYRIC_ROWS，W-130：上 4 下 3）；`aboveLowered` = 曲詞編監落咗一行（D203）時
+ * 上面見幾多格（唔撞最後一行曲詞編監）
+ */
+export interface RollRowsLayout {
+    above: number;
+    below: number;
+    aboveLowered: number;
 }
 
 /**
@@ -45,6 +59,8 @@ export interface ArcLyricsLayout {
  */
 export interface PlainLyricsLayout {
     x: number;
+    /** 右邊界寫死（Duo 打開・橫歌書 PLAIN_LAYOUT.right；CR-030）；冇 = 唱片夾窿左邊 hubGap */
+    right?: number;
     top: number;
     bottom: number;
     size: number;
@@ -62,6 +78,13 @@ export interface RollLyricsLayout {
     maxTravelS: number;
     hubGap: number;
     visibleSteps: number;
+    /**
+     * 行闊嘅右邊界寫死（Duo 打開・直機蓋：同歌名一樣停喺左欄 590，唔伸入右邊嘅曲詞編監，S-923）；
+     * 冇 = plain.right，再冇就係唱片壓碟前面
+     */
+    right?: number;
+    /** 上下唔同行數（冇 = 上下各 `visibleSteps`，手機） */
+    rows?: RollRowsLayout;
 }
 
 /**

@@ -19,3 +19,4 @@
 - PWA gate: no（冇改 SW、manifest、build 設定）。Security / Data gate: no（冇外來輸入；object URL 由本機 canvas 生成）。Performance gate: no（冇 backend；fps／記憶體屬 T-150 C11）
 - Out of scope：用紋理嘅零件（T-145 金屬、T-146 唱盤同黑膠、T-147 唱臂、T-148 電視：跟返原本嘅鏈）；fps、dpr 3 記憶體、Safari 摩爾紋（T-150、U-34）；dpr 中途改變（S-648 backlog）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：S-743 `clamp01`（`textures/paintTexture.ts`）；A-015 import；行為冇改
+- 2026-12-11（T-095，CR-029 D218／D219；QA `2026-12-11_qa_T-095_desktop-split.md`；review `reviews/2026-12-11_review_T-095_desktop-split.md` 100）：`StageGrain` 加 `x`／`width`（預設照舊），畀 `PaneBackdrop` 伸入摺位；手機 393×852 同 develop 逐像素一樣

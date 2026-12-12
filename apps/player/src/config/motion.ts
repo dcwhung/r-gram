@@ -14,6 +14,9 @@ const PLATE_FADE_MS = 220;
 const NEEDLE_DROP_MS = 160;
 /** 撥歌換咗之後唱針升起再放低：升 + 落（設計稿第 24 版 ARM_IN.dropMs × 2） */
 const NEEDLE_LIFT_DROPS = 2;
+/** 電視熄機之後停一停再向下收埋（Duo 打開・直唱盤嗰半嘅 MV 資訊同步淡出） */
+const TV_DROP_DELAY_MS = 170;
+const TV_DROP_MS = 450;
 
 export const MOTION = {
     feedback: {
@@ -57,6 +60,13 @@ export const MOTION = {
         /** 每行遲幾耐出發（行多就縮短：成欄攤開唔超過 columnRowSpreadMs） */
         columnRowStaggerMs: 60,
         columnRowSpreadMs: 560,
+        /**
+         * Duo 打開・橫左屏分欄歌單欄頂 300 ↔ 440 轉位（B-154，用戶 2026-12-11；Duo 設計稿 MOTION.gridFloatMs、
+         * gridColumnStaggerMs）：每欄由右上（同逐行飄落一樣嘅起點）淡入飄去新位，每欄 460；一欄飄完先到下一欄
+         *（左 → 中 → 右：開始 0／460／920）
+         */
+        gridFloatMs: 460,
+        gridColumnStaggerMs: 460,
         /** 㩒碟面：歌單欄先向上收起兼淡出，收埋先開弧線歌單（D127；設計稿第 21 版 columnCollapseMs） */
         columnCollapseMs: 240,
         /*
@@ -66,6 +76,13 @@ export const MOTION = {
         listVeilMs: 300,
         listLineFanMs: 340,
         listLineFanDelayMs: 60,
+        /*
+         * 收弧線歌單（T-163；CR-028 D216；設計稿第 28 版 list-closing）：打開嘅倒轉，同歌書收返一樣：
+         * 暗層同左上白字淡出 240；歌名沿弧線收返去中心位置兼淡出 220；收完（listCloseMs）先轉場景狀態
+         */
+        listVeilOutMs: 240,
+        listLineFoldMs: 220,
+        listCloseMs: 240,
         /** 碟轉一圈 */
         discRotationMs: 5400,
         /** 唱臂轉入碟上面 / 返泊位（由泊位開始播嘅第一段：升高住轉入） */
@@ -96,6 +113,14 @@ export const MOTION = {
         bookletPlainInMs: 300,
         bookletPlainInDelayMs: 80,
         bookletPlainOutMs: 200,
+        /*
+         * Duo 打開・直機蓋歌資訊卡（T-167c；Duo 設計稿 cardOut、cardIn、veilIn）：開字母盤舊卡淡出落 300；
+         * 閂歌書、收字母盤卡淡入上移 400（遲 60），碟名淡入 300
+         */
+        cardOutMs: 300,
+        cardInMs: 400,
+        cardInDelayMs: 60,
+        cardVeilInMs: 300,
         /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs = 300）：跳位時快速滑去新位置 */
         lyricSeekGlideMs: GLIDE_MS,
         /*
@@ -124,12 +149,20 @@ export const MOTION = {
         crtFlashInMs: 100,
         crtOffMs: 150,
         /** 電視向下收埋（熄機之後） */
-        tvDropDelayMs: 170,
-        tvDropMs: 450,
+        tvDropDelayMs: TV_DROP_DELAY_MS,
+        tvDropMs: TV_DROP_MS,
         tvVeilInMs: 500,
         tvVeilOutMs: 450,
         /** 㩒 ■ 之後幾耐電視先算收埋（熄機 + 停一停 + 收埋；設計稿 TV_CLOSE_MS） */
         tvCloseMs: 630,
+        /*
+         * Duo 打開・直唱盤嗰半嘅 MV 資訊（T-167f；Duo 設計稿 mvDeckIn、mvDeckOut）：開 MV 時遲 300 淡入上移 500；
+         * 熄機時跟電視收埋（遲 170）淡出落 450
+         */
+        mvDeckInMs: 500,
+        mvDeckInDelayMs: 300,
+        mvDeckOutMs: TV_DROP_MS,
+        mvDeckOutDelayMs: TV_DROP_DELAY_MS,
         /*
          * Preload（T-034）：數值由設計稿 _mockups_/r-gram/src/anim.js（v16）嘅時間線 T 嚟
          *（loadStart 0.25 → loadEnd 1.85 → flagFade0 2.05 → flagFade1 2.8）

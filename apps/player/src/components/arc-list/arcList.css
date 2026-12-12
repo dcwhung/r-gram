@@ -80,8 +80,21 @@
     }
 
     .arc-list--in .arc-line {
-        animation: arc-line-fan var(--motion-scene-list-line-fan) cubic-bezier(0.2, 0.8, 0.3, 1)
+        animation: arc-line-fan var(--motion-scene-list-line-fan) var(--ease-settle)
             var(--motion-scene-list-line-fan-delay) backwards;
+    }
+
+    /*
+     * 收返（T-163；CR-028 D216；設計稿第 28 版 list-closing、list-info-out）：打開嘅倒轉：暗層同左上白字淡出、
+     * 歌名沿弧線收返去中心位置兼淡出；forwards 停喺最後一格，等 listCloseMs 完場景先轉走
+     */
+    .arc-list--out .arc-veil,
+    .list-info-out {
+        animation: arc-fade-out var(--motion-scene-list-veil-out) ease forwards;
+    }
+
+    .arc-list--out .arc-line {
+        animation: arc-line-fold var(--motion-scene-list-line-fold) ease-in forwards;
     }
 }
 
@@ -94,6 +107,19 @@
 
 @keyframes arc-fade-in {
     from {
+        opacity: 0;
+    }
+}
+
+@keyframes arc-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes arc-line-fold {
+    to {
+        transform: rotate(var(--spread));
         opacity: 0;
     }
 }

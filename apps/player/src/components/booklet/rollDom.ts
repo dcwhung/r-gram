@@ -85,7 +85,7 @@ export const applyRoll = (
         const item = items[index];
         if (!item) return;
         write(nodes, target.line, 'aria-current', index === current ? 'true' : null);
-        const look = rollLook(Math.abs(index - q), layout);
+        const look = rollLook(Math.abs(index - q), layout, index < q);
         target.rows.forEach((row, at) =>
             applyRow(nodes, row, rollRowPoint(item.slot0 + at - p, layout), look),
         );

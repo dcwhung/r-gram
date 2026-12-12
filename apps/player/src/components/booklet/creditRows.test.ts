@@ -1,6 +1,7 @@
 import type { TrackCredits } from '@r-gram/catalog';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { estimateTextWidth } from '../../utils/textMeasure';
+import { DUO_LID } from '../../stage/layouts/duoLid';
 import { creditRight, creditRows } from './creditRows';
 
 const measure = (text: string, size: number) =>
@@ -91,5 +92,15 @@ describe('creditRight', () => {
             platter.r + clearance.platter,
             0,
         );
+    });
+});
+
+/*
+ * T-167e（交接 S-923）：打開・直機蓋嘅虛擬碟心喺曲詞編監左邊遠處（−870），轉盤唔會擋住佢向右伸：
+ * 淨用 maxRight（否則 y 296–404 會係負數）
+ */
+describe('creditRight in the lid', () => {
+    it.each([296, 332, 368, 404])('should stop at maxRight at y %s', (y) => {
+        expect(creditRight(DUO_LID, y)).toBe(DUO_LID.booklet.credits.maxRight);
     });
 });

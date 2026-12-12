@@ -21,8 +21,8 @@ export interface ShownRow {
     note: ShownNote | null;
 }
 
-/** 設計稿 trackPanel()：歌名 MIXED 500；簡介 MIXED 正常字重（同左上一樣） */
-const fontsOf = ({ heldTracks: column, typography: { weights } }: StageLayout) => ({
+/** 設計稿 trackPanel()：歌名 MIXED 500；簡介 MIXED 正常字重（同左上一樣）。分欄歌單欄（TrackGrid）共用 */
+export const fontsOf = ({ heldTracks: column, typography: { weights } }: StageLayout) => ({
     title: { family: 'mixed', size: column.size, weight: weights.medium, spacing: 0 } as TextFont,
     note: {
         family: 'mixed',

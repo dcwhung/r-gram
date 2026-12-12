@@ -98,12 +98,12 @@ describe('MiniTurntable', () => {
     it('should say it is playing and show the song title, right-aligned left of the disc', () => {
         const { part } = renderMini(mini({ title: '永遠記得' }));
         expect(part('mini-label')).toHaveTextContent('播放中');
-        expect(part('mini-label')).toHaveAttribute('x', '782');
+        expect(part('mini-label')).toHaveAttribute('x', '750');
         // B-083 ④：「播放中」基線 MINI.y − 62、歌名基線 MINI.y − 14（設計稿 labelDy、titleDy）
         expect(part('mini-label')).toHaveAttribute('y', '260');
         expect(part('mini-label')).toHaveAttribute('text-anchor', 'end');
         expect(part('mini-title')).toHaveTextContent('永遠記得');
-        expect(part('mini-title')).toHaveAttribute('x', '782');
+        expect(part('mini-title')).toHaveAttribute('x', '750');
         expect(part('mini-title')).toHaveAttribute('y', '308');
         expect(part('mini-title')).toHaveAttribute('font-size', '36');
     });
@@ -128,18 +128,37 @@ describe('MiniTurntable', () => {
     // 設計稿：轉盤、碟、唱片夾、唱臂成組按 MINI.r / PLATTER.r 縮細，碟心對準 MINI 嘅圓心
     it('should draw the whole turntable scaled down around the mini centre', () => {
         const { part } = renderMini();
-        // k = 120 / 716：translate(930 − 940k, 322 − 1196k)，一位小數；scale 四位小數
+        // k = 120 / 716：translate(898 − 940k, 322 − 1196k)，一位小數；scale 四位小數（CR-026 D212：MINI.x 930 → 898）
         expect(part('mini-machine')).toHaveAttribute(
             'transform',
-            'translate(772.5 121.6) scale(0.1676)',
+            'translate(740.5 121.6) scale(0.1676)',
         );
         // 唱臂已經喺位，冇轉動過場
         expect(part('arm')).toHaveAttribute('data-instant', 'true');
     });
 
+    /*
+     * CR-026 D211：細唱片機嘅唱臂同橫向提示頁一樣：軸心喺碟右上 (1608, 512)、左右反轉（J 頭向左）再轉 40°；
+     * 播完泊喺 154°（唱盤右邊，唔出畫面）
+     */
+    it('should draw the tonearm on the left side, pivoting above the right of the disc', () => {
+        const { part } = renderMini();
+        expect(part('arm-side')).toHaveAttribute('data-side', 'left');
+        expect(part('arm-side')).toHaveAttribute(
+            'transform',
+            'translate(1608 512) rotate(40) scale(-1 1)',
+        );
+        expect(part('arm')?.style.transform).toBe('translate(0px, 0px) rotate(99.2deg)');
+    });
+
+    it('should park the tonearm at 154° when the loaded disc has ended', () => {
+        const { part } = renderMini(mini({ armPose: 'parked', ended: true, spinning: false }));
+        expect(part('arm')?.style.transform).toBe('translate(0px, 0px) rotate(154deg)');
+    });
+
     it('should cover the disc and the text with one transparent touch target', () => {
         const hit = renderMini().part('mini-hit');
-        expect(hit).toHaveAttribute('x', '510');
+        expect(hit).toHaveAttribute('x', '478');
         expect(hit).toHaveAttribute('y', '202');
         expect(hit).toHaveAttribute('width', '540');
         expect(hit).toHaveAttribute('height', '240');
@@ -174,8 +193,9 @@ describe('MiniTurntable', () => {
             expect(leftEdge(node)).toBeGreaterThanOrEqual(shape.title.left);
         });
 
-        it('should only shrink an 18-character Chinese title', () => {
-            const title = '長夜漫漫我的愛晚安好夢長夜漫漫我的愛';
+        // CR-026：MINI.x 898，歌名闊度 420：17 個字 × 24 = 408 放得落（18 個字要「…」）
+        it('should only shrink a 17-character Chinese title', () => {
+            const title = '長夜漫漫我的愛晚安好夢長夜漫漫我的';
             const node = renderMini(mini({ title })).part('mini-title');
             expect(node).toHaveTextContent(title);
             expect(Number(node?.getAttribute('font-size'))).toBeLessThan(shape.title.size);
@@ -243,11 +263,11 @@ describe('MiniTurntable', () => {
             const node = icon(part);
             expect(node).toHaveAttribute('data-icon', MINI_ICON.PLAYING);
             expect(node).toHaveAttribute('fill', '#2f8f57');
-            // 播放中 = 3 × (24 + 4) = 84 → 右邊 782 − 84 − 10 = 688；中心 260 − 8.64 = 251.36
-            expect(iconRight('播放中')).toBe(688);
+            // 播放中 = 3 × (24 + 4) = 84 → 右邊 750 − 84 − 10 = 656（CR-026：MINI.x 898）；中心 260 − 8.64 = 251.36
+            expect(iconRight('播放中')).toBe(656);
             expect(node?.querySelector('path')).toHaveAttribute(
                 'd',
-                'M672.5 242.4L688 251.4L672.5 260.4z',
+                'M640.5 242.4L656 251.4L640.5 260.4z',
             );
             expect(centreY).toBeCloseTo(251.36);
         });
@@ -259,9 +279,9 @@ describe('MiniTurntable', () => {
             const bars = icon(part)?.querySelectorAll('rect');
             expect(icon(part)).toHaveAttribute('data-icon', MINI_ICON.PAUSED);
             expect(bars).toHaveLength(2);
-            // 右邊嗰條：x = 688 − 18 × 0.3；左邊嗰條再向左 18 × (0.3 + 0.22)
-            expect(bars?.[0]).toHaveAttribute('x', '682.6');
-            expect(bars?.[1]).toHaveAttribute('x', '673.2');
+            // 右邊嗰條：x = 656 − 18 × 0.3；左邊嗰條再向左 18 × (0.3 + 0.22)
+            expect(bars?.[0]).toHaveAttribute('x', '650.6');
+            expect(bars?.[1]).toHaveAttribute('x', '641.2');
             expect(bars?.[0]).toHaveAttribute('height', '18');
             expect(bars?.[0]).toHaveAttribute('rx', '1.5');
         });
@@ -272,7 +292,7 @@ describe('MiniTurntable', () => {
             );
             const square = icon(part)?.querySelector('rect');
             expect(icon(part)).toHaveAttribute('data-icon', MINI_ICON.ENDED);
-            expect(square).toHaveAttribute('x', '672.5');
+            expect(square).toHaveAttribute('x', '640.5');
             expect(square).toHaveAttribute('width', '15.5');
             expect(square).toHaveAttribute('height', '15.5');
         });

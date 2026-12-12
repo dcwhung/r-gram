@@ -73,14 +73,14 @@ describe('MachineGhost', () => {
         expect(ghost).toHaveAttribute('aria-hidden', 'true');
     });
 
-    // k = 120 / 716；translate(930 − 940k, 322 − 1196k)，同細唱片機嘅 mini-machine 一樣
+    // k = 120 / 716；translate(898 − 940k, 322 − 1196k)（CR-026：MINI.x 898），同細唱片機嘅 mini-machine 一樣
     it('should end the shrink at the mini turntable on a 9:16 screen', () => {
         const { ghost } = renderGhost(SWAP_PHASE.SHRINKING);
         expect(ghost).toHaveAttribute('data-direction', SWAP_PHASE.SHRINKING);
         expect(ghost?.style.getPropertyValue('--ghost-mini')).toBe(
-            'translate(772.5px, 121.6px) scale(0.1676)',
+            'translate(740.5px, 121.6px) scale(0.1676)',
         );
-        expect(ghost?.style.transform).toBe('translate(772.5px, 121.6px) scale(0.1676)');
+        expect(ghost?.style.transform).toBe('translate(740.5px, 121.6px) scale(0.1676)');
     });
 
     it('should lift the mini position by the extra height of a tall screen', () => {
@@ -90,7 +90,7 @@ describe('MachineGhost', () => {
         expect(fit.extraUnits).toBeGreaterThan(0);
         const { ghost } = renderGhost(SWAP_PHASE.SHRINKING, fit);
         expect(ghost?.style.getPropertyValue('--ghost-mini')).toBe(
-            `translate(772.5px, ${y}px) scale(${ratio(k)})`,
+            `translate(740.5px, ${y}px) scale(${ratio(k)})`,
         );
     });
 

@@ -1,3 +1,4 @@
+import { tvPlacement } from '../../components/tv/tvPlacement';
 import { updateHitBox, updatePillBox } from '../../components/update-button/updateBox';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../fitStage';
 import {
@@ -7,10 +8,30 @@ import {
     miniHitBox,
     spindleHitRadius,
 } from '../geometry';
+import { DUO_LID, LID_HEIGHT } from './duoLid';
+import { DUO_OPEN_PORTRAIT_HEIGHT } from './duoOpenPortrait';
+import { DUO_PANE_HEIGHT } from './duoPane';
+import { SPLIT } from './duoSplit';
 import { LAYOUTS } from './index';
-import type { StageLayout } from './types';
+import type { LayoutId, Point, StageLayout } from './types';
 
-/** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度 1920 計，即係安全區底） */
+/**
+ * 每份版面嘅設計高度：貼底組以佢計，即係安全區底。完整嘅 Record（S-909）：加版面唔加高度，typecheck 會提醒。
+ * 打開・橫三份屏表用一屏嘅座標（1552）；打開・橫電視用成個舞台（755）
+ */
+const DESIGN_HEIGHTS: Record<LayoutId, number> = {
+    phone: DESIGN_HEIGHT,
+    duoPane: DUO_PANE_HEIGHT,
+    splitDeck: DUO_PANE_HEIGHT,
+    splitControls: DUO_PANE_HEIGHT,
+    splitBook: DUO_PANE_HEIGHT,
+    splitTv: SPLIT.height,
+    duoOpenPortrait: DUO_OPEN_PORTRAIT_HEIGHT,
+    duoLid: LID_HEIGHT,
+};
+const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id];
+
+/** 一個感應範圍（設計單位，舞台座標；貼底組以設計高度計，即係安全區底） */
 interface Box {
     name: string;
     top: number;
@@ -54,17 +75,30 @@ const topBoxes = (layout: StageLayout): Box[] => {
     ];
 };
 
-/** MV 電視（貼底組，成部機以 tv.x、tv.y 擺）：▶ ❚❚ ■ 同兩粒旋鈕 */
+/**
+ * 電視座標（以機身左上做 0）→ 舞台座標：同 app 一樣用 tvPlacement（B-175 ①、S-911：唔再喺測試另外寫一次換算）
+ */
+const tvToStage = (layout: StageLayout, { x, y }: Point): Point => {
+    const place = tvPlacement(layout);
+    return { x: place.x + x * place.scale, y: place.y + y * place.scale };
+};
+
+/**
+ * MV 電視（貼底組）：▶ ❚❚ ■ 同兩粒旋鈕。感應範圍喺舞台上保持 44pt（設計稿 realistic.js tvHit()：HIT ÷ 縮放）；
+ * 旋鈕本身比 44pt 大就跟旋鈕（跟電視縮放）
+ */
 const tvBoxes = (layout: StageLayout): Box[] => {
-    const { tv } = layout;
+    const { tv, tvFit } = layout;
     const half = hitSizeUnits(layout) / 2;
-    const knobHalf = Math.max(half, tv.knobs.dialR + tv.knobs.rim);
+    const knobHalf = Math.max(half, (tv.knobs.dialR + tv.knobs.rim) * (tvFit?.scale ?? 1));
+    const at = (name: string, point: Point, size: number) => {
+        const centre = tvToStage(layout, point);
+        return around(name, centre.x, centre.y, size);
+    };
     return [
-        ...tv.buttons.xs.map((x, index) =>
-            around(`tv button ${index}`, tv.x + x, tv.y + tv.buttons.y, half),
-        ),
-        around('tv volume', tv.x + tv.knobs.x, tv.y + tv.knobs.volumeY, knobHalf),
-        around('tv seek', tv.x + tv.knobs.x, tv.y + tv.knobs.seekY, knobHalf),
+        ...tv.buttons.xs.map((x, index) => at(`tv button ${index}`, { x, y: tv.buttons.y }, half)),
+        at('tv volume', { x: tv.knobs.x, y: tv.knobs.volumeY }, knobHalf),
+        at('tv seek', { x: tv.knobs.x, y: tv.knobs.seekY }, knobHalf),
     ];
 };
 
@@ -73,16 +107,39 @@ const tvBoxes = (layout: StageLayout): Box[] => {
  * 所以每個感應範圍都要喺設計框（安全區）入面：唔可以伸入上下延伸，否則嗰部分會畀擋板食咗。
  * 高身手機：貼頂組貼舞台頂、貼底組貼舞台底，多出嚟嘅高度喺中間，所以喺設計框入面就喺安全區入面。
  */
+/** 一區嘅上下界（設計單位，舞台座標） */
+interface Zone {
+    top: number;
+    bottom: number;
+}
+
+/**
+ * 分區（T-167a）：有 `fold`（Duo 打開・直）= 唱盤（摺位到底：唱片機嘅掣）同機蓋（頂到摺位：貼頂組，同機蓋表
+ * DUO_LID 嘅電視；機蓋座標同畫布一樣，一單位 = 一單位）；冇 = 成個設計框
+ */
+const zonedBoxes = (layout: StageLayout): [Box, Zone][] => {
+    const whole = { top: 0, bottom: heightOf(layout) };
+    const { fold } = layout;
+    const deck = fold ? { top: fold.y, bottom: whole.bottom } : whole;
+    const lid = fold ? { top: 0, bottom: fold.y } : whole;
+    const tv = fold ? tvBoxes(DUO_LID) : tvBoxes(layout);
+    return [
+        ...machineBoxes(layout).map((box): [Box, Zone] => [box, deck]),
+        ...topBoxes(layout).map((box): [Box, Zone] => [box, lid]),
+        ...tv.map((box): [Box, Zone] => [box, fold ? lid : whole]),
+    ];
+};
+
 describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
     'layout %s touch targets inside the safe area',
     (_id, layout) => {
-        const boxes = [...machineBoxes(layout), ...topBoxes(layout), ...tvBoxes(layout)];
+        const boxes = zonedBoxes(layout);
 
-        it.each(boxes.map((box) => [box.name, box] as const))(
-            'should keep %s inside the design box',
-            (_name, box) => {
-                expect(box.top).toBeGreaterThanOrEqual(0);
-                expect(box.bottom).toBeLessThanOrEqual(DESIGN_HEIGHT);
+        it.each(boxes.map(([box, zone]) => [box.name, box, zone] as const))(
+            'should keep %s inside the design box (its own zone)',
+            (_name, box, zone) => {
+                expect(box.top).toBeGreaterThanOrEqual(zone.top);
+                expect(box.bottom).toBeLessThanOrEqual(zone.bottom);
                 expect(box.left).toBeGreaterThanOrEqual(0);
                 expect(box.right).toBeLessThanOrEqual(DESIGN_WIDTH);
             },

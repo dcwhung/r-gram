@@ -1,8 +1,8 @@
 import logoUrl from '../../assets/logo-full.png';
 import type { BrandLabelLayout, FavouritesLogoLayout } from '../../stage/layouts';
+import { CoverImage as SquareCover } from '../cover-art/CoverImage';
 import { px, ratio } from '../svgNumber';
 import { BrandLabel } from './BrandLabel';
-import { markCoverFailed, useCoverFailed } from './coverFailures';
 import { DISC_ART_RADIUS as ART } from './discArt';
 import type { BrandFace } from './discFace';
 
@@ -33,26 +33,14 @@ export interface FavouritesFaceStyle {
     fill: string;
 }
 
+/** 圓標範圍嘅正方：封面圖鋪滿，圓形由外面裁 */
+const ART_BOX = { x: -ART, y: -ART, size: ART * 2 };
+
 /**
- * 一張封面圖。載入失敗（冇 CORS、404、離線未 cache）就唔畫，唔出瀏覽器自己嘅「圖片失敗」圖案（backlog B-076）；
- * 失敗記喺共用記錄（D202）：用同一張圖嘅地方一齊知，碟面一齊換。網址變咗就重新試。
+ * 一張封面圖（cover-art CoverImage）。載入失敗（冇 CORS、404、離線未 cache）就唔畫，唔出瀏覽器自己嘅「圖片失敗」
+ * 圖案（backlog B-076）；失敗記喺共用記錄（D202）：用同一張圖嘅地方一齊知，碟面一齊換。網址變咗就重新試。
  */
-const CoverImage = ({ href }: { href: string }) => {
-    const failed = useCoverFailed(href);
-    if (failed) return null;
-    return (
-        <image
-            href={href}
-            crossOrigin="anonymous"
-            x={-ART}
-            y={-ART}
-            width={ART * 2}
-            height={ART * 2}
-            preserveAspectRatio="xMidYMid slice"
-            onError={() => markCoverFailed(href)}
-        />
-    );
-};
+const CoverImage = ({ href }: { href: string }) => <SquareCover href={href} box={ART_BOX} />;
 
 /**
  * Favourites 碟面：全個 RubberBand logo 喺碟芯正下方。CD 開關係黑膠底（設計稿 COVERS.favourites），

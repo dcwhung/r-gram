@@ -58,6 +58,14 @@ describe('useTvRise', () => {
         expect(clock.pending()).toBe(0);
     });
 
+    // S-866：轉機時電視已經開住（換咗舞台，重新 mount）：一出就係升完，唔再由模糊層同下面開始
+    it('should start risen with nothing left to step when it was already up', () => {
+        const clock = frames();
+        const { result } = renderHook(() => useTvRise(true));
+        expect(result.current.rise).toBe('resumed');
+        expect(clock.pending()).toBe(0);
+    });
+
     it.each([0, 1, 2])(
         'should cancel the pending frame when the TV goes away after %i frames',
         (count) => {
@@ -89,6 +97,8 @@ describe('tvClassName', () => {
         ['open', 'waiting', 'tv tv--waiting'],
         ['open', 'rising', 'tv tv--open'],
         ['open', 'risen', 'tv tv--open tv--risen'],
+        ['open', 'resumed', 'tv tv--open tv--risen tv--resumed'],
+        ['closing', 'resumed', 'tv tv--closing'],
         ['closing', 'veil', 'tv tv--closing'],
         ['closing', 'waiting', 'tv tv--closing'],
         ['closing', 'risen', 'tv tv--closing'],

@@ -1,6 +1,6 @@
 import { ARM_SKIN } from '../../stage/layouts/skin/tonearm';
 import { useBlurFilter } from '../textures/realFilters';
-import { armFrame, COUNTERWEIGHT_AT, HEAD_AT, shadowOffset, turn } from './armFrame';
+import { type ArmTurn, armFrame, COUNTERWEIGHT_AT, HEAD_AT, shadowOffset, turn } from './armFrame';
 import { COUNTERWEIGHT_SHADE, HEADSHELL_SHADE } from './armParts';
 import { Shapes } from './Shapes';
 
@@ -9,6 +9,8 @@ interface ArmShadowProps {
     deg: number;
     playDeg: number;
     lifted: boolean;
+    /** 反向唱臂嘅外層（CR-026 D213）：位移換算返畫面方向 */
+    armTurn: ArmTurn;
 }
 
 /**
@@ -16,7 +18,7 @@ interface ArmShadowProps {
  * 所以唱臂點轉影都喺左下。三層分開寫 transform：兩層轉動同唱臂一齊過場（轉動途中都抵銷），
  * 位移同升針一齊過場（tonearm.css）
  */
-export const ArmShadow = ({ deg, playDeg, lifted }: ArmShadowProps) => {
+export const ArmShadow = ({ deg, playDeg, lifted, armTurn }: ArmShadowProps) => {
     const { path, shadow } = ARM_SKIN;
     const blur = useBlurFilter(shadow.blur);
     return (
@@ -28,7 +30,7 @@ export const ArmShadow = ({ deg, playDeg, lifted }: ArmShadowProps) => {
             <g
                 data-part="arm-shadow"
                 className="tonearm-shadow"
-                style={{ transform: shadowOffset(lifted) }}
+                style={{ transform: shadowOffset(lifted, armTurn) }}
             >
                 <g
                     data-part="arm-shadow-turn"

@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAPER } from '../components/metal/paper';
 import { MOTION } from '../config/motion';
@@ -59,10 +60,13 @@ describe('tokens.css', () => {
         ['--motion-scene-scale-respread', MOTION.scene.scaleRespreadMs],
         ['--motion-scene-mini-return', MOTION.scene.miniReturnMs],
         ['--motion-scene-column-row-in', MOTION.scene.columnRowInMs],
+        ['--motion-scene-grid-float', MOTION.scene.gridFloatMs],
         ['--motion-scene-column-collapse', MOTION.scene.columnCollapseMs],
         ['--motion-scene-list-veil', MOTION.scene.listVeilMs],
         ['--motion-scene-list-line-fan', MOTION.scene.listLineFanMs],
         ['--motion-scene-list-line-fan-delay', MOTION.scene.listLineFanDelayMs],
+        ['--motion-scene-list-veil-out', MOTION.scene.listVeilOutMs],
+        ['--motion-scene-list-line-fold', MOTION.scene.listLineFoldMs],
         ['--motion-scene-disc-rotation', MOTION.scene.discRotationMs],
         ['--motion-scene-tonearm', MOTION.scene.tonearmMs],
         ['--motion-scene-needle-drop', MOTION.scene.needleDropMs],
@@ -78,6 +82,10 @@ describe('tokens.css', () => {
         ['--motion-scene-booklet-plain-in', MOTION.scene.bookletPlainInMs],
         ['--motion-scene-booklet-plain-in-delay', MOTION.scene.bookletPlainInDelayMs],
         ['--motion-scene-booklet-plain-out', MOTION.scene.bookletPlainOutMs],
+        ['--motion-scene-card-out', MOTION.scene.cardOutMs],
+        ['--motion-scene-card-in', MOTION.scene.cardInMs],
+        ['--motion-scene-card-in-delay', MOTION.scene.cardInDelayMs],
+        ['--motion-scene-card-veil-in', MOTION.scene.cardVeilInMs],
         ['--motion-scene-tv-rise', MOTION.scene.tvRiseMs],
         ['--motion-scene-crt-on', MOTION.scene.crtOnMs],
         ['--motion-scene-crt-off', MOTION.scene.crtOffMs],
@@ -92,6 +100,10 @@ describe('tokens.css', () => {
         ['--motion-scene-tv-drop-delay', MOTION.scene.tvDropDelayMs],
         ['--motion-scene-tv-veil-in', MOTION.scene.tvVeilInMs],
         ['--motion-scene-tv-veil-out', MOTION.scene.tvVeilOutMs],
+        ['--motion-scene-mv-deck-in', MOTION.scene.mvDeckInMs],
+        ['--motion-scene-mv-deck-in-delay', MOTION.scene.mvDeckInDelayMs],
+        ['--motion-scene-mv-deck-out', MOTION.scene.mvDeckOutMs],
+        ['--motion-scene-mv-deck-out-delay', MOTION.scene.mvDeckOutDelayMs],
         ['--motion-scene-flag-fade', MOTION.scene.flagFadeMs],
         ['--motion-scene-preload-step', MOTION.scene.preloadStepMs],
         ['--motion-scene-preload-bar-delay', MOTION.scene.preloadBarDelayMs],
@@ -228,5 +240,31 @@ describe('tokens.css ivory stage and grey text', () => {
 
     it('should no longer define the white MV veil', () => {
         expect(token('--color-tv-veil')).toBeUndefined();
+    });
+});
+
+/*
+ * S-936、S-941（T-167c、T-167e review）：歌書弧線、弧線歌單、歌資訊卡、機蓋白字、MV 資訊同一條入場曲線
+ *（設計稿 cubic-bezier(.2, .8, .3, 1)）：一個 token，元件 CSS 唔再寫死
+ */
+describe('tokens.css settle easing', () => {
+    const SETTLE = 'cubic-bezier(0.2, 0.8, 0.3, 1)';
+    const cssFiles = (dir: string): string[] =>
+        readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+            const path = join(dir, entry.name);
+            if (entry.isDirectory()) return cssFiles(path);
+            return entry.name.endsWith('.css') ? [path] : [];
+        });
+
+    it('should keep the settle curve in one token', () => {
+        expect(token('--ease-settle')).toBe(SETTLE);
+    });
+
+    it('should not write the settle curve in any other stylesheet', () => {
+        const src = fileURLToPath(new URL('..', import.meta.url));
+        const others = cssFiles(src).filter(
+            (path) => !path.endsWith('tokens.css') && readFileSync(path, 'utf8').includes(SETTLE),
+        );
+        expect(others).toEqual([]);
     });
 });

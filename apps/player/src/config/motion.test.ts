@@ -70,6 +70,13 @@ describe('motion tokens', () => {
         expect(MOTION.input.columnSettleMs).toBe(140);
     });
 
+    // B-154（用戶 2026-12-11；Duo 設計稿 MOTION.gridFloatMs、gridColumnStaggerMs）：分欄歌單欄轉位時每欄飄 460ms，
+    // 一欄飄完先到下一欄（0／460／920）
+    it('should float the grid columns one after another like the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({ gridFloatMs: 460, gridColumnStaggerMs: 460 });
+        expect(MOTION.scene.gridColumnStaggerMs).toBeGreaterThanOrEqual(MOTION.scene.gridFloatMs);
+    });
+
     // T-121（D127）：設計稿第 21 版 MOTION：㩒碟面歌單欄先收起 240ms；弧線歌單打開同歌書一樣（暗層 300ms，
     // 歌名遲 60ms 沿弧線展開 340ms）；第 23 版補四冇框，所以冇框線時長（listFrameMs 拎走）
     it('should collapse the column and open the arc list like the booklet (mockup version 21)', () => {
@@ -85,6 +92,16 @@ describe('motion tokens', () => {
         expect(scene.listLineFanMs).toBe(scene.bookletLineFanMs);
         expect(scene.listLineFanDelayMs).toBe(scene.bookletLineFanDelayMs);
         expect(scene.columnCollapseMs).toBeLessThanOrEqual(FEEDBACK_MAX_MS);
+    });
+
+    // T-163（CR-028 D216）：設計稿第 28 版：收弧線歌單係打開嘅倒轉，同歌書收返一樣（暗層 240、歌名收返 220），
+    // 收完（listCloseMs）先轉場景狀態：每部分都喺佢之內完
+    it('should close the arc list like the booklet (mockup version 28)', () => {
+        const { scene } = MOTION;
+        expect(scene).toMatchObject({ listVeilOutMs: 240, listLineFoldMs: 220, listCloseMs: 240 });
+        expect(scene.listVeilOutMs).toBe(scene.bookletVeilOutMs);
+        expect(scene.listLineFoldMs).toBe(scene.bookletLineFoldMs);
+        expect(Math.max(scene.listVeilOutMs, scene.listLineFoldMs)).toBe(scene.listCloseMs);
     });
 
     // T-127（D142）：設計稿第 22 版補一 MOTION.miniReturnMs：大唱片機 ↔ 細唱片機過場（同 discChangeMs 一樣長）
@@ -232,5 +249,27 @@ describe('motion tokens', () => {
         expect(scene.skipFadeMs).toBe(220);
         expect(scene.skipFadeMs).toBe(scene.dialPlateFadeMs);
         expect(scene.skipNeedleLiftMs).toBe(scene.needleDropMs * 2);
+    });
+
+    // T-167c：Duo 設計稿打開・直 cardOut .3s；cardIn .4s 延 .06s；閂歌書／收字母盤時碟名 veilIn .3s
+    it('should move the lid now-playing card with the timings of the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({
+            cardOutMs: 300,
+            cardInMs: 400,
+            cardInDelayMs: 60,
+            cardVeilInMs: 300,
+        });
+    });
+
+    // T-167f：Duo 設計稿打開・直 mvDeckIn .5s 延 .3s（跟電視升起）；mvDeckOut .45s 延 .17s（跟電視收埋）
+    it('should move the open-portrait MV deck info with the timings of the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({
+            mvDeckInMs: 500,
+            mvDeckInDelayMs: 300,
+            mvDeckOutMs: 450,
+            mvDeckOutDelayMs: 170,
+        });
+        expect(MOTION.scene.mvDeckOutMs).toBe(MOTION.scene.tvDropMs);
+        expect(MOTION.scene.mvDeckOutDelayMs).toBe(MOTION.scene.tvDropDelayMs);
     });
 });

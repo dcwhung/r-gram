@@ -1,0 +1,25 @@
+# Test Plan — mockup-home-view
+
+- Chain: HomeView（544 × 544 CSS px 正方形）設計稿 `_mockups_/home-view/`（T-092）。新鏈：`_mockups_/` 唔屬任何功能鏈，`qa-ledger.sh impact` 預設 ignore；呢條鏈只係為 T-092 驗收開，冇 ledger 自動追蹤
+- AC（L1：`.proj-docs/plans/2026-12-10_01-56_p7-shared-decisions.md`（共用決定 #1–#4、「兩份 mockup 都要守嘅規則」）+ `.claude/CLAUDE.md`）:
+    - AC-1 只改 `_mockups_/home-view/**`（+ 共用決定檔）；`_mockups_/home-turntable/`、`_mockups_/iphone-duo/`、`apps/`、`packages/` 零改動
+    - AC-2 獨立檔案結構：`src/template.html` + `src/build.py` → `index.html`；重跑 build 之後 `git diff --exit-code` 乾淨
+    - AC-3 設計單位 1080 × 1080；有一格用實際 544 × 544 CSS px 顯示
+    - AC-4 手機稿每一格喺 HomeView 都有（主頁各狀態、歌書有／冇時間標記、弧線歌單、Favourites、空歌單、MV、轉碟、拎住另一隻碟、Preload、版本掣、上下撥、隨機、暫停直排、歌詞捲動、冇封面、單曲簡介、接駁位、旋鈕、冇收藏）
+    - AC-5 覆蓋層（歌單、歌書、MV）；功能同手機稿一樣，唔加唔減
+    - AC-6 介面文字中文書面語；動畫時長同手機稿一樣；有 `prefers-reduced-motion` 即時路徑
+    - AC-7 版面數字係有名常數（`HV_*`）
+    - AC-8 載入 0 console／page error；互動格㩒碟、碟心、i、MV、模式、旋鈕無 error 而且有反應；頁面淨空表全部「符合」
+    - AC-9（2026-12-11 加，CR-028；L1：手機稿第 28 版 `_mockups_/home-turntable/src/template.html`「第 28 版」）：收弧線歌單 = 打開嘅倒轉（暗層／左上白字 veilOut 240、歌名 lineFold 220 ease-in，~240 後先卸；期間再㩒暗層或 ▶ 無效）；D217 字母盤開住轉返載入嘅碟 → 替身 machineGrow 500 `cubic-bezier(.3,.7,.3,1)`、真轉盤收埋；天線 N/A，MV ▶／❚❚ 唔重播升起；版本掣閃動只喺冇減少動態效果；減少動態效果全部即時
+- Scope files:
+    - `_mockups_/home-view/src/{template.html,realistic.js,build.py,fonts.css,logo-full.png}`
+    - `_mockups_/home-view/index.html`
+- Commands（repo 根）:
+    - `git diff --name-only origin/develop...HEAD`；`git diff --quiet origin/develop...HEAD -- _mockups_/home-turntable _mockups_/iphone-duo apps packages`
+    - `(cd _mockups_/home-view && python3 src/build.py) && git diff --exit-code _mockups_/home-view/index.html`
+    - 動畫：抽 `*Ms:` 數值同 CSS `animation/transition` 時長，同 `_mockups_/home-turntable/src/template.html` diff
+    - Playwright（`require('playwright')`，`chromium.launch()` 冇 option）：`file://…/home-view/index.html` → 收 console／pageerror；`#live` 尺寸；卡片標題；`ul.facts` 嘅 符合／唔符合；喺 `#live` 用真 pointer（`page.mouse.click` 喺元素中心）㩒 list / playpause / info / mv / mode / wheel，對照 `home-turntable` 同一動作；`reducedMotion: 'reduce'` context 再載一次（㩒碟面要偏離中心，例如高度 15%，中心係碟心 ▶）
+    - AC-9：喺頁內用 `requestAnimationFrame` 記錄每格 `getComputedStyle(...).animationName/Duration` 同歌單掛載時間；字母盤用 ArrowRight／ArrowLeft 轉走再轉返；MV 標記 `.tv-rise` 節點，㩒 ▶／❚❚ 後睇係咪同一節點、冇 running 動畫
+    - 截圖只存 scratchpad，唔入 repo
+- PWA gate: no（設計稿，唔係 app code）
+- Out of scope: 設計意見（第 9 稿已由用戶 2026-12-10 確認）；歌詞／credit 細過 14 px（用戶要求）；`apps/player` 實作（T-093 之後）

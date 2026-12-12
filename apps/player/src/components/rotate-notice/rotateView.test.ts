@@ -3,7 +3,7 @@ import { DISC_STYLE } from '../disc/discStyle';
 import type { DialEntry } from '../../app/dialView';
 import { miniView } from '../../app/miniView';
 import { IDLE_PLAYBACK, type PlaybackState } from '../../playback/playbackState';
-import { type RotateSource, rotateView, trackLine } from './rotateView';
+import { type RotateSource, rotateView, statusLine, trackLine } from './rotateView';
 
 const ENTRY: DialEntry = {
     albumId: 'apollo-18',
@@ -101,5 +101,23 @@ describe('trackLine', () => {
 
     it('should leave the number out when the song has none', () => {
         expect(trackLine(null, null)).toBe('');
+    });
+});
+
+/* T-167c：狀態行由 RotateInfo 搬嚟共用（Duo 打開・直機蓋歌資訊卡同一句） */
+describe('statusLine', () => {
+    it('should join the state, the track number and the time', () => {
+        const view = rotateView(source(PLAYING));
+        expect(view && statusLine(view)).toBe('播放中：第 01 首 · 0:41 / 4:31');
+    });
+
+    it('should say paused while the loaded song is paused', () => {
+        const view = rotateView(source({ ...PLAYING, status: 'paused' }));
+        expect(view && statusLine(view)).toBe('已暫停：第 01 首 · 0:41 / 4:31');
+    });
+
+    it('should give the state alone when the song has no number', () => {
+        const view = rotateView(source(PLAYING));
+        expect(view && statusLine({ ...view, trackNo: null })).toBe('播放中');
     });
 });

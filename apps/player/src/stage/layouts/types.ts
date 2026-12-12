@@ -5,7 +5,19 @@
 import type { BookletLayout } from './bookletTypes';
 import type { TvLayout } from './tvTypes';
 
-export type LayoutId = 'phone';
+/**
+ * 手機直度；Duo 闔上・直（`duoPane`）、打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書）同電視、
+ * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）
+ */
+export type LayoutId =
+    | 'phone'
+    | 'duoPane'
+    | 'splitDeck'
+    | 'splitControls'
+    | 'splitBook'
+    | 'splitTv'
+    | 'duoOpenPortrait'
+    | 'duoLid';
 
 export interface Point {
     x: number;
@@ -146,6 +158,19 @@ export interface PreloadLayout {
     };
 }
 
+/** 唱臂方向（CR-026 D214）：right = 主畫面（J 頭向右）；left = 左右反轉（J 頭向左） */
+export type ArmSide = 'right' | 'left';
+
+/**
+ * 反向唱臂嘅擺位（CR-026 D211；同橫向提示頁）：軸心（機身設計單位）、反轉之後再轉幾多度、泊位角度。
+ * 播放角度同唱臂形狀跟主畫面嘅 `arm`
+ */
+export interface SideArmLayout {
+    pivot: Point;
+    turnDeg: number;
+    parkDeg: number;
+}
+
 /**
  * 右上角細唱片機（設計稿第 18 版 MINI、miniTurntable()；T-048）：碟心同半徑（成部唱片機按 r ÷ 轉盤半徑縮細）；
  * 兩行字靠右對齊喺碟左邊 `labelGap`：「播放中」基線喺 y + `label.dy`、歌名基線喺 y + `title.dy`（都喺歌單第一行上面）；
@@ -159,6 +184,8 @@ export interface MiniTurntableLayout extends Point {
     label: { size: number; dy: number; spacing: number };
     title: { size: number; dy: number; minSize: number; step: number; left: number };
     icon: MiniIconLayout;
+    /** 唱臂（CR-026 D211）：J 頭向左、軸心喺碟右上 */
+    arm: SideArmLayout;
 }
 
 /**
@@ -205,12 +232,34 @@ export interface HeldTracksLayout {
     dragThresholdPx: number;
     entrance: { dx: number; dy: number };
     halo: { width: number; colour: string; opacity: number };
+    /** Duo 打開・橫左屏、打開・直機蓋嘅分欄歌單欄（CR-030；手機冇） */
+    grid?: HeldTracksGridLayout;
+    /** 拎住另一隻碟時嘅欄頂：讓位畀細唱片機（Duo 打開・直設計稿 TRACKLIST.topAway；冇 = 照用 `top`） */
+    topAway?: number;
     /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
      * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
      * 畫嘅時候冇字距）
      */
     note: { size: number; gap: number; opacity: number; minChars: number; fitSpacing: number };
+}
+
+/**
+ * 分欄歌單欄（Duo 設計稿 TRACKLIST.gridRows…、trackGrid()；CR-030）：每欄最多 `rows` 行、最多 `cols` 欄；
+ * 欄闊 = (right − x) ÷ max(欄數, `widthCols`)（歌少用闊欄）；欄之間 `colGap`；第 `solidHaloFrom` 欄起歌名白邊用實色
+ *（之前嘅欄用漸變）；`numberHalo` = 歌號都有白邊（設計稿有 solidHaloFrom 先有：打開・橫有、打開・直冇，S-924）；
+ * 播緊時欄頂喺 `topSong`（讓位畀歌名）；`floatTop` = 欄頂轉位時逐欄飄（B-154；設計稿淨打開・橫有，打開・直即時跳，S-938）。
+ * 純睇、唔捲
+ */
+export interface HeldTracksGridLayout {
+    rows: number;
+    cols: number;
+    widthCols: number;
+    colGap: number;
+    solidHaloFrom: number;
+    numberHalo: boolean;
+    topSong: number;
+    floatTop: boolean;
 }
 
 /**
@@ -355,6 +404,59 @@ export interface TypographyLayout {
     weights: FontWeights;
 }
 
+/**
+ * 摺位（Duo 打開・直設計稿 FOLD_Y、lidLook()）：上面係機蓋、下面係唱盤。`y` = 摺位；摺位下面一條 `shade.height` 高、
+ * 由 `shade.opacity` 淡到 0 嘅黑色陰影；摺位上一條 `line.width` 高（以摺位做中線）、`line.opacity` 嘅黑線
+ */
+export interface FoldLayout {
+    y: number;
+    shade: { height: number; opacity: number };
+    line: { width: number; opacity: number };
+}
+
+/**
+ * 播緊時機蓋嘅歌資訊卡（Duo 打開・直設計稿 NOW_CARD、nowCard()；跟手機橫向提示頁 CR-025）：左邊正方專輯圖
+ *（左邊 `x`、中心 `centreY`、邊長 `cover.size`、圓角、封面圖佔 `cover.art`、落影 translate(dx, dy)、透明度、模糊），
+ * 右邊（圖右邊再 `gap`）音量條 + 歌名 + 心形、「播放中：第 nn 首 · 已播 / 全長」、進度線，字最遠去到 `right`。
+ * 歌名基線 = centreY − `blockUp` + `songGap`；歌名喺三條音量條（闊 `bars.width`、每條隔 `bars.step`、最高 `bars.height`、
+ * 圓角 `bars.corner`）後面 `bars.gap`；放唔落每次縮 `song.step`，最細 `song.minSize`，再唔得先「…」；
+ * 心形喺歌名尾 `heart.gap`，歌名右邊留 `heart.room`。meta 基線喺歌名下面 `meta.gap`；進度線喺 meta 下面 `progress.gap`、
+ * 高 `progress.height`、底 `progress.trackOpacity`
+ */
+export interface NowCardLayout {
+    x: number;
+    right: number;
+    centreY: number;
+    cover: {
+        size: number;
+        corner: number;
+        art: number;
+        shadow: { dx: number; dy: number; opacity: number; blur: number };
+    };
+    gap: number;
+    blockUp: number;
+    songGap: number;
+    song: { size: number; minSize: number; step: number };
+    bars: { width: number; step: number; height: number; gap: number; corner: number };
+    heart: { gap: number; room: number };
+    meta: { gap: number; size: number; spacing: number };
+    progress: { gap: number; height: number; trackOpacity: number };
+}
+
+/** 電視縮放擺位（Duo 設計稿 tvFit()）：translate(x, y) scale(scale) */
+export interface TvFitLayout extends Point {
+    scale: number;
+}
+
+/**
+ * 歌書歌詞弧線嘅中心行（設計稿 ARC_BASE、ARC_DIR）：中心行喺碟心嘅 `deg`，向下一行角度 × `dir`
+ *（Duo 打開・直機蓋 0、1：虛擬碟心喺左邊遠處；手機 180、−1）
+ */
+export interface ArcFocus {
+    deg: number;
+    dir: 1 | -1;
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 字重表（`typography.ts`） */
@@ -388,6 +490,11 @@ export interface StageLayout {
         base: number;
         parkDeg: number;
         playDeg: number;
+        /** 冇 = 手機（J 頭向右）；`left` = 左右反轉再轉 `turnDeg`（Duo 打開・橫右屏，設計稿 bigArm()；CR-030） */
+        side?: ArmSide;
+        turnDeg?: number;
+        /** 唱臂形狀（`skin/tonearm.ts`）嘅縮放；冇 = 1（Duo 設計稿 realistic.js ARM_RS：ARM_SCALE ?? MACHINE_K） */
+        scale?: number;
     };
     /**
      * 轉碟時其他碟沿弧線排（設計稿 discPose()、orbitTransform()）：弧線半徑、而家隻碟（轉盤中心）喺弧上嘅角度、
@@ -464,6 +571,8 @@ export interface StageLayout {
     preload: PreloadLayout;
     /** 歌單同歌書：沿住同碟同心嘅弧線排 */
     arc: { r: number; stepDeg: number };
+    /** 歌書歌詞弧線嘅中心行喺碟心邊個角度、向下一行角度加定減；冇 = 手機（180、−1：碟心正左面） */
+    arcFocus?: ArcFocus;
     /** 弧線歌單（㩒碟面；T-037） */
     list: ArcListLayout;
     skip: SkipLayout;
@@ -472,6 +581,10 @@ export interface StageLayout {
     booklet: BookletLayout;
     /** MV 電視（T-060） */
     tv: TvLayout;
+    /** 成部電視（連天線、腳）縮放後擺喺邊；冇 = 照 `tv` 原位（Duo 設計稿 TV_FIT；CR-030） */
+    tvFit?: TvFitLayout;
+    /** 分區（Duo 打開・直）：上機蓋、下唱盤；冇 = 唔分區 */
+    fold?: FoldLayout;
     /** 淨空同感應範圍規則（Functional Spec CR-002） */
     clearance: {
         /** 掣（連光圈）同 CD */

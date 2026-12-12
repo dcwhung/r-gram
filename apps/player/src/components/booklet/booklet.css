@@ -11,6 +11,11 @@
     fill: var(--color-booklet-veil);
 }
 
+/* Duo 打開・直機蓋（T-167e）：暗底係畫布嗰塊連續漸變，機蓋嗰塊「關閉歌書」透明（focus 虛線照畫） */
+.booklet-veil--clear {
+    fill: transparent;
+}
+
 /* 鍵盤 focus 喺暗層（=「關閉歌書」）：喺唱片夾個窿同舞台邊畫虛線（同弧線歌單嘅暗層一樣） */
 .booklet-veil:focus-visible {
     stroke: var(--color-paper);
@@ -129,8 +134,8 @@
     /* 歌詞（T-082）：弧線歌詞由而家嗰行嘅位置沿弧線轉出嚟（以碟心做原點）；純文字欄淡入；收返倒轉 */
     .booklet--in .booklet-line {
         transform-origin: 0 0;
-        animation: booklet-line-fan var(--motion-scene-booklet-line-fan)
-            cubic-bezier(0.2, 0.8, 0.3, 1) var(--motion-scene-booklet-line-fan-delay) backwards;
+        animation: booklet-line-fan var(--motion-scene-booklet-line-fan) var(--ease-settle)
+            var(--motion-scene-booklet-line-fan-delay) backwards;
     }
 
     .booklet--out .booklet-line {

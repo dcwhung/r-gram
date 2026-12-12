@@ -77,6 +77,38 @@ describe('Knob', () => {
             expect(spies.onTurn).not.toHaveBeenCalled();
         });
 
+        // CUI-0002：冇暗層蓋住嘅姿勢（Duo 打開・直機蓋歌書）旋鈕自己唔接新嘅 pointer
+        it('should ignore a tap or a hold while covered', () => {
+            const { knob, spies } = renderKnob({ covered: true });
+            tap(knob);
+            hold(knob);
+            fireEvent.pointerUp(knob, at(0));
+            expect(spies.onStart).not.toHaveBeenCalled();
+            expect(spies.onGrab).not.toHaveBeenCalled();
+        });
+
+        // 已經㩒住嘅手勢照做完（例如第二隻手指開咗歌書）：鬆手照吸附，唔會卡住
+        it('should finish a turn begun before it was covered', () => {
+            const { knob, spies, rerender } = renderKnob();
+            fireEvent.pointerDown(knob, at(0));
+            fireEvent.pointerMove(knob, at(STEP_DEG * 2));
+            rerender({ open: true, covered: true });
+            fireEvent.pointerUp(knob, at(STEP_DEG * 2));
+            expect(spies.onTurn).toHaveBeenLastCalledWith(12);
+            expect(spies.onGrab).toHaveBeenLastCalledWith(false);
+        });
+
+        // S-945：㩒落咗未郁，之後先蓋住：放棄個手勢，鬆手唔開字母盤、㩒住到期都唔開
+        it('should drop an unmoved press once it is covered', () => {
+            const { knob, spies, rerender } = renderKnob();
+            fireEvent.pointerDown(knob, at(0));
+            rerender({ covered: true });
+            act(() => vi.advanceTimersByTime(dialHoldMs));
+            fireEvent.pointerUp(knob, at(0));
+            expect(spies.onStart).not.toHaveBeenCalled();
+            expect(spies.onGrab).toHaveBeenLastCalledWith(false);
+        });
+
         it('should close the dial on the disc it points at with a tap while it is open', () => {
             const { knob, spies } = renderKnob({ open: true });
             tap(knob);

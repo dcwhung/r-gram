@@ -1,4 +1,5 @@
 import { PHONE_LAYOUT } from '../stage/layouts';
+import { SPLIT_BOOK } from '../stage/layouts/duoSplit';
 import { plainColumn, plainRows } from './plainColumn';
 
 /** 全形空格（一行歌詞入面分隔幾句） */
@@ -43,5 +44,25 @@ describe('plainRows', () => {
             { text: '', indent: 0 },
             { text: PH(5), indent: 0 },
         ]);
+    });
+});
+
+/* Duo 打開・橫歌書（CR-030 T-091e；設計稿 SPLIT_BOOK.PLAIN_LAYOUT right 1000）：虛擬碟心喺屏外，右邊界寫死 */
+describe('plainColumn with a fixed right edge', () => {
+    it('should stop the column at the layout right edge', () => {
+        expect(plainColumn(SPLIT_BOOK, 0)).toEqual({
+            x: 230,
+            right: 1000,
+            top: 690,
+            bottom: 1250,
+            size: 30,
+            pitch: 30 * 1.45,
+        });
+    });
+
+    it('should wrap the rows to the fixed width', () => {
+        const rows = plainRows([{ text: PH(40) }], SPLIT_BOOK, perChar);
+        // 欄闊 770 = 25 個 30 號字；續列縮入一個字
+        expect(rows.map((row) => row.text)).toEqual([PH(40).slice(0, 25), PH(40).slice(25)]);
     });
 });

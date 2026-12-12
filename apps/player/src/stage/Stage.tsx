@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cssVars } from '../utils/cssVars';
+import type { StageMode } from './deviceClass';
 import { DESIGN_WIDTH, type StageFit } from './fitStage';
 import './stage.css';
 import { StageContext } from './StageContext';
@@ -29,6 +30,11 @@ interface StageProps {
     children: ReactNode;
     /** 有全畫面嘅嘢蓋住（「請打直」，T-039）：讀屏同 Tab 都唔入舞台 */
     covered?: boolean;
+    /**
+     * 邊個舞台（useStageFit）：直度 1080 × 1920（預設）、Duo 打開・橫 1080 × 755（上下左右置中；CR-030 T-091f）、
+     * 闔上・直 1080 × 1552（T-166c）、打開・直 1080 × 1546（T-167g）
+     */
+    mode?: StageMode;
 }
 
 /**
@@ -37,8 +43,8 @@ interface StageProps {
  * 外框（T-117、B-094）由螢幕頂去到螢幕底、闊度同舞台一樣：舞台底色同貼底嘅唱片機畫到外框邊先剪，
  * 唔再喺安全區邊裁走。延伸嗰兩段由兩塊透明嘅擋板蓋住：㩒落去同以前（㩒到舞台外面）一樣，乜都唔觸發。
  */
-export const Stage = ({ children, covered = false }: StageProps) => {
-    const fit = useStageFit();
+export const Stage = ({ children, covered = false, mode = 'portrait' }: StageProps) => {
+    const fit = useStageFit(mode);
     return (
         <StageContext.Provider value={fit}>
             <div className="stage-frame" data-testid="stage-frame" style={stageVariables(fit)}>

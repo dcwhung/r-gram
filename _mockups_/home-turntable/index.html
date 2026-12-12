@@ -231,8 +231,10 @@ svg.live [data-act="list"]:focus:not(:focus-visible) { outline: none; }
 svg.live[data-going="true"] [data-anim="mini"], svg.live[data-going="true"] [data-anim="platter"] { transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
     svg.live .machine-shrink { animation: machineShrink var(--motion-mini-return) cubic-bezier(.7, 0, .7, .3) both; }
+    svg.live .machine-grow { animation: machineGrow var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1) both; }
 }
 @keyframes machineShrink { from { transform: none; } to { transform: var(--to); } }
+@keyframes machineGrow { from { transform: var(--to); } to { transform: none; } }
 /* 第 22 版補一：刻度線重新分佈（有收藏 ↔ 冇收藏） */
 svg.live [data-anim^="tick-"] { transition: transform var(--motion-scale-respread) cubic-bezier(.4, 0, .2, 1), opacity var(--motion-scale-respread) ease; }
 svg.live [data-anim="machine"] { transition: transform var(--motion-mini-return) cubic-bezier(.3, .7, .3, 1); }
@@ -281,7 +283,8 @@ tr:last-child td { border-bottom: 0; }
     svg.live [data-anim^="dialkey"] { transition: transform .26s cubic-bezier(.25, 1.4, .5, 1), opacity .18s ease; }
     svg.live [data-anim="dialplate"] { transition: transform .5s, opacity var(--motion-dial-plate-fade) ease; }
     svg.live .tv-rise { animation: tvRise .8s cubic-bezier(.3, 1.45, .55, 1) both; }
-    svg.live .tv-rise .tv-antenna { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
+    /* 第 28 版：天線彈出只喺啱啱開機（mvFresh）先播；㩒 ▶／❚❚ 重畫電視時唔再重播 */
+    svg.live .tv-rise .tv-antenna.antenna-fresh { animation: antennaOut .35s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
     svg.live .tv-drop .tv-antenna { animation: antennaIn .15s ease-in both; }
     svg.live .tv-drop { animation: tvDrop .45s cubic-bezier(.55, 0, .9, .4) .17s both; }
     svg.live .tv-veil-in { animation: veilIn .5s ease both; }
@@ -290,6 +293,9 @@ tr:last-child td { border-bottom: 0; }
     svg.live .panel-collapse { animation: panelCollapse var(--motion-column-collapse) cubic-bezier(.4, 0, 1, 1) both; }
     svg.live .list-open .list-dim, svg.live .list-info-in { animation: veilIn var(--motion-list-veil) ease both; }
     svg.live .list-open .list-line { animation: lineFan var(--motion-list-line-fan) cubic-bezier(.2, .8, .3, 1) var(--motion-list-line-fan-delay) both; }
+    /* 第 28 版（CR-028 D216）：收弧線歌單 = 打開嘅倒轉：暗層同白字淡出、歌名沿弧線收返去中心位置（同歌書 book-out） */
+    svg.live .list-closing .list-dim, svg.live .list-info-out { animation: veilOut var(--motion-list-veil-out) ease both; }
+    svg.live .list-closing .list-line { animation: lineFold var(--motion-list-line-fold) ease-in both; }
     /* 第 21 版：左上歌名前面嘅音量條，播緊時跳動（假動畫）；暫停（互動格 data-playing）或者減少動態效果就靜止 */
     svg .eq-on .eq-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: eqBounce var(--eq-ms) ease-in-out var(--eq-delay) infinite alternate; }
     /* 碟名下面嘅歌單欄：轉到另一隻碟時，歌名由右上一行一行飄落（用戶 2026-11-26；第 2 版改由右邊落） */
@@ -323,7 +329,8 @@ tr:last-child td { border-bottom: 0; }
 @keyframes panelRowIn { from { transform: translate(170px, -62px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 @keyframes veilOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes versionGlow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s ease-in-out infinite; }
+/* 第 28 版：版本掣閃動只喺冇開「減少動態效果」時先閃（同 app updateButton.css 一致） */
+@media (prefers-reduced-motion: no-preference) { svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s ease-in-out infinite; } }
 @keyframes crtOn { 0% { transform: scale(1, .012); opacity: 0; } 6% { opacity: 1; } 30% { transform: scale(1, .012); } 100% { transform: scale(1, 1); } }
 @keyframes crtOff { 0% { transform: scale(1, 1); } 45% { transform: scale(1, .012); } 82% { transform: scale(.012, .012); opacity: 1; } 100% { transform: scale(.012, .012); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -336,6 +343,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
 <body>
 <div class="wrap">
     <h1>R Gram 播放端場景</h1>
+    <p class="lede"><b>第 29 版（2026-12-11，用戶已確認）：MV 電視靜音 icon。</b>靜音時音量旋鈕旁邊嘅 icon 由「喇叭 + 聲波」換做「喇叭 + ×」（× 取代聲波，S-875），畫法同 app（TvGlyph／SideGlyph）一致；Duo 設計稿同步。示範見「MV 電視（靜音）」格。</p>
+    <p class="lede"><b>第 28 版（2026-12-11，用戶已確認）：過場補漏（CR-028）。</b>① 收弧線歌單（㩒暗層）有收起過場，係打開嘅倒轉：暗層同左上白字淡出 240，歌名沿弧線收返去中心位置兼淡出 220；收完先真正閂，期間唔接受再㩒（MOTION.listVeilOutMs／listLineFoldMs／listCloseMs）。② 字母盤開住轉返載入嘅碟：由轉盤淡入淡出改做唱片機替身由細唱片機位置放大返正中 500（同 app 一致，D217）。③ MV ▶／❚❚ 唔再重播天線彈出。④ 版本掣喺「減少動態效果」下唔閃。減少動態效果：全部即時。</p>
+    <p class="lede"><b>第 27 版（2026-12-10，用戶已確認）：細唱片機嘅唱臂。</b>主頁大唱片機唔變（J 頭向右）。細唱片機（拎住另一隻碟時右上角）改用同橫向提示頁一樣嘅唱臂：軸心喺碟嘅右上、碟外面，成隻臂左右反轉（J 頭向左）再轉 40°，泊位 154°。成部細唱片機向左移 32 單位（MINI.x 930 → 898），播完唱臂泊喺唱盤右邊，唔出畫面、唔疊住唱盤；歌名可用闊度跟住少 32。落影照舊向左下（光源右上）。示範見「拎住另一隻碟」嗰幾格。</p>
     <p class="lede"><b>第 26 版（2026-12-09，用戶已確認，第 5 稿連補一）：冇封面同封面載入唔到嘅碟。</b>圓標一律係「logo 喺壓碟上面、一行字喺壓碟下面（Lubalin）」，logo 同字只分黑白。單曲（冇封面或者載入唔到）：黑膠 + 米白圓標，黑 logo，字 = 「Single」（用戶揀 B）。錄音室專輯冇封面：黑膠 + 米白圓標，黑 logo、黑字（碟名）；其他類別冇封面：米白碟 + 黑色圓標，白 logo、白字。錄音室專輯封面載入唔到：黑膠 + 專輯色圓標，logo 同字按對比揀黑或白；其他類別封面載入唔到：專輯色碟 + 黑色圓標，白 logo、白字。碟名太長先縮細，再唔夠就喺空格分兩行，兩邊留位。示範見頁尾「第 26 版」。</p>
     <p class="lede"><b>第 25 版（2026-12-04，用戶已確認，連小燈）：擬真材質。</b>將設計 session 確認咗嘅擬真唱盤同 MV 電視（<code>_mockups_/realistic-skin</code>）搬入嚟：象牙色有幼紋嘅底、拉絲鋁同滾花、黑膠坑紋同反光、J 位唱臂同銀色唱頭、弧面顯像管、圓錐機腳，光源統一喺右上。版面同互動全部不變；頁頂「材質」可以切返原本材質對照。專輯色照舊做指示（音量條、進度圈、指針、光圈）；唱頭小燈保留（用戶 2026-12-04）：喺銀色唱頭兩條長槽中間，播緊著專輯色。歌單欄歌名加幼白邊，由左至右漸變（最左透明 → 最右 50%；用戶 2026-12-04 揀，D179），疊住唱臂或者碟邊時字清楚啲；頁頂可以切換其他選項對比。</p>
     <p class="lede"><b>第 24 版 補一（2026-12-04，已確認）：</b>你喺 iPhone 試咗隨機播放，話：「隨機模式下『上一首』，應該係跟歷史（即跟之前播過嘅個首），如果係第一首播而『上一首』咁就應該無反應，『下一首』就係隨機」；同埋「暫停時歌書歌詞：直排」。見下面「隨機播放嘅上一首／下一首」同「暫停時歌書歌詞」兩節。</p>
@@ -733,6 +743,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         listVeilMs: 300, // 改：弧線歌單暗層淡入（同歌書 bookletVeilInMs）
         listLineFanMs: 340, // 新：歌名由中心位置沿弧線展開（同歌書 bookletLineFanMs）
         listLineFanDelayMs: 60,
+        listVeilOutMs: 240, // 新（第 28 版，CR-028 D216）：收弧線歌單：暗層同左上白字淡出（同歌書 bookletVeilOutMs）
+        listLineFoldMs: 220, // 新（第 28 版）：歌名沿弧線收返去中心位置兼淡出（同歌書 lineFold）
+        listCloseMs: 240, // 新（第 28 版）：成個歌單收返（最長嗰部分完咗先真正閂；期間唔接受第二次㩒）
         eqBarMs: [430, 360, 520], // 新（loop）：音量條每條跳一下嘅時間（三條唔同步）
         flagWaveMs: 2600, // 新（loop）：Preload logo 同「來自香港的樂隊」飄一個來回（示意；正式 app 係布料旗）
         dialPlateFadeMs: 220, // 字母盤底盤淡入淡出；第 22 版補四：收字母盤時字母都用呢個時長同底盤一齊淡出
@@ -920,6 +933,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲（見下面「試排版」）', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排；唱片夾係 play 掣；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
         ['MV 電視', '互動格入面會由底部升起再開機；唱片機停低兼變模糊；▶ ❚❚ ■ 喺機身下面，右邊兩粒旋鈕係音量同快轉／倒轉', { album: 'komorebi', song: true, mv: true, wheel: 0 }],
+        ['MV 電視（靜音）', '第 29 版（用戶 2026-12-11，S-875）：音量旋鈕旁邊嘅 icon 由「喇叭 + 聲波」換做「喇叭 + ×」，同 app 同 Duo 一致', { album: 'komorebi', song: true, mv: true, mvMuted: true, mvFresh: false, wheel: 0 }],
         ['MV 收返之後', '唱臂返回泊位；唱片夾係 play + 停住嘅進度圈；要㩒先續播（再播時重新落針）', { album: 'komorebi', song: true, paused: true, parked: true, wheel: 0 }],
         ['轉碟中（開到一半）', '字母盤由旋鈕向外打開緊；細掣同唱臂淡出緊；其他碟滑入緊', { album: 'komorebi', song: false, booklet: false, wheel: 0.5 }],
         ['轉碟中', '半透明字母盤環繞旋鈕；空心碟互相疊住，之後嘅碟蓋過唱片機中心；唱片夾留喺原位', { album: 'komorebi', song: false, booklet: false, wheel: 1 }],
@@ -1560,7 +1574,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      * 唱片機縮細去右上角照播（碟照轉、唱針喺碟上面），旁邊寫住播緊邊首；㩒佢 = 返去唱片機。
      */
     const MINI_LABEL_SPACING = 4;
-    const MINI = { x: 930, y: 322, r: 120, labelGap: 28, hitPad: 300, label: 24, title: 36, titleMin: 24, titleStep: 2, labelDy: -62, titleDy: -14, titleLeft: 330 }; // 兩行字喺歌單第一行上面（歌單頂 330），所以歌名可以向左用到 titleLeft
+    const MINI = { x: 898, y: 322, r: 120, labelGap: 28, hitPad: 300, label: 24, title: 36, titleMin: 24, titleStep: 2, labelDy: -62, titleDy: -14, titleLeft: 330 }; // 第 27 版：x 930 → 898（成部細唱片機向左移，留位俾泊位嘅唱臂喺右邊）。兩行字喺歌單第一行上面（歌單頂 330），所以歌名可以向左用到 titleLeft
     const ghostOnly = (html) => html.replace(/ data-(swap|anim|act|follow)=/g, ' data-ghost-$1='); // 只係畫面，唔參與互動格嘅動畫配對
     /**
      * 細唱片機旁邊嘅「播放中」同歌名推上咗，成行喺歌單第一行上面、年份嗰行下面，所以歌名可以向左用到
@@ -1602,8 +1616,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (!st.goingMini || !st.goingFrom) return '';
         const style = discStyleFor(st, st.goingFrom);
         const to = miniMachineTransform();
+        // 第 28 版（CR-028 D217，跟 app）：字母盤開住轉返載入嘅碟 = 同一個替身由細唱片機位置放大返正中（growing）
+        const motion = st.growingBack ? `class="machine-grow" style="--to: ${to}; transform: none"` : `class="machine-shrink" style="--to: ${to}; transform: ${to}"`;
         return (
-            `<g class="machine-shrink" style="--to: ${to}; transform: ${to}" pointer-events="none">${platter()}` +
+            `<g ${motion} pointer-events="none">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${discArt(ALBUMS[st.goingFrom].cover, `clip-${fid}-going`, { style })}</g>` +
             `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(style, hubRadius(style))}</g></g>`
         );
@@ -1616,6 +1632,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const to = orbitTransform(ORBIT.a0 - ORBIT.step * 2, (DISC.r * ORBIT.scale) / ART);
         const art = discArt(ALBUMS[st.heldGhost].cover, `clip-${fid}-held`, { style: discStyleFor(st, st.heldGhost) });
         return `<g class="held-away" style="--from: ${from}; --to: ${to}; transform: ${to}; opacity: 0" pointer-events="none">${art}</g>`;
+    };
+    /*
+     * 第 27 版：細唱片機嘅唱臂同橫向提示頁一樣（ROTATE_NOTICE_LAYOUT.arm）：軸心喺碟右上、碟外面，
+     * 成隻臂左右反轉（J 頭向左）再轉 turnDeg；泊位 parkDeg。落影照舊向左下。主頁大唱片機唔變
+     */
+    const MINI_ARM = { pivot: { x: 1608, y: 512 }, turnDeg: 40, parkDeg: 154 };
+    const miniArm = (machine) => {
+        const arm = tonearm({ ...machine, parkDeg: MINI_ARM.parkDeg, armFrame: { mirror: true, turnDeg: MINI_ARM.turnDeg } });
+        return `<g transform="translate(${MINI_ARM.pivot.x} ${MINI_ARM.pivot.y}) rotate(${MINI_ARM.turnDeg}) scale(-1 1) translate(${-ARM.x} ${-ARM.y})">${arm}</g>`;
     };
     const miniTurntable = (st, fid) => {
         if (!st.loaded) return '';
@@ -1631,7 +1656,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             `<g data-act="back" role="button" aria-label="${T.backToPlaying}：${esc(st.loadedTitle ?? SONG.title)}">${hitRect(MINI.x - MINI.hitPad / 2, MINI.y, MINI.r * 2 + MINI.hitPad, MINI.r * 2)}` +
             `<g transform="translate(${n(MINI.x - DISC.x * k)} ${n(MINI.y - DISC.y * k)}) scale(${k.toFixed(4)})">${platter()}` +
             `<g transform="translate(${DISC.x} ${DISC.y}) scale(${(DISC.r / ART).toFixed(4)})">${art}</g>` +
-            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(tonearm(machine))}</g>` +
+            `<g transform="translate(${DISC.x} ${DISC.y})">${hubCap(discStyleFor(st, st.loaded), hubRadius(discStyleFor(st, st.loaded)))}</g>${ghostOnly(miniArm(machine))}</g>` +
             `<text x="${labelX}" y="${MINI.y + MINI.labelDy}" text-anchor="end" font-family="${CJK}" font-size="${MINI.label}" fill="#777" letter-spacing="${MINI_LABEL_SPACING}">${miniLabel}</text>` +
             miniStateIcon(ended ? 'ended' : paused ? 'paused' : 'playing', labelX - textWidth(miniLabel, MINI.label, MINI_LABEL_SPACING) - MINI_ICON.gap, MINI.y + MINI.labelDy - MINI.label * MINI_ICON.rise, ALBUMS[st.loaded].accent) +
             `<text x="${labelX}" y="${MINI.y + MINI.titleDy}" text-anchor="end" font-family="${CJK}" font-weight="700" font-size="${loadedTitle.size}" fill="${INK}">${esc(loadedTitle.text)}</text></g>`
@@ -2415,6 +2440,8 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const count = st.listCut ?? (TRACKS[st.album] ?? { rows: [] }).rows.length;
         return count ? Math.min(count - 1, mod(Math.round(listFocusOf(st)), count + 1)) : 0;
     };
+    /** 第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class，動畫寫喺 CSS */
+    const listMotion = (st) => (st.listClosing ? ' class="list-closing"' : st.listOpen ? ' class="list-open"' : '');
     const listLayer = (st) => {
         const { accent } = ALBUMS[st.album];
         const all = (TRACKS[st.album] ?? { rows: [] }).rows;
@@ -2424,7 +2451,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         if (st.empty) {
             const [x] = polar(DISC.x, DISC.y, LIST.r, 180);
             out += `<text x="${n(x)}" y="${DISC.y}" dominant-baseline="central" font-family="${CJK}" font-weight="700" font-size="${LIST.focus}" fill="${PAPER}">${st.album === 'favourites' ? T.emptyFavourites : T.emptyAlbum}</text>`;
-            return `<g data-swap="list"${st.listOpen ? ' class="list-open"' : ''}>${out}</g>`;
+            return `<g data-swap="list"${listMotion(st)}>${out}</g>`;
         }
         // 第 20 版：頭尾相接。圈 = 全部歌 + 一格接駁位（LIST_LOOP）；每格同一時間只出現一次
         const ring = rows.length + 1;
@@ -2457,7 +2484,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
                 `<text x="${n(x)}" y="${n(y)}" dominant-baseline="central" font-family="${SLAB}" font-size="${n(numberSize)}" fill="${off ? '#9a978f' : accent}">${String(at + 1).padStart(2, '0')}</text>` +
                 `<text x="${n(x + numberSize * 1.25 + 18)}" y="${n(y)}" dominant-baseline="central" font-family="${CJK}" font-weight="${near > 0.5 ? 700 : 500}" font-size="${n(size)}" fill="${PAPER}">${title}</text>${noteSvg}</g>`);
         }
-        return `<g data-swap="list"${st.listOpen ? ' class="list-open"' : ''}>${out}</g>`;
+        return `<g data-swap="list"${listMotion(st)}>${out}</g>`;
     };
 
     /* ---------- MV 電視：層次同光暗照 v16 drawTV（倒角鋁殼 → 凹入深灰面板 → 暖白斜邊框 → 黑膠邊 → 玻璃） ---------- */
@@ -2530,7 +2557,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             antenna += `<path d="M-1.5 0l${dx} ${dy}" stroke="#f1f2f4" stroke-width="3" stroke-linecap="round"/>`;
             antenna += metal(dx, dy, 10, { rot: 40, bevel: 0.2, withShadow: false });
         });
-        out += `<g transform="translate(${w / 2} 6)"><g class="tv-antenna">${antenna}</g></g>`;
+        out += `<g transform="translate(${w / 2} 6)"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${antenna}</g></g>`;
         out += `<rect x="${w / 2 - 44}" y="-14" width="88" height="30" rx="14" fill="url(#gCyl)" stroke="#6b6b6b" stroke-width="1"/>`;
         // 腳（喺機殼後面）
         out += tvLeg(176, 1) + tvLeg(w - 176, -1);
@@ -2578,7 +2605,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         out += tvDial(TV.knobX, TV.knobY[0], T.tvVolume, 26) + tvDial(TV.knobX, TV.knobY[1], T.tvSeek, -63);
         const glyph = (y, d) => `<path d="${d}" transform="translate(${TV.knobX} ${y})" fill="#fff" opacity=".78"/>`;
-        out += glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6zM4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z');
+        // 第 29 版（用戶 2026-12-11，S-875）：靜音 = 喇叭 + ×（× 取代聲波），同 app TvGlyph CROSS 一樣（線 3、圓頭）
+        out += st.mvMuted
+            ? glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6z') + `<path d="M3 -6l12 12M15 -6l-12 12" transform="translate(${TV.knobX} ${TV.knobY[0] + TV.dialR + 26})" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".78"/>`
+            : glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6zM4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z');
         out += glyph(TV.knobY[1] + TV.dialR + 26, 'M-5 -8v16l-10 -8zM-16 -8v16l-10 -8zM5 -8v16l10 -8zM16 -8v16l10 -8z'); // ◀◀ ▶▶
         // 機身下面：進度線、指示燈、MV + 歌名、時間、散熱坑
         out += `<rect x="${strip.lineX}" y="${strip.lineY}" width="${strip.lineW}" height="6" rx="3" fill="#000" opacity=".14"/>`;
@@ -2890,7 +2920,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             screws(),
             `<g data-swap="heldghost">${heldGhost(st, fid)}</g>`,
             `<g data-anim="machine" style="transform: ${st.machineAt === 'mini' ? miniMachineTransform() : 'none'}">`,
-            `<g data-anim="platter" style="opacity: ${away ? 0 : 1}">${platter()}</g>`,
+            `<g data-anim="platter" style="opacity: ${away || st.growingBack ? 0 : 1}">${platter()}</g>`, // 第 28 版：替身放大緊時真嘅轉盤收埋
             discs(st, fid),
             '</g>',
             `<g data-swap="machineghost">${machineGhost(st, fid)}</g>`,
@@ -2926,7 +2956,10 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         }
         // 歌單：三粒細掣一齊壓暗（喺暗層下面）；歌書：三粒細掣留喺暗層上面（i 著燈，㩒返就收起）
         // 第 21 版：弧線歌單打開（listOpen）：暗層下面墊一份黑字碟名（跟住暗層變暗），上面嗰份白字淡入（同歌書一樣）
-        if (st.list && st.listOpen) return [turntable, buttons, ghostOnly(info({ ...st, list: false }, 'album')), listLayer(st), `<g class="list-info-in">${infoLayer}</g>`].join('');
+        if (st.list && (st.listOpen || st.listClosing)) {
+            const infoMotion = st.listClosing ? 'list-info-out' : 'list-info-in'; // 第 28 版：收返係打開嘅倒轉
+            return [turntable, buttons, ghostOnly(info({ ...st, list: false }, 'album')), listLayer(st), `<g class="${infoMotion}">${infoLayer}</g>`].join('');
+        }
         if (st.list) return [turntable, buttons, listLayer(st), infoLayer].join('');
         const panel = `<g data-swap="panel">${trackPanel(st)}</g>`;
         if (!st.booklet) return [turntable, buttons, panel, infoLayer, prevNext, `<g data-swap="overlays">${overlays(st)}</g>`].join('');
@@ -3199,12 +3232,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
      *（MOTION.miniReturnMs）縮去右上角細唱片機嘅位置，手上隻碟由碟疊滑入正中（碟本身嘅過場）；唱臂同左上歌名喺字母盤打開時已經淡走。
      * 縮到位先換成真嘅細唱片機（連唱臂）。減少動態效果：即時
      */
-    const startGoingMini = () => {
+    const startGoingMini = (growingBack = false) => {
         clearTimeout(goingTimer);
         liveSvg.dataset.going = 'true';
-        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum });
+        Object.assign(live, { goingMini: true, goingFrom: live.songAlbum, growingBack });
         goingTimer = setTimeout(() => {
-            Object.assign(live, { goingMini: false, goingFrom: null });
+            Object.assign(live, { goingMini: false, goingFrom: null, growingBack: false });
             renderLive();
             requestAnimationFrame(() => { delete liveSvg.dataset.going; }); // 細唱片機即時出現，之後先恢復 transition
         }, MOTION.miniReturnMs);
@@ -3212,10 +3245,12 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     const renderLive = () => {
         const away = Boolean(liveView().away);
         if (away && !liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini();
+        // 第 28 版（CR-028 D217）：字母盤開住轉返載入嘅碟：替身倒轉放大（㩒細唱片機返去係 returnToMachine，唔經呢度）
+        else if (!away && liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini(true);
         liveAway = away;
         const st = liveView();
         const html = scene(st, 'live');
-        const signature = `${live.booklet}|${live.bookClosing}|${live.list}|${live.mv}|${live.mvClosing}|${live.armSeq}`; // 歌書 / 歌單 / 電視開關要成格重畫，其他都做動畫
+        const signature = `${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}|${live.armSeq}`; // 歌書 / 歌單 / 電視開關要成格重畫，其他都做動畫
         liveSvg.dataset.playing = String(isPlaying(st) && st.wheel === 0); // 揀碟時碟唔轉（聲照播）
         liveSvg.dataset.choosing = String(st.wheel > 0); // 揀碟時唱臂睇唔到：換位唔做擺動
         if (signature === liveSignature) morph(html);
@@ -3620,28 +3655,42 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
     };
     const ARM_REAL_HEAD_SHADOW = '<g transform="translate(301.48 453.94) rotate(75.9)"><rect x="-6.4" y="-8" width="37.6" height="16" rx="1.8"/><path d="M20.5 6C21.2 10.5 19.8 13.4 17 15.6" fill="none" stroke="#000" stroke-width="2.2"/></g>';
 
+    /**
+     * 第 27 版：唱臂外層有反轉（mirror）同轉角（turnDeg）時，將畫面方向嘅落影位移換算返唱臂入面嘅方向，
+     * 令落影喺畫面上照舊向左下（光源右上）。冇外層 = 照用原本位移
+     */
+    const armShadowOffset = ([sx, sy], frame) => {
+        if (!frame) return [sx, sy];
+        const a = (-frame.turnDeg * Math.PI) / 180;
+        const rx = sx * Math.cos(a) - sy * Math.sin(a);
+        const ry = sx * Math.sin(a) + sy * Math.cos(a);
+        return [frame.mirror ? -rx : rx, ry];
+    };
     const tonearmReal = (st) => {
         const { x, y, park } = ARM;
         const { play, pivot: [px, py], path } = ARM_REAL;
-        const deg = armOnDisc(st) ? play : park;
+        // 第 27 版：細唱片機嘅反向唱臂有自己嘅泊位（st.parkDeg）；落影要喺外層反轉、轉角之後仍然向左下（st.armFrame）
+        const parkDeg = st.parkDeg ?? park;
+        const deg = armOnDisc(st) ? play : parkDeg;
         const lifted = armLifted(st);
         // screen：預覽座標（唔跟唱臂轉）；local：預覽座標 → 唱臂自己（成組跟住轉 deg）
         const screen = `translate(${x} ${y}) scale(${n3(RS)}) translate(${-px} ${-py})`;
         const local = `scale(${n3(RS)}) rotate(${-play}) translate(${-px} ${-py})`;
-        let base = realDrop(px, py, 33.7, [-7, 10, 14, 'rgba(60,50,30,.30)']) + realDrop(px, py, 33.7, [-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
+        const baseDrop = ([dx, dy, blur, color]) => realDrop(px, py, 33.7, [...armShadowOffset([dx, dy], st.armFrame), blur, color]);
+        let base = baseDrop([-7, 10, 14, 'rgba(60,50,30,.30)']) + baseDrop([-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
         base += realTex('armBase', px, py, 33.7) + ring(px, py, 33.7, 'rgba(0,0,0,.4)', 0.5);
         ARM_REAL_SCREWS.forEach(([sx, sy, a]) => {
             base += `<g transform="translate(${sx} ${sy}) rotate(${a})"><circle r="2.5" cy=".4" fill="#000" opacity=".25"/><circle r="2.1" fill="url(#rg-screw)"/><rect x="-1.5" y="-.3" width="3" height=".6" fill="#0a0a0b"/><circle r="2.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/></g>`;
         });
         let out = `<g transform="${screen}">${base}</g>`;
-        const [sx, sy] = lifted ? ARM_REAL.lifted : ARM_REAL.shadow;
+        const [sx, sy] = armShadowOffset(lifted ? ARM_REAL.lifted : ARM_REAL.shadow, st.armFrame);
         // 落影要喺畫面方向（左下）：喺跟住轉嘅組入面先轉返 −deg 再移位
         const shadowAt = `rotate(${-deg}deg) translate(${n(sx * RS)}px, ${n(sy * RS)}px) rotate(${deg}deg)`;
         const shade =
             `<path d="${path}" fill="none" stroke="#000" stroke-width="7"/>` +
             '<g transform="translate(327.5 239.3) rotate(9.2)"><rect x="-15.5" y="-58" width="31" height="39" rx="3.2"/><rect x="-2.7" y="-20" width="5.4" height="20"/></g>' +
             ARM_REAL_HEAD_SHADOW;
-        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${park}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
+        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${parkDeg}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
         out += `<g data-anim="armshadow-r" style="transform: ${shadowAt}"><g transform="${local}" filter="${realBlur(2.7)}" opacity=".5">${shade}</g></g>`;
         out += `<g transform="${local}"><g fill="none" stroke-linejoin="round">`;
         ARM_REAL_TUBE.forEach(([color, width, move, opacity]) => {
@@ -3849,7 +3898,7 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
         const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, corner - inset * 0.8, attrs);
         let out = `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
-        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
+        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${tvAntennaReal()}</g></g>`;
         out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
         out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
         // 機腳（R7）：喺機身後面；腳底貼地陰影
@@ -3893,7 +3942,9 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             panel += `<rect x="8.7" y="${n3(gy)}" width="41.3" height="2.3" fill="#000"/><rect x="8.7" y="${n3(gy + 2.3)}" width="41.3" height=".45" fill="#fff" opacity=".16"/>`;
         }
         panel += tvKnobReal(P.knobs[0][0], P.knobs[0][1], P.knobs[0][2], T.tvVolume, k) + tvKnobReal(P.knobs[1][0], P.knobs[1][1], P.knobs[1][2], T.tvSeek, k);
-        panel += '<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
+        // 第 29 版（用戶 2026-12-11，S-875）：靜音 = 聲波換做 ×，同 app SideGlyph CROSS 一樣
+        const waves = st.mvMuted ? 'M8.4 3.8L12 8.2M12 3.8L8.4 8.2' : 'M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4';
+        panel += `<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="${waves}" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>`;
         panel += '<g transform="translate(19.2 202.2)"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
         out += `<g transform="translate(${P.x} ${P.y})">${panel}</g>`;
         // 底部一行：凹槽進度線（專輯色）、LED、MV + 歌名、時間、凹刻虛線
@@ -4123,9 +4174,15 @@ svg.demo .version-glow, svg.live .version-glow { animation: versionGlow 1.4s eas
             live.pointerDeg = null;
             turnTo(target.dataset.to);
         },
-        closelist: () => { Object.assign(live, { list: false, listOpen: false }); },
+        // 第 28 版（CR-028 D216）：收弧線歌單先播收起動畫，完咗先真正閂（同歌書）；減少動態效果即時
+        closelist: () => {
+            if (live.listClosing) return;
+            if (reducedMotion()) { Object.assign(live, { list: false, listOpen: false }); return; }
+            Object.assign(live, { listClosing: true, listOpen: false });
+            setTimeout(() => { Object.assign(live, { list: false, listClosing: false }); renderLive(); }, MOTION.listCloseMs);
+        },
         playpause: () => {
-            if (live.mv || live.wheel > 0) return;
+            if (live.mv || live.wheel > 0 || live.listClosing) return; // 第 28 版：收緊歌單時唔接受
             if (live.list && !TRACKS[live.album]) { live.list = false; return; } // 示範：呢隻碟冇歌單
             // 由泊位開始播（歌單揀歌、MV 收返之後）：唱針由上方轉到碟上再放低；暫停後再播只係放低
             const fromPark = live.list || (liveView().song && live.paused && live.parked);

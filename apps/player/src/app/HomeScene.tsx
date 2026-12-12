@@ -1,6 +1,5 @@
-import { swapView } from '../components/mini-turntable/swapView';
-import { useMachineSwap } from '../components/mini-turntable/useMachineSwap';
-import { Tv, type TvHandlers } from '../components/tv/Tv';
+import type { ComponentType, ReactNode } from 'react';
+import { Tv, type TvHandlers, type TvLayerProps } from '../components/tv/Tv';
 import { PlaybackClock } from '../lyrics/PlaybackClock';
 import { PHONE_LAYOUT, type StageLayout } from '../stage/layouts';
 import { StageSvg } from '../stage/StageSvg';
@@ -8,8 +7,11 @@ import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
 import { TopGroup, type UpdateAction } from './TopGroup';
 import { type HomeHandlers, Turntable } from './Turntable';
+import { useArcListHandlers } from './useArcListHandlers';
 import { useBookletClosing } from './useBookletClosing';
+import { unlessFading } from './useFavouritesSwap';
 import { useListOpener } from './useListOpener';
+import { useSceneSwap } from './useSceneSwap';
 import { useSpindleFocus } from './useSpindleFocus';
 import type { TvView } from './tvView';
 import { useTvFocusReturn } from './useTvFocusReturn';
@@ -28,45 +30,42 @@ interface HomeSceneProps {
     /** MV 電視（T-060）；收埋咗 = null */
     tv?: TvView | null;
     tvHandlers?: TvHandlers | null;
+    /** 轉機時電視已經開住：一出就係升完嘅樣（S-866） */
+    tvRisen?: boolean;
     /** 而家播到邊（秒，比 view 嘅時間準）：歌書跟歌行用（T-082）；冇畀 = 0 */
     clock?: () => number;
+    /** 畫喺唱片機上面嘅裝飾（Duo 打開・直摺位，T-167b；開 MV 時唱盤嗰半嘅資訊，T-167f；StageSvg `over`）；手機冇 */
+    over?: ReactNode;
+    /** 電視嗰層（預設手機 Tv；Duo 打開・直 = 機蓋電視 LidTv，T-167f） */
+    TvLayer?: ComponentType<TvLayerProps>;
 }
 
 /** 冇 controller（測試）：位置當 0 */
 const NO_CLOCK = () => 0;
 
-type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'update'> & {
+type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'update' | 'over'> & {
     layout: StageLayout;
 };
 
-/** 大唱片機 ↔ 細唱片機嘅過場（T-127）同過場期間嘅顯示（唱臂、左上歌名、細唱片機） */
-const useSwap = (shown: HomeView) => {
-    const swap = useMachineSwap(
-        shown.holding,
-        shown.dial.open,
-        shown.album?.id ?? null,
-        shown.loadedAlbumId,
-    );
-    return { swap, view: swapView(shown, swap) };
-};
-
-/** 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布） */
-const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
-    const { swap, view } = useSwap(shown);
+/**
+ * 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布）。
+ * 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）；收返先行收起動畫（T-163）再交 focus（S-074）
+ */
+const Machine = ({ view: shown, handlers, measure, layout, update, over }: MachineProps) => {
+    const { swap, view, fading, onFavourites } = useSceneSwap(shown, handlers.onFavourites);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
-    // 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）
     const opener = useListOpener(spindleRef, {
         hasColumn: view.trackColumn !== null,
         onOpenList: handlers.onOpenList,
     });
     const booklet = useBookletClosing(view.bookletOpen, handlers.onBooklet);
-    // 收返歌單（S-074、T-037）：focus 交返碟面；揀咗歌播：交畀唱片夾（播放／暫停）
-    const listHandlers = {
-        onCloseList: opener.closeList(handlers.onCloseList),
-        onFocusListTrack: handlers.onFocusListTrack,
-        onPlayListTrack: (trackId: string) =>
-            focusSpindleAfter(() => handlers.onPlayListTrack(trackId))(),
-    };
+    const arc = useArcListHandlers(view.listOpen, handlers, {
+        closeList: opener.closeList(handlers.onCloseList),
+        focusSpindleAfter,
+    });
+    const onOpenList = unlessFading(fading, opener.openList);
+    const deck = { ...handlers, onOpenList, onSpindle: arc.onSpindle, onFavourites };
+    const onReturn = unlessFading(fading, focusSpindleAfter(handlers.onReturnToLoaded));
     return (
         <StageSvg
             top={
@@ -74,8 +73,9 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    onReturnToLoaded={focusSpindleAfter(handlers.onReturnToLoaded)}
-                    listHandlers={listHandlers}
+                    onReturnToLoaded={onReturn}
+                    listHandlers={arc.list}
+                    listClosing={arc.closing}
                     onFavourite={handlers.onFavourite}
                     update={update}
                     chrome={handlers}
@@ -89,13 +89,14 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     layout={layout}
                     view={view}
                     measure={measure}
-                    handlers={{ ...handlers, onOpenList: opener.openList }}
+                    handlers={deck}
                     spindleRef={spindleRef}
                     faceRef={opener.faceRef}
                     collapsing={opener.collapsing}
                     swap={swap}
                 />
             }
+            over={over}
         />
     );
 };
@@ -113,7 +114,9 @@ export const HomeScene = ({
     layout = PHONE_LAYOUT,
     tv = null,
     tvHandlers = null,
+    tvRisen = false,
     clock = NO_CLOCK,
+    TvLayer = Tv,
     ...machine
 }: HomeSceneProps) => {
     const layer = useTvFocusReturn(tv !== null);
@@ -123,7 +126,13 @@ export const HomeScene = ({
                 <Machine layout={layout} {...machine} />
             </div>
             {tv && tvHandlers && (
-                <Tv layout={layout} tv={tv} handlers={tvHandlers} measure={machine.measure} />
+                <TvLayer
+                    layout={layout}
+                    tv={tv}
+                    handlers={tvHandlers}
+                    measure={machine.measure}
+                    risen={tvRisen}
+                />
             )}
         </PlaybackClock.Provider>
     );

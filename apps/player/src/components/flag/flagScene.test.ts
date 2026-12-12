@@ -1,5 +1,6 @@
 import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { DUO_PANE, DUO_PANE_HEIGHT } from '../../stage/layouts/duoPane';
 import { flagSceneFor } from './flagScene';
 
 const { preload } = PHONE_LAYOUT;
@@ -21,6 +22,19 @@ describe('flagSceneFor', () => {
         expect(scene.cloth.y).toBe(preload.flag.y);
         expect(scene.logo.y).toBe(1100 + extra / 2);
         expect(scene.screen.height).toBe(1920 + extra);
+    });
+
+    /*
+     * T-166b：Duo 闔上・直舞台高 1552（唔係 1920）：畫面同透視中心跟舞台高度；布料（頂 −240、高 2400）照樣蓋晒，
+     * logo 喺布料上嘅位置跟版面（設計稿 DUO_CLOSED.PRELOAD.logoY 676）
+     */
+    it('should size the screen to the design height of the stage it is on', () => {
+        const extra = 300;
+        const { preload: pane } = DUO_PANE;
+        const scene = flagSceneFor(pane, extra, DUO_PANE_HEIGHT);
+        expect(scene.screen).toEqual({ width: 1080, height: 1552 + extra });
+        expect(scene.logo.y).toBe(676 + extra / 2 - pane.flag.y);
+        expect(scene.cloth.y + scene.cloth.height).toBeGreaterThanOrEqual(scene.screen.height);
     });
 
     // T-122（D133）：副題印喺同一塊布上，跟 logo 一齊飄；文字經語言檔

@@ -7,6 +7,7 @@
  */
 import { dimHoleRadius, hubKindFor } from '../components/spindle/hubKind';
 import type { StageLayout } from '../stage/layouts';
+import { arcFocusPoint } from './rollPose';
 import { type MeasureAt, wrapLine } from './wrapLine';
 
 /** 框入面嘅列唔縮入（幾列都跟弧線） */
@@ -23,11 +24,17 @@ export interface RollItem {
     centre: number;
 }
 
-/** 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6） */
+/**
+ * 行闊：弧線左邊去到唱片壓碟前面（壓碟 + rim）再留 roll.hubGap（設計稿 rollLayout() 嘅 width ≈ 425.6）。
+ * Duo 打開・橫歌書（CR-030）：碟心係虛擬、喺屏外，去到寫死嘅右邊界（plain.right，同直身一欄一樣）。
+ * Duo 打開・直機蓋（T-167e，S-923）：由虛擬碟心正右面嘅中心行起，去到左欄右邊（roll.right，唔撞曲詞編監）
+ */
 export const rollTextWidth = (layout: StageLayout): number => {
-    const { arc, booklet, disc } = layout;
-    const hubRight = disc.x - dimHoleRadius(layout, hubKindFor()) - booklet.lyrics.rim;
-    return hubRight - booklet.lyrics.roll.hubGap - (disc.x - arc.r);
+    const { booklet, disc } = layout;
+    const { lyrics } = booklet;
+    const hubRight = disc.x - dimHoleRadius(layout, hubKindFor()) - lyrics.rim;
+    const right = lyrics.roll.right ?? lyrics.plain.right ?? hubRight - lyrics.roll.hubGap;
+    return right - arcFocusPoint(layout).x;
 };
 
 const rowsOf = (text: string, layout: StageLayout, measure: MeasureAt): string[] => {

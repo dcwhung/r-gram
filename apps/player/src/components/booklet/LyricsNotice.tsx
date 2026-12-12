@@ -1,3 +1,4 @@
+import { arcFocusPoint } from '../../lyrics/rollPose';
 import type { StageLayout } from '../../stage/layouts';
 
 /**
@@ -5,15 +6,15 @@ import type { StageLayout } from '../../stage/layouts';
  * 喺碟嘅座標（貼底組）；打開歌書時同歌詞一樣由中心沿弧線轉出嚟（booklet-line）
  */
 export const LyricsNotice = ({ layout, text }: { layout: StageLayout; text: string }) => {
-    const { disc, arc, booklet } = layout;
+    const focus = arcFocusPoint(layout);
     return (
         <g data-part="lyrics-notice" className="booklet-line" pointerEvents="none">
             <text
                 className="booklet-lyrics-notice"
-                x={disc.x - arc.r}
-                y={disc.y}
+                x={focus.x}
+                y={focus.y}
                 dominantBaseline="central"
-                fontSize={booklet.lyrics.arc.nowMin}
+                fontSize={layout.booklet.lyrics.arc.nowMin}
             >
                 {text}
             </text>

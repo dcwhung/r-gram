@@ -380,28 +380,42 @@
     };
     const ARM_REAL_HEAD_SHADOW = '<g transform="translate(301.48 453.94) rotate(75.9)"><rect x="-6.4" y="-8" width="37.6" height="16" rx="1.8"/><path d="M20.5 6C21.2 10.5 19.8 13.4 17 15.6" fill="none" stroke="#000" stroke-width="2.2"/></g>';
 
+    /**
+     * 第 27 版：唱臂外層有反轉（mirror）同轉角（turnDeg）時，將畫面方向嘅落影位移換算返唱臂入面嘅方向，
+     * 令落影喺畫面上照舊向左下（光源右上）。冇外層 = 照用原本位移
+     */
+    const armShadowOffset = ([sx, sy], frame) => {
+        if (!frame) return [sx, sy];
+        const a = (-frame.turnDeg * Math.PI) / 180;
+        const rx = sx * Math.cos(a) - sy * Math.sin(a);
+        const ry = sx * Math.sin(a) + sy * Math.cos(a);
+        return [frame.mirror ? -rx : rx, ry];
+    };
     const tonearmReal = (st) => {
         const { x, y, park } = ARM;
         const { play, pivot: [px, py], path } = ARM_REAL;
-        const deg = armOnDisc(st) ? play : park;
+        // 第 27 版：細唱片機嘅反向唱臂有自己嘅泊位（st.parkDeg）；落影要喺外層反轉、轉角之後仍然向左下（st.armFrame）
+        const parkDeg = st.parkDeg ?? park;
+        const deg = armOnDisc(st) ? play : parkDeg;
         const lifted = armLifted(st);
         // screen：預覽座標（唔跟唱臂轉）；local：預覽座標 → 唱臂自己（成組跟住轉 deg）
         const screen = `translate(${x} ${y}) scale(${n3(RS)}) translate(${-px} ${-py})`;
         const local = `scale(${n3(RS)}) rotate(${-play}) translate(${-px} ${-py})`;
-        let base = realDrop(px, py, 33.7, [-7, 10, 14, 'rgba(60,50,30,.30)']) + realDrop(px, py, 33.7, [-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
+        const baseDrop = ([dx, dy, blur, color]) => realDrop(px, py, 33.7, [...armShadowOffset([dx, dy], st.armFrame), blur, color]);
+        let base = baseDrop([-7, 10, 14, 'rgba(60,50,30,.30)']) + baseDrop([-1.5, 2.5, 3, 'rgba(0,0,0,.35)']);
         base += realTex('armBase', px, py, 33.7) + ring(px, py, 33.7, 'rgba(0,0,0,.4)', 0.5);
         ARM_REAL_SCREWS.forEach(([sx, sy, a]) => {
             base += `<g transform="translate(${sx} ${sy}) rotate(${a})"><circle r="2.5" cy=".4" fill="#000" opacity=".25"/><circle r="2.1" fill="url(#rg-screw)"/><rect x="-1.5" y="-.3" width="3" height=".6" fill="#0a0a0b"/><circle r="2.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/></g>`;
         });
         let out = `<g transform="${screen}">${base}</g>`;
-        const [sx, sy] = lifted ? ARM_REAL.lifted : ARM_REAL.shadow;
+        const [sx, sy] = armShadowOffset(lifted ? ARM_REAL.lifted : ARM_REAL.shadow, st.armFrame);
         // 落影要喺畫面方向（左下）：喺跟住轉嘅組入面先轉返 −deg 再移位
         const shadowAt = `rotate(${-deg}deg) translate(${n(sx * RS)}px, ${n(sy * RS)}px) rotate(${deg}deg)`;
         const shade =
             `<path d="${path}" fill="none" stroke="#000" stroke-width="7"/>` +
             '<g transform="translate(327.5 239.3) rotate(9.2)"><rect x="-15.5" y="-58" width="31" height="39" rx="3.2"/><rect x="-2.7" y="-20" width="5.4" height="20"/></g>' +
             ARM_REAL_HEAD_SHADOW;
-        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${park}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
+        out += `<g data-anim="arm"${st.armFresh ? ' class="arm-in"' : ''} style="transform: translate(${x}px, ${y}px) rotate(${deg}deg); --arm-at: translate(${x}px, ${y}px); --arm-park: ${parkDeg}deg; --arm-play: ${play}deg"><g data-anim="armlift" style="transform: scale(${lifted ? ARM_LIFT.scale : 1})">`;
         out += `<g data-anim="armshadow-r" style="transform: ${shadowAt}"><g transform="${local}" filter="${realBlur(2.7)}" opacity=".5">${shade}</g></g>`;
         out += `<g transform="${local}"><g fill="none" stroke-linejoin="round">`;
         ARM_REAL_TUBE.forEach(([color, width, move, opacity]) => {
@@ -609,7 +623,7 @@
         const shell = (inset = 0, attrs = '') => rr(inset, inset, w - inset * 2, h - inset * 2, corner - inset * 0.8, attrs);
         let out = `<ellipse cx="172.8" cy="353.7" rx="170" ry="5" fill="#2a2117" opacity=".3" filter="${realBlur(6)}"/>`;
         // 天線（升起之後先彈出）+ 底座
-        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna">${tvAntennaReal()}</g></g>`;
+        out += `<g transform="translate(${TV_ANTENNA_BASE.join(' ')})"><g class="tv-antenna${st.mvFresh ? ' antenna-fresh' : ''}">${tvAntennaReal()}</g></g>`;
         out += '<path d="M167.1 1.2V-2.3Q167.1 -5.5 170.3 -5.5H195.9Q199.1 -5.5 199.1 -2.3V1.2z" fill="url(#tv-base)" stroke="#3f4245" stroke-width=".5"/>';
         out += '<path d="M168.8 -4.3H197.4" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/><circle cx="179.6" cy="-2.7" r="1.5" fill="#2c2e30"/><circle cx="186.6" cy="-2.7" r="1.5" fill="#2c2e30"/>';
         // 機腳（R7）：喺機身後面；腳底貼地陰影
@@ -653,7 +667,9 @@
             panel += `<rect x="8.7" y="${n3(gy)}" width="41.3" height="2.3" fill="#000"/><rect x="8.7" y="${n3(gy + 2.3)}" width="41.3" height=".45" fill="#fff" opacity=".16"/>`;
         }
         panel += tvKnobReal(P.knobs[0][0], P.knobs[0][1], P.knobs[0][2], T.tvVolume, k) + tvKnobReal(P.knobs[1][0], P.knobs[1][1], P.knobs[1][2], T.tvSeek, k);
-        panel += '<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>';
+        // 第 29 版（用戶 2026-12-11，S-875）：靜音 = 聲波換做 ×，同 app SideGlyph CROSS 一樣
+        const waves = st.mvMuted ? 'M8.4 3.8L12 8.2M12 3.8L8.4 8.2' : 'M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4';
+        panel += `<g transform="translate(22 120.2)"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="${waves}" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/></g>`;
         panel += '<g transform="translate(19.2 202.2)"><path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/></g>';
         out += `<g transform="translate(${P.x} ${P.y})">${panel}</g>`;
         // 底部一行：凹槽進度線（專輯色）、LED、MV + 歌名、時間、凹刻虛線

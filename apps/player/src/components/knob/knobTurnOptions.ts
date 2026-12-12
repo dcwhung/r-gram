@@ -18,6 +18,8 @@ export interface KnobTurnOptions {
      * 擰緊期間外面唔好改刻度格數（W-079：留住嘅空 ♥ 碟鬆手先收）
      */
     onGrab?: (grabbing: boolean) => void;
+    /** 有嘢蓋住旋鈕（Duo 打開・直機蓋歌書）：唔接新 pointer；蓋住嗰刻未郁過嘅手勢放棄（S-945） */
+    covered?: boolean;
     /** 擰緊時指針嘅角度（碟疊連續跟手指，第 22 版補三）；放手、取消 = null；鍵盤唔報 */
     onLiveTurn?: (deg: number | null) => void;
 }

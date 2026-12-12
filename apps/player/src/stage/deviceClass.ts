@@ -1,6 +1,9 @@
+import { SPLIT } from './layouts/duoSplit';
+
 /*
  * 邊啲裝置當「手機打橫」（T-039；Functional Spec US-015、FR-018、C11：唔做手機橫版，顯示「請打直」）。
- * 其他打橫嘅畫面（平板、iPhone Duo 打開、電腦）照用直度舞台置中（FR-018 後半；fitStage）。
+ * 其他打橫嘅畫面（平板、iPhone Duo 打開、電腦）：夠闊（≥ Duo 打開・橫比例）用 Duo 打開・橫舞台（`stageMode` = split；
+ * T-091f 接入 App 之前照用直度舞台置中）；唔夠闊同 Duo 闔上・橫一樣出「請打直」（CR-029 D218、D219；CR-030）。
  */
 
 /**
@@ -11,6 +14,56 @@ export const PHONE_MAX_SHORT_SIDE_PX = 500;
 /** 主要輸入係手指：電腦拉細視窗唔會當係手機 */
 export const COARSE_POINTER_QUERY = '(pointer: coarse)';
 
+/**
+ * Duo「打開・橫」設計舞台比例（幾何表 `layouts/duoSplit.ts` 嘅 `SPLIT`：1080 × 755 設計單位；S-793）。
+ * 打橫嘅視窗闊 ÷ 高唔夠呢個比例就出「請打直」（CR-029 D219）
+ */
+export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT.width / SPLIT.height;
+
+/** 闊或者高嘅範圍（CSS px，兩頭都計） */
+export interface SpanPx {
+    min: number;
+    max: number;
+}
+
+/** 一個姿勢嘅 viewport 尺寸範圍（CSS px） */
+export interface SizeRange {
+    width: SpanPx;
+    height: SpanPx;
+}
+
+/*
+ * iPhone Duo 三個姿勢嘅尺寸範圍（T-166a；CR-030 D20、D220；Technical Spec「裝置模式」）：沿用 903-player
+ * `config/layout.ts`（模擬器 426 × 612、612 × 876、876 × 612；FAQ 466 × 678、890 × 626）。
+ * ⚠️ 未喺真機驗證（R-11、U-39）：量咗主畫面 app 同 Safari 分頁嘅 viewport 再收窄。
+ */
+
+/** Duo 闔上・直（設計稿 POSTURES.closed，426 × 612） */
+export const CLOSED_PORTRAIT_RANGE: SizeRange = {
+    width: { min: 420, max: 470 },
+    height: { min: 590, max: 690 },
+};
+
+/** Duo 打開・直（設計稿 POSTURES.openPortrait，612 × 876） */
+export const OPEN_PORTRAIT_RANGE: SizeRange = {
+    width: { min: 600, max: 640 },
+    height: { min: 860, max: 900 },
+};
+
+/**
+ * Duo 打開・橫例外（開放問題 v1.37 ②，用戶 2026-12-11）：範圍入面一律用 Duo 打開・橫，就算闊 ÷ 高細過
+ * OPEN_LANDSCAPE_MIN_RATIO（B-144：876 × 613、FAQ 890 × 626 都唔夠）。電腦、平板嘅比例規則唔變
+ */
+export const OPEN_LANDSCAPE_RANGE: SizeRange = {
+    width: { min: 860, max: 900 },
+    height: { min: 600, max: 640 },
+};
+
+const inSpan = (value: number, { min, max }: SpanPx): boolean => value >= min && value <= max;
+
+const inRange = ({ width, height }: ViewportInfo, range: SizeRange): boolean =>
+    inSpan(width, range.width) && inSpan(height, range.height);
+
 export interface ViewportInfo {
     width: number;
     height: number;
@@ -19,3 +72,32 @@ export interface ViewportInfo {
 
 export const isPhoneLandscape = ({ width, height, coarsePointer }: ViewportInfo): boolean =>
     coarsePointer && width > height && height <= PHONE_MAX_SHORT_SIDE_PX;
+
+/** 打橫但唔夠 Duo 打開・橫咁闊（電腦、平板；CR-029 D219）；Duo 打開・橫範圍入面嘅唔算（v1.37 ②） */
+const isNarrowLandscape = (viewport: ViewportInfo): boolean =>
+    viewport.width > viewport.height &&
+    viewport.width / viewport.height < OPEN_LANDSCAPE_MIN_RATIO &&
+    !inRange(viewport, OPEN_LANDSCAPE_RANGE);
+
+/** 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊 */
+export const needsPortrait = (viewport: ViewportInfo): boolean =>
+    isPhoneLandscape(viewport) || isNarrowLandscape(viewport);
+
+/**
+ * 用邊個舞台：直度（手機版）、Duo 打開・橫（兩屏）、出「請打直」（CR-030 T-091a）、
+ * Duo 闔上・直、打開・直（T-166a；名跟設計稿 POSTURES）
+ */
+export type StageMode = 'portrait' | 'split' | 'rotate' | 'closed' | 'openPortrait';
+
+/** 直度（闊 ≤ 高）：先睇 Duo 尺寸範圍，範圍外照舊手機版（手機、平板、電腦直度唔變，D219） */
+const portraitMode = (viewport: ViewportInfo): StageMode => {
+    if (inRange(viewport, CLOSED_PORTRAIT_RANGE)) return 'closed';
+    if (inRange(viewport, OPEN_PORTRAIT_RANGE)) return 'openPortrait';
+    return 'portrait';
+};
+
+/** 唔使「請打直」嘅打橫 = 夠闊（或者 Duo 打開・橫範圍），用 Duo 打開・橫（D218）；其他用直度 */
+export const stageMode = (viewport: ViewportInfo): StageMode => {
+    if (needsPortrait(viewport)) return 'rotate';
+    return viewport.width > viewport.height ? 'split' : portraitMode(viewport);
+};
