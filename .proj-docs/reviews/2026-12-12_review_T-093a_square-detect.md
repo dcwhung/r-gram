@@ -98,3 +98,36 @@ HANDOFF_RECEIPT:
   next_agent: quality-assurance
   context: "T-093a 95 分。W-174（shownStage 令 544×530 一類由 rotate 變 portrait，「請打直」拎走後 focus 唔交返，L2 base/HEAD 實測）建議入 develop 前修：test: + fix: 各一 commit，方案 A（square → covered ? rotate : portrait）；修完只驗 W-174。TDD 紅燈 worktree 實測 9 紅屬行為。手機快照、Duo、電腦個案照過；needsPortrait 冇改。QA 鏈：player-pwa（deviceClass）、player-foundation（useStageFit、useStageMode）、player-core（useModeFocus，S-954）。"
 ```
+
+## Re-review W-174（2026-12-12）
+
+- Commit：1021c1c `test:`（544 × 530 期望 `rotate`；544 × 544 → 544 × 530 → 544 × 544 focus 交返；S-955 改測試名）→ 72e7e45 `fix:`（只改 `app/useModeFocus.ts`）
+- **TDD**：worktree 跑 1021c1c：2 個紅，都係行為（`'portrait'` ≠ `'rotate'`；focus 留喺 body）；S-955 改名嘅測試本身綠（只改名）。
+- **修正**：`shownStage(mode, covered)`：`square` → `covered ? 'rotate' : 'portrait'`，`covered` = `usePhoneLandscape()`（即 `needsPortrait`），同舊 `stageMode` 喺範圍入面嘅結果一樣；其他模式原樣返。同 App 嘅 `landscape` 同一個 store，冇不同步。
+- **Hard gates**：lint ✅、typecheck ✅；`vitest related`（`useModeFocus`、`deviceClass`）12 檔 181 測試 ✅；`AppPwa`、`AppSplit`、`HomeSceneMarkup` 29 測試 ✅。
+- 冇其他改動（`deviceClass.test` 只改一個測試名）。
+- **W-174 ✅ 已修**。分數 95 → **100**（正確性 25／25）。S-953、S-954 照留 backlog；S-955 已做。
+
+```yaml
+HANDOFF_RECEIPT:
+  from: code-reviewer
+  task: T-093a
+  branch: feature/t-093a-square-detect
+  head: 72e7e45
+  status: pass
+  score: 100
+  hard_gates:
+    lint: pass
+    typecheck: pass
+    tests: pass  # vitest related 12 檔 181 + AppPwa/AppSplit/HomeSceneMarkup 29
+    coverage: pass
+    no_critical: pass
+    security_scan: n/a
+  findings:
+    critical: []
+    warning: []  # W-174 fixed
+    suggestion: [S-953, S-954]
+  next_action: merge_develop
+  next_agent: quality-assurance
+  context: "T-093a re-review：W-174 已修（1021c1c 2 紅屬行為 → 72e7e45 shownStage(mode, covered)），100 分。S-955 已做；S-953、S-954 backlog。QA 鏈：player-pwa（deviceClass）、player-foundation（useStageFit、useStageMode）、player-core（useModeFocus）。"
+```
