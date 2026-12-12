@@ -95,11 +95,17 @@ export const useModeFocus = (mode: StageMode): void => {
 };
 
 /**
+ * App 畫得出嘅舞台：HomeView `square` 未接入 App（T-093g），照用直度舞台畫（T-093a），
+ * 轉入／出 `square` 唔算轉舞台
+ */
+const shownStage = (mode: StageMode): StageMode => (mode === 'square' ? 'portrait' : mode);
+
+/**
  * 用邊個舞台（useStageMode），轉舞台時 focus 跟住過去（App 用）。直度、闔上・直、打開・直、打開・橫、「請打直」
  * 各自係一個舞台（T-167g 拎走打開・直嘅摺疊，B-174 ②）
  */
 export const useFocusedStageMode = (): StageMode => {
-    const mode = useStageMode();
+    const mode = shownStage(useStageMode());
     useModeFocus(mode);
     return mode;
 };
