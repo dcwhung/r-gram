@@ -6,6 +6,7 @@ import {
     OPEN_LANDSCAPE_MIN_RATIO,
     OPEN_PORTRAIT_RANGE,
     PHONE_MAX_SHORT_SIDE_PX,
+    SQUARE_RANGE,
     stageMode,
 } from './deviceClass';
 import { SPLIT_DESIGN_HEIGHT } from './fitSplitStage';
@@ -119,7 +120,6 @@ describe('stageMode (CR-030 T-091a: which stage a viewport gets)', () => {
     it.each([
         ['a phone held upright', touch(393, 852)],
         ['a portrait tablet', touch(820, 1180)],
-        ['a square screen such as HomeView', touch(544, 544)],
     ])('should keep the portrait stage for %s', (_name, viewport) => {
         expect(stageMode(viewport)).toBe('portrait');
     });
@@ -168,7 +168,6 @@ describe('stageMode for an iPhone Duo held upright (T-166a)', () => {
         ['an iPad mini', touch(768, 1024)],
         ['an iPad Air', touch(820, 1180)],
         ['an Android tablet', touch(800, 1280)],
-        ['a square screen such as HomeView', touch(544, 544)],
         ['a window just narrower than a closed Duo', mouse(419, 612)],
         ['a window just taller than a closed Duo', mouse(426, 691)],
         ['a window just wider than an open Duo', mouse(641, 876)],
@@ -209,5 +208,56 @@ describe('stageMode for an open iPhone Duo in landscape (v1.37 ② range excepti
     ])('should still ask a landscape screen %s to turn upright', (_name, viewport) => {
         expect(stageMode(viewport)).toBe('rotate');
         expect(needsPortrait(viewport)).toBe(true);
+    });
+});
+
+/*
+ * T-093a（CR-031 D222–D224）：HomeView 正方形畫面 = `square`：闊 520–568 × 高 520–568（沿用 903-player
+ * `SQUARE_QUERY`；未喺真機驗證，R-11、U-40）。範圍判斷排喺「請打直」之前；唔分觸控定滑鼠（D223）
+ */
+describe('stageMode for a square screen such as HomeView (T-093a)', () => {
+    it('should keep the size range of 903-player', () => {
+        expect(SQUARE_RANGE).toEqual({
+            width: { min: 520, max: 568 },
+            height: { min: 520, max: 568 },
+        });
+    });
+
+    it.each([
+        ['the HomeView screen', 544, 544],
+        ['the smallest size in range', 520, 520],
+        ['the largest size in range', 568, 568],
+        ['a toolbar taking some height (wider than tall)', 544, 530],
+        ['a slightly tall window', 530, 544],
+    ])('should use the square stage for %s (%i × %i)', (_name, width, height) => {
+        expect(stageMode(touch(width, height))).toBe('square');
+        expect(stageMode(mouse(width, height))).toBe('square');
+    });
+
+    it.each([
+        ['just narrower than the range', 519, 544, 'portrait'],
+        ['just larger than the range', 569, 569, 'portrait'],
+    ])('should keep the old stage for a screen %s (%i × %i)', (_name, width, height, expected) => {
+        expect(stageMode(touch(width, height))).toBe(expected);
+        expect(stageMode(mouse(width, height))).toBe(expected);
+    });
+
+    it.each([
+        ['a closed Duo', touch(426, 612), 'closed'],
+        ['an open Duo held upright', touch(612, 876), 'openPortrait'],
+        ['an open Duo in landscape', touch(876, 612), 'split'],
+        ['a phone turned sideways', touch(844, 390), 'rotate'],
+        ['a phone held upright', touch(393, 852), 'portrait'],
+        ['an iPad mini', touch(768, 1024), 'portrait'],
+        ['a laptop', mouse(1280, 800), 'split'],
+        ['a 5:4 desktop monitor', mouse(1280, 1024), 'rotate'],
+    ])('should keep the stage for %s', (_name, viewport, expected) => {
+        expect(stageMode(viewport)).toBe(expected);
+    });
+
+    // needsPortrait 喺範圍入面回 false 係 T-093g 接入 App 時先做；呢步「請打直」行為不變
+    it('should not change when the rotate notice shows yet (T-093g wires it in)', () => {
+        expect(needsPortrait(touch(544, 530))).toBe(true);
+        expect(needsPortrait(touch(544, 544))).toBe(false);
     });
 });

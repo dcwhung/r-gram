@@ -188,6 +188,17 @@ describe('useFocusedStageMode', () => {
         expect(result.current).toBe('closed');
     });
 
+    // T-093a：HomeView `square` 未接入 App（T-093g），照用直度舞台畫，轉入／出唔算轉舞台
+    it.each([
+        [544, 544],
+        [544, 530],
+    ])('should give the portrait stage for a square screen at %i × %i', (width, height) => {
+        stubTouch();
+        setViewport(width, height);
+        const { result } = renderHook(() => useFocusedStageMode());
+        expect(result.current).toBe('portrait');
+    });
+
     it('should still give the split stage for an open Duo in landscape', () => {
         stubTouch();
         setViewport(876, 612);

@@ -66,6 +66,8 @@ describe('useStageFit', () => {
         ['split', fitSplitStage(393, 852, { top: 59, bottom: 34 })],
         ['closed', fitPaneStage(393, 852, DUO_PANE_HEIGHT, { top: 59, bottom: 34 })],
         ['openPortrait', fitPaneStage(393, 852, DUO_OPEN_PORTRAIT_HEIGHT, { top: 59, bottom: 34 })],
+        // T-093a（CR-031）：HomeView 正方形舞台 1080 × 1080（設計稿 W／H）
+        ['square', fitPaneStage(393, 852, 1080, { top: 59, bottom: 34 })],
     ] as const)('should fit the %s stage', (mode, expected) => {
         stubStandalone(false);
         vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852);
