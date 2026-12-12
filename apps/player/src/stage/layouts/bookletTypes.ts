@@ -10,7 +10,9 @@
  *（clearance.platter）之外，轉盤上面嘅高度就停喺 `maxRight`
  */
 export interface BookletCreditsLayout {
+    /** 左上錨點：標籤左邊；右下錨點（`bottomRight`）：最長嗰行嘅右邊 */
     x: number;
+    /** 左上錨點：第一行基線；右下錨點：最後一行基線 */
     y: number;
     pitch: number;
     label: number;
@@ -19,6 +21,12 @@ export interface BookletCreditsLayout {
     minSize: number;
     step: number;
     maxRight: number;
+    /**
+     * 右下錨點（HomeView，CR-031 D227；設計稿 HV_CREDITS、creditsOrigin()）：由最後一行（基線 `y`）向上排，成欄按最長嗰行
+     * 靠右（右邊 = `x`）；標籤左邊最遠去到 `minLeft`（名太長先縮字再截短，設計稿冇畫）。唔跟 D203 向下移（D231）；
+     * 冇 = 左上錨點（手機、Duo）
+     */
+    bottomRight?: { minLeft: number };
 }
 
 /**
