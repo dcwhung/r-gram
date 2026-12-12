@@ -42,9 +42,12 @@ const SWEEP_STEP = 0.05;
 
 /*
  * T-072、T-082：歌書嘅淨空（Technical Spec「歌書歌詞版面」嘅測試：直身一欄嘅右邊界同頂底入幾何表，唔入唱片夾窿、
- * 唔掂三粒細掣同旋鈕刻度）。高身手機用最矮（冇多出嚟嘅高度）嘅情況，最緊
+ * 唔掂三粒細掣同旋鈕刻度）。高身手機用最矮（冇多出嚟嘅高度）嘅情況，最緊。
+ * 分區（T-167a）：有 `fold`（Duo 打開・直）嘅版面歌書喺機蓋（DUO_LID，lidClearance.test），唱盤嗰區冇歌書
  */
-describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
+const BOOKLET_ON_STAGE = LAYOUTS.filter((layout) => !layout.fold);
+
+describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
     'booklet of layout %s',
     (_id, layout) => {
         const column = plainColumn(layout, 0);

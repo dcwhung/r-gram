@@ -58,6 +58,8 @@ const parkedTubeHalf = ({ arm }: StageLayout) => {
 
 /*
  * 淨空同感應範圍規則（Functional Spec CR-002、FR-032）。每份幾何表都要過；加裝置版面時同一組測試照跑。
+ * 分區（T-167a）：有 `fold`（Duo 打開・直）= 上機蓋（碟名、歌名、歌單欄、細唱片機）、下唱盤（碟、唱臂、旋鈕、細掣）；
+ * 唱盤嘅控件要喺摺位下面，機蓋嘅嘢要喺摺位上面（歌書同電視喺機蓋表 DUO_LID：lidClearance.test、bleedClearance.test）
  */
 describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s', (_id, layout) => {
     const { clearance } = layout;
@@ -71,8 +73,14 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         expect(knobPlatterGap(layout)).toBeGreaterThanOrEqual(clearance.platter);
     });
 
+    // 打開・直：旋鈕固定喺左下（設計稿 KNOB_X，用戶 2026-12-10），唔置中；兩邊都要有位、離轉盤邊 ≥ platter
     it('should centre the knob between the screen edge and the platter', () => {
         const [left, right] = knobMargins(layout);
+        if (layout.fold) {
+            expect(left).toBeGreaterThan(0);
+            expect(right).toBeGreaterThanOrEqual(clearance.platter);
+            return;
+        }
         expect(Math.abs(left - right)).toBeLessThanOrEqual(MARGIN_TOLERANCE);
     });
 
@@ -93,23 +101,34 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
     );
 
     // ♥ 固定喺弧尾，所以感應範圍同專輯數無關（唔使逐個專輯數試，B-056 ②）：唔重疊、♥ 嘅方格唔出界
+    // 打開・直：唱盤嘅感應範圍喺摺位下面
     it('should keep the touch targets apart and on screen (the ♥ sits at the arc tail)', () => {
+        const deckTop = layout.fold?.y ?? 0;
         expect(minHitGap(layout)).toBeGreaterThanOrEqual(0);
         hitAreas(layout).forEach(({ x, y, half }) => {
             expect(x - half).toBeGreaterThanOrEqual(0);
             expect(x + half).toBeLessThanOrEqual(DESIGN_WIDTH);
-            expect(y - half).toBeGreaterThanOrEqual(0);
+            expect(y - half).toBeGreaterThanOrEqual(deckTop);
         });
+    });
+
+    // 打開・直：唱臂成隻（連底座）喺唱盤，歌名（兩行）同心形喺機蓋，唱臂點都遮唔到
+    it('should keep the tonearm in its own zone, apart from the song lines', () => {
+        const { arm, info, fold } = layout;
+        if (!fold) return;
+        expect(arm.y - arm.base).toBeGreaterThan(fold.y);
+        expect(info.song.y - info.song.lift + info.song.pitch).toBeLessThan(fold.y);
     });
 
     // CR-005 D51：歌名斷兩行時，第二行（到 secondRight）喺泊位嘅唱臂上面，唔會畀臂管遮住
     it('should keep the second line of a long song title above the parked tonearm', () => {
         const { arm, info } = layout;
+        expect(info.song.secondRight).toBeLessThan(info.song.maxRight);
+        if (layout.fold) return;
         const tubeHalf = parkedTubeHalf(layout);
         const secondBaseline = info.song.y - info.song.lift + info.song.pitch;
         const tubeTop = armCentreYAt(layout, arm.parkDeg, info.song.secondRight) - tubeHalf;
         expect(tubeTop).toBeGreaterThan(secondBaseline);
-        expect(info.song.secondRight).toBeLessThan(info.song.maxRight);
     });
 
     /*
@@ -119,6 +138,7 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
      */
     it('should keep the heart after a full second line above the parked tonearm', () => {
         const { arm, info } = layout;
+        if (layout.fold) return;
         const tubeHalf = parkedTubeHalf(layout);
         const unit = info.heart.size / ICON_GRID;
         const centre = {
@@ -199,12 +219,17 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
             expect(heldColumnBottom(layout, true)).toBeLessThanOrEqual(knob.y - dial.outer);
         });
 
-        // B-086 ⑤：鬆手（有細掣）欄底縮短，讓位畀三粒細掣（第一粒嘅感應範圍）
+        // B-086 ⑤：鬆手（有細掣）欄底縮短，讓位畀三粒細掣（第一粒嘅感應範圍）。
+        // 打開・直：欄喺機蓋，細掣喺唱盤，唔使縮：開唔開字母盤欄底都喺摺位上面
         it('should end the released column above the small buttons and shorter than the open one', () => {
             const bottom = heldColumnBottom(layout, false);
             const topButton = Math.min(...layout.buttons.items.map((item) => item.y));
             expect(bottom).toBeLessThanOrEqual(topButton - hitSizeUnits(layout) / 2);
-            expect(bottom).toBeLessThan(heldColumnBottom(layout, true));
+            if (layout.fold) {
+                expect(heldColumnBottom(layout, true)).toBeLessThanOrEqual(layout.fold.y);
+            } else {
+                expect(bottom).toBeLessThan(heldColumnBottom(layout, true));
+            }
             expect(bottom).toBeLessThanOrEqual(knob.y - scale.long);
             expect(bottom).toBeLessThanOrEqual(heartHitPoint(layout).y - hitSizeUnits(layout) / 2);
         });
@@ -217,8 +242,13 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
          * 設計稿嘅行感應範圍（到 right + 20 = 620）同細唱片機嘅感應範圍（由 510 起）喺頭兩行重疊；
          * 欄畫喺細唱片機上面（設計稿 scene() 次序），重疊嗰條屬歌單行。細唱片機餘下嘅部分仍然 ≥ 44pt
          */
+        // 打開・直：欄用盡闊度，拎住另一隻碟時欄頂讓位落 topAway，細唱片機成個感應範圍喺欄上面
         it('should leave the mini turntable a 44pt touch target right of the rows', () => {
             const box = miniHitBox(layout);
+            if (column.topAway !== undefined) {
+                expect(box.bottom).toBeLessThanOrEqual(column.topAway);
+                return;
+            }
             expect(box.right - heldRowHitRight(layout)).toBeGreaterThanOrEqual(
                 hitSizeUnits(layout),
             );
@@ -231,7 +261,8 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         it('should keep the mini caption above the held rows and below the year line', () => {
             const { miniTurntable: mini } = layout;
             const titleBottom = mini.y + mini.title.dy + mini.title.size * DESCENT_EM;
-            expect(titleBottom).toBeLessThan(column.top);
+            // 細唱片機只喺拎住另一隻碟時出：欄頂係 topAway（有就用）
+            expect(titleBottom).toBeLessThan(column.topAway ?? column.top);
             const titleTop = mini.y + mini.title.dy - mini.title.size * ASCENT_EM;
             expect(titleTop).toBeGreaterThan(layout.info.year.y);
         });

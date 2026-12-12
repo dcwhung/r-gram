@@ -7,6 +7,8 @@ import {
     miniHitBox,
     spindleHitRadius,
 } from '../geometry';
+import { DUO_LID, LID_HEIGHT } from './duoLid';
+import { DUO_OPEN_PORTRAIT_HEIGHT } from './duoOpenPortrait';
 import { DUO_PANE_HEIGHT } from './duoPane';
 import { SPLIT } from './duoSplit';
 import { LAYOUTS } from './index';
@@ -23,6 +25,8 @@ const DESIGN_HEIGHTS: Record<LayoutId, number> = {
     splitControls: DUO_PANE_HEIGHT,
     splitBook: DUO_PANE_HEIGHT,
     splitTv: SPLIT.height,
+    duoOpenPortrait: DUO_OPEN_PORTRAIT_HEIGHT,
+    duoLid: LID_HEIGHT,
 };
 const heightOf = (layout: StageLayout) => DESIGN_HEIGHTS[layout.id];
 
@@ -103,16 +107,39 @@ const tvBoxes = (layout: StageLayout): Box[] => {
  * 所以每個感應範圍都要喺設計框（安全區）入面：唔可以伸入上下延伸，否則嗰部分會畀擋板食咗。
  * 高身手機：貼頂組貼舞台頂、貼底組貼舞台底，多出嚟嘅高度喺中間，所以喺設計框入面就喺安全區入面。
  */
+/** 一區嘅上下界（設計單位，舞台座標） */
+interface Zone {
+    top: number;
+    bottom: number;
+}
+
+/**
+ * 分區（T-167a）：有 `fold`（Duo 打開・直）= 唱盤（摺位到底：唱片機嘅掣）同機蓋（頂到摺位：貼頂組，同機蓋表
+ * DUO_LID 嘅電視；機蓋座標同畫布一樣，一單位 = 一單位）；冇 = 成個設計框
+ */
+const zonedBoxes = (layout: StageLayout): [Box, Zone][] => {
+    const whole = { top: 0, bottom: heightOf(layout) };
+    const { fold } = layout;
+    const deck = fold ? { top: fold.y, bottom: whole.bottom } : whole;
+    const lid = fold ? { top: 0, bottom: fold.y } : whole;
+    const tv = fold ? tvBoxes(DUO_LID) : tvBoxes(layout);
+    return [
+        ...machineBoxes(layout).map((box): [Box, Zone] => [box, deck]),
+        ...topBoxes(layout).map((box): [Box, Zone] => [box, lid]),
+        ...tv.map((box): [Box, Zone] => [box, fold ? lid : whole]),
+    ];
+};
+
 describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
     'layout %s touch targets inside the safe area',
     (_id, layout) => {
-        const boxes = [...machineBoxes(layout), ...topBoxes(layout), ...tvBoxes(layout)];
+        const boxes = zonedBoxes(layout);
 
-        it.each(boxes.map((box) => [box.name, box] as const))(
-            'should keep %s inside the design box',
-            (_name, box) => {
-                expect(box.top).toBeGreaterThanOrEqual(0);
-                expect(box.bottom).toBeLessThanOrEqual(heightOf(layout));
+        it.each(boxes.map(([box, zone]) => [box.name, box, zone] as const))(
+            'should keep %s inside the design box (its own zone)',
+            (_name, box, zone) => {
+                expect(box.top).toBeGreaterThanOrEqual(zone.top);
+                expect(box.bottom).toBeLessThanOrEqual(zone.bottom);
                 expect(box.left).toBeGreaterThanOrEqual(0);
                 expect(box.right).toBeLessThanOrEqual(DESIGN_WIDTH);
             },
