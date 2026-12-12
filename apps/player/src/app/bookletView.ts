@@ -46,3 +46,7 @@ export const creditsLowered = ({
     track: Pick<CatalogTrack, 'note'> | null;
     origin: string | null;
 }): boolean => track !== null && Boolean(origin) && noteOf(track) !== null;
+
+/** D201：左上有單曲簡介（「第 nn 首」行移低一行）；HomeView 歌書歌詞讓開佢（W-176） */
+export const hasIntroNote = ({ track }: { track: Pick<CatalogTrack, 'note'> | null }): boolean =>
+    track !== null && noteOf(track) !== null;
