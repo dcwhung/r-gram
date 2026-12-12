@@ -391,3 +391,27 @@
         opacity: 0;
     }
 }
+
+/*
+ * Duo 打開・直機蓋電視（T-167f；設計稿機蓋 `<svg viewBox="0 0 1080 773">` 裁走機蓋以外）：機身升起由摺位出、
+ * 收埋落摺位下面。裁走嗰層唔郁（升起／收埋係入面嘅 .tv-motion）
+ */
+.tv-clip {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(var(--u) * var(--tv-clip-bottom));
+    overflow: hidden;
+    overflow: clip;
+}
+
+/* 機蓋電視嗰層（LidTv）：同舞台一樣大；機蓋底色同摺位係純畫面，唔接觸控（㩒落去交畀電視） */
+.lid-tv {
+    position: absolute;
+    inset: 0;
+}
+
+.lid-tv-layer {
+    pointer-events: none;
+}

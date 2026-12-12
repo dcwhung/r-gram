@@ -1,7 +1,7 @@
 import type { TvView } from '../../app/tvView';
 import type { StageLayout } from '../../stage/layouts';
 import { tvSkinK } from '../../stage/layouts/skin/tv';
-import { SIDE_TV_SKIN } from '../../stage/layouts/skin/tvSide';
+import { SIDE_TV_SKIN, sideSkinOf, type SideTvSkin } from '../../stage/layouts/skin/tvSide';
 import { ratio } from '../svgNumber';
 import { SideGlyph } from './SideGlyph';
 import type { TvHandlers } from './TvButtons';
@@ -11,12 +11,15 @@ import { TvSeekKnob } from './TvSeekKnob';
 import { roundRect } from './tvShapes';
 import { TvVolumeKnob } from './TvVolumeKnob';
 
-/* 設計稿 tvSidePanel()：右邊直板（預覽 px，原點 = 直板左上） */
-const { panel } = SIDE_TV_SKIN;
-const BOX = { x: 0, y: 0, w: panel.w, h: panel.h };
-const { plate, grille } = panel;
+/* 設計稿 tvSidePanel()：右邊直板（預覽 px，原點 = 直板左上）；高跟機身（T-167f），其他唔跟 */
+type Panel = SideTvSkin['panel'];
+const { plate, grille } = SIDE_TV_SKIN.panel;
 
-const PanelShape = () => <rect {...roundRect(BOX, panel.corner)} />;
+const boxOf = (panel: Panel) => ({ x: 0, y: 0, w: panel.w, h: panel.h });
+
+const PanelShape = ({ panel }: { panel: Panel }) => (
+    <rect {...roundRect(boxOf(panel), panel.corner)} />
+);
 
 /** 旋鈕墊嘅深色凹板：底色 → 內陰影 → 光邊 */
 const Plate = () => {
@@ -54,19 +57,19 @@ const Grille = () =>
     ));
 
 /** 直板：落影 → 黑框、光邊 → 面 → 內光暗 → 旋鈕凹板 → 喇叭柵 */
-const PanelFace = () => (
+const PanelFace = ({ panel }: { panel: Panel }) => (
     <>
         <ShadowOf shadow={panel.shadow}>
-            <PanelShape />
+            <PanelShape panel={panel} />
         </ShadowOf>
         {panel.frames.map(({ grow, corner, color }) => (
-            <rect key={grow} {...roundRect(BOX, corner, -grow)} fill={color} />
+            <rect key={grow} {...roundRect(boxOf(panel), corner, -grow)} fill={color} />
         ))}
         <g fill={tvRef(TV_DEF.panel)}>
-            <PanelShape />
+            <PanelShape panel={panel} />
         </g>
         <Insets specs={panel.insets}>
-            <PanelShape />
+            <PanelShape panel={panel} />
         </Insets>
         <Plate />
         <Grille />
@@ -86,13 +89,14 @@ interface SidePanelProps {
  */
 export const SidePanel = (props: SidePanelProps) => {
     const k = ratio(tvSkinK(props.layout.tv.w));
+    const { panel } = sideSkinOf(props.layout.tv);
     return (
         <>
             <g
                 data-part="tv-side-panel"
                 transform={`scale(${k}) translate(${panel.at.x} ${panel.at.y})`}
             >
-                <PanelFace />
+                <PanelFace panel={panel} />
             </g>
             <TvVolumeKnob {...props} Glyph={SideGlyph} />
             <TvSeekKnob {...props} Glyph={SideGlyph} />

@@ -1,0 +1,40 @@
+/*
+ * Duo 打開・直唱盤嗰半嘅 MV 資訊（T-167f；Duo 設計稿 mv-deck-in、mv-deck-out）：開 MV 時淡入上移，
+ * 熄機時跟電視收埋淡出落。落差 60 單位同曲線跟設計稿；時長用 token。
+ * 減少動態效果：冇過場（電視即時升起、收埋，資訊即刻出、即刻走）
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .mv-deck--in {
+        animation: mv-deck-in var(--motion-scene-mv-deck-in) cubic-bezier(0.2, 0.8, 0.3, 1)
+            var(--motion-scene-mv-deck-in-delay) both;
+    }
+
+    .mv-deck--out {
+        animation: mv-deck-out var(--motion-scene-mv-deck-out) ease
+            var(--motion-scene-mv-deck-out-delay) both;
+    }
+}
+
+@keyframes mv-deck-in {
+    from {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mv-deck-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+}

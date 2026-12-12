@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Tv, type TvHandlers } from '../components/tv/Tv';
+import type { ComponentType, ReactNode } from 'react';
+import { Tv, type TvHandlers, type TvLayerProps } from '../components/tv/Tv';
 import { PlaybackClock } from '../lyrics/PlaybackClock';
 import { PHONE_LAYOUT, type StageLayout } from '../stage/layouts';
 import { StageSvg } from '../stage/StageSvg';
@@ -34,8 +34,10 @@ interface HomeSceneProps {
     tvRisen?: boolean;
     /** 而家播到邊（秒，比 view 嘅時間準）：歌書跟歌行用（T-082）；冇畀 = 0 */
     clock?: () => number;
-    /** 畫喺唱片機上面嘅裝飾（Duo 打開・直摺位，T-167b；StageSvg `over`）；手機冇 */
+    /** 畫喺唱片機上面嘅裝飾（Duo 打開・直摺位，T-167b；開 MV 時唱盤嗰半嘅資訊，T-167f；StageSvg `over`）；手機冇 */
     over?: ReactNode;
+    /** 電視嗰層（預設手機 Tv；Duo 打開・直 = 機蓋電視 LidTv，T-167f） */
+    TvLayer?: ComponentType<TvLayerProps>;
 }
 
 /** 冇 controller（測試）：位置當 0 */
@@ -114,6 +116,7 @@ export const HomeScene = ({
     tvHandlers = null,
     tvRisen = false,
     clock = NO_CLOCK,
+    TvLayer = Tv,
     ...machine
 }: HomeSceneProps) => {
     const layer = useTvFocusReturn(tv !== null);
@@ -123,7 +126,7 @@ export const HomeScene = ({
                 <Machine layout={layout} {...machine} />
             </div>
             {tv && tvHandlers && (
-                <Tv
+                <TvLayer
                     layout={layout}
                     tv={tv}
                     handlers={tvHandlers}
