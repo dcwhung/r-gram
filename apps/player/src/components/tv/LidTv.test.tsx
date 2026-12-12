@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { foldLineY } from '../../app/foldLine';
+import { foldLineY } from '../../stage/foldLine';
 import type { TvView } from '../../app/tvView';
 import { MOTION } from '../../config/motion';
 import { fitPaneStage, type StageFit } from '../../stage/fitStage';

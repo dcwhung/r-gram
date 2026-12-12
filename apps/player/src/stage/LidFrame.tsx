@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from 'react';
-import { foldLineY } from '../app/foldLine';
+import { foldLineY } from './foldLine';
 import { DESIGN_WIDTH, type StageFit } from './fitStage';
 import { LID_HEIGHT } from './layouts/duoLid';
 import { StageContext, useStageFitContext } from './StageContext';

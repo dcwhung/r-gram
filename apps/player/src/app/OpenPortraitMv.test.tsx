@@ -6,7 +6,7 @@ import { fitPaneStage, type StageFit } from '../stage/fitStage';
 import { DUO_OPEN_PORTRAIT, DUO_OPEN_PORTRAIT_HEIGHT } from '../stage/layouts/duoOpenPortrait';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
-import { foldLineY } from './foldLine';
+import { foldLineY } from '../stage/foldLine';
 import { homeView } from './homeView';
 import { OpenPortraitScene } from './OpenPortraitScene';
 import { INITIAL_STAGE, type StageState } from './stageReducer';

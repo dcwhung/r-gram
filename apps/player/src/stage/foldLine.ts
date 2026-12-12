@@ -1,7 +1,4 @@
-import type { StageFit } from '../stage/fitStage';
-
-/** 置中：上下兩邊各一半 */
-const HALF = 2;
+import { centreOffset, type StageFit } from './fitStage';
 
 /**
  * Duo 打開・直摺位線嘅 y（舞台單位；開放問題 v1.37 ④ PM 建議）：機蓋貼頂、唱盤貼底，比設計比例高時多出嚟嘅
@@ -9,6 +6,6 @@ const HALF = 2;
  *（下限 foldY）或者唱盤（上限 foldY + extraUnits）。真機量咗（U-39）再調
  */
 export const foldLineY = (fit: StageFit, foldY: number): number => {
-    const screenCentre = (fit.heightUnits + fit.bleedBottom - fit.bleedTop) / HALF;
+    const screenCentre = centreOffset(fit.heightUnits + fit.bleedBottom - fit.bleedTop);
     return Math.min(foldY + fit.extraUnits, Math.max(foldY, screenCentre));
 };

@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from 'react';
-import { foldLineY } from '../../app/foldLine';
+import { foldLineY } from '../../stage/foldLine';
 import { OpenPortraitFold } from '../../app/OpenPortraitFold';
 import { bleedSpan, DESIGN_WIDTH } from '../../stage/fitStage';
 import { DUO_LID, LID_HEIGHT } from '../../stage/layouts/duoLid';
