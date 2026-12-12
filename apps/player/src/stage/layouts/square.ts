@@ -206,7 +206,14 @@ const INFO: InfoLayout = {
     update: { ...phoneInfo.update, right: UPDATE_PILL_RIGHT },
 };
 
-/** Preload：位置跟 HV_PRELOAD；失敗訊息同重試掣設計稿冇畫（D230），同手機一樣離進度線嘅距離；字用遠距離字級 */
+/**
+ * Preload 失敗（設計稿冇畫；D230 跟手機排法：提示 + 重試掣）：進度線去 App 名得 100 單位（手機 162），照手機離進度線嘅
+ * 距離重試掣會壓住「R Gram」（T-093g）。所以重試掣喺進度線嘅位，提示喺佢上面 80 單位（離重試掣外框 42，同手機 52 相近）；
+ * 感應範圍照手機 124 單位（544 px 螢幕 ≈ 62 CSS px ≥ 44）
+ */
+const FAILURE_MESSAGE_ABOVE_BAR = 80;
+
+/** Preload：位置跟 HV_PRELOAD；字用遠距離字級 */
 const preloadBase = preloadFrom(SQUARE_DESIGN_HEIGHT, {
     logoY: PRELOAD.logoY,
     logoWidth: PRELOAD.logoW,
@@ -219,6 +226,10 @@ const PRELOAD_LAYOUT: PreloadLayout = {
     tagline: { ...preloadBase.tagline, size: FAR_TYPE.tagline },
     name: { ...preloadBase.name, size: FAR_TYPE.appName },
     notice: { ...preloadBase.notice, size: FAR_TYPE.meta },
+    failure: {
+        message: { ...preloadBase.failure.message, y: PRELOAD.barY - FAILURE_MESSAGE_ABOVE_BAR },
+        retry: { ...preloadBase.failure.retry, y: PRELOAD.barY },
+    },
 };
 
 const { lyrics, credits: phoneCredits } = phoneBooklet;

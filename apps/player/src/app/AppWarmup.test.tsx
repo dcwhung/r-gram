@@ -3,11 +3,19 @@ import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { testMv } from '../mv/testing/testMv';
 import { testPlayback } from '../playback/testing/testPlayback';
 import { installFakeFonts, removeFakeFonts } from '../utils/testing/fakeFonts';
+import { PHONE_LAYOUT } from '../stage/layouts';
+import { SQUARE } from '../stage/layouts/square';
 import { App } from './App';
 import type { StartupDeps } from './startup/startupDeps';
 
+/** 預先砌收到嘅版面（碟大細） */
+const warmed = vi.hoisted(() => ({ layouts: [] as unknown[] }));
+
 vi.mock('../components/disc/VinylLayerWarmup', () => ({
-    VinylLayerWarmup: () => <g data-testid="groove-warmup" />,
+    VinylLayerWarmup: ({ layout }: { layout?: unknown }) => {
+        warmed.layouts.push(layout);
+        return <g data-testid="groove-warmup" />;
+    },
 }));
 
 /** catalog 未到：Preload 一直喺度 */
@@ -54,6 +62,22 @@ describe('App groove warm-up', () => {
         await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
         expect(screen.getByTestId('groove-warmup')).toBeInTheDocument();
     });
+
+    // T-093g：按舞台嘅碟大細預砌：HomeView（544 × 544）= SQUARE；手機照舊
+    it.each([
+        [544, 544, SQUARE],
+        [393, 852, PHONE_LAYOUT],
+    ])(
+        'should prepare the groove layers for the disc of the %i × %i stage',
+        async (w, h, layout) => {
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
+            warmed.layouts.length = 0;
+            render(<App playback={testPlayback()} mv={testMv()} startup={readyStartup()} />);
+            await screen.findByTestId('groove-warmup');
+            expect(warmed.layouts.at(-1)).toBe(layout);
+        },
+    );
 
     // U-34：主頁紋理喺 Preload 期間開始畫（唔係等旗淡走）
     it('should start painting the home textures while the preload flag is up', async () => {

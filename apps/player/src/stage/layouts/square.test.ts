@@ -456,10 +456,36 @@ describe('SQUARE', () => {
             size: FAR.meta,
         });
         expect(preload.tagline).toEqual({ ...phone.preload.tagline, size: FAR.tagline });
-        // 失敗訊息同重試掣設計稿冇畫（D230）：同手機一樣離進度線嘅距離
-        const fromBar = (y: number) => mockup.barY + y - phone.preload.bar.y;
-        expect(preload.failure.message.y).toBe(fromBar(phone.preload.failure.message.y));
-        expect(preload.failure.retry.y).toBe(fromBar(phone.preload.failure.retry.y));
+    });
+
+    /*
+     * Preload 失敗（設計稿冇畫；D230 跟手機排法：提示 + 重試掣）。T-093g：正方形進度線去 App 名得 100 單位（手機 162），
+     * 照手機離進度線嘅距離，重試掣會壓住「R Gram」；改為重試掣喺進度線嘅位、提示喺上面，兩樣都喺副題同 App 名中間
+     */
+    describe('preload failure (D230)', () => {
+        const { preload } = SQUARE;
+        const { message, retry } = preload.failure;
+        /** logo-full.png 640 × 525 */
+        const logoHeight = (preload.logo.width * 525) / 640;
+        const taglineBaseline = preload.logo.y + logoHeight / 2 + preload.tagline.gap;
+
+        it('should put the retry button where the progress line was', () => {
+            expect(retry.y).toBe(MOCKUP.preload.barY);
+            expect(retry.x).toBe(DESIGN_WIDTH / 2);
+        });
+
+        it('should keep the retry button at least 44 CSS px on the 544 px screen', () => {
+            expect((retry.hit * SQUARE_WIDTH_PX) / DESIGN_WIDTH).toBeGreaterThanOrEqual(44);
+        });
+
+        it('should keep the retry frame clear of the app name below', () => {
+            expect(retry.y + retry.height / 2).toBeLessThan(preload.name.y - preload.name.size);
+        });
+
+        it('should keep the message between the tagline and the retry frame', () => {
+            expect(message.y - message.size).toBeGreaterThan(taglineBaseline);
+            expect(message.y).toBeLessThan(retry.y - retry.height / 2);
+        });
     });
 
     it('should keep the phone values the mockup does not override', () => {

@@ -255,9 +255,28 @@ describe('stageMode for a square screen such as HomeView (T-093a)', () => {
         expect(stageMode(viewport)).toBe(expected);
     });
 
-    // needsPortrait 喺範圍入面回 false 係 T-093g 接入 App 時先做；呢步「請打直」行為不變
-    it('should keep the rotate notice for a wide square screen until T-093g', () => {
-        expect(needsPortrait(touch(544, 530))).toBe(true);
-        expect(needsPortrait(touch(544, 544))).toBe(false);
+    /*
+     * T-093g（D223）：HomeView 範圍入面唔出「請打直」：`needsPortrait` 本身排除範圍，同 `stageMode` 一致
+     *（usePhoneLandscape 用佢決定出唔出 RotateNotice）；範圍外打橫唔夠闊照出
+     */
+    it.each([
+        ['a toolbar taking some height (wider than tall)', 544, 530],
+        ['the widest landscape in range', 568, 520],
+        ['the HomeView screen', 544, 544],
+        ['a slightly tall window', 530, 544],
+    ])('should not ask to turn upright inside the square range: %s (%i × %i)', (_n, w, h) => {
+        expect(needsPortrait(touch(w, h))).toBe(false);
+        expect(needsPortrait(mouse(w, h))).toBe(false);
     });
+
+    it.each([
+        ['just wider than the range', 569, 530],
+        ['just lower than the range', 560, 519],
+    ])(
+        'should still ask to turn upright just outside the square range: %s (%i × %i)',
+        (_n, w, h) => {
+            expect(needsPortrait(touch(w, h))).toBe(true);
+            expect(needsPortrait(mouse(w, h))).toBe(true);
+        },
+    );
 });

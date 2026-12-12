@@ -162,6 +162,20 @@ describe('App on a phone turned sideways', () => {
         expect(screen.queryByRole('button', { name: APPLY })).toBeNull();
     });
 
+    // T-093g（CR-031 D223）：HomeView 範圍入面（544 × 530 闊略大過高）唔出「請打直」；拉出範圍（600 × 530）照出
+    it('should not cover a square screen slightly wider than tall with the rotate notice', async () => {
+        setViewport(544, 530);
+        const { port } = fakePort();
+        await renderHome(port);
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.getByTestId('stage')).not.toHaveAttribute('aria-hidden');
+        act(() => {
+            setViewport(600, 530);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(screen.getByRole('alert')).toHaveTextContent('請將裝置轉回直向，繼續使用');
+    });
+
     // S-221（mutant M20）：打橫時唔通知（唔好打斷「請打直」）；打返直先講
     it('should keep the screen-reader notice quiet while the phone is sideways', async () => {
         setViewport(393, 852);

@@ -90,9 +90,12 @@ const isNarrowLandscape = (viewport: ViewportInfo): boolean =>
     viewport.width / viewport.height < OPEN_LANDSCAPE_MIN_RATIO &&
     !inRange(viewport, OPEN_LANDSCAPE_RANGE);
 
-/** 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊 */
+/**
+ * 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊。HomeView 範圍入面唔出（D223，T-093g：闊略大過高嘅 544 × 530
+ * 都用 `square`），同 `stageMode` 一致（usePhoneLandscape 用佢決定出唔出 RotateNotice）
+ */
 export const needsPortrait = (viewport: ViewportInfo): boolean =>
-    isPhoneLandscape(viewport) || isNarrowLandscape(viewport);
+    !inRange(viewport, SQUARE_RANGE) && (isPhoneLandscape(viewport) || isNarrowLandscape(viewport));
 
 /**
  * 用邊個舞台：直度（手機版）、Duo 打開・橫（兩屏）、出「請打直」（CR-030 T-091a）、
