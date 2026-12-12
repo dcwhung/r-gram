@@ -30,7 +30,9 @@ export const updatePillBox = ({ info }: StageLayout, textWidth: number): UpdateP
     const { update, version } = info;
     const glyphs = textWidth - version.spacing;
     const w = update.padX * 2 + glyphs;
-    const mid = version.y + update.midDy;
+    // HomeView：版本號上移咗，掣照設計稿留喺原位（`update.y`）
+    const baseline = update.y ?? version.y;
+    const mid = baseline + update.midDy;
     return {
         x: update.right - w,
         y: mid - update.h / 2,
@@ -39,7 +41,7 @@ export const updatePillBox = ({ info }: StageLayout, textWidth: number): UpdateP
         rx: update.h / 2,
         mid,
         textX: update.right - update.padX + version.spacing,
-        textY: version.y,
+        textY: baseline,
     };
 };
 

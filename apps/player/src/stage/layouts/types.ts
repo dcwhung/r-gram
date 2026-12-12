@@ -7,7 +7,7 @@ import type { TvLayout } from './tvTypes';
 
 /**
  * 手機直度；Duo 闔上・直（`duoPane`）、打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書）同電視、
- * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）
+ * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）；HomeView 正方形（`square`；CR-031）
  */
 export type LayoutId =
     | 'phone'
@@ -17,7 +17,8 @@ export type LayoutId =
     | 'splitBook'
     | 'splitTv'
     | 'duoOpenPortrait'
-    | 'duoLid';
+    | 'duoLid'
+    | 'square';
 
 export interface Point {
     x: number;
@@ -113,6 +114,10 @@ export interface UpdateButtonLayout {
     midDy: number;
     stroke: number;
     hit: number;
+    /**
+     * 掣嘅基線（字同膠囊跟佢）；冇 = 版本號基線。HomeView 設計稿嘅版本號跟左上資訊上移咗，版本掣（updateButton()）冇跟
+     */
+    y?: number;
 }
 
 /**
