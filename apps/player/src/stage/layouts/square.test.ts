@@ -54,7 +54,9 @@ const MOCKUP = {
     panelRowPad: 20,
     phoneListVisible: 4.3,
     phoneRollVisible: 6,
-    typePitch: { song: 38 / 32, note: 38 / 24, panel: 66 / 28 },
+    typePitch: { song: 38 / 32, note: 38 / 24, panel: 66 / 28, credit: 48 / 26 },
+    /** 第 424 行 HV_CREDITS：曲詞編監一欄靠右下，離右邊同底 pad；名同標籤相隔 = 標籤字級 × labelGapPerSize */
+    credits: { pad: 70, labelGapPerSize: 44 / 24 },
     /** 第 1456 行 SONG_FIT.y、第 749 行 VERSION.y（未上移） */
     songY: 318,
     versionY: 118,
@@ -62,7 +64,7 @@ const MOCKUP = {
     updatePillRight: 1016,
 } as const;
 
-/** 第 439–462 行 HV_TYPE 嘅「建議」一欄（曲詞編監嘅兩行由 T-093e 加） */
+/** 第 439–462 行 HV_TYPE 嘅「建議」一欄 */
 const FAR = {
     album: 88,
     albumCjk: 80,
@@ -79,6 +81,8 @@ const FAR = {
     lyricNow: 36,
     lyricOther: 26,
     plain: 26,
+    creditLabel: 21,
+    creditValue: 24,
     dialCurrent: 52,
     dialOther: 34,
     version: 28,
@@ -352,21 +356,44 @@ describe('SQUARE', () => {
 
     /*
      * 歌書歌詞（第 423、424、1851、2706–2709 行）：弧線字級 36／26、直身一欄、唱片夾窿前面留 12；上下見幾多行同歌單一樣。
-     * 曲詞編監（右下，HV_CREDITS）由 T-093e 加：呢步照手機值（左上）
+     * D231：Favourites 單曲有簡介（左上四行）時弧線上面少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
      */
-    it('should carry the booklet lyrics of the mockup and keep the phone credits until T-093e', () => {
-        const { lyrics, credits } = phone.booklet;
-        expect(SQUARE.booklet).toEqual({
-            ...phone.booklet,
-            credits,
-            lyrics: {
-                ...lyrics,
-                hubGap: MOCKUP.plainHubGap,
-                arc: { ...lyrics.arc, now: FAR.lyricNow, other: FAR.lyricOther },
-                plain: { ...lyrics.plain, ...MOCKUP.plain, size: FAR.plain },
-                roll: { ...lyrics.roll, visibleSteps: Math.min(MOCKUP.phoneRollVisible, ARC_ROWS) },
+    it('should carry the booklet lyrics of the mockup and show one row fewer above under four top-left lines', () => {
+        const { lyrics } = phone.booklet;
+        expect(SQUARE.booklet.lyrics).toEqual({
+            ...lyrics,
+            hubGap: MOCKUP.plainHubGap,
+            arc: { ...lyrics.arc, now: FAR.lyricNow, other: FAR.lyricOther },
+            plain: { ...lyrics.plain, ...MOCKUP.plain, size: FAR.plain },
+            roll: {
+                ...lyrics.roll,
+                visibleSteps: Math.min(MOCKUP.phoneRollVisible, ARC_ROWS),
+                rows: { above: ARC_ROWS, below: ARC_ROWS, aboveLowered: Math.floor(ARC_ROWS) - 1 },
             },
         });
+    });
+
+    /*
+     * 曲詞編監（第 424 行 HV_CREDITS、第 1863 行 creditsOrigin()、第 2714 行 applyType()）：右下一欄，最長嗰行右邊 =
+     * W − pad、最後一行基線 = H − pad；字級 21／24，行距 = round(24 × 48 / 26)，名離標籤 round(21 × 44 / 24)
+     */
+    it('should anchor the booklet credits at the bottom right of the mockup', () => {
+        const { credits } = SQUARE.booklet;
+        const { pad, labelGapPerSize } = MOCKUP.credits;
+        const phoneCredits = phone.booklet.credits;
+        expect(credits).toEqual({
+            ...phoneCredits,
+            x: DESIGN_WIDTH - pad,
+            y: SQUARE_DESIGN_HEIGHT - pad,
+            label: FAR.creditLabel,
+            value: FAR.creditValue,
+            pitch: Math.round(FAR.creditValue * MOCKUP.typePitch.credit),
+            valueDx: Math.round(FAR.creditLabel * labelGapPerSize),
+            minSize: Math.round((FAR.creditValue * phoneCredits.minSize) / phoneCredits.value),
+            // 名太長（設計稿冇畫）停喺邊：淨空由 bookletClearance.test 驗（唔掂弧線歌詞、直身一欄）
+            bottomRight: { minLeft: credits.bottomRight?.minLeft },
+        });
+        expect(SQUARE.booklet.veil).toBe(phone.booklet.veil);
     });
 
     // 電視（HV_TV_BODY、realistic.js HV_TV_LAYOUT）由 T-093f 加：呢步照手機值
