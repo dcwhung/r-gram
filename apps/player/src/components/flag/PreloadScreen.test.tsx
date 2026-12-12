@@ -122,7 +122,7 @@ describe('PreloadScreen', () => {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: 876 });
         Object.defineProperty(window, 'innerHeight', { configurable: true, value: 612 });
         const { container } = render(
-            <Stage split>
+            <Stage mode="split">
                 <PreloadScreen status={status({ phase: 'failed' })} preload={SPLIT_PRELOAD} />
             </Stage>,
         );

@@ -9,6 +9,7 @@ import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import type { TvHandlers } from './TvButtons';
 import { TvScreen } from './TvScreen';
 import { TV_SETS, type TvVariant } from './TvSets';
+import { tvPlacement, tvTransform } from './tvPlacement';
 import { tvClassName, useTvRise } from './useTvRise';
 import { useVeilTap } from './useVeilTap';
 import './tv.css';
@@ -74,7 +75,7 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth, ...props
         onStop: handlers.onStop,
     });
     const set = layout.tv;
-    const place = `translate(${set.x} ${set.y + extraUnits})`;
+    const place = tvTransform(tvPlacement(layout, extraUnits));
     return (
         <div
             ref={root}
@@ -94,7 +95,7 @@ export const Tv = ({ layout, tv, handlers, measure = estimateTextWidth, ...props
                         <Body {...parts} />
                     </g>
                 </TvSvg>
-                <TvScreen tv={set} video={tv.video} failed={tv.failed} />
+                <TvScreen layout={layout} video={tv.video} failed={tv.failed} />
                 <TvSvg className="tv-svg tv-svg--over">
                     <g transform={place}>
                         <Over {...parts} />

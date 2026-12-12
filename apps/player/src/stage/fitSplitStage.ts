@@ -4,6 +4,7 @@
  */
 import {
     centreOffset,
+    designFit,
     DESIGN_WIDTH,
     isUsable,
     NO_INSETS,
@@ -16,15 +17,7 @@ import { SPLIT } from './layouts/duoSplit';
 /** Duo 打開・橫設計舞台高度（設計單位；幾何表 `layouts/duoSplit.ts` 嘅 SPLIT，S-793） */
 export const SPLIT_DESIGN_HEIGHT = SPLIT.height;
 
-const SPLIT_DESIGN_FIT: StageFit = {
-    unit: 1,
-    heightUnits: SPLIT_DESIGN_HEIGHT,
-    extraUnits: 0,
-    offsetX: 0,
-    offsetY: 0,
-    bleedTop: 0,
-    bleedBottom: 0,
-};
+const SPLIT_DESIGN_FIT: StageFit = designFit(SPLIT_DESIGN_HEIGHT);
 
 export const fitSplitStage = (
     viewportWidth: number,

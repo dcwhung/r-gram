@@ -1,7 +1,7 @@
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
-import { hitSizeUnits } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { TvDialFace } from './TvDial';
+import { tvHitUnits } from './tvPlacement';
 
 export interface SliderValue {
     now: number;
@@ -38,7 +38,7 @@ interface TvKnobProps {
 export const TvKnob = (props: TvKnobProps) => {
     const { layout, part, y, value, disabled } = props;
     const { knobs } = layout.tv;
-    const hitR = Math.max(hitSizeUnits(layout) / 2, knobs.dialR + knobs.rim);
+    const hitR = Math.max(tvHitUnits(layout) / 2, knobs.dialR + knobs.rim);
     return (
         <g
             className="tv-knob"
