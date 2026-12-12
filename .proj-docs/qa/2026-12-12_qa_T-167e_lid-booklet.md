@@ -58,3 +58,51 @@ tickets: CUI-0002 (🟡, Frontend Developer)
 next_action: invoke_developer
 context: T-167e lid booklet matches mockup cells 8/9/31/39/40/41; phone + open landscape pixel-identical to develop; snapshots unchanged; full player suite green. Fail only on CUI-0002: knob still takes pointer while lid booklet open (user decision 2026-12-12 says inert). After fix, re-run S1 for player-booklet (and player-dial if Knob changes).
 ```
+
+---
+
+# Re-run — CUI-0002 修正之後 — 2026-12-12 — S1
+
+- Commit: 15a7052（fix `f0caf9e`、test `f3b9370`；re-review 100，S-945 交 T-167g，唔係 finding）| Verdict: ✅ pass
+- Ledger（base bfd8283）: SKIP 27 / REVERIFY 2（`player-booklet`、`player-dial`）/ UNCOVERED 6（同上次，屬 `player-booklet`）/ IGNORED 6
+- Plans：`player-booklet`、`player-dial` 各補一行；兩條鏈凍結 @15a7052
+
+## Runs
+
+| Command | Result |
+|---------|--------|
+| `npm run lint`／`npm run typecheck` | ✅／✅ |
+| `npx vitest run --project @r-gram/player --coverage` | 343 files / 4252 tests ✅；All 98.53 / 94.25 / 98.57 / 99.24 |
+| 改動檔覆蓋率 | `knob/Knob.tsx` 100 / 100 / 100 / 100（`LidBooklet` branch 83.33 第 108 行，同上次，S-944） |
+| `VITE_CATALOG_URL=https://api.example/catalog/v1/catalog.json` build（HEAD、develop worktree） | ✅ 兩邊 |
+
+## 驗證
+
+- Harness（scratchpad vite 頁，`OpenPortraitScene` 歌書開住，612×876，`hasTouch`）：旋鈕中心 = `circle/選擇唱片`、`aria-hidden`、cursor `default`；滑鼠 click、touch tap、拖住擰 → 0 handler，歌書照開；Esc 收歌書之後 cursor `grab`，click／tap → `onTurnStart`
+- 同一 harness 手機 393×852：旋鈕位置 = `booklet-veil/關閉歌書`，click／tap／拖 → 只係 `onBooklet`（收歌書）；收咗 → `onTurnStart`
+- 真 app HEAD 對 develop（手機 393×852、打開・橫 876×612，dpr 2，`reduce`，每邊 3 次）：旋鈕裁圖（靜止、歌書開住㩒完）同全頁（字母盤開、轉兩格）4 款 × 3 次兩邊同一 hash；滑鼠／手指開收、方向鍵、Esc、歌單同歌書開住 `elementFromPoint`（`arc-veil`／`split-list-cover-veil`／`booklet-veil`）一樣；0 page error、0 擋咗嘅請求
+- Worktree、harness、server 已清；截圖 `/tmp/claude-0/s/224386282039/scratchpad/t167e-qa2/shots/`（`kz-*`、`knob-*`）
+
+## Hard Gates
+
+all pass（PWA gate no）
+
+## Findings
+
+### 🟢 / Observation
+- 歌單暗層下面旋鈕 computed cursor `grab` → `default`（修正嘅 CSS；暗層喺上面，睇唔到）。唔係 finding
+
+## 建議補測
+
+- none（`Knob.test`、`OpenPortraitBooklet.test` 已補）
+
+```handoff-receipt
+from: quality-assurance
+stage: S1
+status: pass
+chains: player-booklet (REVERIFY + UNCOVERED), player-dial (REVERIFY)
+frozen: S1 @15a7052 — player-booklet, player-dial
+tickets: CUI-0002 → completed
+next_action: main agent commits QA docs; T-167e ready for PR → develop
+context: CUI-0002 verified (lid booklet open: knob mouse/touch/drag inert, booklet stays; after close knob works; phone still hits booklet-veil). Phone + open landscape knob shots and behaviour identical to develop. Full player suite green, Knob.tsx 100%.
+```
