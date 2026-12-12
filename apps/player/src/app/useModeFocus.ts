@@ -1,6 +1,6 @@
 /*
- * 轉舞台（直度、Duo 闔上・直 ⇄ Duo 打開・橫 ⇄「請打直」；B-167、review S-869，T-095、T-166c）：去／離開 Duo 打開・橫
- * 成個場景重建，有 focus 嘅掣被拆走（手機同闔上・直共用 HomeScene，只換版面表，唔重建）；「請打直」只係將舞台變 inert，瀏覽器將 focus 搬走（W-160）。兩樣都令 focus 跌去 body。
+ * 轉舞台（直度、Duo 闔上・直 ⇄ 打開・直 ⇄ 打開・橫 ⇄「請打直」；B-167、review S-869，T-095、T-166c、T-167g）：去／離開
+ * Duo 打開・橫或者打開・直成個場景重建，有 focus 嘅掣被拆走（手機同闔上・直共用 HomeScene，只換版面表，唔重建）；「請打直」只係將舞台變 inert，瀏覽器將 focus 搬走（W-160）。兩樣都令 focus 跌去 body。
  * 電腦拉闊、拉窄視窗嘅鍵盤用戶會遇到（WCAG 2.4.3）。
  * 記住最後 focus 嗰粒掣同佢嘅名（aria-label）、icon（data-icon）、零件（data-part）；轉完舞台 focus 喺 body：
  * 舊掣仲喺度又用得返（「請打直」拎走咗）就 focus 返佢，否則 focus 新舞台入面對應嗰粒，搵唔到就第一粒 Tab 到嘅。
@@ -95,14 +95,11 @@ export const useModeFocus = (mode: StageMode): void => {
 };
 
 /**
- * App 畫得出嘅舞台：Duo 闔上・直已接入（T-166c）；打開・直未接入（T-167g 先拎走呢個摺疊，B-174 ②），
- * 照用直度舞台畫（T-166a），轉入／出打開・直唔算轉舞台
+ * 用邊個舞台（useStageMode），轉舞台時 focus 跟住過去（App 用）。直度、闔上・直、打開・直、打開・橫、「請打直」
+ * 各自係一個舞台（T-167g 拎走打開・直嘅摺疊，B-174 ②）
  */
-const shownStage = (mode: StageMode): StageMode => (mode === 'openPortrait' ? 'portrait' : mode);
-
-/** 用邊個舞台（useStageMode），轉舞台時 focus 跟住過去（App 用） */
 export const useFocusedStageMode = (): StageMode => {
-    const mode = shownStage(useStageMode());
+    const mode = useStageMode();
     useModeFocus(mode);
     return mode;
 };

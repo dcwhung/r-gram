@@ -49,7 +49,7 @@ const Over = ({ view, measure, mv, risen, updating }: OverProps) => {
  * 欄喺機蓋唔跟唱盤伸長）；弧線歌單同手機一樣全畫面（沿唱盤嘅碟，㩒碟面先收歌單欄再開，D127）。
  * 機蓋歌書（T-167e：BookletLayer 認到 `lidFade` 就用 LidBooklet；歌書開住冇摺位、冇左上字）。
  * MV（T-167f）：電視喺機蓋（LidTv），唱盤嗰半顯示 MV 資訊（MvDeck）；背後 inert、focus 交接同手機一樣（HomeScene）。
- * 未接入 App（T-167g）
+ * App 喺 Duo 打開・直（`stageMode` = openPortrait）用佢（T-167g）；時鐘（`clock`）交落 HomeScene，歌書跟歌行用（W-173）
  */
 export const OpenPortraitScene = ({
     update = null,
