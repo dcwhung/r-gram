@@ -75,12 +75,16 @@ const scene = (
     </StageContext.Provider>
 );
 
-/** 好似 useHome 咁：i 掣真係改到場景狀態 */
+/** 好似 useHome 咁：i 掣真係改到場景狀態；開揀碟收歌書（stageReducer openDiscChange） */
 const Live = ({ spy }: { spy: ReturnType<typeof handlers> }) => {
     const [overlay, setOverlay] = useState<StageState['overlay']>(null);
     const live = {
         ...spy,
         onBooklet: () => setOverlay((now) => (now === 'booklet' ? null : 'booklet')),
+        onTurnStart: () => {
+            spy.onTurnStart();
+            setOverlay(null);
+        },
     };
     return scene(viewOf(overlay), live);
 };
@@ -273,6 +277,36 @@ describe('OpenPortraitScene lid booklet focus and closing', () => {
         expect(seen.has(screen.getByRole('button', { name: '收藏這首歌' }))).toBe(true);
         expect(seen.has(screen.getByRole('button', { name: '關閉歌書' }))).toBe(true);
         expect(seen.has(infoButton())).toBe(true);
+    });
+});
+
+/*
+ * CUI-0002（Plan T-167e，用戶 2026-12-12）：機蓋歌書開住時旋鈕唔郁（跟手機）：唱盤冇暗層蓋住，
+ * 旋鈕自己唔接新嘅 pointer；滑鼠、手指都唔開揀碟，歌書照開住。收咗歌書旋鈕照用得
+ */
+describe('OpenPortraitScene lid booklet knob', () => {
+    const press = (container: ParentNode, pointerType: string) => {
+        const knob = container.querySelector('[role="slider"]') as Element;
+        fireEvent.pointerDown(knob, { pointerId: 1, pointerType, button: 0 });
+        fireEvent.pointerUp(knob, { pointerId: 1, pointerType, button: 0 });
+    };
+
+    it.each(['mouse', 'touch'])('should ignore a %s press on the knob', (pointerType) => {
+        const spy = handlers();
+        const { container } = render(<Live spy={spy} />);
+        fireEvent.click(infoButton());
+        press(container, pointerType);
+        expect(spy.onTurnStart).not.toHaveBeenCalled();
+        expect(part(lidOf(container), 'booklet')).not.toBeNull();
+    });
+
+    it('should take the knob again once the booklet is closed', () => {
+        const spy = handlers();
+        const { container } = render(<Live spy={spy} />);
+        fireEvent.click(infoButton());
+        fireEvent.click(infoButton());
+        press(container, 'touch');
+        expect(spy.onTurnStart).toHaveBeenCalledTimes(1);
     });
 });
 
