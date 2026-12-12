@@ -356,7 +356,8 @@ describe('SQUARE', () => {
 
     /*
      * 歌書歌詞（第 423、424、1851、2706–2709 行）：弧線字級 36／26、直身一欄、唱片夾窿前面留 12；上下見幾多行同歌單一樣。
-     * D231：Favourites 單曲有簡介（左上四行）時弧線上面少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
+     * 上面最多見整數格（單曲簡介令「第 nn 首」行移低一行，零碎格會掂到，D201）；D231：Favourites 單曲有簡介（左上四行）
+     * 時弧線上面再少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
      */
     it('should carry the booklet lyrics of the mockup and show one row fewer above under four top-left lines', () => {
         const { lyrics } = phone.booklet;
@@ -368,7 +369,11 @@ describe('SQUARE', () => {
             roll: {
                 ...lyrics.roll,
                 visibleSteps: Math.min(MOCKUP.phoneRollVisible, ARC_ROWS),
-                rows: { above: ARC_ROWS, below: ARC_ROWS, aboveLowered: Math.floor(ARC_ROWS) - 1 },
+                rows: {
+                    above: Math.floor(ARC_ROWS),
+                    below: ARC_ROWS,
+                    aboveLowered: Math.floor(ARC_ROWS) - 1,
+                },
             },
         });
     });

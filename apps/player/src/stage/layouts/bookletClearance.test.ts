@@ -126,22 +126,26 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             });
 
             /*
-             * D231：弧線最高一格（停定）喺左上最低嗰行下面：有簡介 =「第 nn 首」行移低咗一行；Favourites 單曲有簡介 =
-             * 再加原本嗰隻碟（第四行），上面少見一行（rollLayoutFor）；冇少嗰行就會掂到
+             * D231、D201：捲動中（唔止停定）最高嗰列都喺左上最低嗰行下面。有簡介（單曲簡介格）=「第 nn 首」行移低咗一行：
+             * 上面最多見到整數格（設計稿 visibleSteps 4.8 嘅零碎格會掂到移低咗嘅行）；Favourites 單曲有簡介 = 再加原本嗰隻碟
+             *（第四行）：上面少見一行（rollLayoutFor），冇少嗰行就會掂到
              */
-            it('should keep the top timed row below the lowest top-left line, one row fewer under four lines', () => {
+            it('should keep the highest timed row below the lowest top-left line while rolling, one row fewer under four lines', () => {
                 const { track, note, origin } = layout.info;
                 const moved = track.y + note.pitch;
                 const fourth = moved + origin.belowTrack;
                 const lowered = rollLayoutFor(layout, true);
-                const top = (at: StageLayout) => {
-                    const k = topSlot(at);
-                    return at.disc.y + rollRowPoint(k, at).y - at.booklet.lyrics.arc.now / 2;
-                };
-                expect(top(layout)).toBeGreaterThan(moved);
-                expect(top(lowered)).toBeGreaterThan(fourth);
+                const rowTop = (at: StageLayout, k: number) =>
+                    at.disc.y + rollRowPoint(k, at).y - at.booklet.lyrics.arc.now / 2;
+                const highest = (at: StageLayout) =>
+                    rowTop(at, -(at.booklet.lyrics.roll.rows?.above ?? 0));
+                expect(highest(layout)).toBeGreaterThan(moved);
+                expect(highest(lowered)).toBeGreaterThan(fourth);
                 expect(topSlot(lowered)).toBe(topSlot(layout) + 1);
-                expect(top(layout)).toBeLessThan(fourth);
+                expect(highest(layout)).toBeLessThan(fourth);
+                expect(rowTop(layout, -layout.booklet.lyrics.roll.visibleSteps)).toBeLessThan(
+                    moved,
+                );
             });
         }
 
