@@ -5,9 +5,19 @@
 import type { BookletLayout } from './bookletTypes';
 import type { TvLayout } from './tvTypes';
 
-/** 手機直度；Duo 闔上・直（`duoPane`）同打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書；CR-030） */
+/**
+ * 手機直度；Duo 闔上・直（`duoPane`）、打開・橫三份屏表（右屏唱機、左屏控件、左屏歌書）同電視、
+ * 打開・直（`duoOpenPortrait`）同佢嘅機蓋（`duoLid`；CR-030）
+ */
 export type LayoutId =
-    'phone' | 'duoPane' | 'splitDeck' | 'splitControls' | 'splitBook' | 'splitTv';
+    | 'phone'
+    | 'duoPane'
+    | 'splitDeck'
+    | 'splitControls'
+    | 'splitBook'
+    | 'splitTv'
+    | 'duoOpenPortrait'
+    | 'duoLid';
 
 export interface Point {
     x: number;
@@ -222,8 +232,10 @@ export interface HeldTracksLayout {
     dragThresholdPx: number;
     entrance: { dx: number; dy: number };
     halo: { width: number; colour: string; opacity: number };
-    /** Duo 打開・橫左屏嘅分欄歌單欄（CR-030；手機冇） */
+    /** Duo 打開・橫左屏、打開・直機蓋嘅分欄歌單欄（CR-030；手機冇） */
     grid?: HeldTracksGridLayout;
+    /** 拎住另一隻碟時嘅欄頂：讓位畀細唱片機（Duo 打開・直設計稿 TRACKLIST.topAway；冇 = 照用 `top`） */
+    topAway?: number;
     /**
      * 單曲簡介（T-159；設計稿第 26 版補一 COLUMN_NOTE；D201）：跟喺歌名後面同一行，字級 `size`、離歌名 `gap`、
      * 透明度 `opacity`；剩位唔夠 `size` × `minChars` 就唔出。截斷時量度連字距 `fitSpacing`（設計稿 fitNote()；
@@ -388,6 +400,45 @@ export interface TypographyLayout {
     weights: FontWeights;
 }
 
+/**
+ * 摺位（Duo 打開・直設計稿 FOLD_Y、lidLook()）：上面係機蓋、下面係唱盤。`y` = 摺位；摺位下面一條 `shade.height` 高、
+ * 由 `shade.opacity` 淡到 0 嘅黑色陰影；摺位上一條 `line.width` 高（以摺位做中線）、`line.opacity` 嘅黑線
+ */
+export interface FoldLayout {
+    y: number;
+    shade: { height: number; opacity: number };
+    line: { width: number; opacity: number };
+}
+
+/**
+ * 播緊時機蓋嘅歌資訊卡（Duo 打開・直設計稿 NOW_CARD、nowCard()；跟手機橫向提示頁 CR-025）：左邊正方專輯圖
+ *（左邊 `x`、中心 `centreY`、邊長 `cover.size`、圓角、封面圖佔 `cover.art`、落影 translate(dx, dy)、透明度、模糊），
+ * 右邊（圖右邊再 `gap`）音量條 + 歌名 + 心形、「播放中：第 nn 首 · 已播 / 全長」、進度線，字最遠去到 `right`。
+ * 歌名基線 = centreY − `blockUp` + `songGap`；歌名喺三條音量條（闊 `bars.width`、每條隔 `bars.step`、最高 `bars.height`、
+ * 圓角 `bars.corner`）後面 `bars.gap`；放唔落每次縮 `song.step`，最細 `song.minSize`，再唔得先「…」；
+ * 心形喺歌名尾 `heart.gap`，歌名右邊留 `heart.room`。meta 基線喺歌名下面 `meta.gap`；進度線喺 meta 下面 `progress.gap`、
+ * 高 `progress.height`、底 `progress.trackOpacity`
+ */
+export interface NowCardLayout {
+    x: number;
+    right: number;
+    centreY: number;
+    cover: {
+        size: number;
+        corner: number;
+        art: number;
+        shadow: { dx: number; dy: number; opacity: number; blur: number };
+    };
+    gap: number;
+    blockUp: number;
+    songGap: number;
+    song: { size: number; minSize: number; step: number };
+    bars: { width: number; step: number; height: number; gap: number; corner: number };
+    heart: { gap: number; room: number };
+    meta: { gap: number; size: number; spacing: number };
+    progress: { gap: number; height: number; trackOpacity: number };
+}
+
 /** 電視縮放擺位（Duo 設計稿 tvFit()）：translate(x, y) scale(scale) */
 export interface TvFitLayout extends Point {
     scale: number;
@@ -517,6 +568,8 @@ export interface StageLayout {
     tv: TvLayout;
     /** 成部電視（連天線、腳）縮放後擺喺邊；冇 = 照 `tv` 原位（Duo 設計稿 TV_FIT；CR-030） */
     tvFit?: TvFitLayout;
+    /** 分區（Duo 打開・直）：上機蓋、下唱盤；冇 = 唔分區 */
+    fold?: FoldLayout;
     /** 淨空同感應範圍規則（Functional Spec CR-002） */
     clearance: {
         /** 掣（連光圈）同 CD */

@@ -2,7 +2,7 @@ import { DESIGN_WIDTH } from '../fitStage';
 import { SPLIT, SPLIT_WIDTH_PX } from './duoSplit';
 import { PHONE_LAYOUT } from './phone';
 import { tvSkinK } from './skin/tv';
-import { SIDE_TV_SKIN } from './skin/tvSide';
+import { sideTvSkin } from './skin/tvSide';
 import { TV_PARTS } from './skin/tvParts';
 import type { TvLayout } from './tvTypes';
 import type { StageLayout } from './types';
@@ -16,30 +16,22 @@ import type { StageLayout } from './types';
 
 const { tv: phoneTv } = PHONE_LAYOUT;
 const k = tvSkinK(DESIGN_WIDTH);
-const { glass, panel, knobs, buttons } = SIDE_TV_SKIN;
+
+type SideSkin = ReturnType<typeof sideTvSkin>;
 
 /** 片嗰欄（Tv 嘅 `glass`：tvPicture 取佢嘅闊、上下置中）：玻璃入面減兩邊留位 */
-const PICTURE_COLUMN = {
+const pictureColumn = ({ glass }: SideSkin) => ({
     x: (glass.at.x + glass.picture.x) * k,
     y: glass.at.y * k,
     w: glass.picture.w * k,
     h: glass.shape.h * k,
-};
+});
 
 /** 旋鈕縮咗：刻度盤半徑（手機 dialR + rim）= 刻度盤 × 0.72 × k；邊同手機一樣比例 */
-const dialOuter = TV_PARTS.dial.r * knobs.scale * k;
-const rim = (phoneTv.knobs.rim * dialOuter) / (phoneTv.knobs.dialR + phoneTv.knobs.rim);
-
-const SIDE_TV: TvLayout = {
-    ...phoneTv,
-    x: 0,
-    y: 0,
-    w: DESIGN_WIDTH,
-    h: SPLIT.height,
-    // 設計稿 tvRise：translateY(1090) → 0（同手機）
-    rise: phoneTv.rise,
-    glass: PICTURE_COLUMN,
-    knobs: {
+const sideKnobs = ({ panel, knobs }: SideSkin) => {
+    const dialOuter = TV_PARTS.dial.r * knobs.scale * k;
+    const rim = (phoneTv.knobs.rim * dialOuter) / (phoneTv.knobs.dialR + phoneTv.knobs.rim);
+    return {
         ...phoneTv.knobs,
         x: (panel.at.x + knobs.x) * k,
         volumeY: (panel.at.y + knobs.ys.volume) * k,
@@ -47,18 +39,38 @@ const SIDE_TV: TvLayout = {
         dialR: dialOuter - rim,
         rim,
         faceScale: knobs.scale,
-    },
-    buttons: {
-        y: (panel.at.y + buttons.y) * k,
-        xs: buttons.xs.map((x) => (panel.at.x + x) * k),
-        faceScale: buttons.scale,
-    },
+    };
+};
+
+/**
+ * 側板電視嘅版面（機身 1080 × `stageHeight` 喺 (0, 0)，TV_FIT 0, 0, 1）：打開・橫 755（SPLIT_TV）、
+ * 打開・直機蓋 773（DUO_LID，T-167a）。直板入面嘅旋鈕同掣唔跟高度；片嗰欄嘅高跟玻璃
+ */
+export const sideTvLayout = (stageHeight: number): TvLayout => {
+    const skin = sideTvSkin(stageHeight);
+    const { panel, buttons } = skin;
+    return {
+        ...phoneTv,
+        x: 0,
+        y: 0,
+        w: DESIGN_WIDTH,
+        h: stageHeight,
+        // 設計稿 tvRise：translateY(1090) → 0（同手機）
+        rise: phoneTv.rise,
+        glass: pictureColumn(skin),
+        knobs: sideKnobs(skin),
+        buttons: {
+            y: (panel.at.y + buttons.y) * k,
+            xs: buttons.xs.map((x) => (panel.at.x + x) * k),
+            faceScale: buttons.scale,
+        },
+    };
 };
 
 export const SPLIT_TV: StageLayout = {
     ...PHONE_LAYOUT,
     id: 'splitTv',
-    tv: SIDE_TV,
+    tv: sideTvLayout(SPLIT.height),
     // 44pt：舞台闊 1080 單位 = 876 px（設計稿 tvHit）
     clearance: { ...PHONE_LAYOUT.clearance, viewportPt: SPLIT_WIDTH_PX },
 };
