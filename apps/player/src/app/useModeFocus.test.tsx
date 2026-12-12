@@ -143,8 +143,8 @@ describe('useModeFocus', () => {
 });
 
 /*
- * T-166a：Duo 闔上・直、打開・直未接入 App（T-166c、T-167b）：App 只分 split，新模式照用直度舞台畫，
- * 所以轉入／出呢兩個模式唔算轉舞台
+ * T-166a、T-166c：Duo 闔上・直接入 App（自己嘅舞台）；打開・直未接入（T-167g），照用直度舞台畫，
+ * 所以轉入／出打開・直唔算轉舞台（B-174 ②）
  */
 describe('useFocusedStageMode', () => {
     const setViewport = (width: number, height: number) => {
@@ -162,7 +162,6 @@ describe('useFocusedStageMode', () => {
     afterEach(() => vi.unstubAllGlobals());
 
     it.each([
-        ['a closed Duo', 426, 612],
         ['an open Duo held upright', 612, 876],
         ['a phone', 393, 852],
     ])('should give the portrait stage for %s', (_name, width, height) => {
@@ -170,6 +169,16 @@ describe('useFocusedStageMode', () => {
         setViewport(width, height);
         const { result } = renderHook(() => useFocusedStageMode());
         expect(result.current).toBe('portrait');
+    });
+
+    it.each([
+        [426, 612],
+        [466, 678],
+    ])('should give the closed stage for a closed Duo at %i × %i', (width, height) => {
+        stubTouch();
+        setViewport(width, height);
+        const { result } = renderHook(() => useFocusedStageMode());
+        expect(result.current).toBe('closed');
     });
 
     it('should still give the split stage for an open Duo in landscape', () => {
