@@ -198,7 +198,7 @@ tr:last-child td { border-bottom: 0; }
     <h1>R Gram HomeView 版面</h1>
     <p class="lede">HomeView 螢幕 <b>544 × 544 CSS px</b>（正方形；尺寸係 903-player 喺模擬器量度嘅值，未喺真機驗證，R-11）。設計單位 1080 × 1080。功能、文字、動畫同手機版一樣，只改版面：成部唱片機俯視圖放喺正方形入面；歌單、歌書、MV 電視照舊用覆蓋層。</p>
     <p class="lede"><b>2026-12-12（用戶喺 T-093b 決定）：</b>有新版本時嘅更新掣同版本號一樣，跟左上資訊組上移 72（y 118 → 46），感應範圍（約 y 0–98）唔再同右上細唱片機重疊；掣右邊由 1034 收到 1016，唔壓住右上角螺絲。歌書直身歌詞欄（x 185、底 1040）維持設計稿。</p>
-    <p class="lede"><b>2026-12-12（用戶喺 T-093e 決定）：</b>歌書弧線上面嘅行數按情況：冇單曲簡介照舊（約 4.8 行）；單曲有簡介（左上歌號行落到 y 357）只顯示整行 4 行；Favourites 單曲有簡介 3 行。冇時間標記同暫停嘅直身歌詞欄（y 330 起），有單曲簡介時欄頂跟左上資訊一齊落 48，Favourites 單曲有簡介再落 49，唔疊左上文字。見下面「單曲簡介」最後四格。同日再改：Favourites 單曲有簡介時左上次序跟 app（手機 D203）：簡介 → 歌號行 → 原本嗰隻碟（最低一行仍然 y 406）。</p>
+    <p class="lede"><b>2026-12-12（用戶喺 T-093e 決定）：</b>歌書弧線上面嘅行數按情況：冇單曲簡介照舊（約 4.8 行）；單曲有簡介（左上歌號行落到 y 357）只顯示整行 4 行；Favourites 單曲有簡介 3 行。冇時間標記同暫停嘅直身歌詞欄（y 330 起），有單曲簡介時欄頂跟左上資訊一齊落 48，Favourites 單曲有簡介再落 49，唔疊左上文字。見下面「單曲簡介」最後四格。同日再改：Favourites 單曲有簡介時左上次序跟 app（手機 D203）：簡介 → 歌號行 → 原本嗰隻碟（最低一行仍然 y 406）。Review S-977：Favourites 嘅歌冇簡介都一律有原本嗰隻碟一行（歌號 y 309 → 原本嗰隻碟 y 358），弧線上面一律 3 行，直身歌詞欄頂落 49。</p>
 
     <div class="bar" role="group" aria-label="預覽設定">
         <span role="radiogroup" aria-label="字級" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">字級：
@@ -427,12 +427,14 @@ tr:last-child td { border-bottom: 0; }
     /** 歌詞冇時間標記（同暫停時直排）：細掣右邊、左上資訊下面，到畫面底 */
     const HV_PLAIN_HUB_GAP = 12; // 直身一欄右邊同唱片夾窿之間（手機 20）：HomeView 欄窄，收細啲
     /*
-     * T-093e（用戶 2026-12-12）：單曲有簡介時左上資訊多一行（歌號行落到 y 357），Favourites 單曲再多一行原本嗰隻碟。
-     * ① 歌書弧線上面最多見幾多行：冇簡介 = 照算（約 4.8 行）；有簡介 = 整行 4 行；Favourites 單曲有簡介 = 3 行（下面不變）。
-     * ② 直身歌詞欄（冇時間標記／暫停直排）頂跟左上資訊一齊落：有簡介 +noteDy；Favourites 單曲有簡介再 +originDy。
+     * T-093e（用戶 2026-12-12）：單曲有簡介時左上資訊多一行（歌號行落到 y 357）；Favourites 嘅歌一律喺歌號行下面多一行原本嗰隻碟（跟 app D203，有冇簡介都有；review S-977）。
+     * ① 歌書弧線上面最多見幾多行：冇簡介 = 照算（約 4.8 行）；有簡介 = 整行 4 行；Favourites 嘅歌 = 3 行（下面不變）。
+     * ② 直身歌詞欄（冇時間標記／暫停直排）頂跟左上資訊一齊落：有簡介 +noteDy；Favourites 嘅歌再 +originDy。
      */
-    const HV_BOOK_ABOVE = { note: 4, favouritesNote: 3 };
+    const HV_BOOK_ABOVE = { note: 4, favourites: 3 };
     const HV_INFO_EXTRA = { noteDy: 48, originDy: 49 };
+    /** 示範：Favourites 播緊嗰首（心照一生）原本嗰隻碟；card 冇畀 songFrom 就用呢個 */
+    const HV_FAVOURITES_SONG_FROM = '單曲 · 2015';
     const HV_PLAIN = { x: 185, top: 330, bottom: 1040 };
     /** 歌名斷兩行時：第一行向上移 lift、歌號同時間嗰行（NOTE.y）向下移，跟字級加大（手機 22 / 368） */
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
@@ -636,6 +638,8 @@ tr:last-child td { border-bottom: 0; }
     // 第 21 版：冇歌詞嘅歌（示範：當 KOMOREBI 第 11 首冇歌詞；唔係真資料）——i 掣變灰㩒唔到
     const NO_LYRICS = { komorebi: [10] };
     const hasLyrics = (album, no) => !(NO_LYRICS[album] ?? []).includes(no - 1);
+    /** Favourites 播緊嘅歌：原本嗰隻碟（左上歌號行下面嗰行）；其他碟 = null */
+    const songOrigin = (st) => (st?.album === 'favourites' ? st.songFrom ?? HV_FAVOURITES_SONG_FROM : null);
     // 歌單：歌名沿住同碟同心嘅弧線排（半徑同歌書一樣；字級、行距、框高、淡出沿用 v16 歌單）
     const LIST = { r: HV_ARC.r, step: 9.2, focus: 42, rest: 32, number: 0.72, visible: 4.3 }; // 第 23 版補四：冇框，拎走 frame
     /** MV 電視喺舞台嘅位置同闊度（畫法同其他數值喺 realistic.js 嘅 HV_TV_LAYOUT） */
@@ -1579,8 +1583,8 @@ tr:last-child td { border-bottom: 0; }
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
         const meta = `${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
         const note = st.songNote ? noteLine(st.songNote) : null;
-        // T-093e（用戶 2026-12-12 改次序，跟 app D203）：Favourites 單曲有簡介：簡介 → 歌號行 → 原本嗰隻碟（st.songFrom，再落 HV_INFO_EXTRA.originDy）
-        const origin = note && st.songFrom && st.noteAt !== 'below' ? st.songFrom : null;
+        // T-093e（跟 app D203）：Favourites 嘅歌一律：（簡介 →）歌號行 → 原本嗰隻碟（再落 HV_INFO_EXTRA.originDy）；review S-977
+        const origin = st.noteAt !== 'below' ? songOrigin(st) : null;
         const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
         out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="3">${meta}</text>`;
         if (origin) out += `<text x="74" y="${metaY + HV_INFO_EXTRA.originDy}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="2">${esc(origin)}</text>`;
@@ -1765,10 +1769,11 @@ tr:last-child td { border-bottom: 0; }
         return rows;
     };
     /** T-093e：直身歌詞欄跟左上資訊一齊落（單曲簡介、Favourites 原本嗰隻碟） */
-    const infoExtraDrop = (st) => (st?.songNote ? HV_INFO_EXTRA.noteDy + (st.songFrom ? HV_INFO_EXTRA.originDy : 0) : 0);
+    const infoExtraDrop = (st) => (st?.songNote ? HV_INFO_EXTRA.noteDy : 0) + (songOrigin(st) ? HV_INFO_EXTRA.originDy : 0);
     const plainLayoutFor = (st) => ({ ...PLAIN_LAYOUT, top: PLAIN_LAYOUT.top + infoExtraDrop(st) });
     /** T-093e：歌書弧線上面最多見幾多行 */
-    const bookAboveSteps = (st) => (!st?.songNote ? ROLL.visibleSteps : st.songFrom ? HV_BOOK_ABOVE.favouritesNote : HV_BOOK_ABOVE.note);
+    const bookAboveSteps = (st) => Math.min(ROLL.visibleSteps, songOrigin(st) ? HV_BOOK_ABOVE.favourites : st?.songNote ? HV_BOOK_ABOVE.note : ROLL.visibleSteps); // S-974：唔多過照算
+
     const plainRows = (layout) => plainSource().flatMap((line) => wrapLine(line, layout.size, layout.right - layout.x));
     let plainSeq = 0;
     const plainLyrics = (st) => {
@@ -2427,9 +2432,11 @@ tr:last-child td { border-bottom: 0; }
         { title: '弧線歌單', tag: '揀中嗰首嘅簡介喺左上歌名下面（弧線行唔加，免得撞下一行）', st: { list: true, listOpen: true, listFocus: 3 } },
         { title: '歌書（i 掣）', tag: '左上同主頁一樣（黑底白字）', st: { booklet: true, songNote: '簡介佔位：電影主題曲' } },
         { title: '歌書弧線 + 單曲簡介', tag: 'T-093e：左上多一行簡介，弧線上面只顯示整行 4 行', st: { booklet: true, roll: true, songNote: '簡介佔位：電影主題曲' }, roll: 0 },
-        { title: '歌書直排 + 單曲簡介（暫停）', tag: 'T-093e：直身歌詞欄頂跟左上資訊一齊落 48', st: { booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲' }, roll: 1 },
-        { title: 'Favourites 單曲 + 簡介：歌書弧線', tag: 'T-093e：歌號行下面再多一行原本嗰隻碟；弧線上面只顯示 3 行', st: { album: 'favourites', booklet: true, roll: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 0 },
-        { title: 'Favourites 單曲 + 簡介 + 暫停（直排）', tag: 'T-093e：直身歌詞欄頂再落 49（共 97），唔疊左上文字', st: { album: 'favourites', booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 1 },
+        { title: '歌書直排 + 單曲簡介（暫停）', tag: `T-093e：直身歌詞欄頂跟左上資訊一齊落 ${HV_INFO_EXTRA.noteDy}`, st: { booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲' }, roll: 1 },
+        { title: 'Favourites（冇簡介）：歌書弧線', tag: `S-977：Favourites 一律有原本嗰隻碟一行；弧線上面只顯示 ${HV_BOOK_ABOVE.favourites} 行`, st: { album: 'favourites', booklet: true, roll: true }, roll: 0 },
+        { title: 'Favourites（冇簡介）+ 暫停（直排）', tag: `S-977：直身歌詞欄頂落 ${HV_INFO_EXTRA.originDy}，唔疊原本嗰隻碟`, st: { album: 'favourites', booklet: true, roll: true, paused: true }, roll: 1 },
+        { title: 'Favourites 單曲 + 簡介：歌書弧線', tag: `T-093e：歌號行下面再多一行原本嗰隻碟；弧線上面只顯示 ${HV_BOOK_ABOVE.favourites} 行`, st: { album: 'favourites', booklet: true, roll: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 0 },
+        { title: 'Favourites 單曲 + 簡介 + 暫停（直排）', tag: `T-093e：直身歌詞欄頂再落 ${HV_INFO_EXTRA.originDy}（共 ${HV_INFO_EXTRA.noteDy + HV_INFO_EXTRA.originDy}），唔疊左上文字`, st: { album: 'favourites', booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 1 },
     ];
     const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra, roll }, i) => {
         const st = { song: true, wheel: 0, album: 'singles', songNo: 4, songTitle: '心照一生', ...extra };
