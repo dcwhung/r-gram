@@ -14,6 +14,8 @@ interface TvKnobProps {
     layout: StageLayout;
     /** `tv-volume`｜`tv-seek` */
     part: string;
+    /** 旋鈕中心（HomeView 兩粒並排，T-093f：快轉／倒轉用 `knobs.seekX`） */
+    x: number;
     y: number;
     turn: number;
     label: string;
@@ -36,7 +38,7 @@ interface TvKnobProps {
  * 感應圓（最少 44pt，量中心用）+ 樣（TvDialFace）+ icon。鍵盤同拖動由外面嘅 knob 決定
  */
 export const TvKnob = (props: TvKnobProps) => {
-    const { layout, part, y, value, disabled } = props;
+    const { layout, part, x, y, value, disabled } = props;
     const { knobs } = layout.tv;
     const hitR = Math.max(tvHitUnits(layout) / 2, knobs.dialR + knobs.rim);
     return (
@@ -58,12 +60,12 @@ export const TvKnob = (props: TvKnobProps) => {
                 data-part={`${part}-hit`}
                 data-knob-hit=""
                 data-focus-ring=""
-                cx={knobs.x}
+                cx={x}
                 cy={y}
                 r={hitR}
                 fill="transparent"
             />
-            <TvDialFace tv={layout.tv} y={y} turn={props.turn} />
+            <TvDialFace tv={layout.tv} x={x} y={y} turn={props.turn} />
             {props.children}
         </g>
     );

@@ -2,6 +2,7 @@ import { DEG_TO_RAD, RAD_TO_DEG } from '../../utils/math';
 import { DESIGN_WIDTH } from '../fitStage';
 import { preloadFrom } from './duoPane';
 import { PHONE_LAYOUT } from './phone';
+import { SQUARE_TV } from './squareTv';
 import type {
     ButtonId,
     InfoLayout,
@@ -14,7 +15,7 @@ import type {
  * HomeView 正方形（CR-031 D225–D228；P-7）。數值以已確認嘅設計稿 _mockups_/home-view/src/template.html script 頂嘅
  * HV_* 常數做準（1080 × 1080 單位，螢幕 544 × 544 CSS px）。字級用 HV_TYPE「建議」一欄（遠距離，D226），行距、弧線每行
  * 角度同上下見幾多行照設計稿 applyType() 嘅公式計（比例照手機）。冇列出嘅數字同手機一樣，所以由 PHONE_LAYOUT 展開。
- * 未做：歌書曲詞編監（右下，T-093e）同電視（T-093f）照手機值。
+ * 未做：歌書曲詞編監（右下，T-093e）照手機值。電視（T-093f）= 正面控制板款（`squareTv.ts`），佔成個舞台。
  * 改數值之前先改設計稿並取得確認
  */
 
@@ -264,5 +265,8 @@ export const SQUARE: StageLayout = {
             roll: { ...lyrics.roll, visibleSteps: Math.min(lyrics.roll.visibleSteps, ARC_ROWS) },
         },
     },
+    // 正面控制板款電視（T-093f；HV_TV_BODY）：1080 × 1080 佔成個舞台
+    tv: SQUARE_TV,
+    tvFit: { x: 0, y: 0, scale: 1 },
     clearance: { ...phone.clearance, viewportPt: SQUARE_WIDTH_PX },
 };

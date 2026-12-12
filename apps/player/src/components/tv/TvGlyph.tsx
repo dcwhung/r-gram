@@ -14,16 +14,18 @@ export type GlyphKind = 'volume' | 'muted' | 'seek';
 
 export interface TvGlyphProps {
     tv: TvLayout;
+    /** 旋鈕中心嘅 x（HomeView 兩粒並排，T-093f） */
+    x: number;
     /** 旋鈕中心嘅 y；icon 喺刻度圈下面 glyphGap */
     y: number;
     kind: GlyphKind;
 }
 
-export const TvGlyph = ({ tv, y, kind }: TvGlyphProps) => (
+export const TvGlyph = ({ tv, x, y, kind }: TvGlyphProps) => (
     <g
         data-part={kind === 'seek' ? 'tv-seek-glyph' : 'tv-volume-glyph'}
         data-muted={kind === 'muted' || undefined}
-        transform={`translate(${tv.knobs.x} ${y + tv.knobs.dialR + tv.knobs.glyphGap})`}
+        transform={`translate(${x} ${y + tv.knobs.dialR + tv.knobs.glyphGap})`}
         fill="#fff"
         opacity={tv.knobs.glyphOpacity}
         aria-hidden="true"

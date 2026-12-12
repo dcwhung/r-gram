@@ -55,6 +55,7 @@ export const TvVolumeKnob = (props: TvVolumeKnobProps) => {
         <TvKnob
             layout={layout}
             part="tv-volume"
+            x={knobs.x}
             y={knobs.volumeY}
             turn={volumeTurn(view.volume, knobs.sweepDeg)}
             label={t('mv.volume')}
@@ -63,7 +64,12 @@ export const TvVolumeKnob = (props: TvVolumeKnobProps) => {
             onKeyDown={onKeyDown}
             drag={drag}
         >
-            <Glyph tv={layout.tv} y={knobs.volumeY} kind={view.muted ? 'muted' : 'volume'} />
+            <Glyph
+                tv={layout.tv}
+                x={knobs.x}
+                y={knobs.volumeY}
+                kind={view.muted ? 'muted' : 'volume'}
+            />
         </TvKnob>
     );
 };
