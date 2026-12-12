@@ -279,4 +279,24 @@ describe('TrackGrid in the Duo open portrait lid', () => {
             String(360 + 46 * 7.5),
         );
     });
+
+    // S-938：設計稿淨打開・橫（floatTop）先逐欄飄；打開・直欄頂 290 ↔ 360 即時跳位
+    it('should jump to the new top at once without floating the columns', () => {
+        const { container, rerender, all } = renderLid(held(rowsOf(3)), LID.heldTracks.top);
+        rerender(
+            <svg>
+                <TrackGrid
+                    layout={LID}
+                    held={held(rowsOf(3))}
+                    top={LID.heldTracks.topAway ?? 0}
+                    albumTitle="ROOM"
+                    measure={estimateTextWidth}
+                />
+            </svg>,
+        );
+        expect(container.querySelector('.grid-col-float')).toBeNull();
+        expect(Number(all('held-number')[0]?.getAttribute('y'))).toBeGreaterThan(
+            LID.heldTracks.topAway ?? 0,
+        );
+    });
 });
