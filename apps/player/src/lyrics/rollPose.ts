@@ -85,7 +85,7 @@ export const rollRowPoint = (offset: number, layout: StageLayout): RollRowPoint 
 };
 
 /** 框上面見幾多格：落咗一行（D203）= aboveLowered；有單曲簡介 = aboveNote（HomeView）；冇 = null（原本嗰個） */
-const aboveFor = (rows: RollRowsLayout['rows'], lowered: boolean, note: boolean) => {
+const aboveFor = (rows: RollLyricsLayout['rows'], lowered: boolean, note: boolean) => {
     if (!rows) return null;
     if (lowered) return rows.aboveLowered;
     return note ? (rows.aboveNote ?? null) : null;
