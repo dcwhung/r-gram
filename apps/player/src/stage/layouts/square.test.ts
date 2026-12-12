@@ -252,12 +252,15 @@ describe('SQUARE', () => {
         expect(update).toEqual({ ...phone.info.update, right: MOCKUP.updatePillRight });
     });
 
-    // 掣（膠囊）右邊喺右上螺絲（連半徑）左邊
+    /*
+     * 掣（膠囊）右邊喺右上螺絲（連半徑）左邊，相隔 13（設計稿 HV_UPDATE_PILL_RIGHT）。明文例外（S-959）：感應範圍伸到
+     * 畫面邊、蓋住螺絲（裝飾，唔係掣；用戶 2026-12-12 決定掣同版本號一樣高），見 updateBox.test
+     */
     it('should keep the update pill clear of the top-right screw', () => {
         const pill = updatePillBox(SQUARE, UPDATE_TEXT_WIDTH);
         const [, topRight] = SQUARE.screws.points;
         expect(topRight).toBeDefined();
-        expect(pill.x + pill.w).toBeLessThan((topRight?.x ?? 0) - SCREW_REAL.r);
+        expect((topRight?.x ?? 0) - SCREW_REAL.r - (pill.x + pill.w)).toBe(13);
         expect(pill.y).toBeLessThan((topRight?.y ?? 0) + SCREW_REAL.r);
     });
 
