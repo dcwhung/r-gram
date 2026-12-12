@@ -50,10 +50,19 @@ const useEscapeCancel = (latest: RefObject<KnobTurnOptions>, drop: () => void) =
     }, [latest, dropLatest]);
 };
 
+/** 蓋住嗰刻（covered 變 true）：㩒落咗未擰過嘅手勢放棄；擰緊嘅照做完（S-945） */
+const useDropWhenCovered = (covered: boolean, dropUnmoved: () => void) => {
+    const dropLatest = useLatest(dropUnmoved);
+    useEffect(() => {
+        if (covered) dropLatest.current();
+    }, [covered, dropLatest]);
+};
+
 export const useKnobTurn = (options: KnobTurnOptions) => {
     const latest = useLatest(options);
-    const { hitRef, liveDeg, turning, drop, handlers } = useKnobGesture(latest);
+    const { hitRef, liveDeg, turning, drop, dropUnmoved, handlers } = useKnobGesture(latest);
     useEscapeCancel(latest, drop);
+    useDropWhenCovered(options.covered ?? false, dropUnmoved);
     useOutsideTap({
         isOpen: () => latest.current.open,
         isTurning: turning,

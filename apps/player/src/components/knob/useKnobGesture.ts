@@ -183,7 +183,7 @@ const useDragState = (latest: Latest, hitRef: RefObject<SVGCircleElement | null>
 
 /**
  * 旋鈕嘅 pointer 手勢：`liveDeg` = 擰緊時指針嘅角度（null = 跟 current）；`turning` = 㩒住緊旋鈕；
- * `drop` = 放棄手勢（Esc）
+ * `drop` = 放棄手勢（Esc）；`dropUnmoved` = 未擰過先放棄（蓋住嗰刻，S-945：鬆手、㩒住到期都唔開字母盤）
  */
 export const useKnobGesture = (latest: Latest) => {
     const hitRef = useRef<SVGCircleElement>(null);
@@ -203,11 +203,15 @@ export const useKnobGesture = (latest: Latest) => {
     const handlers = { ...pointer, onPointerLeave, onPointerCancel: cancel };
     const turning = () => dragRef.current !== null;
     const drop = () => end(false);
+    const dropUnmoved = () => {
+        if (dragRef.current && !dragRef.current.moved) end(false);
+    };
     return {
         hitRef,
         liveDeg,
         turning,
         drop,
+        dropUnmoved,
         handlers: { ...handlers, onLostPointerCapture: cancel },
     };
 };
