@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { isButtonNow } from '../components/focusTrap';
 import type { StageMode } from '../stage/deviceClass';
+import { usePhoneLandscape } from '../stage/usePhoneLandscape';
 import { useStageMode } from '../stage/useStageMode';
 
 /** Tab 停得到嘅位（同 focusTrap 一樣） */
@@ -95,17 +96,20 @@ export const useModeFocus = (mode: StageMode): void => {
 };
 
 /**
- * App 畫得出嘅舞台：HomeView `square` 未接入 App（T-093g），照用直度舞台畫（T-093a），
- * 轉入／出 `square` 唔算轉舞台
+ * App 畫得出嘅舞台：HomeView `square` 未接入 App（T-093g），照舊畫（T-093a）：出「請打直」（`covered`）= `rotate`，
+ * 其他 = 直度；咁「請打直」拎走時 focus 照交返（W-174、W-160）。T-093g 接入時連呢個一齊拎走
  */
-const shownStage = (mode: StageMode): StageMode => (mode === 'square' ? 'portrait' : mode);
+const shownStage = (mode: StageMode, covered: boolean): StageMode => {
+    if (mode !== 'square') return mode;
+    return covered ? 'rotate' : 'portrait';
+};
 
 /**
  * 用邊個舞台（useStageMode），轉舞台時 focus 跟住過去（App 用）。直度、闔上・直、打開・直、打開・橫、「請打直」
  * 各自係一個舞台（T-167g 拎走打開・直嘅摺疊，B-174 ②）
  */
 export const useFocusedStageMode = (): StageMode => {
-    const mode = shownStage(useStageMode());
+    const mode = shownStage(useStageMode(), usePhoneLandscape());
     useModeFocus(mode);
     return mode;
 };
