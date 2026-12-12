@@ -9,6 +9,7 @@ import { DUO_LID, LID_HEIGHT } from '../stage/layouts/duoLid';
 import { DUO_OPEN_PORTRAIT, DUO_OPEN_PORTRAIT_HEIGHT } from '../stage/layouts/duoOpenPortrait';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
+import { HomeScene } from './HomeScene';
 import { homeView } from './homeView';
 import { OpenPortraitScene } from './OpenPortraitScene';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
@@ -277,15 +278,26 @@ describe('OpenPortraitScene lid booklet focus and closing', () => {
 
 /* D203（B-161 用戶揀 A）：Favourites 單曲有簡介：原本嗰隻碟行（396）；歌詞成組落一行，曲詞編監唔落 */
 describe('OpenPortraitScene lid booklet D203', () => {
-    const favouriteView = () => {
+    interface FavouriteSetup {
+        /** 有簡介 = 出「原本嗰隻碟」行（D203 落一行）；冇 = 唔落 */
+        note?: string | null;
+        /** 歌詞檔；null = 冇歌詞（中心位提示） */
+        lyrics?: string | null;
+        playback?: Partial<PlaybackState>;
+    }
+    const favouriteView = ({
+        note = '簡介佔位：電影主題曲',
+        lyrics = '0123456789abcdef.json',
+        playback = {},
+    }: FavouriteSetup = {}) => {
         const document = withLyrics();
         const first = document.albums[0]?.tracks[0];
-        if (first) first.note = '簡介佔位：電影主題曲';
+        if (first) Object.assign(first, { note, lyrics });
         const favourites = withFavourites(document, [{ trackId: 'apollo-18-01', addedAt: 0 }]);
         return homeView(
             favourites,
             { ...stageOf('booklet'), viewAlbumId: FAVOURITES_ALBUM_ID },
-            { ...PLAYING, albumId: FAVOURITES_ALBUM_ID },
+            { ...PLAYING, albumId: FAVOURITES_ALBUM_ID, ...playback },
         );
     };
 
@@ -295,5 +307,62 @@ describe('OpenPortraitScene lid booklet D203', () => {
         const { container } = render(scene(view));
         const label = lidOf(container).querySelector('.booklet-credit-label');
         expect(label).toHaveAttribute('y', '296');
+    });
+
+    // W-173：歌詞成組落 DUO_LID.lyricDrop（中心位提示跟歌詞嘅座標）
+    it('should drop the lyrics by lyricDrop with the original-album line shown', () => {
+        const noticeY = (view: ReturnType<typeof viewOf>) => {
+            const { container, unmount } = render(scene(view));
+            const notice = part(lidOf(container), 'lyrics-notice')?.querySelector('text');
+            const y = Number(notice?.getAttribute('y'));
+            unmount();
+            return y;
+        };
+        const lowered = noticeY(favouriteView({ lyrics: null }));
+        const level = noticeY(favouriteView({ lyrics: null, note: null }));
+        expect(Number.isFinite(level)).toBe(true);
+        expect(DUO_LID.lyricDrop).toBeGreaterThan(0);
+        expect(lowered - level).toBeCloseTo(DUO_LID.lyricDrop);
+    });
+
+    // W-173：暫停直排唱緊嗰句（對正弧線中心位）都跟住落 lyricDrop
+    it('should drop the current line of the paused column by lyricDrop', async () => {
+        const lines = Array.from({ length: 40 }, (_, at) => ({
+            t: (5 + at * 3) * 1000,
+            text: `歌詞佔位第 ${at + 1} 句`,
+        }));
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() => Promise.resolve(new Response(JSON.stringify({ synced: true, lines })))),
+        );
+        const paused = { status: 'paused', pauseReason: 'user', positionSec: 60 } as const;
+        // OpenPortraitScene 未有 clock（App 接入係 T-167g）：直接用佢下面嘅 HomeScene + DUO_OPEN_PORTRAIT 畀時鐘
+        const nowY = async (note: string | null) => {
+            const view = favouriteView({ note, lyrics: 'fedcba9876543210.json', playback: paused });
+            const { container, unmount } = render(
+                <StageContext.Provider value={DESIGN_FIT}>
+                    <HomeScene
+                        view={view}
+                        handlers={handlers()}
+                        measure={estimateTextWidth}
+                        layout={DUO_OPEN_PORTRAIT}
+                        clock={() => paused.positionSec}
+                    />
+                </StageContext.Provider>,
+            );
+            await act(async () => {});
+            const lid = lidOf(container);
+            const now = lid.querySelector('.booklet-paused-text--now');
+            const shift = /translate\(0 (-?[\d.]+)\)/.exec(
+                part(lid, 'paused-rows')?.getAttribute('transform') ?? '',
+            )?.[1];
+            const y = Number(now?.getAttribute('y')) + Number(shift);
+            unmount();
+            return y;
+        };
+        const lowered = await nowY('簡介佔位：電影主題曲');
+        const level = await nowY(null);
+        expect(Number.isFinite(level)).toBe(true);
+        expect(lowered - level).toBeCloseTo(DUO_LID.lyricDrop);
     });
 });
