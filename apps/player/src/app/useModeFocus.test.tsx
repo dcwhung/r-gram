@@ -161,6 +161,24 @@ describe('useFocusedStageMode', () => {
 
     afterEach(() => vi.unstubAllGlobals());
 
+    const resizeTo = (width: number, height: number) =>
+        act(() => {
+            setViewport(width, height);
+            window.dispatchEvent(new Event('resize'));
+        });
+
+    /** 同 App：用 useFocusedStageMode 揀舞台；「請打直」只係 inert */
+    const FocusedScene = () => {
+        const mode = useFocusedStageMode();
+        return (
+            <div inert={mode === 'rotate'}>
+                <svg>
+                    <g role="button" tabIndex={0} aria-label="收藏" />
+                </svg>
+            </div>
+        );
+    };
+
     it('should give the portrait stage for a phone', () => {
         stubTouch();
         setViewport(393, 852);
@@ -188,15 +206,33 @@ describe('useFocusedStageMode', () => {
         expect(result.current).toBe('closed');
     });
 
-    // T-093a：HomeView `square` 未接入 App（T-093g），照用直度舞台畫，轉入／出唔算轉舞台
+    /*
+     * T-093a：HomeView `square` 未接入 App（T-093g），照舊畫：出「請打直」嗰陣（544 × 530 之類）= `rotate`，
+     * 其他 = 直度（W-174：同未有 `square` 之前一樣）
+     */
     it.each([
-        [544, 544],
-        [544, 530],
-    ])('should give the portrait stage for a square screen at %i × %i', (width, height) => {
+        [544, 544, 'portrait'],
+        [544, 530, 'rotate'],
+    ])('should give the old stage for a square screen at %i × %i', (width, height, expected) => {
         stubTouch();
         setViewport(width, height);
         const { result } = renderHook(() => useFocusedStageMode());
-        expect(result.current).toBe('portrait');
+        expect(result.current).toBe(expected);
+    });
+
+    // W-174（W-160）：544 × 544 →「請打直」（544 × 530）→ 544 × 544：focus 交返同一粒掣
+    it('should focus the same control again after the rotate cover on a square screen', async () => {
+        stubTouch();
+        setViewport(544, 544);
+        const view = render(<FocusedScene />);
+        const heart = view.container.querySelector<SVGElement>('[aria-label="收藏"]');
+        heart?.focus();
+        resizeTo(544, 530);
+        // Chromium：祖先變 inert 即刻 blur 去 body（jsdom 唔做，手動模擬）；再等 focusout 排嘅 microtask
+        act(() => heart?.blur());
+        await act(() => Promise.resolve());
+        resizeTo(544, 544);
+        expect(document.activeElement).toBe(heart);
     });
 
     it('should still give the split stage for an open Duo in landscape', () => {

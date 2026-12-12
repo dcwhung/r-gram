@@ -256,7 +256,7 @@ describe('stageMode for a square screen such as HomeView (T-093a)', () => {
     });
 
     // needsPortrait 喺範圍入面回 false 係 T-093g 接入 App 時先做；呢步「請打直」行為不變
-    it('should not change when the rotate notice shows yet (T-093g wires it in)', () => {
+    it('should keep the rotate notice for a wide square screen until T-093g', () => {
         expect(needsPortrait(touch(544, 530))).toBe(true);
         expect(needsPortrait(touch(544, 544))).toBe(false);
     });
