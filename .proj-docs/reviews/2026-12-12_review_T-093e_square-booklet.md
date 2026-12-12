@@ -77,3 +77,77 @@ context: "T-093e right-bottom credits match mockup; W-176 (roll rows above 4 vs 
 blockers:
   - "W-176: user to choose whole 4 rows above (then update mockup) or aboveNote option B, before merging to develop"
 ```
+
+---
+
+# Re-review — W-176（方案 B）、S-969
+
+- 日期：2026-12-12；目標：9b1d410 `test:` → 791b8cd `fix:`（HEAD 791b8cd）；設計稿對照 `origin/feature/T-092-homeview-mockup` 42688a3（`HV_BOOK_ABOVE`、`HV_INFO_EXTRA`）
+- 總評：❌ fail — Type check hard gate 紅（C-005）；行為本身同設計稿一致
+
+## Hard Gates
+
+| Gate       | 結果                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Lint       | pass                                                                                                        |
+| Type check | **fail**：`apps/player/src/lyrics/rollPose.ts(88,25): error TS2304: Cannot find name 'RollRowsLayout'`       |
+| Tests      | pass：相關 47 檔 1129 測試（Vitest 唔做 type check，所以綠）                                                |
+| Coverage   | pass（新分支：`aboveFor` 三條路、`plainForInfo` 有／冇 `infoDrop` 都有測試行到）                            |
+
+## 評分結果
+
+| 維度     | 得分   | 滿分    | 備注                                              |
+| -------- | ------ | ------- | ------------------------------------------------- |
+| 正確性   | 10     | 25      | C-005：`tsc -b` 失敗，CI typecheck 會擋            |
+| 安全性   | 20     | 20      |                                                   |
+| 可維護性 | 20     | 20      | `aboveFor`、`plainForInfo` 細、冇 infoDrop 回原物件 |
+| 測試覆蓋 | 15     | 15      | 紅燈 worktree 實測                                |
+| 性能     | 10     | 10      | `useMemo` deps 係 primitive                        |
+| 代碼風格 | 10     | 10      |                                                   |
+| **總分** | **85** | **100** |                                                   |
+
+**結果：❌ fail**（hard gate）
+
+## 核對結果
+
+- **TDD**：worktree 跑 9b1d410：6 個紅 —— `square.test` 冇 `aboveNote`／`infoDrop`；`bookletClearance` 有簡介最高一列高過移低咗嘅行、`plainForInfo` 未有（import 唔到，CLAUDE.md 容許）；`HomeSceneSquareBooklet` 4.5 格冇簡介被藏、欄頂 330 ≠ 378／427。S-969 嘅 controlGap 測試本身綠（鎖現有數值，合理）。`fix:` commit 冇改測試檔。
+- **設計稿**：`above` 4.8、`aboveNote` 4（`HV_BOOK_ABOVE.note`）、`aboveLowered` 3（`favouritesNote`）✅；`infoDrop.note` = `SQUARE.info.note.pitch` = round(30 × 38/24) = 48 ✅、`origin` = `SQUARE.info.origin.belowTrack` = round(30 × 36/22) = 49 ✅（`HV_INFO_EXTRA`）；欄頂 330／378／427 ✅；「lowered」= 簡介 + 原本嗰隻碟，同設計稿 `songNote && songFrom` 一致；暫停直排同冇時間標記用同一個 `plainForInfo` 版面 ✅。
+- **手機／Duo 不變**：手機冇 `roll.rows`、冇 `infoDrop` → `rollLayoutFor`／`plainForInfo` 回原物件；Duo 打開・橫 `rows` 冇 `aboveNote` → 有簡介冇落一行時照舊；`LidBooklet` 唔傳 `introNote`。`HomeSceneMarkup` 快照、`HomeSceneBooklet`、`OpenPortraitBooklet`、`AppSplit`、`splitBookClearance` 照過。
+- **S-969**：註解改用實測 ≈ 634；新測試成首歌掃描，同曲詞編監同高嘅弧線列右邊離最長名欄 ≥ controlGap ✅。`minLeft` 改 `expect.any(Number)`（唔再自己比自己）✅。
+- **S-968**：`.claude/CLAUDE.md` 已加；`.proj-docs/qa/plans/player-booklet.md` 仲未列 `HomeSceneSquareBooklet.test.tsx`（QA 凍結時補）。
+- 已知未決（唔係 finding）：Favourites 單曲 + 簡介左上次序（app：簡介 → 歌號 → 原本嗰隻碟；設計稿：簡介 → 原本嗰隻碟 → 歌號），等用戶。
+
+## 🔴 C-005 — `rollPose.ts` 用咗冇 import 嘅型別，type check 失敗
+
+- 位置：`apps/player/src/lyrics/rollPose.ts:88` `const aboveFor = (rows: RollRowsLayout['rows'], ...)`
+- L1：Hard Gate「Type check exit 0」；`.github/workflows/ci.yml` 跑 `npm run typecheck`。
+- L2：`npm run typecheck` → `TS2304: Cannot find name 'RollRowsLayout'`（32280f8 時綠）。另外就算 import 咗，`RollRowsLayout` 本身冇 `rows` 欄，`['rows']` 都會錯。
+- 方案 A（推薦）：改做 `rows: RollLyricsLayout['rows']`（`RollLyricsLayout` 已經 import），一行。
+- 方案 B：import `RollRowsLayout`，參數型別寫 `rows: RollRowsLayout | undefined`。
+- Commit：`fix: C-005 | rollPose aboveFor 參數型別`（淨改型別，唔使 `test:`；typecheck 就係驗證）。
+
+## 🟢
+
+- S-972：`square.test` 嘅 `infoDrop` 期望值讀 `SQUARE.info`（`origin.belowTrack`），冇用設計稿 `HV_INFO_EXTRA` 48／49 字面值鎖住（`note.pitch` 有公式斷言，`origin` 冇）；可以喺 `MOCKUP` 加 `infoExtra: { noteDy: 48, originDy: 49 }` 對數。
+- S-973：`bookletView.hasIntroNote` 冇直接 unit test（經 `HomeSceneSquareBooklet` 間接覆蓋）；可以喺 `bookletView.test.ts` 加 null track／冇簡介／有簡介三個 case。
+
+## Handoff receipt（re-review）
+
+```handoff-receipt
+protocol: 1
+status: fail
+score: 85/100
+stage: T2
+ledger: n/a
+hard_gates:
+  lint: pass
+  type_check: fail
+  tests: pass
+  coverage: "100%"
+next_action: invoke_developer
+next_agent: frontend-developer
+branch: "feature/t-093e-square-booklet"
+context: "W-176 option B and S-969 match mockup 42688a3 and phone/Duo are unchanged, but tsc fails: rollPose.ts:88 RollRowsLayout['rows'] -> use RollLyricsLayout['rows'] (C-005); then re-review C-005 only"
+blockers:
+  - "C-005: npm run typecheck fails (TS2304 in apps/player/src/lyrics/rollPose.ts:88)"
+```
