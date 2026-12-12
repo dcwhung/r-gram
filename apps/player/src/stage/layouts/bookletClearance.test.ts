@@ -1,5 +1,5 @@
 import { creditRows } from '../../components/booklet/creditRows';
-import { plainColumn } from '../../lyrics/plainColumn';
+import { plainColumn, plainForInfo } from '../../lyrics/plainColumn';
 import { dimHoleRadius, hubKindFor } from '../../components/spindle/hubKind';
 import { rollItemPos, rollItems, rollTextWidth } from '../../lyrics/rollLayout';
 import { rollLayoutFor, rollLook, rollRowPoint } from '../../lyrics/rollPose';
@@ -126,26 +126,53 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             });
 
             /*
-             * D231、D201：捲動中（唔止停定）最高嗰列都喺左上最低嗰行下面。有簡介（單曲簡介格）=「第 nn 首」行移低咗一行：
-             * 上面最多見到整數格（設計稿 visibleSteps 4.8 嘅零碎格會掂到移低咗嘅行）；Favourites 單曲有簡介 = 再加原本嗰隻碟
-             *（第四行）：上面少見一行（rollLayoutFor），冇少嗰行就會掂到
+             * D231、D201、W-176：捲動中（唔止停定）最高嗰列都喺左上最低嗰行下面。冇簡介 = 設計稿 4.8 格，喺「第 nn 首」行
+             * 下面；有簡介 =「第 nn 首」行移低咗一行，4.8 嘅零碎格會掂到，所以淨見整數格（aboveNote）；Favourites 單曲有簡介 =
+             * 再加原本嗰隻碟（第四行）：上面再少一行（aboveLowered）
              */
-            it('should keep the highest timed row below the lowest top-left line while rolling, one row fewer under four lines', () => {
+            it('should keep the highest timed row below the lowest top-left line while rolling, fewer rows under more lines', () => {
                 const { track, note, origin } = layout.info;
                 const moved = track.y + note.pitch;
                 const fourth = moved + origin.belowTrack;
-                const lowered = rollLayoutFor(layout, true);
+                const noted = rollLayoutFor(layout, false, true);
+                const lowered = rollLayoutFor(layout, true, true);
                 const rowTop = (at: StageLayout, k: number) =>
                     at.disc.y + rollRowPoint(k, at).y - at.booklet.lyrics.arc.now / 2;
                 const highest = (at: StageLayout) =>
                     rowTop(at, -(at.booklet.lyrics.roll.rows?.above ?? 0));
-                expect(highest(layout)).toBeGreaterThan(moved);
+                expect(highest(layout)).toBeGreaterThan(track.y);
+                expect(highest(layout)).toBeLessThan(moved);
+                expect(highest(noted)).toBeGreaterThan(moved);
+                expect(highest(noted)).toBeLessThan(fourth);
                 expect(highest(lowered)).toBeGreaterThan(fourth);
-                expect(topSlot(lowered)).toBe(topSlot(layout) + 1);
-                expect(highest(layout)).toBeLessThan(fourth);
-                expect(rowTop(layout, -layout.booklet.lyrics.roll.visibleSteps)).toBeLessThan(
-                    moved,
-                );
+                expect(topSlot(lowered)).toBe(topSlot(noted) + 1);
+            });
+
+            // 直身一欄（冇時間標記、暫停直排）頂跟左上資訊向下移：唔疊「第 nn 首」行（有簡介移低咗）同原本嗰隻碟
+            it('should start the plain column below the lowest top-left line, intro or not', () => {
+                const { track, note, origin } = layout.info;
+                const topOf = (noted: boolean, lowered: boolean) =>
+                    plainColumn(plainForInfo(layout, noted, lowered), 0).top;
+                expect(topOf(false, false)).toBeGreaterThan(track.y);
+                expect(topOf(true, false)).toBeGreaterThan(track.y + note.pitch);
+                expect(topOf(true, true)).toBeGreaterThan(track.y + note.pitch + origin.belowTrack);
+                expect(topOf(true, false) - topOf(false, false)).toBe(note.pitch);
+            });
+
+            // S-969：弧線歌詞每一列（成首歌捲動，最低嗰列去到 visibleSteps）右邊同右下曲詞編監（最長嘅名）相隔 ≥ controlGap
+            it('should keep the bottom-right credits a control gap right of every arc row in their band', () => {
+                const box = creditsBox(layout);
+                const width = rollTextWidth(layout);
+                const half = layout.booklet.lyrics.arc.now / 2;
+                const steps = layout.booklet.lyrics.roll.visibleSteps;
+                for (let k = -steps; k <= steps; k += SWEEP_STEP) {
+                    const point = rollRowPoint(k, layout);
+                    const top = layout.disc.y + point.y - half;
+                    const bottom = layout.disc.y + point.y + half;
+                    if (point.hidden || bottom < box.top || top > box.bottom) continue;
+                    const right = layout.disc.x + point.x + width;
+                    expect(box.left - right).toBeGreaterThanOrEqual(layout.clearance.controlGap);
+                }
             });
         }
 

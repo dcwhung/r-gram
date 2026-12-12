@@ -90,9 +90,16 @@ interface SquareBooklet {
     document?: CatalogDocument;
     playback?: PlaybackState;
     stage?: Partial<StageState>;
+    /** 播咗幾多秒（冇 = 第 10 句啱啱開始） */
+    clockS?: number;
 }
 
-const tree = ({ document = documentWith(), playback = PLAYING, stage }: SquareBooklet) => {
+const tree = ({
+    document = documentWith(),
+    playback = PLAYING,
+    stage,
+    clockS = CLOCK_S,
+}: SquareBooklet) => {
     const state: StageState = {
         ...INITIAL_STAGE,
         scene: 'home',
@@ -108,7 +115,7 @@ const tree = ({ document = documentWith(), playback = PLAYING, stage }: SquareBo
                 handlers={handlers as never}
                 measure={estimateTextWidth}
                 layout={SQUARE}
-                clock={() => CLOCK_S}
+                clock={() => clockS}
             />
         </StageContext.Provider>
     );
@@ -284,5 +291,48 @@ describe('HomeView booklet (T-093e)', () => {
         expect(white('song-note')).toHaveTextContent('單曲簡介佔位');
         expect(numberOf(white('song-note'), 'y')).toBe(info.note.y);
         expect(numberOf(white('track-line'), 'y')).toBe(info.track.y + info.note.pitch);
+    });
+
+    /*
+     * W-176（用戶 2026-12-12「按情況決定」）：兩句中間（捲動中）上面第 4.5 格：冇簡介照設計稿 4.8 格見到（淡）；
+     * 有單曲簡介淨見整數格（唔疊移低咗嘅「第 nn 首」行）
+     */
+    it('should show the partial row above without an intro and hide it with one', async () => {
+        const halfway = { clockS: CLOCK_S + LINE_S / 2 };
+        vi.useFakeTimers();
+        serve(TIMED);
+        const plain = renderSquare(halfway);
+        await firstFrame();
+        expect(rollRow(plain.container, FOCUS - 4)).not.toHaveAttribute('visibility');
+        plain.unmount();
+        const noted = renderSquare({ ...halfway, document: documentWith('單曲簡介佔位') });
+        await firstFrame();
+        expect(rollRow(noted.container, FOCUS - 4)).toHaveAttribute('visibility', 'hidden');
+    });
+
+    // 直身一欄頂跟左上資訊向下移：單曲簡介 + 冇時間標記 = 移一行簡介行距
+    it('should start the plain column one intro pitch lower under a single intro', async () => {
+        serve(PLAIN);
+        const { part } = renderSquare({ document: documentWith('單曲簡介佔位') });
+        await settle();
+        const hit = part('lyrics-plain')?.querySelector('.booklet-plain-hit');
+        const top = MOCKUP.plain.top + SQUARE.info.note.pitch;
+        expect(numberOf(hit, 'y')).toBe(top);
+        expect(numberOf(hit, 'height')).toBe(MOCKUP.plain.bottom - top);
+    });
+
+    // Favourites 單曲有簡介 + 暫停直排：再落原本嗰隻碟嘅行距
+    it('should start the paused column below the original-album line of a Favourites single', async () => {
+        serve(TIMED);
+        const favourites = favouritesWithNote();
+        const { part } = renderSquare({
+            ...favourites,
+            playback: { ...favourites.playback, status: 'paused' },
+        });
+        await settle();
+        const { note, origin } = SQUARE.info;
+        expect(numberOf(part('paused-extent'), 'y')).toBe(
+            MOCKUP.plain.top + note.pitch + origin.belowTrack,
+        );
     });
 });

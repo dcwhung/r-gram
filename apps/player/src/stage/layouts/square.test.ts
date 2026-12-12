@@ -356,26 +356,34 @@ describe('SQUARE', () => {
 
     /*
      * 歌書歌詞（第 423、424、1851、2706–2709 行）：弧線字級 36／26、直身一欄、唱片夾窿前面留 12；上下見幾多行同歌單一樣。
-     * 上面最多見整數格（單曲簡介令「第 nn 首」行移低一行，零碎格會掂到，D201）；D231：Favourites 單曲有簡介（左上四行）
-     * 時弧線上面再少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
+     * 冇簡介：上下各 4.8 格（applyType() ROLL.visibleSteps）。W-176（用戶 2026-12-12「按情況決定」）：單曲簡介（D201）令
+     *「第 nn 首」行移低一行，上面只見整數格（aboveNote）；D231：Favourites 單曲有簡介（左上四行）再少一行（aboveLowered）。
+     * 直身一欄頂跟左上資訊向下移（infoDrop）：簡介 = 簡介行距（mockup NOTE.pitch = round(30 × 38 / 24)），原本嗰隻碟再加佢嘅行距
      */
-    it('should carry the booklet lyrics of the mockup and show one row fewer above under four top-left lines', () => {
+    it('should carry the booklet lyrics of the mockup and step them clear of a single intro', () => {
         const { lyrics } = phone.booklet;
         expect(SQUARE.booklet.lyrics).toEqual({
             ...lyrics,
             hubGap: MOCKUP.plainHubGap,
             arc: { ...lyrics.arc, now: FAR.lyricNow, other: FAR.lyricOther },
-            plain: { ...lyrics.plain, ...MOCKUP.plain, size: FAR.plain },
+            plain: {
+                ...lyrics.plain,
+                ...MOCKUP.plain,
+                size: FAR.plain,
+                infoDrop: { note: SQUARE.info.note.pitch, origin: SQUARE.info.origin.belowTrack },
+            },
             roll: {
                 ...lyrics.roll,
                 visibleSteps: Math.min(MOCKUP.phoneRollVisible, ARC_ROWS),
                 rows: {
-                    above: Math.floor(ARC_ROWS),
+                    above: ARC_ROWS,
                     below: ARC_ROWS,
+                    aboveNote: Math.floor(ARC_ROWS),
                     aboveLowered: Math.floor(ARC_ROWS) - 1,
                 },
             },
         });
+        expect(SQUARE.info.note.pitch).toBe(Math.round(FAR.note * MOCKUP.typePitch.note));
     });
 
     /*
@@ -395,8 +403,8 @@ describe('SQUARE', () => {
             pitch: Math.round(FAR.creditValue * MOCKUP.typePitch.credit),
             valueDx: Math.round(FAR.creditLabel * labelGapPerSize),
             minSize: Math.round((FAR.creditValue * phoneCredits.minSize) / phoneCredits.value),
-            // 名太長（設計稿冇畫）停喺邊：淨空由 bookletClearance.test 驗（唔掂弧線歌詞、直身一欄）
-            bottomRight: { minLeft: credits.bottomRight?.minLeft },
+            // 名太長（設計稿冇畫）停喺邊唔係設計稿數字：由 bookletClearance.test 驗（離弧線歌詞 ≥ controlGap、唔掂直身一欄）
+            bottomRight: { minLeft: expect.any(Number) },
         });
         expect(SQUARE.booklet.veil).toBe(phone.booklet.veil);
     });
