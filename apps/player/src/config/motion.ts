@@ -14,6 +14,9 @@ const PLATE_FADE_MS = 220;
 const NEEDLE_DROP_MS = 160;
 /** 撥歌換咗之後唱針升起再放低：升 + 落（設計稿第 24 版 ARM_IN.dropMs × 2） */
 const NEEDLE_LIFT_DROPS = 2;
+/** 電視熄機之後停一停再向下收埋（Duo 打開・直唱盤嗰半嘅 MV 資訊同步淡出） */
+const TV_DROP_DELAY_MS = 170;
+const TV_DROP_MS = 450;
 
 export const MOTION = {
     feedback: {
@@ -146,12 +149,20 @@ export const MOTION = {
         crtFlashInMs: 100,
         crtOffMs: 150,
         /** 電視向下收埋（熄機之後） */
-        tvDropDelayMs: 170,
-        tvDropMs: 450,
+        tvDropDelayMs: TV_DROP_DELAY_MS,
+        tvDropMs: TV_DROP_MS,
         tvVeilInMs: 500,
         tvVeilOutMs: 450,
         /** 㩒 ■ 之後幾耐電視先算收埋（熄機 + 停一停 + 收埋；設計稿 TV_CLOSE_MS） */
         tvCloseMs: 630,
+        /*
+         * Duo 打開・直唱盤嗰半嘅 MV 資訊（T-167f；Duo 設計稿 mvDeckIn、mvDeckOut）：開 MV 時遲 300 淡入上移 500；
+         * 熄機時跟電視收埋（遲 170）淡出落 450
+         */
+        mvDeckInMs: 500,
+        mvDeckInDelayMs: 300,
+        mvDeckOutMs: TV_DROP_MS,
+        mvDeckOutDelayMs: TV_DROP_DELAY_MS,
         /*
          * Preload（T-034）：數值由設計稿 _mockups_/r-gram/src/anim.js（v16）嘅時間線 T 嚟
          *（loadStart 0.25 → loadEnd 1.85 → flagFade0 2.05 → flagFade1 2.8）

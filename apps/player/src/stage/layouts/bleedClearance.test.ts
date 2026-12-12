@@ -1,3 +1,4 @@
+import { tvPlacement } from '../../components/tv/tvPlacement';
 import { updateHitBox, updatePillBox } from '../../components/update-button/updateBox';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../fitStage';
 import {
@@ -75,13 +76,12 @@ const topBoxes = (layout: StageLayout): Box[] => {
 };
 
 /**
- * 電視座標（以機身左上做 0）→ 舞台座標：手機成部機以 tv.x、tv.y 擺；有 `tvFit`（Duo）就照設計稿 tvFit()：
- * 電視喺 (tv.x, 0) 畫，再 translate(x, y) scale(scale)
+ * 電視座標（以機身左上做 0）→ 舞台座標：同 app 一樣用 tvPlacement（B-175 ①、S-911：唔再喺測試另外寫一次換算）
  */
-const tvToStage = ({ tv, tvFit }: StageLayout, { x, y }: Point): Point =>
-    tvFit
-        ? { x: tvFit.x + (tv.x + x) * tvFit.scale, y: tvFit.y + y * tvFit.scale }
-        : { x: tv.x + x, y: tv.y + y };
+const tvToStage = (layout: StageLayout, { x, y }: Point): Point => {
+    const place = tvPlacement(layout);
+    return { x: place.x + x * place.scale, y: place.y + y * place.scale };
+};
 
 /**
  * MV 電視（貼底組）：▶ ❚❚ ■ 同兩粒旋鈕。感應範圍喺舞台上保持 44pt（設計稿 realistic.js tvHit()：HIT ÷ 縮放）；

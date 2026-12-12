@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { TvView } from '../../app/tvView';
 import type { StageLayout } from '../../stage/layouts';
-import { SIDE_TV_SKIN } from '../../stage/layouts/skin/tvSide';
+import { sideSkinOf } from '../../stage/layouts/skin/tvSide';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { SidePanel } from './SidePanel';
 import { SideScreenInfo } from './SideScreenInfo';
@@ -41,18 +41,21 @@ const PHONE_SET: TvSet = {
     Over: ({ layout }) => <TvGlassOver tv={layout.tv} />,
 };
 
-/** Duo 打開・橫側板電視（設計稿 tvSetRealSide()）：機身、右邊直板（旋鈕、喇叭柵、掣）；MV 資訊喺玻璃入面 */
+/**
+ * Duo 側板電視（設計稿 tvSetRealSide()；打開・橫 755、打開・直機蓋 773，外觀跟機身高，T-167f）：機身、
+ * 右邊直板（旋鈕、喇叭柵、掣）；MV 資訊喺玻璃入面
+ */
 const SIDE_SET: TvSet = {
     Body: ({ layout, view, handlers, locked }) => (
         <>
             <SideTvBody tv={layout.tv} />
-            <TvGlass tv={layout.tv} glass={SIDE_TV_SKIN.glass} />
+            <TvGlass tv={layout.tv} glass={sideSkinOf(layout.tv).glass} />
             <SidePanel layout={layout} view={view} handlers={handlers} locked={locked} />
             <TvButtons layout={layout} view={view} handlers={handlers} locked={locked} />
         </>
     ),
     Over: ({ layout, view, measure }) => (
-        <TvGlassOver tv={layout.tv} glass={SIDE_TV_SKIN.glass}>
+        <TvGlassOver tv={layout.tv} glass={sideSkinOf(layout.tv).glass}>
             <SideScreenInfo tv={layout.tv} view={view} measure={measure} />
         </TvGlassOver>
     ),

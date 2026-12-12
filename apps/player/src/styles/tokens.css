@@ -136,6 +136,11 @@
     --motion-scene-tv-drop-delay: 170ms;
     --motion-scene-tv-veil-in: 500ms;
     --motion-scene-tv-veil-out: 450ms;
+    /* Duo 打開・直唱盤嗰半嘅 MV 資訊（T-167f；Duo 設計稿 mvDeckIn、mvDeckOut） */
+    --motion-scene-mv-deck-in: 500ms;
+    --motion-scene-mv-deck-in-delay: 300ms;
+    --motion-scene-mv-deck-out: 450ms;
+    --motion-scene-mv-deck-out-delay: 170ms;
     /* Preload（T-034；設計稿 r-gram v16） */
     --motion-scene-flag-fade: 750ms;
     --motion-scene-preload-step: 530ms;

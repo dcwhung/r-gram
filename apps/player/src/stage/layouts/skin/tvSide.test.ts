@@ -1,7 +1,9 @@
 import { ratio } from '../../../components/svgNumber';
 import { TV_PARTS } from './tvParts';
 import { TV_SKIN } from './tv';
-import { SIDE_TV_SKIN } from './tvSide';
+import { LID_HEIGHT } from '../duoLid';
+import { SPLIT } from '../duoSplit';
+import { SIDE_TV_SKIN, sideSkinOf, sideTvSkin } from './tvSide';
 
 /** 設計稿 TV_ASPECT = SPLIT.H ÷ UNIT_W */
 const ASPECT = 755 / 1080;
@@ -75,5 +77,22 @@ describe('SIDE_TV_SKIN', () => {
             size: { mv: 7.5, title: 11.25, time: 6.75 },
             led: 2,
         });
+    });
+});
+
+/*
+ * T-167f：側板電視嘅零件跟機身高（設計單位，= 所在舞台高）攞外觀：打開・橫 755 仍然係 SIDE_TV_SKIN，
+ * 打開・直機蓋 773 係按機蓋高生成嗰份（T-167a）；同一個高度只生成一次（每次 render 唔使再計）
+ */
+describe('sideSkinOf', () => {
+    it('should keep the open-landscape skin for the 755 tall side TV', () => {
+        expect(sideSkinOf({ h: SPLIT.height })).toBe(SIDE_TV_SKIN);
+    });
+
+    it('should build the lid skin once for the 773 tall lid TV', () => {
+        const lid = sideSkinOf({ h: LID_HEIGHT });
+        expect(lid).toEqual(sideTvSkin(LID_HEIGHT));
+        expect(sideSkinOf({ h: LID_HEIGHT })).toBe(lid);
+        expect(lid.glass.picture.y).toBeGreaterThan(SIDE_TV_SKIN.glass.picture.y);
     });
 });

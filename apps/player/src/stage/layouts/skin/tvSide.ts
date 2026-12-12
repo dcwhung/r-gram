@@ -214,5 +214,21 @@ export const sideTvSkin = (stageHeight: number) => {
     };
 };
 
+export type SideTvSkin = ReturnType<typeof sideTvSkin>;
+
 /** 打開・橫（1080 × 755）嘅側板電視（T-091f） */
 export const SIDE_TV_SKIN = sideTvSkin(SPLIT.height);
+
+const SKINS = new Map<number, SideTvSkin>([[SPLIT.height, SIDE_TV_SKIN]]);
+
+/**
+ * 一部側板電視嘅外觀（T-167f）：機身高（設計單位，`TvLayout.h` = 所在舞台高）決定玻璃、米色框、直板嘅高：
+ * 打開・橫 755 = SIDE_TV_SKIN，打開・直機蓋 773。同一個高度只生成一次
+ */
+export const sideSkinOf = ({ h }: { h: number }): SideTvSkin => {
+    const known = SKINS.get(h);
+    if (known) return known;
+    const skin = sideTvSkin(h);
+    SKINS.set(h, skin);
+    return skin;
+};
