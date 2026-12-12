@@ -13,10 +13,6 @@ import type { HomeView } from './homeView';
 /** 分欄歌單欄嘅版面：打開・橫左屏有 `columnAlways`（SPLIT_CONTROLS）；打開・直冇（跟手機） */
 export type GridColumnLayout = StageLayout & Partial<Pick<SplitControlsLayout, 'columnAlways'>>;
 
-/** 欄出唔出：打開・橫左屏一直出（MV 開住 splitColumnView 自己收）；其他跟手機歌單欄（`trackColumn`） */
-export const gridShown = (view: Pick<HomeView, 'trackColumn'>, layout: GridColumnLayout): boolean =>
-    layout.columnAlways === true || view.trackColumn !== null;
-
 /** 欄要嘅主頁值（淨係呢幾樣變先要重新整欄） */
 export type SplitColumnSource = Pick<HomeView, 'album' | 'accent' | 'mvOpen'> & {
     dial: Pick<HomeView['dial'], 'open'>;

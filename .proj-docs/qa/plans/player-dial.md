@@ -42,3 +42,4 @@
 - PWA gate: no（冇改 build 設定、manifest、Service Worker）。Security / Data gate: no（冇新輸入面）。Performance gate: no（真機 fps 係 review S-153，backlog）
 - Out of scope（已知、已接受）：細唱片機、拎住嘅碟嘅歌單欄（T-048、T-049，見 `plans/player-holding.md`；`MachineChrome` 拎住時轉盤淡出、細掣唔入 Tab 喺嗰度驗）；S-155 已由 T-048 取代；S-151（spec 字眼）、S-153（真機性能）；Favourites 碟面同左上「我的收藏」（T-070）；跳多格時新碟直接出現（review 接受）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-008 角度純函數搬 `utils/pointer`；A-010 `knob/useLatest.ts` 刪（改 `src/hooks/useLatest`）；A-020 `knobTesting.tsx` 搬去 `knob/testing/`；瀏覽器 smoke 字母盤 Enter 開、轉、收 OK
+- 2026-12-12（T-167g；QA `2026-12-12_qa_T-167g_open-portrait-wire.md`；review `reviews/2026-12-12_review_T-167g_open-portrait-wire.md` 100）：旋鈕被蓋住時冇郁過嘅㩒唔開字母盤（S-945，`Knob.test`）。驗：player full suite；打開・直字母盤 15–17、拎住 18 對設計稿

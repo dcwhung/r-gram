@@ -196,6 +196,7 @@ describe('SPLIT_CONTROLS', () => {
                 solidHaloFrom: 1,
                 numberHalo: true,
                 topSong: 440,
+                floatTop: true,
             },
         });
     });

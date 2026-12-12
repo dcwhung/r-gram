@@ -6,7 +6,7 @@ import type { InfoLayout, NowCardLayout } from '../../stage/layouts';
 import { breakAt } from '../../utils/breakAt';
 import { ELLIPSIS, shrunkSize } from '../../utils/fitText';
 import type { TextMeasure } from '../../utils/textMeasure';
-import type { SquareBox } from '../rotate-notice/BrandSquare';
+import type { SquareBox } from '../cover-art/squareBox';
 import { SONG_WEIGHT } from './songFit';
 
 export interface NowCardFit {

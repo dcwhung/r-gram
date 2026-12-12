@@ -5,7 +5,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
     .mv-deck--in {
-        animation: mv-deck-in var(--motion-scene-mv-deck-in) cubic-bezier(0.2, 0.8, 0.3, 1)
+        animation: mv-deck-in var(--motion-scene-mv-deck-in) var(--ease-settle)
             var(--motion-scene-mv-deck-in-delay) both;
     }
 

@@ -32,7 +32,7 @@ interface StageProps {
     covered?: boolean;
     /**
      * 邊個舞台（useStageFit）：直度 1080 × 1920（預設）、Duo 打開・橫 1080 × 755（上下左右置中；CR-030 T-091f）、
-     * 闔上・直 1080 × 1552（T-166c）
+     * 闔上・直 1080 × 1552（T-166c）、打開・直 1080 × 1546（T-167g）
      */
     mode?: StageMode;
 }

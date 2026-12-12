@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from 'react';
-import { foldLineY } from '../app/foldLine';
+import { foldLineY } from './foldLine';
 import { DESIGN_WIDTH, type StageFit } from './fitStage';
 import { LID_HEIGHT } from './layouts/duoLid';
 import { StageContext, useStageFitContext } from './StageContext';
@@ -15,14 +15,19 @@ export const lidFit = (stage: StageFit, foldY: number): StageFit => ({
     bleedBottom: foldLineY(stage, foldY) - LID_HEIGHT,
 });
 
+/** 而家舞台縮放下嘅機蓋縮放（lidFit；記住，舞台冇變就同一個物件）。LidFrame 同 LidTv 共用（S-947） */
+export const useLidFit = (foldY: number): StageFit => {
+    const stage = useStageFitContext();
+    return useMemo(() => lidFit(stage, foldY), [stage, foldY]);
+};
+
 /**
  * Duo 打開・直機蓋（T-167e；S-942 由 app 搬嚟，同 PaneFrame 一樣屬舞台；設計稿 openPortraitInner() 嘅
  * `<svg viewBox="0 0 1080 773">`，同 PaneFrame 做法）：畫布頂半一個巢狀 <svg>，入面嘅元件用機蓋自己嘅座標
  *（DUO_LID）同 StageContext（lidFit）。唔裁走邊（機蓋暗層要蓋埋螢幕頂嘅延伸）
  */
 export const LidFrame = ({ foldY, children }: { foldY: number; children: ReactNode }) => {
-    const stage = useStageFitContext();
-    const fit = useMemo(() => lidFit(stage, foldY), [stage, foldY]);
+    const fit = useLidFit(foldY);
     return (
         <StageContext.Provider value={fit}>
             <svg

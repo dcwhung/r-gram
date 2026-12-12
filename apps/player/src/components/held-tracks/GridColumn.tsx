@@ -4,16 +4,17 @@ import { cssVars } from '../../utils/cssVars';
 
 /**
  * 欄頂由出現至今轉過幾多次位（B-154）：0 = 未轉過（第一次出現唔飄）。「render 期間調整 state」：
- * 轉位嗰次 render 就換，唔使等 effect 閃一格。歌單欄重新 mount（換碟、打開字母盤）就由 0 再數
+ * 轉位嗰次 render 就換，唔使等 effect 閃一格。歌單欄重新 mount（換碟、打開字母盤）就由 0 再數。
+ * `floatTop` false（打開・直，S-938）= 永遠 0：即時跳位
  */
-export const useGridFloat = (top: number): number => {
+export const useGridFloat = (top: number, floatTop: boolean): number => {
     const [shownTop, setShownTop] = useState(top);
     const [floats, setFloats] = useState(0);
     if (shownTop !== top) {
         setShownTop(top);
         setFloats(floats + 1);
     }
-    return floats;
+    return floatTop ? floats : 0;
 };
 
 interface GridColumnProps {

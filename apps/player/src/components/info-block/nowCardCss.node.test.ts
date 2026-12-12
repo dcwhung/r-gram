@@ -3,6 +3,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const CSS = readFileSync(fileURLToPath(new URL('./nowCard.css', import.meta.url)), 'utf8');
+/** S-941：歌資訊卡同機蓋白字共用嘅上移淡入、淡出落 keyframes */
+const SHARED = readFileSync(
+    fileURLToPath(new URL('../../styles/cardMotion.css', import.meta.url)),
+    'utf8',
+);
 const MOTION_QUERY = '@media (prefers-reduced-motion: no-preference)';
 
 /** `@media (prefers-reduced-motion: no-preference) { … }` 入面嘅內容（冇就空字串） */
@@ -40,19 +45,19 @@ describe('nowCard.css', () => {
 
     it('should let the old card fade out downwards with the card-out token', () => {
         expect(rule(motionBlock(), '.now-card--out')).toBe(
-            'animation: now-card-out var(--motion-scene-card-out) ease both;',
+            'animation: card-sink-out var(--motion-scene-card-out) ease both;',
         );
-        expect(CSS).toMatch(
-            /@keyframes now-card-out\s*{\s*from\s*{\s*opacity: 1;\s*transform: none;\s*}\s*to\s*{\s*opacity: 0;\s*transform: translateY\(24px\);\s*}\s*}/,
+        expect(SHARED).toMatch(
+            /@keyframes card-sink-out\s*{\s*from\s*{\s*opacity: 1;\s*transform: none;\s*}\s*to\s*{\s*opacity: 0;\s*transform: translateY\(24px\);\s*}\s*}/,
         );
     });
 
     it('should bring the card in upwards after a short delay with the card-in tokens', () => {
         expect(rule(motionBlock(), '.now-card--in')).toBe(
-            'animation: now-card-in var(--motion-scene-card-in) cubic-bezier(0.2, 0.8, 0.3, 1) var(--motion-scene-card-in-delay) both;',
+            'animation: card-rise-in var(--motion-scene-card-in) var(--ease-settle) var(--motion-scene-card-in-delay) both;',
         );
-        expect(CSS).toMatch(
-            /@keyframes now-card-in\s*{\s*from\s*{\s*opacity: 0;\s*transform: translateY\(24px\);\s*}\s*to\s*{\s*opacity: 1;\s*transform: none;\s*}\s*}/,
+        expect(SHARED).toMatch(
+            /@keyframes card-rise-in\s*{\s*from\s*{\s*opacity: 0;\s*transform: translateY\(24px\);\s*}\s*to\s*{\s*opacity: 1;\s*transform: none;\s*}\s*}/,
         );
     });
 

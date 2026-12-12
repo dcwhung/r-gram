@@ -14,6 +14,7 @@ import { backdropFor, useStageBackdrop } from '../stage/useStageBackdrop';
 import type { StageMode } from '../stage/deviceClass';
 import { useTextMeasure } from '../utils/useFontsVersion';
 import { HomeScene } from './HomeScene';
+import { OpenPortraitScene } from './OpenPortraitScene';
 import { PlaybackNotice } from './PlaybackNotice';
 import { preloadLayout, sceneLayout } from './sceneLayout';
 import { SplitHome } from './SplitHome';
@@ -36,23 +37,23 @@ interface AppProps {
 type SceneProps = ComponentProps<typeof SplitHome>;
 
 /**
- * 主頁用邊個舞台（CR-030 T-091f、T-166c）：Duo 打開・橫（夠闊嘅打橫）= 兩屏；Duo 闔上・直 = 手機嘅場景
- * 用 DUO_PANE 版面（覆蓋層同手機一樣，只係按舞台比例排位）；其他 = 手機。
+ * 主頁用邊個舞台（CR-030 T-091f、T-166c、T-167g）：Duo 打開・橫（夠闊嘅打橫）= 兩屏；Duo 打開・直 = 機蓋 + 唱盤
+ *（OpenPortraitScene，1080 × 1546）；Duo 闔上・直 = 手機嘅場景用 DUO_PANE 版面（覆蓋層同手機一樣，只係按舞台比例排位）；
+ * 其他 = 手機。
  * 狀態（播放、MV、歌書、歌單…）全部喺 App 嘅 useBoot：轉機只換畫面，`<audio>`、`<video>` 嘅引擎唔會重建
  */
-const HomeStage = ({ mode, ...scene }: SceneProps & { mode: StageMode }) =>
-    mode === 'split' ? (
-        <SplitHome {...scene} />
-    ) : (
-        <HomeScene layout={sceneLayout(mode)} {...scene} />
-    );
+const HomeStage = ({ mode, ...scene }: SceneProps & { mode: StageMode }) => {
+    if (mode === 'split') return <SplitHome {...scene} />;
+    if (mode === 'openPortrait') return <OpenPortraitScene {...scene} />;
+    return <HomeScene layout={sceneLayout(mode)} {...scene} />;
+};
 
 /**
  * 舞台 + 場景：Preload（旗幟、真實載入進度，T-034）→ 主頁。Preload 淡出期間主頁已經喺下面。
  * 歌書（T-072）喺主頁入面；MV 電視（T-060）喺主頁上面。
  * PWA（T-039、S-197、T-109）：Preload 期間搵到新版就自動換；主頁出咗之後有新版，右上版本號變成更新掣
  *（另外有讀屏通知）；手機打橫用「請打直」蓋住舞台；夠闊嘅打橫用 Duo 打開・橫舞台（T-091f）；
- * Duo 闔上・直用 1080 × 1552 舞台（T-166c）。
+ * Duo 闔上・直用 1080 × 1552 舞台（T-166c）；Duo 打開・直用 1080 × 1546 舞台（T-167g）。
  */
 export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) => {
     const { home, preload } = useBoot(startup, playback, mv);

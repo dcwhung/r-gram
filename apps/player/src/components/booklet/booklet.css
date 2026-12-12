@@ -134,8 +134,8 @@
     /* 歌詞（T-082）：弧線歌詞由而家嗰行嘅位置沿弧線轉出嚟（以碟心做原點）；純文字欄淡入；收返倒轉 */
     .booklet--in .booklet-line {
         transform-origin: 0 0;
-        animation: booklet-line-fan var(--motion-scene-booklet-line-fan)
-            cubic-bezier(0.2, 0.8, 0.3, 1) var(--motion-scene-booklet-line-fan-delay) backwards;
+        animation: booklet-line-fan var(--motion-scene-booklet-line-fan) var(--ease-settle)
+            var(--motion-scene-booklet-line-fan-delay) backwards;
     }
 
     .booklet--out .booklet-line {

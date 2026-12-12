@@ -7,7 +7,7 @@ import { bleedSpan, DESIGN_WIDTH } from '../stage/fitStage';
 import type { DuoOpenPortraitLayout } from '../stage/layouts/splitTypes';
 import { useStageFitContext } from '../stage/StageContext';
 import type { TextMeasure } from '../utils/textMeasure';
-import { foldLineY } from './foldLine';
+import { foldLineY } from '../stage/foldLine';
 import type { HomeView } from './homeView';
 import { mvCardView, mvDeckClass } from './mvDeckView';
 import { TopInfo } from './TopInfo';

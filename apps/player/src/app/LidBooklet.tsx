@@ -10,11 +10,12 @@ import { LidFrame } from '../stage/LidFrame';
 import { useStageFitContext } from '../stage/StageContext';
 import type { TextMeasure } from '../utils/textMeasure';
 import { creditsLowered } from './bookletView';
-import { foldLineY } from './foldLine';
+import { foldLineY } from '../stage/foldLine';
 import type { HomeView } from './homeView';
 import { lidLowering } from './lidView';
 import { TopInfo } from './TopInfo';
 import type { BookletClosing } from './useBookletClosing';
+import '../styles/cardMotion.css';
 import './lidBooklet.css';
 
 interface LidBookletProps {

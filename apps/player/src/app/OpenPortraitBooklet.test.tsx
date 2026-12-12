@@ -9,10 +9,10 @@ import { DUO_LID, LID_HEIGHT } from '../stage/layouts/duoLid';
 import { DUO_OPEN_PORTRAIT, DUO_OPEN_PORTRAIT_HEIGHT } from '../stage/layouts/duoOpenPortrait';
 import { StageContext } from '../stage/StageContext';
 import { estimateTextWidth } from '../utils/textMeasure';
-import { HomeScene } from './HomeScene';
 import { homeView } from './homeView';
 import { OpenPortraitScene } from './OpenPortraitScene';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
+import type { UpdateAction } from './TopGroup';
 import type { HomeHandlers } from './Turntable';
 
 const handlers = () => ({
@@ -69,9 +69,15 @@ const scene = (
     view: ReturnType<typeof viewOf>,
     live: HomeHandlers = handlers(),
     fit: StageFit = DESIGN_FIT,
+    update: UpdateAction | null = null,
 ) => (
     <StageContext.Provider value={fit}>
-        <OpenPortraitScene view={view} handlers={live} measure={estimateTextWidth} />
+        <OpenPortraitScene
+            view={view}
+            handlers={live}
+            measure={estimateTextWidth}
+            update={update}
+        />
     </StageContext.Provider>
 );
 
@@ -113,6 +119,18 @@ afterEach(() => {
  * 一塊連續漸變暗底 → 機蓋（巢狀 <svg>，1080 × 773）：曲詞編監、歌詞、白字歌資訊。冇摺位（S-927：冇 lidLook()）
  */
 describe('OpenPortraitScene booklet in the lid', () => {
+    // S-944：有新版本等緊：機蓋歌書唔再畫白字版本號（版本掣喺機蓋右上，唔好兩個疊住）
+    it.each([
+        ['without', null, 1],
+        ['with', { onApply: vi.fn() }, 0],
+    ])('should draw the white version %s an update waiting accordingly', (_name, update, count) => {
+        const { container } = render(scene(viewOf('booklet'), handlers(), DESIGN_FIT, update));
+        const booklet = part(container, 'lid-booklet') as SVGElement;
+        expect(booklet.querySelectorAll('[data-part="version"]')).toHaveLength(count);
+        // 版本掣仲喺機蓋右上（歌書蓋住，㩒唔到；同手機一樣）
+        expect(part(container, 'update-button') === null).toBe(update === null);
+    });
+
     it('should open the booklet in a nested lid svg of 1080 × 773 units at the top', () => {
         const { container } = render(scene(viewOf('booklet')));
         const lid = lidOf(container);
@@ -370,16 +388,15 @@ describe('OpenPortraitScene lid booklet D203', () => {
             vi.fn(() => Promise.resolve(new Response(JSON.stringify({ synced: true, lines })))),
         );
         const paused = { status: 'paused', pauseReason: 'user', positionSec: 60 } as const;
-        // OpenPortraitScene 未有 clock（App 接入係 T-167g）：直接用佢下面嘅 HomeScene + DUO_OPEN_PORTRAIT 畀時鐘
+        // W-173 交接（T-167g）：App 嘅時鐘經 OpenPortraitScene 交落 HomeScene（直排唱緊嗰句靠佢）
         const nowY = async (note: string | null) => {
             const view = favouriteView({ note, lyrics: 'fedcba9876543210.json', playback: paused });
             const { container, unmount } = render(
                 <StageContext.Provider value={DESIGN_FIT}>
-                    <HomeScene
+                    <OpenPortraitScene
                         view={view}
                         handlers={handlers()}
                         measure={estimateTextWidth}
-                        layout={DUO_OPEN_PORTRAIT}
                         clock={() => paused.positionSec}
                     />
                 </StageContext.Provider>,

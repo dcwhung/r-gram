@@ -1,10 +1,10 @@
-import { type ReactNode, useMemo } from 'react';
-import { foldLineY } from '../../app/foldLine';
+import type { ReactNode } from 'react';
+import { foldLineY } from '../../stage/foldLine';
 import { OpenPortraitFold } from '../../app/OpenPortraitFold';
 import { bleedSpan, DESIGN_WIDTH } from '../../stage/fitStage';
 import { DUO_LID, LID_HEIGHT } from '../../stage/layouts/duoLid';
 import { DUO_OPEN_PORTRAIT } from '../../stage/layouts/duoOpenPortrait';
-import { lidFit } from '../../stage/LidFrame';
+import { useLidFit } from '../../stage/LidFrame';
 import { StageContext, useStageFitContext } from '../../stage/StageContext';
 import { cssVars } from '../../utils/cssVars';
 import { StageGradient } from '../metal/StageGradient';
@@ -59,7 +59,7 @@ const LID_EXTRA = cssVars({ '--stage-extra': 0 });
  */
 export const LidTv = ({ tv, handlers, measure, risen }: TvLayerProps) => {
     const stage = useStageFitContext();
-    const fit = useMemo(() => lidFit(stage, fold.y), [stage]);
+    const fit = useLidFit(fold.y);
     return (
         <div className="lid-tv" data-part="lid-tv" style={LID_EXTRA}>
             <LidBackdrop />

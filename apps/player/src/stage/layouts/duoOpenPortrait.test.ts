@@ -158,6 +158,8 @@ describe('DUO_OPEN_PORTRAIT', () => {
                 // S-924：設計稿冇 solidHaloFrom 時歌號冇白邊
                 numberHalo: false,
                 topSong: 290,
+                // S-938：設計稿淨打開・橫（floatTop）欄頂轉位先飄；打開・直即時跳
+                floatTop: false,
             },
         });
     });

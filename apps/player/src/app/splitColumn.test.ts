@@ -3,7 +3,7 @@ import { IDLE_PLAYBACK, type PlaybackState } from '../playback/playbackState';
 import { DUO_OPEN_PORTRAIT } from '../stage/layouts/duoOpenPortrait';
 import { SPLIT_CONTROLS } from '../stage/layouts/duoSplit';
 import { homeView } from './homeView';
-import { gridShown, gridTop, splitColumnView } from './splitColumn';
+import { gridTop, splitColumnView } from './splitColumn';
 import { INITIAL_STAGE, type StageState } from './stageReducer';
 
 const PLAYING: PlaybackState = {
@@ -124,25 +124,5 @@ describe('gridTop in the Duo open portrait lid', () => {
     it('should stay under the album name while the dial is open on the loaded disc', () => {
         const view = viewOf({ scene: 'discChange', selectedTrackId: 'apollo-18-01' }, PLAYING);
         expect(gridTop(view, lid)).toBe(290);
-    });
-});
-
-/*
- * 歌單欄幾時出：打開・橫左屏一直出（設計稿 COLUMN_ALWAYS = SPLIT_CONTROLS.columnAlways）；
- * 打開・直跟手機（設計稿 showsColumn()：揀咗歌而字母盤冇開就冇）
- */
-describe('gridShown', () => {
-    const PLAYING_HERE = viewOf({ selectedTrackId: 'apollo-18-01' }, PLAYING);
-
-    it('should always show the open landscape left-pane grid', () => {
-        expect(gridShown(PLAYING_HERE, SPLIT_CONTROLS)).toBe(true);
-    });
-
-    it('should follow the phone column rule in the open portrait lid', () => {
-        expect(gridShown(viewOf({}), DUO_OPEN_PORTRAIT)).toBe(true);
-        expect(gridShown(PLAYING_HERE, DUO_OPEN_PORTRAIT)).toBe(false);
-        const dial = viewOf({ scene: 'discChange', selectedTrackId: 'apollo-18-01' }, PLAYING);
-        expect(gridShown(dial, DUO_OPEN_PORTRAIT)).toBe(true);
-        expect(gridShown(viewOf({ scene: 'list' }), DUO_OPEN_PORTRAIT)).toBe(false);
     });
 });

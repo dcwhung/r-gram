@@ -1,7 +1,7 @@
 import { CoverImg } from '../disc/CoverImg';
 import type { AlbumLook } from '../../app/miniView';
-import { BrandSquare } from './BrandSquare';
-import { useCoverArt } from './useCoverArt';
+import { BrandSquare } from '../cover-art/BrandSquare';
+import { useCoverArt } from '../cover-art/useCoverArt';
 
 export type RotateCoverView = AlbumLook;
 

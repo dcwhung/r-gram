@@ -1,5 +1,5 @@
-import { designFit, fitPaneStage, type StageFit } from '../stage/fitStage';
-import { DUO_OPEN_FOLD_Y, DUO_OPEN_PORTRAIT_HEIGHT } from '../stage/layouts/duoOpenPortrait';
+import { designFit, fitPaneStage, type StageFit } from './fitStage';
+import { DUO_OPEN_FOLD_Y, DUO_OPEN_PORTRAIT_HEIGHT } from './layouts/duoOpenPortrait';
 import { foldLineY } from './foldLine';
 
 /** 打開・直舞台：比設計高 `extra` 單位，上下延伸 `bleed` */

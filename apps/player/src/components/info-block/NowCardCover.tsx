@@ -1,9 +1,10 @@
 import type { AlbumLook } from '../../app/miniView';
 import type { NowCardLayout } from '../../stage/layouts';
-import { markCoverFailed, useCoverFailed } from '../disc/coverFailures';
 import { DEF, ref } from '../metal/defIds';
-import { BrandSquare, type SquareBox } from '../rotate-notice/BrandSquare';
-import { useCoverArt } from '../rotate-notice/useCoverArt';
+import { BrandSquare } from '../cover-art/BrandSquare';
+import { CoverImage } from '../cover-art/CoverImage';
+import { type SquareBox, squareAttributes as square } from '../cover-art/squareBox';
+import { useCoverArt } from '../cover-art/useCoverArt';
 import { useSvgId } from '../svgId';
 
 interface NowCardCoverProps {
@@ -11,23 +12,6 @@ interface NowCardCoverProps {
     cover: NowCardLayout['cover'];
     box: SquareBox;
 }
-
-const square = ({ x, y, size }: SquareBox) => ({ x, y, width: size, height: size });
-
-/** 封面圖鋪滿正方（SVG 版 CoverImg）：失敗記喺共用記錄（D202），所有用同一張圖嘅地方一齊換 */
-const CoverImage = ({ href, box }: { href: string; box: SquareBox }) => {
-    const failed = useCoverFailed(href);
-    if (failed) return null;
-    return (
-        <image
-            href={href}
-            crossOrigin="anonymous"
-            {...square(box)}
-            preserveAspectRatio="xMidYMid slice"
-            onError={() => markCoverFailed(href)}
-        />
-    );
-};
 
 /**
  * 機蓋歌資訊卡嘅正方專輯圖（T-167c；Duo 設計稿 nowCard()：圓角、左下落影、斜光澤）。畫咩跟橫向提示頁
