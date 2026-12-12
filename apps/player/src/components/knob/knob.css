@@ -15,6 +15,11 @@
     cursor: grabbing;
 }
 
+/* 蓋住（歌單、歌書）唔接新嘅 pointer（CUI-0002）：唔好出「拎得」嘅游標 */
+.knob[aria-hidden='true'] {
+    cursor: default;
+}
+
 /* 鍵盤 focus：喺感應圈畫一個圈（同金屬掣一樣） */
 .knob:focus-visible [data-part='knob-hit'] {
     stroke: var(--color-ink);

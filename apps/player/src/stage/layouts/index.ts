@@ -16,6 +16,7 @@ export type {
 } from './bookletTypes';
 
 export type {
+    ArcFocus,
     ArcListLayout,
     ArmSide,
     BrandLabelLayout,

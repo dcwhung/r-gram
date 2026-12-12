@@ -2,7 +2,7 @@
  * Duo 打開・橫（CR-030）嘅幾何表型別。兩屏各係一個闔上・直畫面（1080 × 1552 單位）縮 `PANE_SCALE`，
  * 擺喺 1080 × 755 嘅舞台；每屏用自己嘅 `StageLayout`，加埋呢度嗰幾個只有打開・橫先有嘅欄位
  */
-import type { FoldLayout, NowCardLayout, StageLayout } from './types';
+import type { ArcFocus, FoldLayout, NowCardLayout, StageLayout } from './types';
 
 /** 打開・橫舞台（設計稿 SPLIT）：舞台闊高；每屏縮細後嘅闊高；左右屏嘅 x；中間摺位（唔放內容）嘅 x 同闊 */
 export interface SplitStageLayout {
@@ -57,7 +57,7 @@ export interface DuoOpenPortraitLayout extends StageLayout {
  * `outerVeil` = 機蓋唔畫底色同暗層，由打開・直畫布畫 `lidFade`（設計稿 PANEL_BARE）
  */
 export interface LidPanelLayout extends SplitBookLayout {
-    arcFocus: { deg: number; dir: 1 | -1 };
+    arcFocus: ArcFocus;
     lyricDrop: number;
     creditShift: boolean;
     outerVeil: boolean;

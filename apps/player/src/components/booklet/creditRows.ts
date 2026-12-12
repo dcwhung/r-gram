@@ -20,12 +20,14 @@ export interface CreditRow {
 
 /**
  * 喺基線 y 嘅名最右可以去到邊：轉盤邊再出 clearance.platter 嘅圓（量法同設計稿 creditsGap() 一樣：離碟心嘅距離）；
- * 呢個高度冇轉盤（轉盤頂上面）就停喺 maxRight
+ * 呢個高度冇轉盤（轉盤頂上面）、或者碟喺曲詞編監左邊（Duo 打開・直機蓋嘅虛擬碟心，S-923：唔會擋住佢向右伸）
+ * 就停喺 maxRight
  */
 export const creditRight = (layout: StageLayout, y: number): number => {
     const { disc, platter, clearance, booklet } = layout;
+    const { maxRight, x } = booklet.credits;
+    if (disc.x < x) return maxRight;
     const edge = circleLeftAt(disc, platter.r + clearance.platter, y);
-    const { maxRight } = booklet.credits;
     return Number.isNaN(edge) ? maxRight : Math.min(maxRight, edge);
 };
 

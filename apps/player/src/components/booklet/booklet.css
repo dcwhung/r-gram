@@ -11,6 +11,11 @@
     fill: var(--color-booklet-veil);
 }
 
+/* Duo 打開・直機蓋（T-167e）：暗底係畫布嗰塊連續漸變，機蓋嗰塊「關閉歌書」透明（focus 虛線照畫） */
+.booklet-veil--clear {
+    fill: transparent;
+}
+
 /* 鍵盤 focus 喺暗層（=「關閉歌書」）：喺唱片夾個窿同舞台邊畫虛線（同弧線歌單嘅暗層一樣） */
 .booklet-veil:focus-visible {
     stroke: var(--color-paper);

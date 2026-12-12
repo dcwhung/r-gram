@@ -20,6 +20,11 @@ export interface VeilShape {
      * 讀屏亦唔讀（唔好有兩粒一樣嘅「關閉歌書」）
      */
     focusable?: boolean;
+    /**
+     * 透明（Duo 打開・直機蓋：暗底係畫布嗰塊連續漸變 LID_FADE，機蓋淨係留一塊㩒得、Tab 得嘅「關閉歌書」；
+     * 設計稿 PANEL_BARE）
+     */
+    clear?: boolean;
 }
 
 /** 唱片夾個窿（evenodd 挖走）；`dx` = 橫移 */
@@ -47,12 +52,13 @@ export const BookletVeil = ({
     shape?: VeilShape;
 }) => {
     const { left = 0, right = DESIGN_WIDTH, hole = true, focusable = true, holeFrom } = shape;
+    const className = shape.clear ? 'booklet-veil booklet-veil--clear' : 'booklet-veil';
     const x = px(left);
     const holes = `${hole ? holePath(layout) : ''}${holeFrom ? holePath(holeFrom.layout, holeFrom.dx) : ''}`;
     return (
         <path
             data-part="booklet-veil"
-            className="booklet-veil"
+            className={className}
             fillRule="evenodd"
             d={`M${x} ${px(top)}H${px(right)}V${px(top + height)}H${x}z${holes}`}
             opacity={layout.booklet.veil}

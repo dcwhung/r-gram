@@ -446,6 +446,15 @@ export interface TvFitLayout extends Point {
     scale: number;
 }
 
+/**
+ * 歌書歌詞弧線嘅中心行（設計稿 ARC_BASE、ARC_DIR）：中心行喺碟心嘅 `deg`，向下一行角度 × `dir`
+ *（Duo 打開・直機蓋 0、1：虛擬碟心喺左邊遠處；手機 180、−1）
+ */
+export interface ArcFocus {
+    deg: number;
+    dir: 1 | -1;
+}
+
 export interface StageLayout {
     id: LayoutId;
     /** 字重表（`typography.ts`） */
@@ -560,6 +569,8 @@ export interface StageLayout {
     preload: PreloadLayout;
     /** 歌單同歌書：沿住同碟同心嘅弧線排 */
     arc: { r: number; stepDeg: number };
+    /** 歌書歌詞弧線嘅中心行喺碟心邊個角度、向下一行角度加定減；冇 = 手機（180、−1：碟心正左面） */
+    arcFocus?: ArcFocus;
     /** 弧線歌單（㩒碟面；T-037） */
     list: ArcListLayout;
     skip: SkipLayout;

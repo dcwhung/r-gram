@@ -6,6 +6,7 @@
  */
 import type { StageLayout } from '../stage/layouts';
 import { plainRows } from './plainColumn';
+import { arcFocusPoint } from './rollPose';
 import type { RollRow, RollSource } from './rollPosition';
 import type { MeasureAt, WrappedRow } from './wrapLine';
 
@@ -36,11 +37,11 @@ export const pausedCurrent = (t: number, { rows }: RollSource): number =>
     rows.findLastIndex((row) => row.text !== '' && row.start !== null && row.start <= t);
 
 /**
- * 唱緊嗰句對正嘅高度（舞台座標）：碟心 = 弧線而家嗰句（同 play button）嘅高度。碟喺貼底組，
- * 高身手機跟住向下移 extraUnits
+ * 唱緊嗰句對正嘅高度（舞台座標）：弧線而家嗰句嘅高度（手機 = 碟心 = play button；Duo 打開・直機蓋 = 中心行 510，
+ * D203 跟歌詞落）。碟喺貼底組，高身手機跟住向下移 extraUnits
  */
 export const pausedCentre = (layout: StageLayout, extraUnits: number): number =>
-    layout.disc.y + extraUnits;
+    arcFocusPoint(layout).y + extraUnits;
 
 export interface ColumnBox {
     /** 列距 */

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { RollItem } from '../../lyrics/rollLayout';
+import { rollSpread } from '../../lyrics/rollPose';
 import type { StageLayout } from '../../stage/layouts';
 import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
@@ -37,7 +38,7 @@ export const RollLineView = memo(function RollLineView({
     return (
         <g data-roll-line={index}>
             {item.rows.map((row, at) => {
-                const spread = (item.slot0 + at - opening) * layout.arc.stepDeg;
+                const spread = rollSpread(item.slot0 + at - opening, layout);
                 return (
                     <g
                         key={at}

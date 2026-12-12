@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import type { BookletView } from '../../app/bookletView';
 import { t } from '../../i18n/t';
 import { useStable } from '../../hooks/useLatest';
-import { rollLayoutFor } from '../../lyrics/rollPose';
+import { dropLyrics, rollLayoutFor } from '../../lyrics/rollPose';
 import { bleedSpan } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
@@ -36,7 +36,13 @@ interface BookletProps {
     creditsLowered?: boolean;
     /** 暗層嘅擺法（Duo 打開・橫左屏歌書：蓋成個舞台、個窿喺右屏唱片夾，S-892；冇 = 手機：成個舞台、留唱片夾個窿） */
     veil?: VeilShape;
+    /** 歌詞成組向下移（D203，Duo 打開・直機蓋 lyricDrop，B-161 A）；冇 = 0 */
+    lyricDrop?: number;
 }
+
+/** 歌詞用嘅版面：曲詞編監落咗一行（D203）少見一格（W-130）；機蓋 D203 歌詞成組落 `drop`（B-161 A） */
+const useLyricsLayout = (layout: StageLayout, lowered: boolean, drop: number) =>
+    useMemo(() => dropLyrics(rollLayoutFor(layout, lowered), drop), [layout, lowered, drop]);
 
 /**
  * 歌書（設計稿第 18 版「歌書（㩒 i）」booklet()；Functional Spec CR-002「歌書」、決定 5、D111；T-072）：
@@ -49,7 +55,7 @@ export const Booklet = (props: BookletProps) => {
     const { layout, booklet, glow, measure, closing, onClose } = props;
     const lowered = props.creditsLowered ?? false;
     // 曲詞編監落咗一行（D203）：Duo 打開・橫歌書框上面少見一格歌詞（W-130）；手機原本嗰個
-    const lyricsLayout = useMemo(() => rollLayoutFor(layout, lowered), [layout, lowered]);
+    const lyricsLayout = useLyricsLayout(layout, lowered, props.lyricDrop ?? 0);
     const fit = useStageFitContext();
     const veil = bleedSpan(fit, fit.extraUnits);
     const root = useRef<SVGGElement>(null);
