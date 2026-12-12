@@ -33,18 +33,13 @@ describe('updatePillBox', () => {
         expect(box.textY).toBe(version.y);
     });
 
-    /*
-     * T-093b：HomeView 設計稿嘅版本號跟左上資訊上移咗（46），但版本掣（updateButton()）冇跟，照喺 118：
-     * 表有 `update.y` 就用佢做掣嘅基線
-     */
-    it('should use the button baseline of the layout when it has one', () => {
+    // T-093b：HomeView 版本掣跟版本號一齊上移（用戶 2026-12-12）：基線同版本號一樣
+    it('should follow the moved version baseline of the square layout', () => {
         const box = updatePillBox(SQUARE, TEXT_WIDTH);
-        const square = SQUARE.info;
-        expect(square.update.y).toBe(118);
-        expect(square.version.y).toBe(46);
-        expect(box.textY).toBe(square.update.y);
-        expect(box.mid).toBe((square.update.y ?? 0) + square.update.midDy);
-        expect(updateHitBox(SQUARE, box).y).toBeGreaterThanOrEqual(0);
+        const { version, update: square } = SQUARE.info;
+        expect(version.y).toBe(46);
+        expect(box.textY).toBe(version.y);
+        expect(box.mid).toBe(version.y + square.midDy);
     });
 });
 
@@ -62,6 +57,19 @@ describe('updateHitBox', () => {
         const hit = updateHitBox(PHONE_LAYOUT, updatePillBox(PHONE_LAYOUT, SHORT_TEXT_WIDTH));
         expect(hit.h).toBeGreaterThanOrEqual(hitSizeUnits(PHONE_LAYOUT));
         expect(hit.w).toBeGreaterThanOrEqual(hitSizeUnits(PHONE_LAYOUT));
+    });
+
+    /*
+     * T-093b：HomeView 掣貼近舞台頂（膠囊中線 37），感應範圍唔可以伸出舞台頂（bleedClearance）：
+     * 高度唔變（≥ 44 CSS px），頂停喺 0；手機唔使停（頂 48）
+     */
+    it('should keep the touch area from reaching above the stage', () => {
+        const box = updatePillBox(SQUARE, TEXT_WIDTH);
+        const hit = updateHitBox(SQUARE, box);
+        expect(box.mid - SQUARE.info.update.hit / 2).toBeLessThan(0);
+        expect(hit.y).toBe(0);
+        expect(hit.h).toBe(SQUARE.info.update.hit);
+        expect(updateHitBox(PHONE_LAYOUT, updatePillBox(PHONE_LAYOUT, TEXT_WIDTH)).y).toBe(48);
     });
 
     it('should stay clear of the mini turntable below it', () => {

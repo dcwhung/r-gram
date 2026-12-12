@@ -153,6 +153,11 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))(
             },
         );
 
+        // S-956：HomeView 電視由 T-093f 加（呢步照手機值，喺舞台外面），未驗嘅記低
+        if (TV_PENDING.includes(layout.id)) {
+            it.todo('should keep the TV touch targets inside the design box (T-093f)');
+        }
+
         /*
          * 感應範圍跟住掣本身（設計稿畫喺邊就㩒邊）：細掣、唱片夾、旋鈕嘅感應圈以掣嘅中心做圓心。
          * 掣喺安全區入面（上面），感應圈就唔會靜靜雞移入延伸部分

@@ -1,8 +1,18 @@
 import { moveTurn, startTurn } from '../../components/knob/knobTurn';
 import { DESIGN_WIDTH } from '../fitStage';
-import { armScreenDeg, buttonOuterRadius, polar, screwGap, positionsFor } from '../geometry';
+import { updateHitBox, updatePillBox } from '../../components/update-button/updateBox';
+import {
+    armScreenDeg,
+    buttonOuterRadius,
+    hitSizeUnits,
+    miniHitBox,
+    polar,
+    positionsFor,
+    screwGap,
+} from '../geometry';
 import { LAYOUTS } from './index';
 import { PHONE_LAYOUT } from './phone';
+import { SCREW_REAL } from './skin/metalParts';
 import { SQUARE, SQUARE_DESIGN_HEIGHT, SQUARE_WIDTH_PX } from './square';
 import { smallestLongestTitleSize } from './testing/mockupTitle';
 
@@ -42,6 +52,8 @@ const MOCKUP = {
     /** 第 1456 行 SONG_FIT.y、第 749 行 VERSION.y（未上移） */
     songY: 318,
     versionY: 118,
+    /** HV_UPDATE_PILL_RIGHT（設計稿 ec30503，用戶 2026-12-12） */
+    updatePillRight: 1016,
 } as const;
 
 /** 第 439–462 行 HV_TYPE 嘅「建議」一欄（曲詞編監嘅兩行由 T-093e 加） */
@@ -68,6 +80,8 @@ const FAR = {
     tagline: 32,
 } as const;
 
+/** 版本掣嘅字闊（「有新版本」一類最闊嘅字；字闊唔影響上下） */
+const UPDATE_TEXT_WIDTH = 300;
 const TENTHS = 10;
 const roundTenth = (value: number) => Math.round(value * TENTHS) / TENTHS;
 const DEG = 180 / Math.PI;
@@ -224,17 +238,35 @@ describe('SQUARE', () => {
     });
 
     /*
-     * 版本號喺左上資訊嗰組（設計稿 infoParts() 嘅 versionMark）跟住上移；版本掣（第 750 行 UPDATE_PILL、updateButton()）
-     * 喺唱片機嗰層，冇上移：照未上移嘅版本號基線
+     * 版本號喺左上資訊嗰組（設計稿 infoParts() 嘅 versionMark）跟住上移。版本掣：設計稿 updateButton() 冇跟住上移，
+     * 用戶 2026-12-12 決定跟版本號一齊上移 72（同一個基線，掣同手機一樣跟 version.y；設計稿 ec30503）
      */
-    it('should move the version up with the info and keep the update button where the mockup draws it', () => {
+    it('should move the version and the update button up with the info', () => {
         const { version, update } = SQUARE.info;
         expect(version).toEqual({
             ...phone.info.version,
             y: MOCKUP.versionY + MOCKUP.infoDy,
             size: FAR.version,
         });
-        expect(update).toEqual({ ...phone.info.update, y: MOCKUP.versionY });
+        // 設計稿 HV_UPDATE_PILL_RIGHT（ec30503）：上移之後同右上螺絲一樣高，右邊由 1034 收到 1016
+        expect(update).toEqual({ ...phone.info.update, right: MOCKUP.updatePillRight });
+    });
+
+    // 掣（膠囊）右邊喺右上螺絲（連半徑）左邊
+    it('should keep the update pill clear of the top-right screw', () => {
+        const pill = updatePillBox(SQUARE, UPDATE_TEXT_WIDTH);
+        const [, topRight] = SQUARE.screws.points;
+        expect(topRight).toBeDefined();
+        expect(pill.x + pill.w).toBeLessThan((topRight?.x ?? 0) - SCREW_REAL.r);
+        expect(pill.y).toBeLessThan((topRight?.y ?? 0) + SCREW_REAL.r);
+    });
+
+    // 用戶 2026-12-12：上移之後版本掣嘅感應範圍唔再疊細唱片機嘅感應範圍，亦唔出舞台頂
+    it('should keep the update button touch area on stage and apart from the mini turntable', () => {
+        const hit = updateHitBox(SQUARE, updatePillBox(SQUARE, UPDATE_TEXT_WIDTH));
+        expect(hit.y).toBeGreaterThanOrEqual(0);
+        expect(hit.h).toBeGreaterThanOrEqual(hitSizeUnits(SQUARE));
+        expect(hit.y + hit.h).toBeLessThanOrEqual(miniHitBox(SQUARE).top);
     });
 
     /*
@@ -261,6 +293,8 @@ describe('SQUARE', () => {
             title: { ...mini.title, size: FAR.miniTitle, minSize: FAR.miniLabel },
             arm: {
                 ...MOCKUP.phoneMiniArm,
+                // W-175：設計稿 miniArm() 嘅 armScale = HV_SCALE（唔係大唱臂嘅 0.6）
+                scale: MOCKUP.scale,
                 pivot: {
                     x: MOCKUP.disc.x + (pivot.x - MOCKUP.phoneDisc.x) * MOCKUP.scale,
                     y: MOCKUP.disc.y + (pivot.y - MOCKUP.phoneDisc.y) * MOCKUP.scale,
