@@ -260,4 +260,16 @@ describe('motion tokens', () => {
             cardVeilInMs: 300,
         });
     });
+
+    // T-167f：Duo 設計稿打開・直 mvDeckIn .5s 延 .3s（跟電視升起）；mvDeckOut .45s 延 .17s（跟電視收埋）
+    it('should move the open-portrait MV deck info with the timings of the Duo mockup', () => {
+        expect(MOTION.scene).toMatchObject({
+            mvDeckInMs: 500,
+            mvDeckInDelayMs: 300,
+            mvDeckOutMs: 450,
+            mvDeckOutDelayMs: 170,
+        });
+        expect(MOTION.scene.mvDeckOutMs).toBe(MOTION.scene.tvDropMs);
+        expect(MOTION.scene.mvDeckOutDelayMs).toBe(MOTION.scene.tvDropDelayMs);
+    });
 });
