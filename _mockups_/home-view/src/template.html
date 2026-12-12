@@ -196,6 +196,7 @@ tr:last-child td { border-bottom: 0; }
 <div class="wrap">
     <h1>R Gram HomeView 版面</h1>
     <p class="lede">HomeView 螢幕 <b>544 × 544 CSS px</b>（正方形；尺寸係 903-player 喺模擬器量度嘅值，未喺真機驗證，R-11）。設計單位 1080 × 1080。功能、文字、動畫同手機版一樣，只改版面：成部唱片機俯視圖放喺正方形入面；歌單、歌書、MV 電視照舊用覆蓋層。</p>
+    <p class="lede"><b>2026-12-12（用戶喺 T-093b 決定）：</b>有新版本時嘅更新掣同版本號一樣，跟左上資訊組上移 72（y 118 → 46），感應範圍（約 y 0–98）唔再同右上細唱片機重疊；掣右邊由 1034 收到 1016，唔壓住右上角螺絲。歌書直身歌詞欄（x 185、底 1040）維持設計稿。</p>
 
     <div class="bar" role="group" aria-label="預覽設定">
         <span role="radiogroup" aria-label="字級" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">字級：
@@ -400,6 +401,8 @@ tr:last-child td { border-bottom: 0; }
     const HV_BUTTON_Y = [460, 580, 700]; // 第 9 稿：向下移 60，同左上歌號嗰行拉開距離
     const HV_SCREW_INSET = 40;
     const HV_INFO_DY = -72; // 左上資訊（碟名、歌名、歌號）整組向上移：手機版 y 192 / 244 / 318 / 368 → 120 / 172 / 246 / 296
+    /** 更新掣右邊（手機 1034）：上移到 y 46 之後同右上螺絲（x 1040、半徑 11）一樣高，所以收入螺絲左邊再留 13 */
+    const HV_UPDATE_PILL_RIGHT = 1016;
     const HV_SONG_RIGHT = 900; // 歌名（連心形）右邊上限：唱臂軸心喺右上（y 330），歌名嗰行喺佢上面
     const HV_MINI = { x: 900, y: 250, r: 100 }; // 第 27 版：成部細唱片機向左移（手機 930 → 898），泊位嘅反向唱臂喺右邊唔出畫面、唔疊唱盤
     /** 手機稿第 27 版細唱片機唱臂（= rotateNotice.ts 嘅 arm）；playDeg = 手機唱臂播放角度（反向臂用返手機嘅角度，因為軸心同碟嘅相對位置一樣） */
@@ -747,7 +750,7 @@ tr:last-child td { border-bottom: 0; }
        第 4 稿（用戶 2026-11-26）：唔做立體掣、唔做光暈——透明底、膠囊形框線、橙黃字，純色；成粒掣一明一暗。
        掣畫喺唱片機嗰層（updateButton），永遠喺暗層下面：歌單／歌書開住時跟住變暗，㩒唔到 */
     const VERSION = { x: 1008, y: 118, size: 22, spacing: 3, text: 'v0.1.0' };
-    const UPDATE_PILL = { size: 26, charW: 0.4, padX: 26, h: 58, right: 1034, midDy: -9, stroke: 3, color: '#f09a00', hit: 122 };
+    const UPDATE_PILL = { size: 26, charW: 0.4, padX: 26, h: 58, right: HV_UPDATE_PILL_RIGHT, midDy: -9, stroke: 3, color: '#f09a00', hit: 122 };
     const updatePillBox = () => {
         const P = UPDATE_PILL;
         const textW = [...VERSION.text].length * (P.size * P.charW + VERSION.spacing); // 幼身 slab 數字比 textWidth() 估嘅窄
@@ -767,7 +770,8 @@ tr:last-child td { border-bottom: 0; }
             `<text x="${n(box.textX)}" y="${VERSION.y}" text-anchor="middle" font-family="${SLAB}" font-size="${P.size}" fill="${P.color}" letter-spacing="${VERSION.spacing}">${VERSION.text}</text>`;
         const hitW = Math.max(box.w, P.hit) + (W - P.right);
         const hit = covered ? '' : `<rect data-hit="update" x="${n(W - hitW)}" y="${n(box.mid - P.hit / 2)}" width="${n(hitW)}" height="${P.hit}" fill="transparent"/>`;
-        return `<g data-update="button" role="button" aria-label="已有新版本，立即更新並重新載入"${covered ? ' pointer-events="none"' : ''}><g class="version-glow">${body}</g>${hit}</g>`;
+        // HomeView（用戶 2026-12-12，T-093b）：同版本號一齊跟左上資訊組上移 HV_INFO_DY（y 118 → 46），感應範圍唔再疊細唱片機（由 y 150 起）
+        return `<g transform="translate(0 ${HV_INFO_DY})" data-update="button" role="button" aria-label="已有新版本，立即更新並重新載入"${covered ? ' pointer-events="none"' : ''}><g class="version-glow">${body}</g>${hit}</g>`;
     };
     const versionMark = (st, dark) =>
         st.update
