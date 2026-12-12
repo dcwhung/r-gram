@@ -1,4 +1,4 @@
-import type { TvLayout } from '../../stage/layouts';
+import type { TvBox as Box, TvLayout } from '../../stage/layouts';
 import { tvSkinK } from '../../stage/layouts/skin/tv';
 import { SIDE_TV_SKIN, sideSkinOf, type SideTvSkin } from '../../stage/layouts/skin/tvSide';
 import { ratio } from '../svgNumber';
@@ -15,13 +15,6 @@ const boxesOf = ({ w, h }: SideTvSkin): Record<'shell' | 'front', Box> => ({
     shell: { x: 0, y: 0, w, h },
     front: { x: front.inset, y: front.inset, w: w - front.inset * 2, h: h - front.inset * 2 },
 });
-
-interface Box {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-}
 
 const Shell = ({ box }: { box: Box }) => <rect {...roundRect(box, corner)} />;
 const FrontShape = ({ box }: { box: Box }) => <rect {...roundRect(box, front.corner)} />;
