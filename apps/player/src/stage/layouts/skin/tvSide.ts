@@ -11,9 +11,11 @@ import { SPLIT } from '../duoSplit';
 import { type BarrelSpec, TV_SKIN } from './tv';
 import { TV_PARTS } from './tvParts';
 
-/** 機身：闊同手機（預覽 px），高跟打開・橫舞台比例（設計稿 TV_ASPECT = SPLIT.H ÷ UNIT_W） */
+/**
+ * 機身：闊同手機（預覽 px），高跟所在舞台比例（設計稿 TV_ASPECT：打開・橫 SPLIT.H ÷ UNIT_W；
+ * 打開・直機蓋 FOLD_Y ÷ UNIT_W，T-167a）。高度唔同嘅只係玻璃、米色框、直板嘅高（setupSideTv）
+ */
 const W = TV_SKIN.w;
-const H = (W * SPLIT.height) / DESIGN_WIDTH;
 /** 黑色面板縮入；米色框外邊（左上）同右邊界；米色框闊（手機 12） */
 const FRONT_INSET = 8;
 const SCREEN = { x: 13, y: 13, right: 262 };
@@ -23,30 +25,32 @@ const PICTURE_PAD = 8;
 const PICTURE_ASPECT = 9 / 16;
 
 const screenW = SCREEN.right - SCREEN.x;
-const screenH = H - FRONT_INSET * 2 - (SCREEN.y - FRONT_INSET) * 2;
+/** 米色框外邊嘅高（機身高 h，預覽 px） */
+const screenHOf = (h: number) => h - FRONT_INSET * 2 - (SCREEN.y - FRONT_INSET) * 2;
 
 const barrelOf = (w: number, h: number, rest: readonly [number, number, number, number]) => {
     const [bulgeX, bulgeY, corner, cornerH] = rest;
     return { w, h, bulgeX, bulgeY, corner, cornerH } satisfies BarrelSpec;
 };
 
-const glassShape = barrelOf(
-    screenW - BEZEL_WIDTH * 2,
-    screenH - BEZEL_WIDTH * 2,
-    [2.4, 5.5, 24, 22],
-);
+const glassShapeOf = (screenH: number) =>
+    barrelOf(screenW - BEZEL_WIDTH * 2, screenH - BEZEL_WIDTH * 2, [2.4, 5.5, 24, 22]);
+
+type Picture = { x: number; y: number; w: number; h: number };
 
 /** 片（玻璃座標）：玻璃闊 − 兩邊留位、16:9、上下置中 */
-const pictureW = glassShape.w - PICTURE_PAD * 2;
-const PICTURE = {
-    x: PICTURE_PAD,
-    y: (glassShape.h - pictureW * PICTURE_ASPECT) / 2,
-    w: pictureW,
-    h: pictureW * PICTURE_ASPECT,
+const pictureOf = (glassShape: BarrelSpec): Picture => {
+    const pictureW = glassShape.w - PICTURE_PAD * 2;
+    return {
+        x: PICTURE_PAD,
+        y: (glassShape.h - pictureW * PICTURE_ASPECT) / 2,
+        w: pictureW,
+        h: pictureW * PICTURE_ASPECT,
+    };
 };
 
 /** 米色框、光邊、內斜面、玻璃底（同手機 TV_SKIN.bezel 一樣嘅結構；光邊幼啲、玻璃底線幼啲） */
-const BEZEL = {
+const bezelOf = (screenH: number) => ({
     ...TV_SKIN.bezel,
     at: { x: SCREEN.x, y: SCREEN.y },
     shape: barrelOf(screenW, screenH, [1.4, 3, 22, 21]),
@@ -61,12 +65,12 @@ const BEZEL = {
         at: { x: BEZEL_WIDTH / 2, y: BEZEL_WIDTH / 2 },
     },
     back: { ...TV_SKIN.bezel.back, width: 2 },
-};
+});
 
 /** 畫面四邊微彎嘅遮罩（tvGlassRealHv：跟片計） */
-const edgeMasks = () => {
-    const [x0, x1] = [PICTURE.x - 1.7, PICTURE.x + PICTURE.w + 1.3];
-    const [y0, y1] = [PICTURE.y - 3.3, PICTURE.y + PICTURE.h + 3.5];
+const edgeMasks = (picture: Picture) => {
+    const [x0, x1] = [picture.x - 1.7, picture.x + picture.w + 1.3];
+    const [y0, y1] = [picture.y - 3.3, picture.y + picture.h + 3.5];
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
     const r = ratio;
     return [
@@ -90,22 +94,25 @@ const edgeMasks = () => {
 };
 
 /** 柔光同反光線跟玻璃闊高拉長（手機玻璃 249 × 218.3）：頂兩條、底一條（貼玻璃底）、左邊一條 */
-const stretch = {
-    x: ratio(glassShape.w / TV_SKIN.glass.shape.w),
-    y: ratio(glassShape.h / TV_SKIN.glass.shape.h),
-};
-const wide = `scale(${stretch.x} 1)`;
-const BOTTOM_GLEAM = `translate(0 ${ratio(glassShape.h - TV_SKIN.glass.shape.h)}) ${wide}`;
-const GLEAM_TRANSFORMS = [wide, wide, BOTTOM_GLEAM, `scale(1 ${stretch.y})`];
-
-const GLASS = {
-    ...TV_SKIN.glass,
-    at: { x: SCREEN.x + BEZEL_WIDTH, y: SCREEN.y + BEZEL_WIDTH },
-    shape: glassShape,
-    picture: PICTURE,
-    edgeMasks: edgeMasks(),
-    spec: { ...TV_SKIN.glass.spec, transform: wide },
-    gleams: TV_SKIN.glass.gleams.map((gleam, i) => ({ ...gleam, transform: GLEAM_TRANSFORMS[i] })),
+const glassOf = (screenH: number) => {
+    const glassShape = glassShapeOf(screenH);
+    const picture = pictureOf(glassShape);
+    const wide = `scale(${ratio(glassShape.w / TV_SKIN.glass.shape.w)} 1)`;
+    const tall = `scale(1 ${ratio(glassShape.h / TV_SKIN.glass.shape.h)})`;
+    const bottomGleam = `translate(0 ${ratio(glassShape.h - TV_SKIN.glass.shape.h)}) ${wide}`;
+    const gleamTransforms = [wide, wide, bottomGleam, tall];
+    return {
+        ...TV_SKIN.glass,
+        at: { x: SCREEN.x + BEZEL_WIDTH, y: SCREEN.y + BEZEL_WIDTH },
+        shape: glassShape,
+        picture,
+        edgeMasks: edgeMasks(picture),
+        spec: { ...TV_SKIN.glass.spec, transform: wide },
+        gleams: TV_SKIN.glass.gleams.map((gleam, i) => ({
+            ...gleam,
+            transform: gleamTransforms[i],
+        })),
+    };
 };
 
 /** 右邊直板（tvSidePanel）：落影、黑框、光邊、內光暗同手機控制板一樣；上面旋鈕凹板，中間喇叭柵 */
@@ -116,10 +123,10 @@ const PANEL_PAD = 9;
 const PANEL_W = 353 - PANEL_AT.x;
 const PLATE_GROW = 4;
 
+/** 直板（高 = 機身高 − 上下留位，見 `sideTvSkin`） */
 const PANEL = {
     at: PANEL_AT,
     w: PANEL_W,
-    h: H - PANEL_AT.y * 2,
     corner: PANEL_CORNER,
     shadow: TV_PARTS.panel.shadow,
     frames: TV_PARTS.panel.frames.map((frame) => ({ ...frame, corner: PANEL_CORNER + frame.grow })),
@@ -147,9 +154,9 @@ const PANEL = {
     },
 };
 
-export const SIDE_TV_SKIN = {
+/** 唔跟高度嘅部分 */
+const SIDE_TV_FIXED = {
     w: W,
-    h: H,
     /** 機身圓角（= 實機畫面圓角 26 px 換算） */
     corner: 15.6,
     /** 外殼：內光暗、外邊同手機一樣；一條內線（縮入 3.2、圓角 − 2.5） */
@@ -169,9 +176,6 @@ export const SIDE_TV_SKIN = {
             { dx: 0, dy: -1.2, blur: 0, color: '#ffffff', opacity: 0.09 },
         ] satisfies readonly InsetSpec[],
     },
-    bezel: BEZEL,
-    glass: GLASS,
-    panel: PANEL,
     /** 兩粒旋鈕（直板座標）：上下疊、縮 0.72 */
     knobs: { x: 31.8, ys: { volume: 31, seek: 79 }, scale: 0.72 },
     /** 旋鈕右邊嘅 icon（直板座標相對旋鈕中心；向上 dy）、縮 0.85、顏色 */
@@ -196,3 +200,19 @@ export const SIDE_TV_SKIN = {
         line: { h: 1.2, rx: 0.6, track: '#ffffff', trackOpacity: 0.18 },
     },
 } as const;
+
+/** 側板電視嘅外觀，按所在舞台嘅高度（設計單位：打開・橫 755、打開・直機蓋 773）生成 */
+export const sideTvSkin = (stageHeight: number) => {
+    const h = (W * stageHeight) / DESIGN_WIDTH;
+    const screenH = screenHOf(h);
+    return {
+        ...SIDE_TV_FIXED,
+        h,
+        bezel: bezelOf(screenH),
+        glass: glassOf(screenH),
+        panel: { ...PANEL, h: h - PANEL_AT.y * 2 },
+    };
+};
+
+/** 打開・橫（1080 × 755）嘅側板電視（T-091f） */
+export const SIDE_TV_SKIN = sideTvSkin(SPLIT.height);
