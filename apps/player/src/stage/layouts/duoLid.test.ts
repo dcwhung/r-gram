@@ -88,6 +88,13 @@ describe('DUO_LID', () => {
         expect(lyrics.roll.rows).toBeUndefined();
     });
 
+    // T-167e（交接 S-923，第 −3 行長歌詞撞 x ≥ 620 嘅曲詞編監）：有時間標記嘅句同歌名一樣停喺機蓋左欄
+    //（SONG_FIT.right 590），唔伸入右邊嘅曲詞編監
+    it('should stop the timed lyrics at the left column edge like the song name', () => {
+        expect(lid.booklet.lyrics.roll.right).toBe(590);
+        expect(lid.booklet.lyrics.roll.right).toBe(lid.info.song.maxRight);
+    });
+
     // 第 454、469 行：PANEL_INFO；PANEL_BARE（機蓋唔畫底色同暗層，由打開・直畫布畫 LID_FADE）
     it('should leave the veil to the open portrait canvas', () => {
         expect(lid.panelInfo).toBe(true);
