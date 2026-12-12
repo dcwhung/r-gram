@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { TvButton, TvView } from '../../app/tvView';
 import { t } from '../../i18n/t';
-import { hitSizeUnits } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { tvSkinK } from '../../stage/layouts/skin/tv';
 import { TV_PARTS } from '../../stage/layouts/skin/tvParts';
@@ -10,6 +9,7 @@ import { REAL_DEF, realRef } from '../metal/realDefIds';
 import { pressable } from '../pressable';
 import { ratio } from '../svgNumber';
 import { Blurred } from './TvEffects';
+import { tvHitUnits } from './tvPlacement';
 
 /* 設計稿第 25 版 tvButtonReal()：倒角銀圈 + 凹面拉絲鋁 + 凹刻 icon；生效嗰粒 = view.glow 光圈、圈、icon（預覽 px） */
 const { button } = TV_PARTS;
@@ -111,7 +111,7 @@ const pressOf = (handlers: TvHandlers): Record<TvButton, () => void> => ({
 /** ▶ ❚❚ ■（D26：喺機身下面，每粒 44pt 感應範圍唔重疊）；著燈嗰粒 = `aria-pressed`（設計稿） */
 export const TvButtons = ({ layout, view, handlers, locked }: TvButtonsProps) => {
     const { buttons } = layout.tv;
-    const hit = hitSizeUnits(layout);
+    const hit = tvHitUnits(layout);
     const press = pressOf(handlers);
     const k = ratio(tvSkinK(layout.tv.w) * (buttons.faceScale ?? 1));
     return ORDER.map((name, i) => {
