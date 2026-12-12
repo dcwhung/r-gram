@@ -11,6 +11,7 @@ import { ArcList, ListInfoGhost, TrackColumn } from './TopLists';
 import { type HomeHandlers, isLowerHalf } from './Turntable';
 import type { BookletClosing } from './useBookletClosing';
 import { useListEntrance } from './useListEntrance';
+import { useNowCard } from './useNowCard';
 
 interface TopGroupProps {
     layout: StageLayout;
@@ -53,6 +54,30 @@ const infoMotion = (view: HomeView, list: ListMotion, closing: boolean) => {
     return closing ? 'booklet-info booklet-info--out' : 'booklet-info booklet-info--in';
 };
 
+interface InfoLayerProps {
+    parts: Pick<TopGroupProps, 'layout' | 'view' | 'measure' | 'onFavourite'>;
+    /** 弧線歌單、歌書嘅過場 class（infoMotion） */
+    motion: string | undefined;
+    /** 冇新版本：右上顯示版本號（有新版本時係版本掣） */
+    versionShown: boolean;
+}
+
+/**
+ * 左上資訊同右上版本號（歌單、歌書開住係白字）。Duo 打開・直播緊、暫停時歌名嗰部分係機蓋歌資訊卡
+ *（T-167c，useNowCard）
+ */
+const InfoLayer = ({ parts, motion, versionShown }: InfoLayerProps) => {
+    const { layout, view } = parts;
+    const card = useNowCard(layout, view);
+    const dark = view.listOpen || view.booklet !== null;
+    return (
+        <g className={motion}>
+            <Info {...parts} listOpen={view.listOpen} dark={view.booklet !== null} card={card} />
+            {versionShown ? <VersionText version={layout.info.version} dark={dark} /> : null}
+        </g>
+    );
+};
+
 /**
  * 主頁貼頂組（FR-039；設計稿第 18–20 版 scene() 次序）：頂部螺絲 →（有新版本：版本掣，T-109）→
  * 右上角細唱片機（T-048）→（弧線歌單打開期間：暗層下面一份黑字碟名，D127）→
@@ -65,7 +90,6 @@ export const TopGroup = (props: TopGroupProps) => {
     const entering = useListEntrance(view.listOpen);
     const listMotion: ListMotion = props.listClosing ? 'out' : entering ? 'in' : null;
     const parts = { layout, view, measure, onFavourite: props.onFavourite };
-    const dark = view.listOpen || view.booklet !== null;
     return (
         <>
             <g data-part="screws">
@@ -99,10 +123,11 @@ export const TopGroup = (props: TopGroupProps) => {
             />
             <ArcList {...parts} listHandlers={props.listHandlers} motion={listMotion} />
             <TrackColumn {...parts} collapsing={props.collapsing} />
-            <g className={infoMotion(view, listMotion, booklet.closing)}>
-                <Info {...parts} listOpen={view.listOpen} dark={view.booklet !== null} />
-                {update ? null : <VersionText version={layout.info.version} dark={dark} />}
-            </g>
+            <InfoLayer
+                parts={parts}
+                motion={infoMotion(view, listMotion, booklet.closing)}
+                versionShown={!update}
+            />
         </>
     );
 };

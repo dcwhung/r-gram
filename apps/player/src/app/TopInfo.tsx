@@ -1,4 +1,5 @@
 import { InfoBlock } from '../components/info-block/InfoBlock';
+import type { NowCardInfo } from '../components/info-block/NowCard';
 import { hitSizeUnits } from '../stage/geometry';
 import type { StageLayout } from '../stage/layouts';
 import type { TextMeasure } from '../utils/textMeasure';
@@ -14,10 +15,20 @@ interface TopInfoProps {
     onFavourite?: () => void;
     /** 歌書開住（T-072）：白字（暗層下面墊嗰份黑字係 false） */
     dark?: boolean;
+    /** Duo 打開・直機蓋歌資訊卡（T-167c；useNowCard）；冇 = 原本左上排法 */
+    card?: NowCardInfo | null;
 }
 
 /** 左上資訊（主頁貼頂組）：由主頁衍生值砌 InfoBlock 嘅 props */
-export const TopInfo = ({ layout, view, measure, listOpen, onFavourite, dark }: TopInfoProps) => (
+export const TopInfo = ({
+    layout,
+    view,
+    measure,
+    listOpen,
+    onFavourite,
+    dark,
+    card,
+}: TopInfoProps) => (
     <InfoBlock
         info={layout.info}
         album={view.album}
@@ -37,5 +48,6 @@ export const TopInfo = ({ layout, view, measure, listOpen, onFavourite, dark }: 
         favourite={view.favourite}
         onFavourite={onFavourite}
         origin={view.origin}
+        card={card}
     />
 );

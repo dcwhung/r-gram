@@ -1,8 +1,7 @@
-import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { cssVars } from '../../utils/cssVars';
 import { RotateTitle } from './RotateTitle';
-import { type RotateView, trackLine } from './rotateView';
+import { type RotateView, statusLine } from './rotateView';
 import { clamp01 } from '../../utils/math';
 
 const { bars } = PHONE_LAYOUT.info;
@@ -42,13 +41,6 @@ const AlbumLine = ({ view }: { view: RotateView }) => (
         )}
     </p>
 );
-
-/** 「播放中：第 07 首 · 0:43 / 4:31」 */
-const statusLine = (view: RotateView): string => {
-    const status = t(view.statusKey);
-    const track = trackLine(view.trackNo, view.elapsedText);
-    return track ? t('rotate.statusLine', { status, track }) : status;
-};
 
 /** 右邊資訊（CR-025）：碟名 · 年份、歌名、狀態行、進度線。唔係 live region：每秒更新唔好讀出 */
 export const RotateInfo = ({ view }: { view: RotateView }) => (

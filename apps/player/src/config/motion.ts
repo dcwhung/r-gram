@@ -110,6 +110,14 @@ export const MOTION = {
         bookletPlainInMs: 300,
         bookletPlainInDelayMs: 80,
         bookletPlainOutMs: 200,
+        /*
+         * Duo 打開・直機蓋歌資訊卡（T-167c；Duo 設計稿 cardOut、cardIn、veilIn）：開字母盤舊卡淡出落 300；
+         * 閂歌書、收字母盤卡淡入上移 400（遲 60），碟名淡入 300
+         */
+        cardOutMs: 300,
+        cardInMs: 400,
+        cardInDelayMs: 60,
+        cardVeilInMs: 300,
         /** 歌詞連續捲動（T-135；設計稿第 23 版 ROLL.seekGlideMs = lyricAdvanceMs = 300）：跳位時快速滑去新位置 */
         lyricSeekGlideMs: GLIDE_MS,
         /*

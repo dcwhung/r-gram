@@ -1,0 +1,57 @@
+/*
+ * Duo 打開・直機蓋歌資訊卡（T-167c；Duo 設計稿 打開・直 cardOut、cardIn、veilIn）：開字母盤舊卡淡出落；
+ * 閂歌書、收字母盤卡淡入上移，碟名同時淡入。落差 24 單位同曲線跟設計稿；時長用 token。
+ * 減少動態效果：冇 animation，離開緊嘅卡即刻睇唔到、入場即刻到位
+ */
+.now-card--out {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .now-card--out {
+        animation: now-card-out var(--motion-scene-card-out) ease both;
+    }
+
+    .now-card--in {
+        animation: now-card-in var(--motion-scene-card-in) cubic-bezier(0.2, 0.8, 0.3, 1)
+            var(--motion-scene-card-in-delay) both;
+    }
+
+    .now-card-album--in {
+        animation: now-card-veil-in var(--motion-scene-card-veil-in) ease both;
+    }
+}
+
+@keyframes now-card-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+@keyframes now-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes now-card-veil-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

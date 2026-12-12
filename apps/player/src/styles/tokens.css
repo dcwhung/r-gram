@@ -116,6 +116,11 @@
     --motion-scene-booklet-plain-in: 300ms;
     --motion-scene-booklet-plain-in-delay: 80ms;
     --motion-scene-booklet-plain-out: 200ms;
+    /* Duo 打開・直機蓋歌資訊卡（T-167c；Duo 設計稿 cardOut、cardIn、veilIn） */
+    --motion-scene-card-out: 300ms;
+    --motion-scene-card-in: 400ms;
+    --motion-scene-card-in-delay: 60ms;
+    --motion-scene-card-veil-in: 300ms;
     --motion-scene-tv-rise: 800ms;
     --motion-scene-crt-on: 220ms;
     --motion-scene-crt-off: 150ms;
