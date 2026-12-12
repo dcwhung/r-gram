@@ -110,8 +110,8 @@ const PLAIN_HUB_GAP = 12;
  */
 const CREDITS_PAD = 70;
 /**
- * 名太長（設計稿冇畫）：標籤左邊最遠去到邊。最低一格弧線歌詞（離中心 ARC_ROWS 格，y ≈ 950）右邊 ≈ 645，
- * 再留 clearance.controlGap 40（bookletClearance.test 用最長嘅名驗唔疊）
+ * 名太長（設計稿冇畫）：標籤左邊最遠去到邊。見得到嘅最低一列弧線歌詞（離中心 4.8 格，y ≈ 940）右邊 ≈ 634，
+ * 再留 clearance.controlGap 40 ≈ 674，取 685 留少少餘地（bookletClearance.test 用最長嘅名驗 ≥ controlGap）
  */
 const CREDITS_MIN_LEFT = 685;
 
@@ -234,15 +234,18 @@ const CREDITS = {
     bottomRight: { minLeft: CREDITS_MIN_LEFT },
 };
 /**
- * 弧線歌詞上下見幾多格（同歌單一樣由 topY 計，下面 ARC_ROWS）。上面最多整數格：單曲簡介（D201）令「第 nn 首」行移低一行，
- * 設計稿 visibleSteps 嘅零碎格（4.8）捲動時會掂到佢。CR-031 D231：左上四行（Favourites 單曲有簡介，D203）時第四行低過
- * 弧線頂，上面再少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
+ * 弧線歌詞上下見幾多格（同歌單一樣由 topY 計，設計稿 ROLL.visibleSteps 4.8）。W-176（用戶 2026-12-12「按情況決定」）：
+ * 有單曲簡介（D201）「第 nn 首」行移低一行，4.8 嘅零碎格捲動時會掂到，上面淨見整數格；CR-031 D231：左上四行
+ *（Favourites 單曲有簡介，D203）上面再少一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
  */
 const ROLL_ROWS = {
-    above: Math.floor(ARC_ROWS),
+    above: ARC_ROWS,
     below: ARC_ROWS,
+    aboveNote: Math.floor(ARC_ROWS),
     aboveLowered: Math.floor(ARC_ROWS) - 1,
 };
+/** 直身一欄頂跟左上資訊移低（W-176 第 2 點）：簡介 =「第 nn 首」行移低嘅簡介行距；原本嗰隻碟 = 佢喺「第 nn 首」行下面嘅距離 */
+const PLAIN_INFO_DROP = { note: INFO.note.pitch, origin: INFO.origin.belowTrack };
 
 export const SQUARE: StageLayout = {
     ...phone,
@@ -293,7 +296,7 @@ export const SQUARE: StageLayout = {
             ...lyrics,
             hubGap: PLAIN_HUB_GAP,
             arc: { ...lyrics.arc, now: FAR_TYPE.lyricNow, other: FAR_TYPE.lyricOther },
-            plain: { ...lyrics.plain, ...PLAIN, size: FAR_TYPE.plain },
+            plain: { ...lyrics.plain, ...PLAIN, size: FAR_TYPE.plain, infoDrop: PLAIN_INFO_DROP },
             roll: {
                 ...lyrics.roll,
                 visibleSteps: Math.min(lyrics.roll.visibleSteps, ARC_ROWS),

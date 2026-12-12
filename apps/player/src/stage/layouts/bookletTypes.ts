@@ -48,6 +48,8 @@ export interface RollRowsLayout {
     above: number;
     below: number;
     aboveLowered: number;
+    /** 左上有單曲簡介（D201：「第 nn 首」行移低一行）時上面見幾多格（HomeView W-176）；冇 = `above` */
+    aboveNote?: number;
 }
 
 /**
@@ -75,6 +77,11 @@ export interface PlainLyricsLayout {
     pitch: number;
     indentEm: number;
     fade: number;
+    /**
+     * 頂跟左上資訊向下移（HomeView：欄頂喺左上資訊下面）：有單曲簡介移 `note`（「第 nn 首」行移低嘅行距），
+     * 再有原本嗰隻碟（D203）多移 `origin`；冇 = 唔移（手機、Duo：欄喺曲詞編監下面）
+     */
+    infoDrop?: { note: number; origin: number };
 }
 
 /**

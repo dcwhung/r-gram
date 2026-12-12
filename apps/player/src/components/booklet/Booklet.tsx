@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import type { BookletView } from '../../app/bookletView';
 import { t } from '../../i18n/t';
 import { useStable } from '../../hooks/useLatest';
+import { plainForInfo } from '../../lyrics/plainColumn';
 import { dropLyrics, rollLayoutFor } from '../../lyrics/rollPose';
 import { bleedSpan } from '../../stage/fitStage';
 import type { StageLayout } from '../../stage/layouts';
@@ -34,15 +35,29 @@ interface BookletProps {
     paused?: boolean;
     /** 曲詞編監向下移一行（D203；BookletLayer 由 creditsLowered() 計） */
     creditsLowered?: boolean;
+    /** 左上有單曲簡介（D201；BookletLayer 由 hasIntroNote() 計）：HomeView 歌詞讓開移低咗嘅「第 nn 首」行 */
+    introNote?: boolean;
     /** 暗層嘅擺法（Duo 打開・橫左屏歌書：蓋成個舞台、個窿喺右屏唱片夾，S-892；冇 = 手機：成個舞台、留唱片夾個窿） */
     veil?: VeilShape;
     /** 歌詞成組向下移（D203，Duo 打開・直機蓋 lyricDrop，B-161 A）；冇 = 0 */
     lyricDrop?: number;
 }
 
-/** 歌詞用嘅版面：曲詞編監落咗一行（D203）少見一格（W-130）；機蓋 D203 歌詞成組落 `drop`（B-161 A） */
-const useLyricsLayout = (layout: StageLayout, lowered: boolean, drop: number) =>
-    useMemo(() => dropLyrics(rollLayoutFor(layout, lowered), drop), [layout, lowered, drop]);
+/**
+ * 歌詞用嘅版面：曲詞編監落咗一行（D203）少見一格（W-130）；HomeView 有單曲簡介弧線上面淨見整數格、直身一欄跟左上資訊
+ * 移低（W-176）；機蓋 D203 歌詞成組落 `drop`（B-161 A）
+ */
+const useLyricsLayout = (
+    layout: StageLayout,
+    info: { lowered: boolean; note: boolean },
+    drop: number,
+) => {
+    const { lowered, note } = info;
+    return useMemo(
+        () => dropLyrics(plainForInfo(rollLayoutFor(layout, lowered, note), note, lowered), drop),
+        [layout, lowered, note, drop],
+    );
+};
 
 /**
  * 歌書（設計稿第 18 版「歌書（㩒 i）」booklet()；Functional Spec CR-002「歌書」、決定 5、D111；T-072）：
@@ -55,7 +70,8 @@ export const Booklet = (props: BookletProps) => {
     const { layout, booklet, glow, measure, closing, onClose } = props;
     const lowered = props.creditsLowered ?? false;
     // 曲詞編監落咗一行（D203）：Duo 打開・橫歌書框上面少見一格歌詞（W-130）；手機原本嗰個
-    const lyricsLayout = useLyricsLayout(layout, lowered, props.lyricDrop ?? 0);
+    const info = { lowered, note: props.introNote ?? false };
+    const lyricsLayout = useLyricsLayout(layout, info, props.lyricDrop ?? 0);
     const fit = useStageFitContext();
     const veil = bleedSpan(fit, fit.extraUnits);
     const root = useRef<SVGGElement>(null);
