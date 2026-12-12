@@ -84,7 +84,7 @@ export const rollRowPoint = (offset: number, layout: StageLayout): RollRowPoint 
     return { x: point.x, y: point.y, hidden: offset < -above || offset > below };
 };
 
-/** 框上面見幾多格：落咗一行（D203）= aboveLowered；有單曲簡介 = aboveNote（HomeView）；冇 = null（原本嗰個） */
+/** 框上面見幾多格：落咗一行（D203；HomeView = 有原本嗰隻碟一行，CUI-0004）= aboveLowered；有單曲簡介 = aboveNote（HomeView）；冇 = null（原本嗰個） */
 const aboveFor = (rows: RollLyricsLayout['rows'], lowered: boolean, note: boolean) => {
     if (!rows) return null;
     if (lowered) return rows.aboveLowered;
