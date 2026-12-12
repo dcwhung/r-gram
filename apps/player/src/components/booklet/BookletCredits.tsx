@@ -41,7 +41,7 @@ const CreditLine = ({
         >
             <text
                 className="booklet-credit-label"
-                x={column.x}
+                x={row.x}
                 y={row.y}
                 fontSize={column.label}
                 fill={glow}
@@ -51,7 +51,7 @@ const CreditLine = ({
             </text>
             <text
                 className="booklet-credit-value"
-                x={column.x + column.valueDx}
+                x={row.x + column.valueDx}
                 y={row.y}
                 fontSize={row.size}
                 aria-hidden="true"
@@ -63,7 +63,7 @@ const CreditLine = ({
 };
 
 /**
- * 曲詞編監（設計稿 booklet()）：左上資訊下面一欄；過場時逐行由左滑入（`--i` = 第幾行）。
+ * 曲詞編監（設計稿 booklet()）：左上資訊下面一欄（HomeView：右下，creditRows）；過場時逐行由左滑入（`--i` = 第幾行）。
  * 淨係字（唔接 pointer：㩒落去 = 㩒暗位）
  */
 export const BookletCredits = (props: CreditsProps) => {

@@ -84,14 +84,23 @@ export const rollRowPoint = (offset: number, layout: StageLayout): RollRowPoint 
     return { x: point.x, y: point.y, hidden: offset < -above || offset > below };
 };
 
+/** 框上面見幾多格：落咗一行（D203）= aboveLowered；有單曲簡介 = aboveNote（HomeView）；冇 = null（原本嗰個） */
+const aboveFor = (rows: RollLyricsLayout['rows'], lowered: boolean, note: boolean) => {
+    if (!rows) return null;
+    if (lowered) return rows.aboveLowered;
+    return note ? (rows.aboveNote ?? null) : null;
+};
+
 /**
- * 曲詞編監落咗一行（D203）時歌詞用嘅版面：有 roll.rows 就框上面只見 rows.aboveLowered 格（Duo 打開・橫歌書，W-130：
- * 唔撞最後一行曲詞編監）；冇（手機）或者冇落 = 原本嗰個（同一個物件）
+ * 左上資訊多咗行時歌詞用嘅版面：曲詞編監落咗一行（D203）就框上面只見 rows.aboveLowered 格（Duo 打開・橫歌書，W-130：
+ * 唔撞最後一行曲詞編監；HomeView D231：唔撞第四行）；有單曲簡介（`note`）就見 rows.aboveNote 格（HomeView W-176）。
+ * 冇 roll.rows（手機）或者冇多行 = 原本嗰個（同一個物件）
  */
-export const rollLayoutFor = (layout: StageLayout, lowered: boolean): StageLayout => {
+export const rollLayoutFor = (layout: StageLayout, lowered: boolean, note = false): StageLayout => {
     const { lyrics } = layout.booklet;
     const { rows } = lyrics.roll;
-    if (!lowered || !rows) return layout;
-    const roll = { ...lyrics.roll, rows: { ...rows, above: rows.aboveLowered } };
+    const above = aboveFor(rows, lowered, note);
+    if (above === null || !rows) return layout;
+    const roll = { ...lyrics.roll, rows: { ...rows, above } };
     return { ...layout, booklet: { ...layout.booklet, lyrics: { ...lyrics, roll } } };
 };
