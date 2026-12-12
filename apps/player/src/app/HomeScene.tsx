@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Tv, type TvHandlers } from '../components/tv/Tv';
 import { PlaybackClock } from '../lyrics/PlaybackClock';
 import { PHONE_LAYOUT, type StageLayout } from '../stage/layouts';
@@ -33,12 +34,14 @@ interface HomeSceneProps {
     tvRisen?: boolean;
     /** 而家播到邊（秒，比 view 嘅時間準）：歌書跟歌行用（T-082）；冇畀 = 0 */
     clock?: () => number;
+    /** 畫喺唱片機上面嘅裝飾（Duo 打開・直摺位，T-167b；StageSvg `over`）；手機冇 */
+    over?: ReactNode;
 }
 
 /** 冇 controller（測試）：位置當 0 */
 const NO_CLOCK = () => 0;
 
-type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'update'> & {
+type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'update' | 'over'> & {
     layout: StageLayout;
 };
 
@@ -46,7 +49,7 @@ type MachineProps = Pick<HomeSceneProps, 'view' | 'handlers' | 'measure' | 'upda
  * 唱片機：貼頂組 + 貼底組（同一個 SVG 畫布）。
  * 㩒碟面：有歌單欄就先收起，收埋先開弧線歌單（D127）；收返先行收起動畫（T-163）再交 focus（S-074）
  */
-const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProps) => {
+const Machine = ({ view: shown, handlers, measure, layout, update, over }: MachineProps) => {
     const { swap, view, fading, onFavourites } = useSceneSwap(shown, handlers.onFavourites);
     const { spindleRef, focusSpindleAfter } = useSpindleFocus();
     const opener = useListOpener(spindleRef, {
@@ -91,6 +94,7 @@ const Machine = ({ view: shown, handlers, measure, layout, update }: MachineProp
                     swap={swap}
                 />
             }
+            over={over}
         />
     );
 };
