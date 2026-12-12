@@ -284,6 +284,9 @@ describe('OpenPortraitScene turntable', () => {
      * 唔係底座圓。連配重量 render 出嚟嘅唱臂：泊位、播放、升針同轉緊（泊位 ↔ 播放之間每一度）都要喺摺位下面
      */
     describe('S-925 tonearm below the fold', () => {
+        /** S-926：配重頂實測最高 820.8（摺位 773 下面約 48）；鎖住最少 45，唔好再貼近摺位 */
+        const COUNTERWEIGHT_CLEARANCE = 45;
+        const lowest = layout.fold.y + COUNTERWEIGHT_CLEARANCE;
         const armTop = (container: HTMLElement) => {
             const body = container.querySelector('[data-part="arm-body"]') as Element;
             const rects = [...body.querySelectorAll('rect')];
@@ -304,7 +307,7 @@ describe('OpenPortraitScene turntable', () => {
             ['lifted while paused', { selectedTrackId: 'apollo-18-01' }, PAUSED],
         ])('should keep the counterweight below the fold when %s', (_name, stage, playback) => {
             const { container } = renderScene(stage, { playback });
-            expect(armTop(container)).toBeGreaterThan(layout.fold.y);
+            expect(armTop(container)).toBeGreaterThan(lowest);
         });
 
         it('should keep the counterweight below the fold all the way between park and play', () => {
@@ -313,7 +316,7 @@ describe('OpenPortraitScene turntable', () => {
             const { playDeg, parkDeg } = layout.arm;
             for (let deg = playDeg; deg <= parkDeg; deg += 0.5) {
                 arm.style.transform = `translate(0px, 0px) rotate(${deg}deg)`;
-                expect(armTop(container)).toBeGreaterThan(layout.fold.y);
+                expect(armTop(container)).toBeGreaterThan(lowest);
             }
         });
     });
