@@ -15,7 +15,7 @@ import type {
  * HomeView 正方形（CR-031 D225–D228；P-7）。數值以已確認嘅設計稿 _mockups_/home-view/src/template.html script 頂嘅
  * HV_* 常數做準（1080 × 1080 單位，螢幕 544 × 544 CSS px）。字級用 HV_TYPE「建議」一欄（遠距離，D226），行距、弧線每行
  * 角度同上下見幾多行照設計稿 applyType() 嘅公式計（比例照手機）。冇列出嘅數字同手機一樣，所以由 PHONE_LAYOUT 展開。
- * 未做：歌書曲詞編監（右下，T-093e）照手機值。電視（T-093f）= 正面控制板款（`squareTv.ts`），佔成個舞台。
+ * 歌書曲詞編監右下（T-093e）；電視（T-093f）= 正面控制板款（`squareTv.ts`），佔成個舞台。
  * 改數值之前先改設計稿並取得確認
  */
 
@@ -24,7 +24,7 @@ export const SQUARE_DESIGN_HEIGHT = 1080;
 /** 螢幕闊（CSS px；設計稿 HV_SCREEN_PX，R-11 模擬器量度值，未經真機驗證）：用嚟換算 44 CSS px 感應範圍 */
 export const SQUARE_WIDTH_PX = 544;
 
-/** 遠距離字級（設計稿 HV_TYPE「建議」一欄；碟名照手機；曲詞編監由 T-093e 加） */
+/** 遠距離字級（設計稿 HV_TYPE「建議」一欄；碟名照手機） */
 const FAR_TYPE = {
     sub: 34,
     song: 52,
@@ -39,6 +39,8 @@ const FAR_TYPE = {
     lyricNow: 36,
     lyricOther: 26,
     plain: 26,
+    creditLabel: 21,
+    creditValue: 24,
     dialCurrent: 52,
     dialOther: 34,
     version: 28,
@@ -104,6 +106,15 @@ const TENTHS = 10;
 /** 直身一欄（HV_PLAIN）同唱片夾窿之間（HV_PLAIN_HUB_GAP；手機 20） */
 const PLAIN = { x: 185, top: 330, bottom: 1040 } as const;
 const PLAIN_HUB_GAP = 12;
+/**
+ * 歌書曲詞編監（HV_CREDITS；CR-031 D227）：一欄靠右下，最長嗰行右邊、最後一行基線都離邊 pad（同左上碟名 x 70 一樣）
+ */
+const CREDITS_PAD = 70;
+/**
+ * 名太長（設計稿冇畫）：標籤左邊最遠去到邊。見得到嘅最低一列弧線歌詞（離中心 4.8 格，y ≈ 940）右邊 ≈ 634，
+ * 再留 clearance.controlGap 40 ≈ 674，取 685 留少少餘地（bookletClearance.test 用最長嘅名驗 ≥ controlGap）
+ */
+const CREDITS_MIN_LEFT = 685;
 
 /** 上下撥預覽（HV_SWIPE_WASH；T-093d，D228）：弧線最左喺碟外面（淺色底），所以成個舞台壓暗（手機淨係碟面 0.45） */
 const SWIPE_WASH = 0.62;
@@ -210,7 +221,32 @@ const PRELOAD_LAYOUT: PreloadLayout = {
     notice: { ...preloadBase.notice, size: FAR_TYPE.meta },
 };
 
-const { lyrics } = phoneBooklet;
+const { lyrics, credits: phoneCredits } = phoneBooklet;
+/** 曲詞編監行距、名離標籤、縮字下限跟字級按手機比例（設計稿 HV_TYPE_PITCH.credit 48 / 26、labelGapPerSize 44 / 24） */
+const CREDITS = {
+    ...phoneCredits,
+    x: DESIGN_WIDTH - CREDITS_PAD,
+    y: SQUARE_DESIGN_HEIGHT - CREDITS_PAD,
+    label: FAR_TYPE.creditLabel,
+    value: FAR_TYPE.creditValue,
+    pitch: Math.round((FAR_TYPE.creditValue * phoneCredits.pitch) / phoneCredits.value),
+    valueDx: Math.round((FAR_TYPE.creditLabel * phoneCredits.valueDx) / phoneCredits.label),
+    minSize: Math.round((FAR_TYPE.creditValue * phoneCredits.minSize) / phoneCredits.value),
+    bottomRight: { minLeft: CREDITS_MIN_LEFT },
+};
+/**
+ * 弧線歌詞上下見幾多格（同歌單一樣由 topY 計，設計稿 ROLL.visibleSteps 4.8）。W-176（用戶 2026-12-12「按情況決定」）：
+ * 有單曲簡介（D201）「第 nn 首」行移低一行，4.8 嘅零碎格捲動時會掂到，上面淨見整數格；CR-031 D231：左上四行
+ *（Favourites 單曲有簡介，D203）上面再少一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
+ */
+const ROLL_ROWS = {
+    above: ARC_ROWS,
+    below: ARC_ROWS,
+    aboveNote: Math.floor(ARC_ROWS),
+    aboveLowered: Math.floor(ARC_ROWS) - 1,
+};
+/** 直身一欄頂跟左上資訊移低（W-176 第 2 點）：簡介 =「第 nn 首」行移低嘅簡介行距；原本嗰隻碟 = 佢喺「第 nn 首」行下面嘅距離 */
+const PLAIN_INFO_DROP = { note: INFO.note.pitch, origin: INFO.origin.belowTrack };
 
 export const SQUARE: StageLayout = {
     ...phone,
@@ -254,15 +290,19 @@ export const SQUARE: StageLayout = {
         visible: Math.min(phone.list.visible, ARC_ROWS),
     },
     skipPreview: { ...phone.skipPreview, wash: SWIPE_WASH, washScope: 'stage' },
-    // 曲詞編監（右下）由 T-093e 加：呢步照手機值
     booklet: {
         ...phoneBooklet,
+        credits: CREDITS,
         lyrics: {
             ...lyrics,
             hubGap: PLAIN_HUB_GAP,
             arc: { ...lyrics.arc, now: FAR_TYPE.lyricNow, other: FAR_TYPE.lyricOther },
-            plain: { ...lyrics.plain, ...PLAIN, size: FAR_TYPE.plain },
-            roll: { ...lyrics.roll, visibleSteps: Math.min(lyrics.roll.visibleSteps, ARC_ROWS) },
+            plain: { ...lyrics.plain, ...PLAIN, size: FAR_TYPE.plain, infoDrop: PLAIN_INFO_DROP },
+            roll: {
+                ...lyrics.roll,
+                visibleSteps: Math.min(lyrics.roll.visibleSteps, ARC_ROWS),
+                rows: ROLL_ROWS,
+            },
         },
     },
     // 正面控制板款電視（T-093f；HV_TV_BODY）：1080 × 1080 佔成個舞台

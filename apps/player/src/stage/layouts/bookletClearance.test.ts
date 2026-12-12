@@ -1,11 +1,12 @@
 import { creditRows } from '../../components/booklet/creditRows';
-import { plainColumn } from '../../lyrics/plainColumn';
+import { plainColumn, plainForInfo } from '../../lyrics/plainColumn';
 import { dimHoleRadius, hubKindFor } from '../../components/spindle/hubKind';
 import { rollItemPos, rollItems, rollTextWidth } from '../../lyrics/rollLayout';
-import { rollLook, rollRowPoint } from '../../lyrics/rollPose';
+import { rollLayoutFor, rollLook, rollRowPoint } from '../../lyrics/rollPose';
 import { DESIGN_WIDTH } from '../fitStage';
 import { buttonOuterRadius } from '../geometry';
 import { LAYOUTS } from './index';
+import { SQUARE_DESIGN_HEIGHT } from './square';
 import type { LayoutId, StageLayout } from './types';
 
 /** 字形喺基線上面最多伸幾多（字級嘅比例） */
@@ -49,20 +50,56 @@ const SWEEP_STEP = 0.05;
 const BOOKLET_ON_STAGE = LAYOUTS.filter((layout) => !layout.fold);
 
 /**
- * HomeView（CR-031）未做完嘅歌書（S-956：用 skipIf／todo，報告見到幾多條未驗）：曲詞編監搬去右下（D227、設計稿
- * HV_CREDITS）要加右下錨點，由 T-093e 接；呢步照手機值（左上），同曲詞編監有關嘅淨空跳過。T-093e 做完拎走
+ * HomeView（CR-031 D227、D231；T-093e）：曲詞編監喺右下（設計稿 HV_CREDITS），唔喺歌詞上面：「喺最後一行曲詞編監下面」
+ * 嗰套左上規則唔適用，改驗曲詞編監（用最長嘅名，成欄去到左邊界）唔掂歌詞、直身一欄，左上四行（D203）就弧線上面少見一行
  */
-const CREDITS_PENDING: readonly LayoutId[] = ['square'];
-const pending = (layout: StageLayout) => CREDITS_PENDING.includes(layout.id);
+const atBottomRight = (layout: StageLayout) => Boolean(layout.booklet.credits.bottomRight);
+/** 好長嘅名：縮到最細再截短，成欄去到最闊 */
+const LONGEST_NAME = '名'.repeat(40);
+const LONG_CREDITS = {
+    composer: LONGEST_NAME,
+    lyricist: LONGEST_NAME,
+    arranger: LONGEST_NAME,
+    producer: LONGEST_NAME,
+};
+/** 右下曲詞編監佔嘅長方形（字頂 = 基線 − 字級） */
+const creditsBox = (layout: StageLayout): Box => {
+    const rows = creditRows(LONG_CREDITS, layout, perChar);
+    const { credits } = layout.booklet;
+    return {
+        left: Math.min(...rows.map((row) => row.x)),
+        right: credits.x,
+        top: (rows[0]?.y ?? 0) - ASCENT_EM * Math.max(credits.label, credits.value),
+        bottom: rows.at(-1)?.y ?? 0,
+    };
+};
+/** 停定時（整數格）框上面見到嘅最高一格 */
+const topSlot = (layout: StageLayout) => {
+    let k = 0;
+    while (!rollRowPoint(k - 1, layout).hidden) k -= 1;
+    return k;
+};
+const overlaps = (a: Box, b: Box) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
 /**
  * 直身一欄嘅例外（用戶 2026-12-12 接受）：HomeView 設計稿 HV_PLAIN（x 185、y 330–1040）離細掣光圈 28.5（< controlGap 40）、
  * 底去到旋鈕刻度旁邊；歌書暗層蓋住細掣同旋鈕，所以唔驗「細掣右邊留 controlGap」同「旋鈕刻度上面」，淨驗唔掂細掣光圈
  */
 const PLAIN_COLUMN_EXCEPTION: readonly LayoutId[] = ['square'];
 const plainException = (layout: StageLayout) => PLAIN_COLUMN_EXCEPTION.includes(layout.id);
-/** 最後一行曲詞編監嘅基線（落咗一行 = D203）；未做完嘅版面 = 0（淨驗唔出舞台頂，下面嘅 todo 記住未驗） */
+/** 最後一行曲詞編監嘅基線（落咗一行 = D203） */
 const lastCreditY = (layout: StageLayout) =>
-    pending(layout) ? 0 : (creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0);
+    creditRows(FOUR_CREDITS, layout, perChar, true).at(-1)?.y ?? 0;
+/** 一列歌詞唔掂曲詞編監：左上 = 喺最後一行（落咗一行）下面；右下 = 唔疊最長嘅名嗰欄 */
+const clearOfCredits = (layout: StageLayout) => {
+    if (atBottomRight(layout)) {
+        const credits = creditsBox(layout);
+        return (box: Box) => !overlaps(box, credits);
+    }
+    const last = lastCreditY(layout);
+    return (box: Box) => box.top > last;
+};
 
 describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
     'booklet of layout %s',
@@ -78,10 +115,65 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             });
         }
 
-        if (pending(layout)) {
-            it.todo(
-                'should keep every lyric row below the last credit line (T-093e: credits move to the bottom right)',
-            );
+        // T-093e（D227）：右下曲詞編監（最長嘅名）喺舞台入面、直身一欄右邊、唱片夾窿外面（暗層個窿睇得清播／停）
+        if (atBottomRight(layout)) {
+            it('should keep the bottom-right credits on the stage, right of the plain column and off the hub window', () => {
+                const box = creditsBox(layout);
+                expect(box.right).toBeLessThan(DESIGN_WIDTH);
+                expect(box.bottom).toBeLessThan(SQUARE_DESIGN_HEIGHT);
+                expect(box.left).toBeGreaterThan(column.right);
+                expect(boxToCircle(box, layout.disc, hubClear)).toBeGreaterThan(0);
+            });
+
+            /*
+             * D231、D201、W-176：捲動中（唔止停定）最高嗰列都喺左上最低嗰行下面。冇簡介 = 設計稿 4.8 格，喺「第 nn 首」行
+             * 下面；有簡介 =「第 nn 首」行移低咗一行，4.8 嘅零碎格會掂到，所以淨見整數格（aboveNote）；Favourites 單曲有簡介 =
+             * 再加原本嗰隻碟（第四行）：上面再少一行（aboveLowered）
+             */
+            it('should keep the highest timed row below the lowest top-left line while rolling, fewer rows under more lines', () => {
+                const { track, note, origin } = layout.info;
+                const moved = track.y + note.pitch;
+                const fourth = moved + origin.belowTrack;
+                const noted = rollLayoutFor(layout, false, true);
+                const lowered = rollLayoutFor(layout, true, true);
+                const rowTop = (at: StageLayout, k: number) =>
+                    at.disc.y + rollRowPoint(k, at).y - at.booklet.lyrics.arc.now / 2;
+                const highest = (at: StageLayout) =>
+                    rowTop(at, -(at.booklet.lyrics.roll.rows?.above ?? 0));
+                expect(highest(layout)).toBeGreaterThan(track.y);
+                expect(highest(layout)).toBeLessThan(moved);
+                expect(highest(noted)).toBeGreaterThan(moved);
+                expect(highest(noted)).toBeLessThan(fourth);
+                expect(highest(lowered)).toBeGreaterThan(fourth);
+                expect(topSlot(lowered)).toBe(topSlot(noted) + 1);
+            });
+
+            // 直身一欄（冇時間標記、暫停直排）頂跟左上資訊向下移：唔疊「第 nn 首」行（有簡介移低咗）同原本嗰隻碟
+            it('should start the plain column below the lowest top-left line, intro or not', () => {
+                const { track, note, origin } = layout.info;
+                const topOf = (noted: boolean, lowered: boolean) =>
+                    plainColumn(plainForInfo(layout, noted, lowered), 0).top;
+                expect(topOf(false, false)).toBeGreaterThan(track.y);
+                expect(topOf(true, false)).toBeGreaterThan(track.y + note.pitch);
+                expect(topOf(true, true)).toBeGreaterThan(track.y + note.pitch + origin.belowTrack);
+                expect(topOf(true, false) - topOf(false, false)).toBe(note.pitch);
+            });
+
+            // S-969：弧線歌詞每一列（成首歌捲動，最低嗰列去到 visibleSteps）右邊同右下曲詞編監（最長嘅名）相隔 ≥ controlGap
+            it('should keep the bottom-right credits a control gap right of every arc row in their band', () => {
+                const box = creditsBox(layout);
+                const width = rollTextWidth(layout);
+                const half = layout.booklet.lyrics.arc.now / 2;
+                const steps = layout.booklet.lyrics.roll.visibleSteps;
+                for (let k = -steps; k <= steps; k += SWEEP_STEP) {
+                    const point = rollRowPoint(k, layout);
+                    const top = layout.disc.y + point.y - half;
+                    const bottom = layout.disc.y + point.y + half;
+                    if (point.hidden || bottom < box.top || top > box.bottom) continue;
+                    const right = layout.disc.x + point.x + width;
+                    expect(box.left - right).toBeGreaterThanOrEqual(layout.clearance.controlGap);
+                }
+            });
         }
 
         it('should stop the plain column before the spindle (hub window − 20)', () => {
@@ -106,8 +198,9 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             },
         );
 
+        // 以下四條係左上曲詞編監嘅規則：右下（HomeView）嘅對應規則喺上面（atBottomRight）
         // T-159（D201）：歌書左上有簡介時「第 nn 首」行下移一行，都要喺第一行曲詞編監上面
-        it.skipIf(pending(layout))(
+        it.skipIf(atBottomRight(layout))(
             'should keep the moved track line above the first credit line',
             () => {
                 const { track, note } = layout.info;
@@ -118,7 +211,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
         );
 
         // D203（B-129）：Favourites 單曲有簡介：原本嗰隻碟行（第 nn 首行下面）喺移低咗嘅第一行曲詞編監上面
-        it.skipIf(pending(layout))(
+        it.skipIf(atBottomRight(layout))(
             'should keep the original-album line above the lowered first credit line',
             () => {
                 const { track, note, origin } = layout.info;
@@ -130,7 +223,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             },
         );
 
-        it.skipIf(pending(layout))(
+        it.skipIf(atBottomRight(layout))(
             'should start the plain column below the lowered last credit line',
             () => {
                 const last = creditRows(FOUR_CREDITS, layout, perChar, true).at(-1);
@@ -139,7 +232,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             },
         );
 
-        it.skipIf(pending(layout))(
+        it.skipIf(atBottomRight(layout))(
             'should start the plain column below the last credit line',
             () => {
                 const rows = creditRows(FOUR_CREDITS, layout, perChar);
@@ -150,12 +243,12 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
         );
 
         // T-138（CR-017 D155、A5）；D203（B-129）：曲詞編監用移低咗嗰個（最緊）。見到嘅每一列（離框 ≤ visibleSteps 格），用最大嘅樣（44 粗、成個行闊）計
-        it('should keep every visible row on the stage, off the record weight, below the credits and above the knob', () => {
+        it('should keep every visible row on the stage, off the record weight, clear of the credits and above the knob', () => {
             const { disc, booklet } = layout;
             const width = rollTextWidth(layout);
             const half = booklet.lyrics.arc.now / 2;
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = lastCreditY(layout);
+            const clear = clearOfCredits(layout);
             const steps = booklet.lyrics.roll.visibleSteps;
             for (let k = -steps; k <= steps; k += 1) {
                 const point = rollRowPoint(k, layout);
@@ -167,7 +260,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
                 };
                 expect(box.left).toBeGreaterThan(0);
                 expect(box.right).toBeLessThan(DESIGN_WIDTH);
-                expect(box.top).toBeGreaterThan(lastCredit);
+                expect(clear(box)).toBe(true);
                 // 旋鈕刻度（圓心旋鈕、半徑 = 長刻度）同唱片壓碟（圓）都喺列嘅長方形外面
                 expect(boxToCircle(box, layout.knob, layout.scale.long)).toBeGreaterThan(0);
                 expect(boxToCircle(box, disc, weight)).toBeGreaterThan(0);
@@ -182,7 +275,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
             const measure = (text: string, size: number) => perChar(text, size);
             const items = rollItems(LONG_LINES, layout, measure);
             const weight = dimHoleRadius(layout, hubKindFor()) + booklet.lyrics.rim;
-            const lastCredit = lastCreditY(layout);
+            const clear = clearOfCredits(layout);
             const slots = (items.at(-1)?.slot0 ?? 0) + (items.at(-1)?.rows.length ?? 0);
             expect(items.some((item) => item.rows.length >= 3)).toBe(true);
             for (let p = -1; p <= slots; p += SWEEP_STEP) {
@@ -201,7 +294,7 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
                         };
                         expect(boxToCircle(box, disc, weight)).toBeGreaterThan(0);
                         expect(boxToCircle(box, layout.knob, layout.scale.long)).toBeGreaterThan(0);
-                        expect(box.top).toBeGreaterThan(lastCredit);
+                        expect(clear(box)).toBe(true);
                         expect(box.right).toBeLessThan(DESIGN_WIDTH);
                         expect(box.left).toBeGreaterThan(0);
                     });
