@@ -44,6 +44,8 @@ const MOCKUP = {
     preload: { logoW: 460, logoY: 420, barY: 830, barW: 400, nameY: 930, noteY: 978 },
     arc: { r: 378, pitchPerSize: (556 * 9.2 * Math.PI) / 180 / 32, topY: 340 },
     plainHubGap: 12,
+    /** 第 419 行 HV_SWIPE_WASH（手機只壓暗碟面 0.45） */
+    swipeWash: 0.62,
     plain: { x: 185, top: 330, bottom: 1040 },
     songTwoLines: { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 },
     panelBarGap: 22,
@@ -367,11 +369,29 @@ describe('SQUARE', () => {
         });
     });
 
-    // 電視（HV_TV_BODY、realistic.js HV_TV_LAYOUT）由 T-093f 加：呢步照手機值；上下撥壓暗範圍（HV_SWIPE_WASH）由 T-093d 加
-    it('should keep the phone TV and swipe preview until T-093f and T-093d', () => {
+    // 電視（HV_TV_BODY、realistic.js HV_TV_LAYOUT）由 T-093f 加：呢步照手機值
+    it('should keep the phone TV until T-093f', () => {
         expect(SQUARE.tv).toBe(phone.tv);
         expect(SQUARE.tvFit).toBeUndefined();
-        expect(SQUARE.skipPreview).toBe(phone.skipPreview);
+    });
+
+    /*
+     * 第 418–419 行 HV_SWIPE_WASH、第 2299–2301 行 swipeArcPreview()（T-093d，D228）：弧線最左喺碟外面（淺色底），
+     * 所以成個舞台（唱片壓碟留窿）壓暗 0.62；其他照手機 SWIPE_ARC（行數、字最光、icon）
+     */
+    it('should wash the whole stage while swiping, as the mockup does', () => {
+        expect(SQUARE.skipPreview).toEqual({
+            ...phone.skipPreview,
+            wash: MOCKUP.swipeWash,
+            washScope: 'stage',
+        });
+    });
+
+    // 手機零改變：其他版面照舊淨係壓暗碟面
+    it('should keep the disc wash on every other layout', () => {
+        LAYOUTS.filter((layout) => layout !== SQUARE).forEach((layout) =>
+            expect(layout.skipPreview.washScope).toBe('disc'),
+        );
     });
 
     // 第 413、2152、2179–2190 行：Preload 喺正方形入面重新排；App 名、說明、副題用遠距離字級

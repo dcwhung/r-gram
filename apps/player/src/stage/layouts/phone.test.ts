@@ -393,6 +393,8 @@ describe('PHONE_LAYOUT', () => {
             iconCap: 0.7,
             iconGap: 14,
             iconFrom: 0.4,
+            // T-093d：手機只壓暗碟面（HomeView 先係成個舞台）
+            washScope: 'disc',
         });
     });
 });
