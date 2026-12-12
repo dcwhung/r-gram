@@ -19,7 +19,10 @@ interface KnobProps extends KnobTurnOptions {
     glow: string;
     /** 讀屏讀嘅而家指住嗰隻碟（碟名） */
     valueText: string;
-    /** 俾歌單嘅暗層蓋住（S-074）：Tab 唔到、讀屏唔讀 */
+    /**
+     * 俾歌單、歌書蓋住（S-074）：Tab 唔到、讀屏唔讀；唔接新嘅 pointer（CUI-0002：Duo 打開・直機蓋歌書
+     * 冇暗層蓋住唱盤）。已經㩒住嘅手勢照做完
+     */
     covered?: boolean;
     /** 最尾一格係 ♥（冇收藏 = 冇，D141） */
     heartShown?: boolean;
@@ -80,6 +83,7 @@ export const Knob = (props: KnobProps) => {
                 aria-valuetext={valueText}
                 {...DIAL_PART_PROPS}
                 {...handlers}
+                onPointerDown={covered ? undefined : handlers.onPointerDown}
             >
                 <DialHit layout={layout} open={open} />
                 <circle
