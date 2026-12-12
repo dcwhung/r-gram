@@ -78,6 +78,9 @@ const useSeekControls = (
  */
 export const TvSeekKnob = ({ locked, Glyph = TvGlyph, ...props }: TvSeekKnobProps) => {
     const { layout, view } = props;
+    const { knobs } = layout.tv;
+    // HomeView 正面控制板款（T-093f）：喺音量右邊；其他款同音量一樣 x
+    const x = knobs.seekX ?? knobs.x;
     const duration = view.durationSec ?? 0;
     const disabled = locked || view.durationSec === null;
     const { turn, drag, onKeyDown } = useSeekControls(props, disabled);
@@ -90,7 +93,8 @@ export const TvSeekKnob = ({ locked, Glyph = TvGlyph, ...props }: TvSeekKnobProp
         <TvKnob
             layout={layout}
             part="tv-seek"
-            y={layout.tv.knobs.seekY}
+            x={x}
+            y={knobs.seekY}
             turn={turn}
             label={t('mv.seek')}
             value={value}
@@ -98,7 +102,7 @@ export const TvSeekKnob = ({ locked, Glyph = TvGlyph, ...props }: TvSeekKnobProp
             onKeyDown={onKeyDown}
             drag={drag}
         >
-            <Glyph tv={layout.tv} y={layout.tv.knobs.seekY} kind="seek" />
+            <Glyph tv={layout.tv} x={x} y={knobs.seekY} kind="seek" />
         </TvKnob>
     );
 };
