@@ -15,6 +15,7 @@ import type { HomeView } from './homeView';
 import { lidLowering } from './lidView';
 import { TopInfo } from './TopInfo';
 import type { BookletClosing } from './useBookletClosing';
+import '../styles/cardMotion.css';
 import './lidBooklet.css';
 
 interface LidBookletProps {

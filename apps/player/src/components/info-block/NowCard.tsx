@@ -7,6 +7,7 @@ import { EqBars } from './EqBars';
 import { FavouriteHeart } from './FavouriteHeart';
 import { NowCardCover } from './NowCardCover';
 import type { InfoBlockProps } from './InfoBlock';
+import '../../styles/cardMotion.css';
 import './nowCard.css';
 import { type NowCardFit, nowCardFit } from './nowCardFit';
 

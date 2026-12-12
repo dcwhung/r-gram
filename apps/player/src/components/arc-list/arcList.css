@@ -80,7 +80,7 @@
     }
 
     .arc-list--in .arc-line {
-        animation: arc-line-fan var(--motion-scene-list-line-fan) cubic-bezier(0.2, 0.8, 0.3, 1)
+        animation: arc-line-fan var(--motion-scene-list-line-fan) var(--ease-settle)
             var(--motion-scene-list-line-fan-delay) backwards;
     }
 

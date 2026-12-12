@@ -120,6 +120,11 @@
     --motion-scene-card-out: 300ms;
     --motion-scene-card-in: 400ms;
     --motion-scene-card-in-delay: 60ms;
+    /*
+     * 入場曲線（設計稿 cubic-bezier(.2, .8, .3, 1)：快出、慢慢停定；S-936）：歌書弧線、弧線歌單逐行展開、
+     * 歌資訊卡、機蓋白字、MV 資訊入場共用
+     */
+    --ease-settle: cubic-bezier(0.2, 0.8, 0.3, 1);
     --motion-scene-card-veil-in: 300ms;
     --motion-scene-tv-rise: 800ms;
     --motion-scene-crt-on: 220ms;

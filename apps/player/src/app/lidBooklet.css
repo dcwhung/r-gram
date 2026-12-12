@@ -17,12 +17,12 @@
     }
 
     .lid-info--in {
-        animation: lid-info-in var(--motion-scene-card-in) cubic-bezier(0.2, 0.8, 0.3, 1)
+        animation: card-rise-in var(--motion-scene-card-in) var(--ease-settle)
             var(--motion-scene-card-in-delay) both;
     }
 
     .lid-info--out {
-        animation: lid-info-out var(--motion-scene-booklet-veil-out) ease both;
+        animation: card-sink-out var(--motion-scene-booklet-veil-out) ease both;
     }
 }
 
@@ -35,19 +35,5 @@
 @keyframes lid-fade-out {
     to {
         opacity: 0;
-    }
-}
-
-@keyframes lid-info-in {
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-    }
-}
-
-@keyframes lid-info-out {
-    to {
-        opacity: 0;
-        transform: translateY(24px);
     }
 }
