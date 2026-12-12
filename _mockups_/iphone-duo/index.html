@@ -224,7 +224,7 @@ body:not(.show-fold) .fold-guide { display: none; }
 <body class="show-fold">
 <div class="wrap">
     <h1>R Gram：iPhone Duo 版面</h1>
-    <p class="lede"><b>已確認（用戶 2026-12-11）：Duo 嘅 Design Source</b>（連 <code>MACHINE_K</code> 0.81 同側板電視）。2026-12-11 補：MV 電視靜音 icon = 「喇叭 + ×」（S-875，見「MV 電視（靜音）」格）。最後一個改動：打開・橫開住弧線歌單時，暗層跟手機蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗，碟名歌名照手機用白字喺暗層上面）；㩒左屏任何位 = 先收弧線歌單（D216 收起過場），唔會觸發嗰個掣；減少動態效果即時收。T-090 第 1 稿 2026-12-10：Functional Spec P-7、FR-027。三個姿勢：闔上・直、打開・直、打開・橫；闔上・橫按 D20 出「請打直」。功能、介面文字、動畫時長同手機稿（已確認嘅 Design Source）一樣，只改版面。冇真機：尺寸係 903-player 喺模擬器量度嘅值（R-11），未喺真機驗證。</p>
+    <p class="lede"><b>已確認（用戶 2026-12-11）：Duo 嘅 Design Source</b>（連 <code>MACHINE_K</code> 0.81 同側板電視）。2026-12-11 補：MV 電視靜音 icon = 「喇叭 + ×」（S-875，見「MV 電視（靜音）」格）。最後一個改動：打開・橫開住弧線歌單時，暗層跟手機蓋埋左屏（旋鈕、三粒細掣、歌單欄一齊壓暗，碟名歌名照手機用白字喺暗層上面）；㩒左屏任何位 = 先收弧線歌單（D216 收起過場），唔會觸發嗰個掣；減少動態效果即時收。T-090 第 1 稿 2026-12-10：Functional Spec P-7、FR-027。三個姿勢：闔上・直、打開・直、打開・橫；闔上・橫按 D20 出「請打直」。功能、介面文字、動畫時長同手機稿（已確認嘅 Design Source）一樣，只改版面。冇真機：尺寸係 903-player 喺模擬器量度嘅值（R-11），未喺真機驗證。 2026-12-12 補（T-166b，用戶 2026-12-11）：闔上・直歌名第二行右界 470 → 400（唔撞泊位唱臂，見「歌名好長 + 唱臂喺泊位」）；英文碟名縮字下限 38（闔上・直、打開・橫拎住另一隻碟）；闔上・直歌書弧線歌詞上下各 3 行（<code>LYRIC_ROWS</code>）。</p>
 
     <h2>三個姿勢</h2>
     <div class="table-wrap"><table>
@@ -396,10 +396,12 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARM: { x: 935, y: 265, len: 518, base: 75, park: 170 }, // 手機 900, 330, 640, 92（相對碟心 × MACHINE_K）；泊位 176 → 170：唱臂短咗，唱頭會撞歌名後面嘅心形，泊低少少避開
         ORBIT: { r: 810 }, // 手機 1000
         TITLE_RIGHT: 800, // 碟名（縮字）右界：唱臂軸心上移咗，配重升入碟名嗰行（用戶 2026-12-10），碟名停喺唱臂底座左邊（ARM.x − base − 60；真字型比估計闊，留多啲位）
-        SONG_FIT: { right: 772 },
+        // T-166b（用戶 2026-12-11）：歌名第二行右界 470 → 400：「歌名好長 + 唱臂喺泊位」時第二行同心形會撞泊位唱臂管（管頂約 327、心形底約 339）
+        SONG_FIT: { right: 772, secondRight: 400 },
         MINI: { x: 908, y: 292, r: 90, labelDy: -32, titleDy: 16 }, // 手機 898, 322, 120（第 27 版）。用戶揀 A：縮細兼上移，唔疊手上嗰隻碟（碟頂 399；底 382，離碟頂 17 ≥ CD_CLEARANCE）；頂 202 喺碟名底線（192）下面，碟名唔會撞細唱片機（同手機一樣）；「播放中」同歌名照手機高度 260、308
         MINI_ARM: { pivot: { x: 1508, y: 412 }, turnDeg: 40, parkDeg: 154 }, // 第 27 版：手機 (1608, 512) 相對碟心 (668, −684) × MACHINE_K → (541, −554) // 歌名右界：同手機一樣（唱臂縮細咗，用手機公式會令歌名伸入唱臂底下）
         KNOB_Y: 1416, // 手機 1784（離底都係 136）
+        LYRIC_ROWS: { above: 3, below: 3 }, // T-166b（用戶 2026-12-11）：歌書弧線歌詞上下各 3 行（同手機一樣，寫明）
         BUTTON_Y: [1056, 1186, 1316], // 手機 1380, 1510, 1640（中心距照舊 130）
         TRACKLIST: { bottomIdle: 966, bottomOpen: 1102 }, // 手機 1290、1470（第一粒細掣上面 90；旋鈕上面 314）
         LIST: { r: 450, step: 11.4 }, // 手機 556, 9.2°
@@ -1789,6 +1791,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             out += `<rect x="${textX}" y="${n(barY)}" width="${n(room * (st.progress ?? C.progress))}" height="${C.bar}" rx="${C.bar / 2}" fill="${glow}"/>`;
             return out;
         };
+        /** T-166b（用戶 2026-12-11）：英文碟名縮字下限 38（闔上・直、打開・橫拎住另一隻碟；最長碟名約 38.6）；放唔落都唔再縮 */
+        const ALBUM_TITLE_MIN = 38;
+        const ALBUM_TITLE_MAX = 88;
         const infoParts = (st) => {
             const { accent, glow } = ALBUMS[st.album];
             const title = st.albumTitle ?? ALBUMS[st.album].title; // Duo 示範：albumTitle = 最長碟名測試
@@ -1802,7 +1807,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             const lineX = 74 + textWidth(sub, SUB_SIZE, SUB_SPACING) + 22;
             // 碟名：英文數字用 slab；中文用 Noto Sans HK 900（HANDOFF §3）
             let out = isLatin(title)
-                ? `<text x="70" y="192" font-family="${SLAB}" font-size="${n(Math.min(88, ((st.away ? MINI.x - MINI.r - 20 : L.TITLE_RIGHT ?? W - 70) - 70) / textWidth(title, 1, 1 / 88)))}" fill="${ink}" letter-spacing="1">${title}</text>`
+                ? `<text x="70" y="192" font-family="${SLAB}" font-size="${n(Math.max(ALBUM_TITLE_MIN, Math.min(ALBUM_TITLE_MAX, ((st.away ? MINI.x - MINI.r - 20 : L.TITLE_RIGHT ?? W - 70) - 70) / textWidth(title, 1, 1 / ALBUM_TITLE_MAX))))}" fill="${ink}" letter-spacing="1">${title}</text>`
                 : `<text x="70" y="188" font-family="${CJK}" font-weight="900" font-size="80" fill="${ink}" letter-spacing="4">${title}</text>`;
             out += `<text x="74" y="244" font-family="${MIXED}" font-size="${SUB_SIZE}" fill="${soft}" letter-spacing="${SUB_SPACING}">${sub}</text>`;
             out += `<path d="M${n(lineX)} 234H${n(lineX + 98)}" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>`;
@@ -3887,6 +3892,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['歌名較長（縮字）', '第 18 版：一行放得落就只係縮細字（44 → 最細 32），唔斷行', { album: 'komorebi', song: true, songTitle: '歌名較長嘅示範要縮細啲字先放得落', wheel: 0 }],
         ['歌名好長（斷兩行）', '第 18 版：最細字都放唔落就斷做兩行；歌號同時間嗰行位置不變，心形跟住第二行尾；英文字同括號唔喺中間斬；兩行都放唔落先用「…」', { album: 'komorebi', song: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
         ['歌名好長 + 唱臂喺泊位', '第 18 版：第二行特登短啲，唱臂返回泊位（例如 MV 收返之後）都唔會遮住歌名同心形', { album: 'komorebi', song: true, paused: true, parked: true, songTitle: '歌名好長好長嘅示範一行點都放唔落 (Live 2021)', wheel: 0 }],
+        ['歌名好長（第二行都長）+ 唱臂喺泊位', 'T-166b（用戶 2026-12-11）：闔上・直第二行右界 400（原本 470），第二行同心形停喺泊位唱臂管左邊；放唔落用「…」收尾', { album: 'komorebi', song: true, paused: true, parked: true, songTitle: '歌名好長好長嘅示範一行點都放唔落第二行都仲係好長好長 (Live 2021)', wheel: 0 }],
         ['歌書（㩒 i）', '唱片機壓暗；曲詞編監喺左邊一欄；歌詞沿碟弧線排，而家嗰句 44 粗、最光（第 23 版補四：冇 highlight 框）', { album: 'komorebi', song: true, booklet: true, wheel: 0 }],
         ['歌書（歌詞冇時間標記）', '成份歌詞一次過顯示：直身一欄，冇框線，全部行一樣；唔跟歌行。太長嘅行自動斷行，放唔晒就上下捲', { album: 'komorebi', song: true, booklet: true, plain: true, wheel: 0 }],
         ['歌單（㩒碟面）', '唱片機壓暗；歌名沿碟弧線排；唱片夾係 play 掣；灰色嗰行 = 未有音檔（示意）', { album: 'komorebi', song: false, list: true, wheel: 0 }],
