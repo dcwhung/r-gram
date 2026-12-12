@@ -88,3 +88,67 @@ HANDOFF_RECEIPT:
   next_agent: quality-assurance
   context: "T-167e 冇 🔴。W-173 係淨測試缺口（D203 lyricDrop 接線 mutation 後全綠），建議 QA 前 developer 補一個 test: commit，唔使 re-review。TDD 紅燈 worktree 實測 28 個（行為未有）。手機 roll 函數逐 bit 相等、快照冇改；SplitSceneBooklet 照過。三個 developer 決定（透明關閉層、暫停直排中心 510/+40、旋鈕 covered）同意。QA 鏈：player-booklet（LidBooklet、lidBooklet.css、lidView、LidFrame、Booklet、BookletParts、LyricsNotice、RollLineView、creditRows、lyrics/{rollPose,rollLayout,pausedColumn}、bookletTypes）、player-booklet 亦包 BookletLayer；player-core（OpenPortraitScene）、player-holding（TopGroup）、player-foundation（duoLid、types、splitTypes、index）。"
 ```
+
+---
+
+## Re-review（CUI-0002）
+
+- **日期**：2026-12-12　**審閱者**：Code Reviewer　**範圍**：`f3b9370`（test）、`f0caf9e`（fix）、`e5bf684`（docs）；另驗 W-173 `8cd50c4`（淨測試）
+- **Ticket**：`.proj-docs/qa/tickets/in-progress/0001-0200/CUI-0002.md`（打開・直機蓋歌書開住，旋鈕照接 pointer → `onTurnStart` 收歌書開揀碟）
+- **Hard Gates**：all pass（`npm run lint`、`npm run typecheck` exit 0；`vitest related Knob.tsx knob.css` 29 檔 389 測試全綠；另 knob 目錄 + `OpenPortraitBooklet`／`SplitSceneBooklet`／`HomeSceneBooklet` 12 檔 173 測試全綠）
+
+### 評分（更新）
+
+| 維度     | 得分    | 滿分    | 備注                                                                 |
+| -------- | ------- | ------- | -------------------------------------------------------------------- |
+| 正確性   | 25      | 25      | CUI-0002 修正；擰緊中嘅手勢照做完                                    |
+| 安全性   | 20      | 20      |                                                                      |
+| 可維護性 | 20      | 20      | 改一行 + 一條 CSS，JSDoc 寫明「唔接新 pointer、已㩒住照做完」        |
+| 測試覆蓋 | 15      | 15      | W-173 已補（mutation 驗過）；CUI-0002 有元件層 + 場景層測試          |
+| 性能     | 10      | 10      |                                                                      |
+| 代碼風格 | 10      | 10      |                                                                      |
+| **總分** | **100** | **100** |                                                                      |
+
+**結果：✅ pass**（95 → 100）
+
+### 核對結果
+
+- **TDD 紅燈原因正確**：將 `Knob.tsx` 還原做 `f3b9370` 版本跑新測試，3 個紅：`Knob.test` 蓋住時輕㩒／㩒住（`onStart` 被叫 2 次）、`OpenPortraitBooklet.test` 滑鼠同手指㩒旋鈕（`onTurnStart` 被叫 1 次）——全部係行為未有，唔係 import／打錯字。另外兩個（「蓋住之前開始嘅擰照做完」、「收咗歌書旋鈕照用得」）修正前已經綠，屬護欄測試，合理。`fix:` commit 冇改測試檔。
+- **修正最小**：`Knob.tsx` 淨係 `onPointerDown={covered ? undefined : handlers.onPointerDown}`（喺 `{...handlers}` 之後，覆蓋生效）；`onPointerMove`／`Up`／`Cancel`／`LostPointerCapture` 照掛，所以 pointer capture 期間蓋住嘅手勢照吸附、照 `onGrab(false)`，唔會卡喺「㩒住」。如果改做成組 handler 唔掛，「finish a turn begun before it was covered」會紅（rerender 後 `pointerUp` 冇 handler），護欄有效。
+- **鍵盤**：`tabIndex={covered ? -1 : 0}`、`aria-hidden` 冇改；歌書開住時 focus 喺歌書（focus trap），旋鈕 Tab 唔到，行為同修正前一樣。
+- **手機、闔上・直、打開・橫冇 regression**：`covered` 只由 `DialControls`（`listOpen || bookletOpen`）傳入；手機歌書暗層（QA L2：旋鈕中心 = `booklet-veil`）、弧線歌單暗層（`ArcVeil` 淨係喺碟軸開洞，旋鈕唔喺洞入面）、打開・橫全舞台暗層都本身蓋住旋鈕，pointer 從來去唔到旋鈕，拎走 `onPointerDown` 冇可觀察分別。`SplitSceneBooklet`、`HomeSceneBooklet` 照過。
+- **收歌書後恢復**：`OpenPortraitBooklet.test`「should take the knob again once the booklet is closed」用 `Live`（i 掣真改 overlay）驗 `onTurnStart` 叫 1 次。
+- **CSS**：`.knob[aria-hidden='true']` 同 `.knob:active` 特異度一樣（0,2,0），寫喺後面所以蓋住時連 `:active` 都係 `default`；`knobCss.node.test` 照過。
+- **W-173（`8cd50c4`）**：臨時喺工作目錄將 `LidBooklet.tsx` `lyricDrop={lowering.lyrics}` 改做 `{0}`，兩個新測試（中心位提示 y、暫停直排唱緊嗰句 y）即刻紅，還原後綠——之前「mutation 後全綠」嘅缺口已補。`vi.stubGlobal('fetch')` 有 `afterEach` `vi.unstubAllGlobals()` 清理。W-173 關閉。
+- **版本**：日常入 `develop`，播放端唔使升版；冇改 Worker。
+
+### 🟢 Suggestion
+
+- S-945 `useKnobGesture`：蓋住之前已㩒落、蓋住之後先鬆手嘅**輕㩒**（`toggle` → `onStart`），或者㩒住計時器喺蓋住後到期（`markHeld` → `openOnce`），照會叫 `onTurnStart`，真 reducer 會收歌書開揀碟。要兩隻手指（一隻㩒住旋鈕、一隻㩒 i）先觸發，同手機暗層下 pointer capture 嘅行為一致，唔 block；如果想完全唔郁，可以喺 `covered` 由 false 變 true 時 `drop()` 未郁過嘅手勢（擰緊嘅照做完）。
+
+### Handoff receipt
+
+```yaml
+HANDOFF_RECEIPT:
+  from: code-reviewer
+  task: T-167e（CUI-0002 re-review）
+  branch: feature/t-167e-lid-booklet
+  head: e5bf684
+  status: pass
+  score: 100
+  hard_gates:
+    lint: pass
+    typecheck: pass
+    tests: pass  # vitest related Knob.tsx／knob.css 29 檔 389 測試；knob + 三個歌書場景 12 檔 173 測試
+    coverage: pass  # 改動係一個條件 + 一條 CSS，兩個分支都有測試
+    no_critical: pass
+    security_scan: n/a  # 冇新依賴
+  findings:
+    critical: []
+    warning: []
+    suggestion: [S-945]
+  resolved: [W-173]
+  next_action: invoke_qa
+  next_agent: quality-assurance
+  context: "CUI-0002 修正通過：covered 時旋鈕唔掛 onPointerDown，其餘 handler 照掛，擰緊嘅手勢照吸附。TDD 紅燈 3 個（行為未有）；手機、打開・橫旋鈕本身喺暗層下，冇分別；收歌書後旋鈕照用得；鍵盤路徑不變。W-173 測試 mutation 驗過有效，關閉。QA：重跑 S1 player-dial（Knob.tsx、knob.css）同 player-booklet（OpenPortraitBooklet.test），harness knob.cjs 驗打開・直 click／tap 冇 handler、手機照舊 booklet-veil；驗完將 CUI-0002 移去 done。S-945 入 backlog。"
+```
