@@ -149,7 +149,16 @@ describe('DUO_OPEN_PORTRAIT', () => {
             size: 24,
             pitch: 46,
             number: { ...PHONE_LAYOUT.heldTracks.number, width: 46 },
-            grid: { rows: 8, cols: 4, widthCols: 4, colGap: 16, solidHaloFrom: 4, topSong: 290 },
+            grid: {
+                rows: 8,
+                cols: 4,
+                widthCols: 4,
+                colGap: 16,
+                solidHaloFrom: 4,
+                // S-924：設計稿冇 solidHaloFrom 時歌號冇白邊
+                numberHalo: false,
+                topSong: 290,
+            },
         });
     });
 

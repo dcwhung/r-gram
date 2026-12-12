@@ -2,7 +2,7 @@ import type { LiveTurn } from '../components/disc-stack/liveTurn';
 import { VersionText } from '../components/info-block/VersionText';
 import { Screws } from '../components/metal/Screws';
 import { UpdateButton } from '../components/update-button/UpdateButton';
-import type { StageLayout } from '../stage/layouts';
+import type { SplitControlsLayout } from '../stage/layouts/splitTypes';
 import type { TextMeasure } from '../utils/textMeasure';
 import { DialControls } from './DialControls';
 import type { HomeView } from './homeView';
@@ -13,8 +13,8 @@ import type { UpdateAction } from './TopGroup';
 import type { HomeHandlers } from './Turntable';
 
 interface SplitControlsProps {
-    /** 左屏版面（SPLIT_CONTROLS） */
-    layout: StageLayout;
+    /** 左屏版面（SPLIT_CONTROLS：歌單欄一直出） */
+    layout: SplitControlsLayout;
     view: HomeView;
     handlers: HomeHandlers;
     measure: TextMeasure;

@@ -247,7 +247,8 @@ export interface HeldTracksLayout {
 /**
  * 分欄歌單欄（Duo 設計稿 TRACKLIST.gridRows…、trackGrid()；CR-030）：每欄最多 `rows` 行、最多 `cols` 欄；
  * 欄闊 = (right − x) ÷ max(欄數, `widthCols`)（歌少用闊欄）；欄之間 `colGap`；第 `solidHaloFrom` 欄起歌名白邊用實色
- *（之前嘅欄用漸變）；播緊時欄頂喺 `topSong`（讓位畀歌名）。純睇、唔捲
+ *（之前嘅欄用漸變）；`numberHalo` = 歌號都有白邊（設計稿有 solidHaloFrom 先有：打開・橫有、打開・直冇，S-924）；
+ * 播緊時欄頂喺 `topSong`（讓位畀歌名）。純睇、唔捲
  */
 export interface HeldTracksGridLayout {
     rows: number;
@@ -255,6 +256,7 @@ export interface HeldTracksGridLayout {
     widthCols: number;
     colGap: number;
     solidHaloFrom: number;
+    numberHalo: boolean;
     topSong: number;
 }
 

@@ -188,7 +188,15 @@ describe('SPLIT_CONTROLS', () => {
             size: 26,
             pitch: 50,
             number: { ...DUO_PANE.heldTracks.number, width: 52 },
-            grid: { rows: 11, cols: 3, widthCols: 2, colGap: 16, solidHaloFrom: 1, topSong: 440 },
+            grid: {
+                rows: 11,
+                cols: 3,
+                widthCols: 2,
+                colGap: 16,
+                solidHaloFrom: 1,
+                numberHalo: true,
+                topSong: 440,
+            },
         });
     });
 
