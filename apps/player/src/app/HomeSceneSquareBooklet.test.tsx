@@ -146,14 +146,13 @@ const stubReducedMotion = (reduce: boolean) =>
         'matchMedia',
         vi.fn(() => ({ matches: reduce })),
     );
-/** Favourites 單曲有簡介：左上四行（D203） */
-const favouritesWithNote = () => ({
-    document: withFavourites(documentWith('單曲簡介佔位'), [
-        { trackId: 'apollo-18-01', addedAt: 1 },
-    ]),
+/** Favourites 單曲（`note` = 單曲簡介）：有簡介 = 左上四行（D203）；冇 = 三行，原本嗰隻碟喺「第 nn 首」行下面 */
+const favouritesWith = (note: string | null) => ({
+    document: withFavourites(documentWith(note), [{ trackId: 'apollo-18-01', addedAt: 1 }]),
     playback: { ...PLAYING, albumId: FAVOURITES_ALBUM_ID },
     stage: { viewAlbumId: FAVOURITES_ALBUM_ID },
 });
+const favouritesWithNote = () => favouritesWith('單曲簡介佔位');
 
 describe('HomeView booklet (T-093e)', () => {
     beforeEach(() => stubReducedMotion(false));
@@ -334,5 +333,28 @@ describe('HomeView booklet (T-093e)', () => {
         expect(numberOf(part('paused-extent'), 'y')).toBe(
             MOCKUP.plain.top + note.pitch + origin.belowTrack,
         );
+    });
+
+    // CUI-0004（W-178）：Favourites 單曲冇簡介：原本嗰隻碟喺第三行（358），弧線上面一樣少見一行（aboveLowered）
+    it('should show one row fewer above under the original-album line of a Favourites single without an intro', async () => {
+        vi.useFakeTimers();
+        serve(TIMED);
+        const { container, part } = renderSquare(favouritesWith(null));
+        await firstFrame();
+        const { track, origin } = SQUARE.info;
+        expect(numberOf(part('song-origin'), 'y')).toBe(track.y + origin.belowTrack);
+        expect(rollRow(container, FOCUS - 3)).not.toHaveAttribute('visibility');
+        expect(rollRow(container, FOCUS - 4)).toHaveAttribute('visibility', 'hidden');
+    });
+
+    // CUI-0004（W-178）：Favourites 單曲冇簡介 + 冇時間標記：直身一欄頂移低原本嗰隻碟嘅行距（設計稿 330 + 49）
+    it('should start the plain column below the original-album line of a Favourites single without an intro', async () => {
+        serve(PLAIN);
+        const { part } = renderSquare(favouritesWith(null));
+        await settle();
+        const hit = part('lyrics-plain')?.querySelector('.booklet-plain-hit');
+        const top = MOCKUP.plain.top + SQUARE.info.origin.belowTrack;
+        expect(numberOf(hit, 'y')).toBe(top);
+        expect(numberOf(hit, 'height')).toBe(MOCKUP.plain.bottom - top);
     });
 });

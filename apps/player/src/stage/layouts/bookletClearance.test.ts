@@ -159,6 +159,25 @@ describe.each(BOOKLET_ON_STAGE.map((layout) => [layout.id, layout] as const))(
                 expect(topOf(true, false) - topOf(false, false)).toBe(note.pitch);
             });
 
+            /*
+             * CUI-0004（W-178）：Favourites 單曲冇簡介，原本嗰隻碟喺「第 nn 首」行下面（第三行，track.y + origin.belowTrack）：
+             * 弧線上面一樣少見一行（aboveLowered），直身一欄頂移低 origin.belowTrack（設計稿 330 + 49）
+             */
+            it('should clear the original-album line of a Favourites single without an intro', () => {
+                const { track, origin } = layout.info;
+                const third = track.y + origin.belowTrack;
+                const originOnly = rollLayoutFor(layout, true, false);
+                const highest = originOnly.booklet.lyrics.roll.rows?.above ?? 0;
+                const rowTop =
+                    originOnly.disc.y +
+                    rollRowPoint(-highest, originOnly).y -
+                    originOnly.booklet.lyrics.arc.now / 2;
+                expect(rowTop).toBeGreaterThan(third);
+                const plainTop = plainColumn(plainForInfo(layout, false, true), 0).top;
+                expect(plainTop).toBeGreaterThan(third);
+                expect(plainTop - plainColumn(layout, 0).top).toBe(origin.belowTrack);
+            });
+
             // S-969：弧線歌詞每一列（成首歌捲動，最低嗰列去到 visibleSteps）右邊同右下曲詞編監（最長嘅名）相隔 ≥ controlGap
             it('should keep the bottom-right credits a control gap right of every arc row in their band', () => {
                 const box = creditsBox(layout);
