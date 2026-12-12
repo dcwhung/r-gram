@@ -197,6 +197,7 @@ tr:last-child td { border-bottom: 0; }
     <h1>R Gram HomeView 版面</h1>
     <p class="lede">HomeView 螢幕 <b>544 × 544 CSS px</b>（正方形；尺寸係 903-player 喺模擬器量度嘅值，未喺真機驗證，R-11）。設計單位 1080 × 1080。功能、文字、動畫同手機版一樣，只改版面：成部唱片機俯視圖放喺正方形入面；歌單、歌書、MV 電視照舊用覆蓋層。</p>
     <p class="lede"><b>2026-12-12（用戶喺 T-093b 決定）：</b>有新版本時嘅更新掣同版本號一樣，跟左上資訊組上移 72（y 118 → 46），感應範圍（約 y 0–98）唔再同右上細唱片機重疊；掣右邊由 1034 收到 1016，唔壓住右上角螺絲。歌書直身歌詞欄（x 185、底 1040）維持設計稿。</p>
+    <p class="lede"><b>2026-12-12（用戶喺 T-093e 決定）：</b>歌書弧線上面嘅行數按情況：冇單曲簡介照舊（約 4.8 行）；單曲有簡介（左上歌號行落到 y 357）只顯示整行 4 行；Favourites 單曲有簡介 3 行。冇時間標記同暫停嘅直身歌詞欄（y 330 起），有單曲簡介時欄頂跟左上資訊一齊落 48，Favourites 單曲有簡介再落 49，唔疊左上文字。見下面「單曲簡介」最後四格。</p>
 
     <div class="bar" role="group" aria-label="預覽設定">
         <span role="radiogroup" aria-label="字級" style="display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center">字級：
@@ -424,6 +425,13 @@ tr:last-child td { border-bottom: 0; }
     const HV_CREDITS = { pad: 70, labelGapPerSize: 44 / 24 };
     /** 歌詞冇時間標記（同暫停時直排）：細掣右邊、左上資訊下面，到畫面底 */
     const HV_PLAIN_HUB_GAP = 12; // 直身一欄右邊同唱片夾窿之間（手機 20）：HomeView 欄窄，收細啲
+    /*
+     * T-093e（用戶 2026-12-12）：單曲有簡介時左上資訊多一行（歌號行落到 y 357），Favourites 單曲再多一行原本嗰隻碟。
+     * ① 歌書弧線上面最多見幾多行：冇簡介 = 照算（約 4.8 行）；有簡介 = 整行 4 行；Favourites 單曲有簡介 = 3 行（下面不變）。
+     * ② 直身歌詞欄（冇時間標記／暫停直排）頂跟左上資訊一齊落：有簡介 +noteDy；Favourites 單曲有簡介再 +originDy。
+     */
+    const HV_BOOK_ABOVE = { note: 4, favouritesNote: 3 };
+    const HV_INFO_EXTRA = { noteDy: 48, originDy: 49 };
     const HV_PLAIN = { x: 185, top: 330, bottom: 1040 };
     /** 歌名斷兩行時：第一行向上移 lift、歌號同時間嗰行（NOTE.y）向下移，跟字級加大（手機 22 / 368） */
     const HV_SONG_TWO_LINES = { liftPerSize: 22 / 32, metaGapPerSize: 50 / 32 };
@@ -1570,7 +1578,10 @@ tr:last-child td { border-bottom: 0; }
         // 第 21 版：已播 / 全長（用戶 2026-12-02）
         const meta = `${T.trackNumber(st.songNo ?? SONG.no)}  ·  ${T.elapsedTotal(st.elapsedText ?? SONG.time, SONG.total)}`;
         const note = st.songNote ? noteLine(st.songNote) : null;
-        const metaY = note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y;
+        // T-093e：Favourites 單曲有簡介：簡介下面再多一行原本嗰隻碟（st.songFrom），歌號行再落 HV_INFO_EXTRA.originDy
+        const origin = note && st.songFrom && st.noteAt !== 'below' ? st.songFrom : null;
+        if (origin) out += `<text x="74" y="${NOTE.y + NOTE.pitch}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="2">${esc(origin)}</text>`;
+        const metaY = (note && st.noteAt !== 'below' ? NOTE.y + NOTE.pitch : NOTE.y) + (origin ? HV_INFO_EXTRA.originDy : 0);
         out += `<text x="74" y="${metaY}" font-family="${MIXED}" font-size="${typeSize('meta')}" fill="${faint}" letter-spacing="3">${meta}</text>`;
         if (note) {
             const noteY = st.noteAt !== 'below' ? NOTE.y : NOTE.y + NOTE.pitch;
@@ -1752,10 +1763,15 @@ tr:last-child td { border-bottom: 0; }
         rows.push([row.trim(), indent]);
         return rows;
     };
+    /** T-093e：直身歌詞欄跟左上資訊一齊落（單曲簡介、Favourites 原本嗰隻碟） */
+    const infoExtraDrop = (st) => (st?.songNote ? HV_INFO_EXTRA.noteDy + (st.songFrom ? HV_INFO_EXTRA.originDy : 0) : 0);
+    const plainLayoutFor = (st) => ({ ...PLAIN_LAYOUT, top: PLAIN_LAYOUT.top + infoExtraDrop(st) });
+    /** T-093e：歌書弧線上面最多見幾多行 */
+    const bookAboveSteps = (st) => (!st?.songNote ? ROLL.visibleSteps : st.songFrom ? HV_BOOK_ABOVE.favouritesNote : HV_BOOK_ABOVE.note);
     const plainRows = (layout) => plainSource().flatMap((line) => wrapLine(line, layout.size, layout.right - layout.x));
     let plainSeq = 0;
     const plainLyrics = (st) => {
-        const layout = PLAIN_LAYOUT;
+        const layout = plainLayoutFor(st);
         const rows = plainRows(layout);
         const pitch = layout.size * PLAIN.pitch;
         const room = layout.bottom - layout.top;
@@ -1790,8 +1806,7 @@ tr:last-child td { border-bottom: 0; }
     const columnRows = (items) => items.flatMap((item, i) => (item.empty ? [['', 0, i]]
         : wrapLine(item.text, PLAIN_LAYOUT.size, PLAIN_LAYOUT.right - PLAIN_LAYOUT.x).map(([text, indent]) => [text, indent, i])));
     /** 欄可以捲幾多（hidden）同打開時自動捲去邊（auto） */
-    const columnRange = (items, current) => {
-        const layout = PLAIN_LAYOUT;
+    const columnRange = (items, current, layout = PLAIN_LAYOUT) => {
         const rows = columnRows(items);
         const pitch = layout.size * PLAIN.pitch;
         const room = layout.bottom - layout.top;
@@ -1802,9 +1817,8 @@ tr:last-child td { border-bottom: 0; }
         return { rows, pitch, hidden, auto };
     };
     let columnSeq = 0;
-    const pausedColumn = (items, current, scroll = 0) => {
-        const layout = PLAIN_LAYOUT;
-        const { rows, pitch, hidden, auto } = columnRange(items, current);
+    const pausedColumn = (items, current, scroll = 0, layout = PLAIN_LAYOUT) => {
+        const { rows, pitch, hidden, auto } = columnRange(items, current, layout);
         const offset = Math.min(hidden, Math.max(0, auto + scroll));
         const id = `pcol-${(columnSeq += 1)}`;
         let text = '';
@@ -1884,6 +1898,7 @@ tr:last-child td { border-bottom: 0; }
         let lines = '';
         LYRICS.forEach((text, i) => {
             const k = i - LYRIC_NOW;
+            if (-k > bookAboveSteps(st)) return; // T-093e：上面行數按情況
             const now = k === 0;
             const [x, y] = polar(0, 0, ARC.r, 180 - k * ARC.step);
             lines +=
@@ -1893,7 +1908,7 @@ tr:last-child td { border-bottom: 0; }
         // 第 24 版補一：暫停 = 直排（同冇時間標記一樣嘅欄），兩層交叉淡入淡出（data-anim → CSS transition，MOTION.chromeFadeMs）
         const mix = bookPauseMix(st);
         out += `<g data-anim="bookroll" style="opacity: ${n(1 - mix)}"><g transform="translate(${DISC.x} ${DISC.y})">${lines}</g></g>`;
-        out += `<g data-anim="bookcolumn" style="opacity: ${n(mix)}" pointer-events="none">${pausedColumn(LYRICS.map((text) => ({ text, empty: false })), LYRIC_NOW)}</g>`;
+        out += `<g data-anim="bookcolumn" style="opacity: ${n(mix)}" pointer-events="none">${pausedColumn(LYRICS.map((text) => ({ text, empty: false })), LYRIC_NOW, 0, plainLayoutFor(st))}</g>`;
         return `<g class="${bookMotion(st, 'book')}">${out}</g>`;
     };
     /* ---------- 第 23 版：有時間標記嘅歌詞連續捲動（好似片尾字幕）。歌詞係佔位，唔係真歌詞 ---------- */
@@ -2033,7 +2048,7 @@ tr:last-child td { border-bottom: 0; }
             item.rows.forEach((row, r) => {
                 const el = root.querySelector(`[data-roll-row="${i}-${r}"]`);
                 const u = (item.slot0 + r - p) * ARC.step; // 每列當獨立一行：同句與句之間一樣 9.2°
-                if (Math.abs(u) > ROLL.visibleSteps * ARC.step) { el.setAttribute('visibility', 'hidden'); return; }
+                if (u > ROLL.visibleSteps * ARC.step || -u > bookAboveSteps(st) * ARC.step) { el.setAttribute('visibility', 'hidden'); return; } // T-093e：上面行數按情況
                 const [x, y] = polar(DISC.x, DISC.y, ARC.r, 180 - u);
                 el.setAttribute('visibility', 'visible');
                 el.setAttribute('transform', `translate(${n(x)} ${n(y)}) scale(${scale.toFixed(3)})`);
@@ -2410,10 +2425,21 @@ tr:last-child td { border-bottom: 0; }
         { title: '歌單欄', tag: '簡介跟喺歌名後面，細啲、淡啲；放唔落截斷', st: { song: false } },
         { title: '弧線歌單', tag: '揀中嗰首嘅簡介喺左上歌名下面（弧線行唔加，免得撞下一行）', st: { list: true, listOpen: true, listFocus: 3 } },
         { title: '歌書（i 掣）', tag: '左上同主頁一樣（黑底白字）', st: { booklet: true, songNote: '簡介佔位：電影主題曲' } },
+        { title: '歌書弧線 + 單曲簡介', tag: 'T-093e：左上多一行簡介，弧線上面只顯示整行 4 行', st: { booklet: true, roll: true, songNote: '簡介佔位：電影主題曲' }, roll: 0 },
+        { title: '歌書直排 + 單曲簡介（暫停）', tag: 'T-093e：直身歌詞欄頂跟左上資訊一齊落 48', st: { booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲' }, roll: 1 },
+        { title: 'Favourites 單曲 + 簡介：歌書弧線', tag: 'T-093e：簡介下面再多一行原本嗰隻碟；弧線上面只顯示 3 行', st: { album: 'favourites', booklet: true, roll: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 0 },
+        { title: 'Favourites 單曲 + 簡介 + 暫停（直排）', tag: 'T-093e：直身歌詞欄頂再落 49（共 97），唔疊左上文字', st: { album: 'favourites', booklet: true, roll: true, paused: true, songNote: '簡介佔位：電影主題曲', songFrom: '單曲 · 2015' }, roll: 1 },
     ];
-    const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra }, i) => {
+    const noteGrid = () => NOTE_VIEWS.map(({ title, tag, st: extra, roll }, i) => {
         const st = { song: true, wheel: 0, album: 'singles', songNo: 4, songTitle: '心照一生', ...extra };
-        return `<article class="card"><h3>${title}</h3><p class="tag">${tag}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${scene(st, `note-${i}`)}</svg></article>`;
+        let markup = scene(st, `note-${i}`);
+        if (roll !== undefined) { // 有時間標記嘅歌書：填弧線（roll 0）或者直排（roll 1）
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.innerHTML = markup;
+            fillBookletRoll(svg, st, PAUSE_DEMO.t, roll, 0);
+            markup = svg.innerHTML;
+        }
+        return `<article class="card"><h3>${title}</h3><p class="tag">${tag}</p><svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${markup}</svg></article>`;
     }).join('');
     const noCoverGrid = () => {
         let out = '';
@@ -2498,7 +2524,7 @@ tr:last-child td { border-bottom: 0; }
         rollApply(root, layout, rollPosition(t, layout, false), st);
         layer.setAttribute('opacity', String(n(1 - mix)));
         const column = root.querySelector('[data-roll="column"]');
-        column.innerHTML = pausedColumn(PAUSE_ROWS, rollCurrentItem(t, PAUSE_ROWS), scroll);
+        column.innerHTML = pausedColumn(PAUSE_ROWS, rollCurrentItem(t, PAUSE_ROWS), scroll, plainLayoutFor(st));
         column.setAttribute('opacity', String(n(mix)));
     };
     const pauseLyricsGrid = () => [
