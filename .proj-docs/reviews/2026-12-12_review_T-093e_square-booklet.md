@@ -151,3 +151,39 @@ context: "W-176 option B and S-969 match mockup 42688a3 and phone/Duo are unchan
 blockers:
   - "C-005: npm run typecheck fails (TS2304 in apps/player/src/lyrics/rollPose.ts:88)"
 ```
+
+---
+
+# Re-review 2 — C-005、S-973
+
+- 日期：2026-12-12；目標：f2260dd `fix:`（C-005）、a127fca `test:`（S-973）；HEAD f2260dd
+- 總評：✅ pass（100）— C-005 已修；冇 🔴／🟡
+
+## Hard Gates
+
+all pass — `npm run lint` exit 0；`npm run typecheck`（`tsc -b`，全部 workspace）exit 0（reviewer 自己跑）；相關 unit（`bookletView.test`、`lyrics/**`、`bookletClearance.test`、`HomeSceneSquareBooklet.test`）13 檔 224 測試綠。
+
+## 核對結果
+
+- **C-005**：`aboveFor` 參數改做 `RollLyricsLayout['rows']`（即係 `RollRowsLayout | undefined`），淨改型別一行，行為不變；commit 格式 `fix: C-005 | …` ✅。
+- **S-973**：`hasIntroNote` 加有簡介、`null`、空白簡介、冇歌四個 case；空白（`'  '`）經 `noteOf` 當冇，同 `creditsLowered` 一致 ✅。係鎖現有行為嘅 `test:`（本身綠），合理。
+- 仍然開放：S-972（`infoDrop` 用設計稿 `HV_INFO_EXTRA` 字面值鎖）入 backlog；S-968 frozen plan `player-booklet.md` 由 QA 凍結時補新測試檔。
+
+## Handoff receipt（re-review 2）
+
+```handoff-receipt
+protocol: 1
+status: pass
+score: 100/100
+stage: T2
+ledger: n/a
+hard_gates:
+  lint: pass
+  type_check: pass
+  tests: pass
+  coverage: "100%"
+next_action: merge_develop
+next_agent: null
+branch: "feature/t-093e-square-booklet"
+context: "C-005 fixed (f2260dd), typecheck exit 0 verified by reviewer; S-973 tests added; only S-972 (backlog) and S-968 frozen-plan entry remain"
+```
