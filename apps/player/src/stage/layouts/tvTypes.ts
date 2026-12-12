@@ -27,6 +27,8 @@ export interface TvLayout {
     /** 兩粒大旋鈕：音量（上）、快轉／倒轉（下）；`dialR + rim` = 刻度盤半徑（感應範圍最少咁大）；icon 喺刻度圈下面幾遠 */
     knobs: {
         x: number;
+        /** 快轉／倒轉旋鈕嘅 x（HomeView 正面控制板款：兩粒並排，T-093f）；冇 = 同音量一樣（上下疊） */
+        seekX?: number;
         volumeY: number;
         seekY: number;
         dialR: number;

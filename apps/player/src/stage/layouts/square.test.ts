@@ -409,10 +409,10 @@ describe('SQUARE', () => {
         expect(SQUARE.booklet.veil).toBe(phone.booklet.veil);
     });
 
-    // 電視（HV_TV_BODY、realistic.js HV_TV_LAYOUT）由 T-093f 加：呢步照手機值
-    it('should keep the phone TV until T-093f', () => {
-        expect(SQUARE.tv).toBe(phone.tv);
-        expect(SQUARE.tvFit).toBeUndefined();
+    // 電視（HV_TV_BODY、realistic.js HV_TV_LAYOUT；T-093f）：正面控制板款，成個舞台（squareTv.test 逐項驗）
+    it('should use the front-panel TV across the whole stage', () => {
+        expect(SQUARE.tv).not.toBe(phone.tv);
+        expect(SQUARE.tvFit).toEqual({ x: 0, y: 0, scale: 1 });
     });
 
     /*
