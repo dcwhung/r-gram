@@ -1,5 +1,6 @@
 import {
     armCentreYAt,
+    armScreenDeg,
     heartHitPoint,
     heartPoint,
     heldColumnBottom,
@@ -18,6 +19,7 @@ import {
     stackPositionAt,
 } from './geometry';
 import { px } from '../components/svgNumber';
+import { DUO_OPEN_PORTRAIT } from './layouts/duoOpenPortrait';
 import { PHONE_LAYOUT } from './layouts/phone';
 
 const { knob, scale, dial } = PHONE_LAYOUT;
@@ -34,6 +36,16 @@ describe('geometry helpers', () => {
         expect(armCentreYAt(PHONE_LAYOUT, 176, 470)).toBeCloseTo(
             330 + 430 * Math.tan((4 * Math.PI) / 180),
         );
+    });
+
+    /*
+     * 唱臂外層（components/tonearm/armFrame sideFrame：rotate(turnDeg) scale(±1 1)）：主畫面角度唔變；
+     * 反向唱臂（`left`）先左右反轉（180° − 角度）再轉 turnDeg（T-093b：HomeView 泊位喺畫面上向下）
+     */
+    it('should turn a tonearm angle into the screen angle through the side frame', () => {
+        expect(armScreenDeg(PHONE_LAYOUT, 176)).toBe(176);
+        const { arm } = DUO_OPEN_PORTRAIT;
+        expect(armScreenDeg(DUO_OPEN_PORTRAIT, arm.parkDeg)).toBeCloseTo(180 - 131.5 + 39.2);
     });
 
     it('should convert polar to stage coordinates with y pointing down', () => {

@@ -1,5 +1,6 @@
 import { PHONE_LAYOUT } from '../stage/layouts';
 import { DUO_PANE } from '../stage/layouts/duoPane';
+import { SQUARE } from '../stage/layouts/square';
 import { isLowerHalf } from './Turntable';
 
 /*
@@ -13,6 +14,16 @@ describe('isLowerHalf', () => {
     ] as const)('should put only the bottom-left screw of %s with the machine', (_id, layout) => {
         const [topLeft, bottomLeft, topRight] = layout.screws.points;
         expect(layout.screws.points.filter(isLowerHalf)).toEqual([bottomLeft]);
+        expect([topLeft, topRight].some((point) => point && isLowerHalf(point))).toBe(false);
+    });
+
+    /*
+     * T-093b：HomeView（高 1080）嘅螺絲喺左上、右上、右下（設計稿 SCREWS，離邊 40）：分界照用手機 960 都啱，
+     * 右下（1040）跟唱片機、上面兩粒（40）跟貼頂組
+     */
+    it('should put only the bottom-right screw of square with the machine', () => {
+        const [topLeft, topRight, bottomRight] = SQUARE.screws.points;
+        expect(SQUARE.screws.points.filter(isLowerHalf)).toEqual([bottomRight]);
         expect([topLeft, topRight].some((point) => point && isLowerHalf(point))).toBe(false);
     });
 });

@@ -2,8 +2,10 @@ import { DESIGN_WIDTH } from '../fitStage';
 import { ICON_GRID } from '../../components/icons/Icon';
 import { PREVIEW_TO_DESIGN } from '../../components/textures/stops';
 import { ARM_SKIN } from './skin/tonearm';
+import { DEG_TO_RAD } from '../../utils/math';
 import {
     armCentreYAt,
+    armScreenDeg,
     buttonCdGap,
     buttonKnobGap,
     buttonPlatterGap,
@@ -23,7 +25,7 @@ import {
 } from '../geometry';
 import { LAYOUTS } from './index';
 import { PHONE_LAYOUT } from './phone';
-import type { StageLayout } from './types';
+import type { LayoutId, StageLayout } from './types';
 
 /** 感應範圍低過 44pt 嘅明文例外（Functional Spec D57、FR-010）：只得拎住嘅碟嘅歌單欄嘅行 */
 const BELOW_44PT_EXCEPTIONS = ['heldTrackRow'] as const;
@@ -39,6 +41,8 @@ const HEART_RIGHT = 37.5;
 const HEART_BOTTOM = 38.5;
 /** 字形喺基線上面最多伸幾多（字級嘅比例） */
 const ASCENT_EM = 1;
+/** 旋鈕固定喺左下角、唔喺畫面邊同轉盤邊正中嘅版面（HomeView：設計稿 HV_KNOB，CR-031 D225） */
+const KNOB_IN_CORNER: readonly LayoutId[] = ['square'];
 /** CR-003 決定 2：任何專輯數都要過，測試掃 1 至 30 張 */
 const MIN_ALBUMS = 1;
 const MAX_ALBUMS = 30;
@@ -73,10 +77,10 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         expect(knobPlatterGap(layout)).toBeGreaterThanOrEqual(clearance.platter);
     });
 
-    // 打開・直：旋鈕固定喺左下（設計稿 KNOB_X，用戶 2026-12-10），唔置中；兩邊都要有位、離轉盤邊 ≥ platter
+    // 打開・直、HomeView：旋鈕固定喺左下（設計稿 KNOB_X、HV_KNOB，用戶 2026-12-10），唔置中；兩邊都要有位、離轉盤邊 ≥ platter
     it('should centre the knob between the screen edge and the platter', () => {
         const [left, right] = knobMargins(layout);
-        if (layout.fold) {
+        if (layout.fold || KNOB_IN_CORNER.includes(layout.id)) {
             expect(left).toBeGreaterThan(0);
             expect(right).toBeGreaterThanOrEqual(clearance.platter);
             return;
@@ -125,6 +129,15 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         const { arm, info } = layout;
         expect(info.song.secondRight).toBeLessThan(info.song.maxRight);
         if (layout.fold) return;
+        /*
+         * HomeView（CR-031 D225）：反向唱臂軸心喺右上，泊位喺畫面上向下（臂管喺軸心下面），
+         * 歌名（一行連心形去到 maxRight）喺底座左邊，唱臂點都遮唔到
+         */
+        if (arm.side === 'left') {
+            expect(Math.sin(armScreenDeg(layout, arm.parkDeg) * DEG_TO_RAD)).toBeGreaterThan(0);
+            expect(info.song.maxRight).toBeLessThanOrEqual(arm.x - arm.base);
+            return;
+        }
         const tubeHalf = parkedTubeHalf(layout);
         const secondBaseline = info.song.y - info.song.lift + info.song.pitch;
         const tubeTop = armCentreYAt(layout, arm.parkDeg, info.song.secondRight) - tubeHalf;
@@ -147,6 +160,11 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
         };
         const right = centre.x + (HEART_RIGHT - ICON_GRID / 2) * unit;
         const bottom = centre.y + (HEART_BOTTOM - ICON_GRID / 2 + info.heart.stroke / 2) * unit;
+        // HomeView：泊位嘅反向唱臂喺軸心下面向下，心形喺底座左邊就遮唔到
+        if (arm.side === 'left') {
+            expect(right).toBeLessThan(arm.x - arm.base);
+            return;
+        }
         expect(armCentreYAt(layout, arm.parkDeg, right) - tubeHalf).toBeGreaterThan(bottom);
     });
 
@@ -221,10 +239,21 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
 
         // B-086 ⑤：鬆手（有細掣）欄底縮短，讓位畀三粒細掣（第一粒嘅感應範圍）。
         // 打開・直：欄喺機蓋，細掣喺唱盤，唔使縮：開唔開字母盤欄底都喺摺位上面
+        /*
+         * HomeView（CR-031 D225）：歌單欄喺三粒細掣右邊（設計稿 HV_PANEL），唔使讓位：欄（由位置條起，設計稿 W-107
+         * 行嘅感應範圍由 barX 起，唔遮細掣；T-093c 接）喺細掣感應範圍右邊，開住字母盤反而短啲（停喺字母盤上面）
+         */
         it('should end the released column above the small buttons and shorter than the open one', () => {
             const bottom = heldColumnBottom(layout, false);
+            const half = hitSizeUnits(layout) / 2;
+            const buttonRight = Math.max(...layout.buttons.items.map((item) => item.x)) + half;
             const topButton = Math.min(...layout.buttons.items.map((item) => item.y));
-            expect(bottom).toBeLessThanOrEqual(topButton - hitSizeUnits(layout) / 2);
+            if (column.bar.x >= buttonRight) {
+                expect(bottom).toBeLessThanOrEqual(knob.y - scale.long);
+                expect(bottom).toBeLessThanOrEqual(heartHitPoint(layout).y - half);
+                return;
+            }
+            expect(bottom).toBeLessThanOrEqual(topButton - half);
             if (layout.fold) {
                 expect(heldColumnBottom(layout, true)).toBeLessThanOrEqual(layout.fold.y);
             } else {

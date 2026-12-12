@@ -1,6 +1,7 @@
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { hitSizeUnits, miniHitBox } from '../../stage/geometry';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { SQUARE } from '../../stage/layouts/square';
 import { updateHitBox, updatePillBox } from './updateBox';
 
 const { update, version } = PHONE_LAYOUT.info;
@@ -30,6 +31,20 @@ describe('updatePillBox', () => {
         const box = updatePillBox(PHONE_LAYOUT, TEXT_WIDTH);
         expect(box.textX).toBe(update.right - update.padX + version.spacing);
         expect(box.textY).toBe(version.y);
+    });
+
+    /*
+     * T-093b：HomeView 設計稿嘅版本號跟左上資訊上移咗（46），但版本掣（updateButton()）冇跟，照喺 118：
+     * 表有 `update.y` 就用佢做掣嘅基線
+     */
+    it('should use the button baseline of the layout when it has one', () => {
+        const box = updatePillBox(SQUARE, TEXT_WIDTH);
+        const square = SQUARE.info;
+        expect(square.update.y).toBe(118);
+        expect(square.version.y).toBe(46);
+        expect(box.textY).toBe(square.update.y);
+        expect(box.mid).toBe((square.update.y ?? 0) + square.update.midDy);
+        expect(updateHitBox(SQUARE, box).y).toBeGreaterThanOrEqual(0);
     });
 });
 

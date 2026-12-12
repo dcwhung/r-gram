@@ -1,6 +1,7 @@
 import { t } from '../../i18n/t';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { DUO_PANE, DUO_PANE_HEIGHT } from '../../stage/layouts/duoPane';
+import { SQUARE, SQUARE_DESIGN_HEIGHT } from '../../stage/layouts/square';
 import { flagSceneFor } from './flagScene';
 
 const { preload } = PHONE_LAYOUT;
@@ -34,6 +35,16 @@ describe('flagSceneFor', () => {
         const scene = flagSceneFor(pane, extra, DUO_PANE_HEIGHT);
         expect(scene.screen).toEqual({ width: 1080, height: 1552 + extra });
         expect(scene.logo.y).toBe(676 + extra / 2 - pane.flag.y);
+        expect(scene.cloth.y + scene.cloth.height).toBeGreaterThanOrEqual(scene.screen.height);
+    });
+
+    // T-093b：HomeView 舞台高 1080（設計稿 H）：布料照樣蓋晒，logo 喺 HV_PRELOAD.logoY 420
+    it('should size the screen to the square stage of HomeView', () => {
+        const extra = 60;
+        const { preload: square } = SQUARE;
+        const scene = flagSceneFor(square, extra, SQUARE_DESIGN_HEIGHT);
+        expect(scene.screen).toEqual({ width: 1080, height: 1080 + extra });
+        expect(scene.logo.y).toBe(420 + extra / 2 - square.flag.y);
         expect(scene.cloth.y + scene.cloth.height).toBeGreaterThanOrEqual(scene.screen.height);
     });
 
