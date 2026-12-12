@@ -234,10 +234,15 @@ const CREDITS = {
     bottomRight: { minLeft: CREDITS_MIN_LEFT },
 };
 /**
- * 弧線歌詞上下見幾多格（同歌單一樣由 topY 計）；CR-031 D231：左上四行（Favourites 單曲有簡介，D203）時第四行低過
- * 弧線頂，上面少見一行，停定時最高一格喺第四行下面（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
+ * 弧線歌詞上下見幾多格（同歌單一樣由 topY 計，下面 ARC_ROWS）。上面最多整數格：單曲簡介（D201）令「第 nn 首」行移低一行，
+ * 設計稿 visibleSteps 嘅零碎格（4.8）捲動時會掂到佢。CR-031 D231：左上四行（Favourites 單曲有簡介，D203）時第四行低過
+ * 弧線頂，上面再少見一行（同 Duo 打開・橫歌書 aboveLowered 一樣做法）
  */
-const ROLL_ROWS = { above: ARC_ROWS, below: ARC_ROWS, aboveLowered: Math.floor(ARC_ROWS) - 1 };
+const ROLL_ROWS = {
+    above: Math.floor(ARC_ROWS),
+    below: ARC_ROWS,
+    aboveLowered: Math.floor(ARC_ROWS) - 1,
+};
 
 export const SQUARE: StageLayout = {
     ...phone,
