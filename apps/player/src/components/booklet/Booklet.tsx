@@ -37,6 +37,11 @@ interface BookletProps {
     creditsLowered?: boolean;
     /** 左上有單曲簡介（D201；BookletLayer 由 hasIntroNote() 計）：HomeView 歌詞讓開移低咗嘅「第 nn 首」行 */
     introNote?: boolean;
+    /**
+     * 左上有原本嗰隻碟一行（BookletLayer 由 hasOriginLine() 計；CUI-0004）：HomeView 歌詞讓開佢（冇簡介都要）；
+     * 冇 = 跟 creditsLowered
+     */
+    originLine?: boolean;
     /** 暗層嘅擺法（Duo 打開・橫左屏歌書：蓋成個舞台、個窿喺右屏唱片夾，S-892；冇 = 手機：成個舞台、留唱片夾個窿） */
     veil?: VeilShape;
     /** 歌詞成組向下移（D203，Duo 打開・直機蓋 lyricDrop，B-161 A）；冇 = 0 */
@@ -49,13 +54,13 @@ interface BookletProps {
  */
 const useLyricsLayout = (
     layout: StageLayout,
-    info: { lowered: boolean; note: boolean },
+    info: { origin: boolean; note: boolean },
     drop: number,
 ) => {
-    const { lowered, note } = info;
+    const { origin, note } = info;
     return useMemo(
-        () => dropLyrics(plainForInfo(rollLayoutFor(layout, lowered, note), note, lowered), drop),
-        [layout, lowered, note, drop],
+        () => dropLyrics(plainForInfo(rollLayoutFor(layout, origin, note), note, origin), drop),
+        [layout, origin, note, drop],
     );
 };
 
@@ -69,8 +74,9 @@ const useLyricsLayout = (
 export const Booklet = (props: BookletProps) => {
     const { layout, booklet, glow, measure, closing, onClose } = props;
     const lowered = props.creditsLowered ?? false;
-    // 曲詞編監落咗一行（D203）：Duo 打開・橫歌書框上面少見一格歌詞（W-130）；手機原本嗰個
-    const info = { lowered, note: props.introNote ?? false };
+    // 曲詞編監落咗一行（D203）：Duo 打開・橫歌書框上面少見一格歌詞（W-130）；手機原本嗰個。
+    // HomeView 歌詞跟「有冇原本嗰隻碟一行」讓位（CUI-0004：Favourites 單曲冇簡介都有呢行），曲詞編監照舊跟 lowered
+    const info = { origin: props.originLine ?? lowered, note: props.introNote ?? false };
     const lyricsLayout = useLyricsLayout(layout, info, props.lyricDrop ?? 0);
     const fit = useStageFitContext();
     const veil = bleedSpan(fit, fit.extraUnits);
