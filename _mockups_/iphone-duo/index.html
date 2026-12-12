@@ -401,7 +401,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         MINI: { x: 908, y: 292, r: 90, labelDy: -32, titleDy: 16 }, // 手機 898, 322, 120（第 27 版）。用戶揀 A：縮細兼上移，唔疊手上嗰隻碟（碟頂 399；底 382，離碟頂 17 ≥ CD_CLEARANCE）；頂 202 喺碟名底線（192）下面，碟名唔會撞細唱片機（同手機一樣）；「播放中」同歌名照手機高度 260、308
         MINI_ARM: { pivot: { x: 1508, y: 412 }, turnDeg: 40, parkDeg: 154 }, // 第 27 版：手機 (1608, 512) 相對碟心 (668, −684) × MACHINE_K → (541, −554) // 歌名右界：同手機一樣（唱臂縮細咗，用手機公式會令歌名伸入唱臂底下）
         KNOB_Y: 1416, // 手機 1784（離底都係 136）
-        LYRIC_ROWS: { above: 3, below: 3 }, // T-166b（用戶 2026-12-11）：闔上・直歌書弧線歌詞上下各 3 行（寫明；app duoPane 揀 3，同手機捲動唔同）。打開・直經 spread 繼承（S-912）
+        LYRIC_ROWS: { above: 3, below: 3 }, // T-166b（用戶 2026-12-11）：闔上・直歌書弧線歌詞上下各 3 行（寫明；app duoPane 揀 3，同手機捲動唔同）。打開・直經 spread 繼承（S-915）
         BUTTON_Y: [1056, 1186, 1316], // 手機 1380, 1510, 1640（中心距照舊 130）
         TRACKLIST: { bottomIdle: 966, bottomOpen: 1102 }, // 手機 1290、1470（第一粒細掣上面 90；旋鈕上面 314）
         LIST: { r: 450, step: 11.4 }, // 手機 556, 9.2°
@@ -1791,7 +1791,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             out += `<rect x="${textX}" y="${n(barY)}" width="${n(room * (st.progress ?? C.progress))}" height="${C.bar}" rx="${C.bar / 2}" fill="${glow}"/>`;
             return out;
         };
-        /** T-166b（用戶 2026-12-11）：英文碟名縮字下限 38，全部姿勢共用（用戶指明闔上・直、打開・橫拎住另一隻碟，最長碟名約 38.6；打開・直最細 39.4，未觸發）；放唔落都唔再縮（S-911） */
+        /** T-166b（用戶 2026-12-11）：英文碟名縮字下限 38，全部姿勢共用（用戶指明闔上・直、打開・橫拎住另一隻碟，最長碟名約 38.6；打開・直最細 39.4，未觸發）；放唔落都唔再縮（S-914） */
         const ALBUM_TITLE_MIN = 38;
         const ALBUM_TITLE_MAX = 88;
         const infoParts = (st) => {

@@ -2,7 +2,7 @@
 - Tier: T1 | Commit: 0c024c7（改動 6200127 + 0c024c7） | Verdict: ✅ pass
 - Ledger（`impact --since 1587796`＝`merge-base HEAD origin/develop`）: SKIP 28 / REVERIFY 1（`mockup-iphone-duo`：`src/template.html`、`index.html` STALE）/ UNCOVERED 0 / IGNORED 1
 - Plan：`.proj-docs/qa/plans/mockup-iphone-duo.md`（AC-1–AC-13，冇改）；上次 S1 @85a1820（`2026-12-11_20-30_qa_mockup-iphone-duo.md`）
-- Review：`.proj-docs/reviews/2026-12-12_review_T-090_duo-t166b-align.md`（100，S-911–S-913 已修）
+- Review：`.proj-docs/reviews/2026-12-12_review_T-090_duo-t166b-align.md`（100，S-914–S-916（原 S-911–S-913，撞號改號）已修）
 - 範圍：只驗 `_mockups_/iphone-duo/`；merge 入嚟嘅 `apps/` 改動屬其他鏈（develop 已驗），今次唔驗
 
 ## Runs（Playwright + `/opt/pw-browsers/chromium`，viewport 1900 闊，`file://` 開 build 咗嘅 `index.html`）
@@ -14,7 +14,7 @@
 | `measure.js` 新卡「歌名好長（第二行都長）+ 唱臂喺泊位」（scrollIntoView，getBBox→user 單位） | 闔上・直第二行「二行都仲係好長…」右界 **383.9 ≤ 400**、以「…」收尾（字 32，y 334）；心形 401.4–428.4 |
 | 同上，像素遮罩（逐個收起唱臂／心形／粗體字比較，dpr 2） | 心形 ∩ 唱臂 = **0 px**（擬真、原本兩款；最近距離 10／28 px），第二行 ∩ 唱臂 = 0；打開・直、打開・橫都係 0。截圖 `new-closed-real.png`、`zoom-closed-{real,classic}.png` |
 | 同上，全部卡 `RB Slab` 碟名 `font-size` | 最細 **38.6**（闔上・直「最長碟名：We Are RubberBand (Greatest Hits)」）≥ 38；兩款材質一樣 |
-| 同上，`.book-line` | 闔上・直 6 張歌書卡全部**上 3 下 3**（opacity 0.3/0.5/0.7/1/0.7/0.5/0.3）；打開・直同（S-912 繼承）；打開・橫照舊上 4 下 3、D203 3／3 |
+| 同上，`.book-line` | 闔上・直 6 張歌書卡全部**上 3 下 3**（opacity 0.3/0.5/0.7/1/0.7/0.5/0.3）；打開・直同（S-915 繼承）；打開・橫照舊上 4 下 3、D203 3／3 |
 | `duo-static.js` | 尺寸／viewBox 同上次一樣；「請打直」；58 格 × 3 姿勢 render（57、58 = Preload 格，元素 < 50 係 script 門檻）；`#checkTable` 20 / 0；0 error（AC-3、AC-4、AC-8） |
 | `duo-qa.js` × 3 姿勢（+ `reduce`） | 24 步 × 3 × 2 全 ok、reduce 即時、電視 ▶ ❚❚ ■ 44×44、0 error（AC-5、AC-6）。打開・橫第一次並行跑 `locator.screenshot` element detached（同上次一樣係 script 時序），單獨重跑 1 次全綠；打開・直單獨重跑輸出同上次逐字一樣 |
 | `ac10.js`／`ac10.js rm`／`ac10nf.js rm` | 輸出同上次逐字一樣（AC-10） |
@@ -53,3 +53,7 @@ files_written:
   - .proj-docs/qa/verification-ledger.tsv
 context: "T-166b Duo 對齊 S1 REVERIFY pass：新卡闔上・直第二行右界 383.9 ≤ 400 帶「…」，心形唱臂 0 px 重疊；舊 57 格 × 3 姿勢 × 2 材質同 parent 一模一樣；碟名最細 38.6；闔上・直歌書 3／3；AC-1–AC-13 冇回歸，0 error。"
 ```
+
+## 補記（2026-12-12，改號）
+
+Review ID 同主 session 嘅 T-166c review 撞號，S-911–S-913 改做 S-914–S-916。`template.html` 淨改兩句註解入面嘅 ID（冇改任何數值或者畫法），`index.html` 重新 build；ledger 呢兩個檔嘅 SHA-256 已更新，凍結 commit 照記 0c024c7。

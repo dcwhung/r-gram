@@ -1224,7 +1224,7 @@ player-home	S1	apps/player/src/utils/formatTime.ts	ac373f9f0d9f01365d2e674fa748f
 player-home	S1	apps/player/src/utils/textMeasure.test.ts	6f6a210cb8b9966882f7f2edd30d3a9090c4e74f1dbcb112d5eaab35acdd45e6	5ff929f	2026-12-11T23:41:45Z	.proj-docs/qa/2026-12-11_qa_T-166b_duo-closed-layout.md
 player-home	S1	apps/player/src/utils/textMeasure.ts	fbe7370cc2c51d600382a2c7a4bb90d696b877b499ebe9afe69da9e5e857fd1e	5ff929f	2026-12-11T23:41:45Z	.proj-docs/qa/2026-12-11_qa_T-166b_duo-closed-layout.md
 mockup-iphone-duo	S1	.proj-docs/qa/plans/mockup-iphone-duo.md	90be4a4f481029350822ad73aa296933ceb0f313b8b8658e5a950cb27fbef192	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	5150ee0e0580f255035c348314e6f5eaab43d604391cb71acd21743a25d804a3	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/src/template.html	eaf9652ac92ba4ecff8c5e75b08dc284d17555b28521edc087c3326e6e11f3a6	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
 mockup-iphone-duo	S1	_mockups_/iphone-duo/src/realistic.js	7a4d6962596e9b427d6d5116d92673528ce265621f2100c1fc910b08a898e9c9	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
 mockup-iphone-duo	S1	_mockups_/iphone-duo/src/build.py	b9214d2ce9b17fdcf3e78408f7e35132dfc54f48ff39b4aef1130e8977494040	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
-mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	d296b60a6a9bc6cb59db9d9658804fe74341bef6ca27650d6f5ccb58156c14b4	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
+mockup-iphone-duo	S1	_mockups_/iphone-duo/index.html	76f67a19d62f8038fa780566584b9e24db174d65d0386c9bca7191d4ed507bb5	0c024c7	2026-12-12T00:49:31Z	.proj-docs/qa/2026-12-12_00-49_qa_mockup-iphone-duo.md
