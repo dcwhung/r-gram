@@ -14,7 +14,7 @@ import type {
  * HomeView 正方形（CR-031 D225–D228；P-7）。數值以已確認嘅設計稿 _mockups_/home-view/src/template.html script 頂嘅
  * HV_* 常數做準（1080 × 1080 單位，螢幕 544 × 544 CSS px）。字級用 HV_TYPE「建議」一欄（遠距離，D226），行距、弧線每行
  * 角度同上下見幾多行照設計稿 applyType() 嘅公式計（比例照手機）。冇列出嘅數字同手機一樣，所以由 PHONE_LAYOUT 展開。
- * 未做：歌書曲詞編監（右下，T-093e）同電視（T-093f）照手機值；上下撥壓暗範圍（HV_SWIPE_WASH）由 T-093d 加。
+ * 未做：歌書曲詞編監（右下，T-093e）同電視（T-093f）照手機值。
  * 改數值之前先改設計稿並取得確認
  */
 
@@ -103,6 +103,9 @@ const TENTHS = 10;
 /** 直身一欄（HV_PLAIN）同唱片夾窿之間（HV_PLAIN_HUB_GAP；手機 20） */
 const PLAIN = { x: 185, top: 330, bottom: 1040 } as const;
 const PLAIN_HUB_GAP = 12;
+
+/** 上下撥預覽（HV_SWIPE_WASH；T-093d，D228）：弧線最左喺碟外面（淺色底），所以成個舞台壓暗（手機淨係碟面 0.45） */
+const SWIPE_WASH = 0.62;
 
 /** Preload（HV_PRELOAD）：logo、進度線、App 名同「歌迷自製 非官方」喺正方形入面重新排 */
 const PRELOAD = { logoW: 460, logoY: 420, barY: 830, nameY: 930, noteY: 978 } as const;
@@ -249,6 +252,7 @@ export const SQUARE: StageLayout = {
         restSize: FAR_TYPE.listRest,
         visible: Math.min(phone.list.visible, ARC_ROWS),
     },
+    skipPreview: { ...phone.skipPreview, wash: SWIPE_WASH, washScope: 'stage' },
     // 曲詞編監（右下）由 T-093e 加：呢步照手機值
     booklet: {
         ...phoneBooklet,
