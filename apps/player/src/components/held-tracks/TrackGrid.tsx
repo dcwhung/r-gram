@@ -16,7 +16,7 @@ import { gridEntranceDelays, trackGrid } from './trackGrid';
 import { fontsOf } from './useShownTitles';
 
 interface TrackGridProps {
-    /** 要有 `heldTracks.grid`（Duo 打開・橫左屏）；冇就唔畫 */
+    /** 要有 `heldTracks.grid`（Duo 打開・橫左屏、打開・直機蓋）；冇就唔畫 */
     layout: StageLayout;
     held: TrackColumnView;
     /** 欄頂（未揀歌貼住碟名；播緊喺歌名下面，app/splitColumn gridTop） */
@@ -107,8 +107,8 @@ const GridBody = ({ layout, grid, held, top, albumTitle, measure, floats }: Grid
 };
 
 /**
- * 分欄歌單欄（CR-030 T-091d；Duo 設計稿 trackGrid()、SPLIT_CONTROLS.TRACKLIST）：Duo 打開・橫左屏碟名下面，
- * 每欄最多 grid.rows 行、最多 grid.cols 欄；第一欄歌名白邊漸變，之後嘅欄實色（solidHaloFrom）。
+ * 分欄歌單欄（CR-030 T-091d、T-167d；Duo 設計稿 trackGrid()、TRACKLIST）：Duo 打開・橫左屏、打開・直機蓋碟名下面，
+ * 每欄最多 grid.rows 行、最多 grid.cols 欄；第 solidHaloFrom 欄之前歌名白邊漸變，之後實色（打開・直全部漸變）。
  * 純睇、唔捲（放唔落嘅歌唔畫）：行唔㩒得、唔入 Tab 次序。冇歌 = 一行灰字。
  * 以碟同出現次數做 key render（同手機歌單欄一樣：換碟、打開字母盤 = 重新飄落）。
  * 欄頂轉位（B-154）：逐欄由右上飄去新位（GridColumn）

@@ -3,6 +3,7 @@ import { HeldTrackList } from '../components/held-tracks/HeldTrackList';
 import type { StageLayout } from '../stage/layouts';
 import type { TextMeasure } from '../utils/textMeasure';
 import type { HomeView } from './homeView';
+import { SplitTrackGrid } from './SplitTrackGrid';
 import { TopInfo as Info } from './TopInfo';
 import type { HomeHandlers } from './Turntable';
 import { useColumnEntrance } from './useColumnEntrance';
@@ -40,16 +41,20 @@ export const ArcList = ({ layout, view, measure, listHandlers, motion, veilLeft 
         />
     );
 
+type ColumnProps = PartProps & { collapsing: boolean };
+
 /**
- * 碟名下面嘅歌單欄（B-086）：快擰途中唔 render，停定先出（useSettledColumn）；以碟同出現次數做 key（換碟、
- * 唔係拎住時打開字母盤 = 新嘅捲動、新嘅飄落，useColumnEntrance）。㩒咗碟面 = 先收起（D127）
+ * 碟名下面嘅歌單欄（B-086）：版面有分欄（Duo 打開・直機蓋，T-167d）就用分欄歌單欄（SplitTrackGrid），
+ * 否則係手機一欄（PhoneColumn）。幾時出兩樣都跟 `trackColumn`；㩒咗碟面 = 先收起（D127）
  */
-export const TrackColumn = ({
-    layout,
-    view,
-    measure,
-    collapsing,
-}: PartProps & { collapsing: boolean }) => {
+export const TrackColumn = (props: ColumnProps) =>
+    props.layout.heldTracks.grid ? <SplitTrackGrid {...props} /> : <PhoneColumn {...props} />;
+
+/**
+ * 手機歌單欄：快擰途中唔 render，停定先出（useSettledColumn）；以碟同出現次數做 key（換碟、
+ * 唔係拎住時打開字母盤 = 新嘅捲動、新嘅飄落，useColumnEntrance）
+ */
+const PhoneColumn = ({ layout, view, measure, collapsing }: ColumnProps) => {
     const disc = view.dial.entries[view.dial.current];
     const column = useSettledColumn(view.trackColumn, disc?.albumId ?? null);
     const entrance = useColumnEntrance(view.dial.open, view.holding);

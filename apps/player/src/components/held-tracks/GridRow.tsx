@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { HeldTrackRow } from '../../app/heldTracksView';
 import { t } from '../../i18n/t';
-import type { StageLayout } from '../../stage/layouts';
+import type { HeldTracksLayout, StageLayout } from '../../stage/layouts';
 import { cssVars } from '../../utils/cssVars';
 import { px } from '../svgNumber';
 import { haloProps } from './TitleHalo';
@@ -20,8 +20,13 @@ interface GridRowProps {
     enterDelayMs: number | null;
 }
 
+/** 歌號嘅白邊：`grid.numberHalo` 先有（S-924：設計稿冇 solidHaloFrom 嘅欄，即係打開・直，歌號冇白邊） */
+const numberHaloOf = (column: HeldTracksLayout, halo: ReturnType<typeof haloProps>) =>
+    column.grid?.numberHalo ? halo : null;
+
 /**
- * 分欄歌單欄一行（Duo 設計稿 trackGrid()）：歌號（專輯色）同歌名，兩樣都有白邊（solidHaloFrom 有值時歌號都有）。
+ * 分欄歌單欄一行（Duo 設計稿 trackGrid()）：歌號（專輯色）同歌名；歌名有白邊，歌號要 `grid.numberHalo` 先有
+ *（設計稿 solidHaloFrom 有值先有：打開・橫有、打開・直冇）。
  * 純睇：唔係掣、唔入 Tab 次序；讀屏讀歌號同全名，未有音檔 = 灰色，讀「未有音檔」（同手機歌單欄一樣）
  */
 export const GridRow = memo(function GridRow(props: GridRowProps) {
@@ -55,7 +60,7 @@ export const GridRow = memo(function GridRow(props: GridRowProps) {
                     y={px(cell.y)}
                     fontSize={px(column.size * column.number.scale)}
                     fill={row.playable ? accent : undefined}
-                    {...halo}
+                    {...numberHaloOf(column, halo)}
                 >
                     {row.number}
                 </text>

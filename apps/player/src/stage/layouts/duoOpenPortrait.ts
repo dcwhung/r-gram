@@ -143,7 +143,7 @@ export const OPEN_PORTRAIT_BASE: StageLayout = {
         song: { ...info.song, maxRight: SONG_RIGHT },
     },
     miniTurntable: MINI,
-    // trackGrid()：widthCols 冇 = gridCols；solidHaloFrom 冇 = 全部欄漸變（= 由第 4 欄起，即係冇）；
+    // trackGrid()：widthCols 冇 = gridCols；solidHaloFrom 冇 = 全部欄漸變（= 由第 4 欄起，即係冇），歌號冇白邊；
     // 冇 topSong：播緊時機蓋係歌資訊卡，欄只喺字母盤開住或者未揀歌時出，照用 top
     heldTracks: {
         ...heldTracks,
@@ -162,6 +162,7 @@ export const OPEN_PORTRAIT_BASE: StageLayout = {
             widthCols: GRID_COLS,
             colGap: 16,
             solidHaloFrom: GRID_COLS,
+            numberHalo: false,
             topSong: COLUMN_TOP,
         },
     },
