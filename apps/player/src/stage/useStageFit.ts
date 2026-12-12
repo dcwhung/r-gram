@@ -4,11 +4,9 @@ import { fitSplitStage } from './fitSplitStage';
 import { fitPaneStage, fitStage, type StageFit, type StageInsets } from './fitStage';
 import { DUO_OPEN_PORTRAIT_HEIGHT } from './layouts/duoOpenPortrait';
 import { DUO_PANE_HEIGHT } from './layouts/duoPane';
+import { SQUARE_DESIGN_HEIGHT } from './layouts/square';
 import { listenViewport } from './viewportEvents';
 import { viewportKey } from './viewportHeight';
-
-/** HomeView 正方形舞台高度（設計單位；闊度固定 1080；設計稿 `_mockups_/home-view/` 嘅 H，P-7 共用決定 #2） */
-const SQUARE_DESIGN_HEIGHT = 1080;
 
 type FitFor = (width: number, height: number, insets: StageInsets) => StageFit;
 
