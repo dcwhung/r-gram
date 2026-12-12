@@ -3,6 +3,7 @@ import type { HeldTrackRow, TrackColumnView } from '../../app/heldTracksView';
 import { MOTION } from '../../config/motion';
 import { DESIGN_WIDTH } from '../../stage/fitStage';
 import { PHONE_LAYOUT } from '../../stage/layouts';
+import { SQUARE } from '../../stage/layouts/square';
 import { estimateTextWidth, type TextMeasure } from '../../utils/textMeasure';
 import { HeldTrackList } from './HeldTrackList';
 
@@ -92,6 +93,30 @@ describe('HeldTrackList', () => {
         expect(hit).toHaveAttribute('x', '0');
         const { right, rowReach } = PHONE_LAYOUT.heldTracks;
         expect(hit).toHaveAttribute('width', String(right + rowReach));
+    });
+
+    /*
+     * T-093c（HomeView 設計稿 W-107）：歌單欄喺三粒細掣右邊，行嘅透明範圍同 focus 框由位置條（barX）起，
+     * 唔遮細掣；右邊照舊到 right + rowReach
+     */
+    it('should start the row touch area and the focus frame at the position bar on the square', () => {
+        const { container } = render(
+            <svg>
+                <HeldTrackList
+                    layout={SQUARE}
+                    held={held(LONG)}
+                    albumTitle="ROOM"
+                    measure={estimateTextWidth}
+                />
+            </svg>,
+        );
+        const { bar, right, rowReach } = SQUARE.heldTracks;
+        const width = String(right + rowReach - bar.x);
+        for (const part of ['held-hit', 'held-frame']) {
+            const box = container.querySelector(`[data-part="${part}"]`);
+            expect(box).toHaveAttribute('x', String(bar.x));
+            expect(box).toHaveAttribute('width', width);
+        }
     });
 
     /*

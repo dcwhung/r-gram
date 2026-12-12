@@ -11,6 +11,7 @@ import {
     buttonPlatterGap,
     heartHitPoint,
     heldColumnBottom,
+    heldRowHitLeft,
     heldRowHitRight,
     hitAreas,
     hitSizeUnits,
@@ -261,6 +262,20 @@ describe.each(LAYOUTS.map((layout) => [layout.id, layout] as const))('layout %s'
             }
             expect(bottom).toBeLessThanOrEqual(knob.y - scale.long);
             expect(bottom).toBeLessThanOrEqual(heartHitPoint(layout).y - hitSizeUnits(layout) / 2);
+        });
+
+        /*
+         * 設計稿 W-107（HomeView）：細掣喺欄旁邊（同欄同一個高度）嘅話，每行嘅透明範圍要喺細掣感應範圍右邊開始，
+         * 唔可以遮住細掣（T-093c）；細掣喺欄下面（手機、Duo）就唔使
+         */
+        it('should keep the held row touch areas clear of the small buttons beside the column', () => {
+            const half = hitSizeUnits(layout) / 2;
+            const beside = layout.buttons.items.filter(
+                ({ y }) => y + half > column.top && y - half < heldColumnBottom(layout, false),
+            );
+            beside.forEach(({ x }) =>
+                expect(heldRowHitLeft(layout)).toBeGreaterThanOrEqual(x + half),
+            );
         });
 
         it('should start the column below the year line of the album title', () => {
