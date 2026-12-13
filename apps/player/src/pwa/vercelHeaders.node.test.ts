@@ -72,9 +72,14 @@ describe('player vercel.json', () => {
     it.each([
         ['X-Content-Type-Options', 'nosniff'],
         ['Referrer-Policy', 'strict-origin-when-cross-origin'],
-        ['X-Frame-Options', 'DENY'],
     ])('should send %s: %s on every path', (key, value) => {
         expect(headerOf(ALL_PATHS, key)).toBe(value);
+    });
+
+    // 播放端冇登入、冇表單，跟 903-player 唔擋 iframe，等 device simulator 載入得到；
+    // simulator 上線後改做 enforcing CSP frame-ancestors 只放行佢嘅 origin
+    it('should not block framing with X-Frame-Options', () => {
+        expect(headerOf(ALL_PATHS, 'X-Frame-Options')).toBeUndefined();
     });
 
     it('should turn off device features the app never uses', () => {
