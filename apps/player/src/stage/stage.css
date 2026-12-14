@@ -4,7 +4,7 @@
  * overflow: clip（唔係捲動容器，focus 都唔會捲到佢）；唔識 clip 嘅舊瀏覽器用 hidden。
  */
 .stage-frame {
-    /* 蓋成個舞台嘅 HTML 層（MV 模糊層、Preload 黑底）用呢個 inset 伸到外框上下邊 */
+    /* 蓋成個舞台嘅 HTML 層（Preload 黑底）用呢個 inset 伸到外框上下邊；MV 模糊層改用 position: fixed 蓋成個視窗（B-096） */
     --stage-bleed-inset: calc(var(--u) * var(--stage-bleed-top) * -1) 0
         calc(var(--u) * var(--stage-bleed-bottom) * -1);
 
