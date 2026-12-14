@@ -60,7 +60,7 @@ export const RotateSvg = ({ width, height, scale, ...machine }: RotateSvgProps) 
             <Paper />
         </defs>
         <rect width={width} height={height} fill={`url(#${PAPER_ID})`} />
-        <StageGrain y={0} height={height} />
+        <StageGrain y={0} height={height} width={width} />
         <g transform={`translate(0 ${height - L.frame.height * scale}) scale(${scale})`}>
             <RotateMachine {...machine} />
         </g>
