@@ -13,7 +13,7 @@ import { GridRow } from './GridRow';
 import './heldTracks.css';
 import { SolidHalo, TitleHalo } from './TitleHalo';
 import { gridEntranceDelays, trackGrid } from './trackGrid';
-import { fontsOf } from './useShownTitles';
+import { fontsOf } from './columnFonts';
 
 interface TrackGridProps {
     /** 要有 `heldTracks.grid`（Duo 打開・橫左屏、打開・直機蓋）；冇就唔畫 */
