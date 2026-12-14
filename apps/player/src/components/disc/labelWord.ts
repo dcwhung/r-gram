@@ -2,7 +2,7 @@
  * 圓標下面嘅字（Functional Spec D200；設計稿第 26 版 wordSize()、wordLines()、LABEL_WORD、LABEL_WRAP）：
  * 字高 = min(最大字高, 闊度上限 ÷ 字闊)；一行要縮細過 `minScale` 倍就喺最近中間嘅空格分兩行
  *（第二行闊度上限細啲，兩行用較細嘅字高）；冇空格就一行照縮。所有長度以圓標半徑做 1。
- * 字闊由外面注入（`RB Slab` 真字體量度；冇量度時用設計稿嘅估算），結果按量字函數同字快取（碟疊每格唔重新量）
+ * 字闊由外面注入（`RB Slab` 真字體量度；冇量度時用設計稿嘅估算），結果按量字函數、版面同字快取（碟疊每格唔重新量）
  */
 import type { BrandLabelLayout } from '../../stage/layouts';
 import { PHONE_TYPOGRAPHY } from '../../stage/layouts/typography';
@@ -77,17 +77,26 @@ export const measuredLabelEm =
         measure(line, { family: 'slab', size: MEASURE_SIZE, weight: WORD_WEIGHT, spacing: 0 }) /
         MEASURE_SIZE;
 
-const cache = new WeakMap<object, Map<string, LabelWordLines>>();
+/** 量字函數（冇就用版面自己）→ 版面 → 字；版面都做 key：唔同裝置版面字高上限唔同（B-127） */
+const cache = new WeakMap<object, WeakMap<LabelWordLayout, Map<string, LabelWordLines>>>();
 
-/** 同一個量字函數（字體版本）同一隻字只排一次 */
+const cacheFor = (measure: TextMeasure | null, layout: LabelWordLayout) => {
+    const owner = measure ?? layout;
+    const byLayout =
+        cache.get(owner) ?? new WeakMap<LabelWordLayout, Map<string, LabelWordLines>>();
+    cache.set(owner, byLayout);
+    const known = byLayout.get(layout) ?? new Map<string, LabelWordLines>();
+    byLayout.set(layout, known);
+    return known;
+};
+
+/** 同一個量字函數（字體版本）、同一個版面、同一隻字只排一次 */
 export const cachedLabelWordLines = (
     text: string,
     layout: LabelWordLayout,
     measure: TextMeasure | null,
 ): LabelWordLines => {
-    const key = measure ?? layout;
-    const known = cache.get(key) ?? new Map<string, LabelWordLines>();
-    cache.set(key, known);
+    const known = cacheFor(measure, layout);
     const hit = known.get(text);
     if (hit) return hit;
     const emWidth = measure ? measuredLabelEm(measure) : estimateLabelEm(layout.word.charWidth);
