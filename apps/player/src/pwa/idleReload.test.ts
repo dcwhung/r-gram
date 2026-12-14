@@ -1,4 +1,4 @@
-import { IDLE_RELOAD_MS } from '../config/limits';
+import { INACTIVE_RELOAD_MS } from '../config/limits';
 import type { MvSnapshot } from '../mv/mvController';
 import type { PlayerSnapshot } from '../playback/playbackController';
 import { mvSource, playbackSource, type PlayingSource, startIdleReload } from './idleReload';
@@ -59,33 +59,33 @@ describe('startIdleReload', () => {
 
     it('should reload on return when nothing has played for 30 minutes since launch', () => {
         const { reload } = start();
-        awayFor(IDLE_RELOAD_MS);
+        awayFor(INACTIVE_RELOAD_MS);
         expect(reload).toHaveBeenCalledTimes(1);
     });
 
     it('should not reload on return before 30 idle minutes', () => {
         const { reload } = start();
-        awayFor(IDLE_RELOAD_MS - 1);
+        awayFor(INACTIVE_RELOAD_MS - 1);
         expect(reload).not.toHaveBeenCalled();
     });
 
     it('should never reload while the app stays in the foreground', () => {
         const { reload } = start();
-        clock += IDLE_RELOAD_MS * 2;
+        clock += INACTIVE_RELOAD_MS * 2;
         expect(reload).not.toHaveBeenCalled();
     });
 
     it('should not reload on return while the record is playing', () => {
         const { audio, reload } = start();
         audio.set(true);
-        awayFor(IDLE_RELOAD_MS * 2);
+        awayFor(INACTIVE_RELOAD_MS * 2);
         expect(reload).not.toHaveBeenCalled();
     });
 
     it('should not reload on return while the MV is playing', () => {
         const { video, reload } = start();
         video.set(true);
-        awayFor(IDLE_RELOAD_MS * 2);
+        awayFor(INACTIVE_RELOAD_MS * 2);
         expect(reload).not.toHaveBeenCalled();
     });
 
@@ -95,7 +95,7 @@ describe('startIdleReload', () => {
         audio.set(true);
         clock += 40 * MINUTE_MS;
         audio.set(false);
-        awayFor(IDLE_RELOAD_MS - 1);
+        awayFor(INACTIVE_RELOAD_MS - 1);
         expect(reload).not.toHaveBeenCalled();
         awayFor(1);
         expect(reload).toHaveBeenCalledTimes(1);
@@ -109,13 +109,13 @@ describe('startIdleReload', () => {
         audio.set(false);
         clock += 5 * MINUTE_MS;
         video.set(false);
-        awayFor(IDLE_RELOAD_MS - 1);
+        awayFor(INACTIVE_RELOAD_MS - 1);
         expect(reload).not.toHaveBeenCalled();
     });
 
     it('should reload when restored from the back-forward cache after 30 idle minutes', () => {
         const { reload } = start();
-        clock += IDLE_RELOAD_MS;
+        clock += INACTIVE_RELOAD_MS;
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
         expect(reload).not.toHaveBeenCalled();
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
@@ -125,7 +125,7 @@ describe('startIdleReload', () => {
     it('should stop listening once stopped', () => {
         const { audio, video, reload, stop } = start();
         stop();
-        awayFor(IDLE_RELOAD_MS);
+        awayFor(INACTIVE_RELOAD_MS);
         expect(reload).not.toHaveBeenCalled();
         expect(audio.listeners.size).toBe(0);
         expect(video.listeners.size).toBe(0);
