@@ -10,6 +10,7 @@ import {
     TV_SCALE,
 } from './duoPane';
 import { PHONE_LAYOUT, SCREW_INSET } from './phone';
+import { SPLIT_SIZE } from './splitSize';
 import type {
     SplitBookLayout,
     SplitControlsLayout,
@@ -32,14 +33,11 @@ export const SPLIT_WIDTH_PX = 876;
 export const HINGE_PX = SPLIT_WIDTH_PX - PANE_WIDTH_PX * 2;
 /** 每屏 = 一個闔上・直畫面（426 px 闊）放喺 876 px 闊嘅舞台 */
 export const PANE_SCALE = PANE_WIDTH_PX / SPLIT_WIDTH_PX;
-/** 打開・橫舞台高度（設計單位；設計稿 SPLIT.H） */
-const SPLIT_HEIGHT = 755;
-
 const paneWidth = DESIGN_WIDTH * PANE_SCALE;
 
 export const SPLIT: SplitStageLayout = {
-    width: DESIGN_WIDTH,
-    height: SPLIT_HEIGHT,
+    width: SPLIT_SIZE.width,
+    height: SPLIT_SIZE.height,
     pane: { width: paneWidth, height: DUO_PANE_HEIGHT * PANE_SCALE },
     left: { x: 0 },
     right: { x: DESIGN_WIDTH - paneWidth },
@@ -210,7 +208,7 @@ const PRELOAD_CENTRE = DESIGN_WIDTH / 2;
  * 556–620 < App 名頂 635；大過外框 56，鍵盤 focus 圈喺外框外面）
  */
 export const SPLIT_PRELOAD: PreloadLayout = {
-    ...preloadFrom(SPLIT_HEIGHT, {
+    ...preloadFrom(SPLIT_SIZE.height, {
         logoY: 255,
         logoWidth: 320,
         barUp: 150,
