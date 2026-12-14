@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { DESK } from './layouts/desk';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
@@ -126,6 +127,22 @@ describe('stage.css desktop body', () => {
         const frame = ruleOf(STAGE, '.stage-frame');
         expectDeclaration(frame, 'overflow: clip;');
         expect(ruleOf(STAGE, '.stage-frame--desk')).not.toMatch(/overflow:(visible|auto|scroll)/);
+    });
+
+    /*
+     * S-998：唔識 color-mix() 嘅瀏覽器（Safari < 16.2、Chrome < 111）成句 box-shadow 無效；
+     * 前面先寫一句 rgba() 後備（token 同 DESK.shadow.opacity 對數），識嘅瀏覽器由後面嗰句蓋過
+     */
+    it('should cast an rgba() fallback shadow before the color-mix() one', () => {
+        const body = ruleOf(STAGE, '.stage-frame--desk');
+        const fallback = squash(
+            'box-shadow: 0 var(--desk-shadow-dy) var(--desk-shadow-blur) var(--color-desk-shadow-fallback);',
+        );
+        expect(body).toContain(fallback);
+        expect(body.indexOf(fallback)).toBeLessThan(body.indexOf('color-mix('));
+        expect(read('../styles/tokens.css')).toContain(
+            `--color-desk-shadow-fallback: rgba(0, 0, 0, ${DESK.shadow.opacity});`,
+        );
     });
 
     it('should cast the body shadow on the table', () => {
