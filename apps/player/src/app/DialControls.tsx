@@ -69,6 +69,7 @@ export const DialControls = ({ layout, view, handlers, liveTurn }: DialControlsP
                 }
                 covered={view.listOpen || view.bookletOpen}
                 heartShown={hasHeart}
+                liveTurn={liveTurn}
             />
             <FavHeart
                 layout={layout}
