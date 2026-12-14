@@ -3,6 +3,7 @@ import { t } from '../../i18n/t';
 import { hitSizeUnits, scaleAngle } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { DialHit } from '../dial-ring/DialHit';
+import { type LiveTurn, useLiveTurn } from '../disc-stack/liveTurn';
 import { DEF, ref } from '../metal/defIds';
 import { px } from '../svgNumber';
 import { DIAL_PART_PROPS } from './dialParts';
@@ -26,6 +27,8 @@ interface KnobProps extends KnobTurnOptions {
     covered?: boolean;
     /** 最尾一格係 ♥（冇收藏 = 冇，D141） */
     heartShown?: boolean;
+    /** 碟疊嘅小數位置（CR-032：拖碟疊時指針跟住；冇拖 = null） */
+    liveTurn?: LiveTurn;
     /** 旋鈕本身（slider）：♥ 收埋時 focus 交返嚟（S-317） */
     ref?: Ref<SVGGElement>;
 }
@@ -64,6 +67,8 @@ export const Knob = (props: KnobProps) => {
     const { layout, positions, current, open, accent, glow, valueText, covered = false } = props;
     const { heartShown, ref: sliderRef } = props;
     const { hitRef, liveDeg, handlers } = useKnobTurn(props);
+    // CR-032（D233）：拖碟疊時指針跟碟疊位置（擰旋鈕時以手指角度為準）
+    const stackLive = useLiveTurn(props.liveTurn);
     const respread = useRespread(positions);
     const { knob } = layout;
     return (
@@ -97,9 +102,9 @@ export const Knob = (props: KnobProps) => {
                 <KnobBody knob={knob} />
                 <KnobPointer
                     knob={knob}
-                    angle={liveDeg ?? scaleAngle(layout, current, positions)}
+                    angle={liveDeg ?? scaleAngle(layout, stackLive ?? current, positions)}
                     accent={accent}
-                    live={liveDeg !== null}
+                    live={liveDeg !== null || stackLive !== null}
                     respread={respread}
                 />
             </g>
