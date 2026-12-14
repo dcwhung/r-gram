@@ -2510,6 +2510,9 @@ body:not(.show-fold) .fold-guide { display: none; }
                 retry: { x: W / 2, y: barY + PHONE_FAILURE.retryBelow, size, ...retry },
             };
         };
+        /** 「顯示感應範圍」示意框嘅樣式（掣、旋鈕、重試掣同一款，B-160） */
+        const HIT_GUIDE_COLOR = '#0a84ff';
+        const HIT_GUIDE = `fill="${HIT_GUIDE_COLOR}" fill-opacity=".14" stroke="${HIT_GUIDE_COLOR}" stroke-width="2.5" stroke-dasharray="10 7"`;
         /** 錯誤訊息同重試掣（取代進度線；畫法同 apps/player LoadFailure）；感應範圍淨係示意 */
         const failureMarkup = () => {
             const { message, retry } = preloadFailure();
@@ -2517,7 +2520,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             return (
                 `<text x="${message.x}" y="${message.y}" text-anchor="middle" font-family="${MIXED}" font-size="${message.size}" fill="${PAPER}" letter-spacing="${message.spacing}">${T.preloadFailed}</text>` +
                 `<g data-preload="retry" role="button" aria-label="${T.preloadRetry}">` +
-                `<rect x="${n(retry.x - hitW / 2)}" y="${n(retry.y - retry.hit / 2)}" width="${n(hitW)}" height="${retry.hit}" rx="${retry.hit / 2}" fill="transparent"${ui.showHit ? ' stroke="#e0457b" stroke-dasharray="8 6" stroke-width="2"' : ''}/>` +
+                `<rect x="${n(retry.x - hitW / 2)}" y="${n(retry.y - retry.hit / 2)}" width="${n(hitW)}" height="${retry.hit}" rx="${retry.hit / 2}" ${ui.showHit ? HIT_GUIDE : 'fill="transparent"'}/>` +
                 `<rect x="${retry.x - retry.width / 2}" y="${retry.y - retry.height / 2}" width="${retry.width}" height="${retry.height}" rx="${retry.height / 2}" fill="none" stroke="${PAPER}" stroke-width="${retry.stroke}"/>` +
                 `<text x="${retry.x}" y="${retry.y}" text-anchor="middle" dominant-baseline="central" font-family="${MIXED}" font-size="${retry.size}" fill="${PAPER}" letter-spacing="${retry.spacing}">${T.preloadRetry}</text></g>`
             );
@@ -2618,7 +2621,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             }
             if (ui.showHit) {
                 hitPoints().forEach(([x, y, shape, half]) => {
-                    out += `<rect x="${n(x - half)}" y="${n(y - half)}" width="${n(half * 2)}" height="${n(half * 2)}" rx="${shape === 'round' ? n(half) : 10}" fill="#0a84ff" fill-opacity=".14" stroke="#0a84ff" stroke-width="2.5" stroke-dasharray="10 7"/>`;
+                    out += `<rect x="${n(x - half)}" y="${n(y - half)}" width="${n(half * 2)}" height="${n(half * 2)}" rx="${shape === 'round' ? n(half) : 10}" ${HIT_GUIDE}/>`;
                 });
             }
             return out;
