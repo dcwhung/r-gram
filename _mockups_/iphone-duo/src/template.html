@@ -2042,9 +2042,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             const k = i - above;
             return [LYRICS[LYRIC_NOW + k] ?? T.lyricPlaceholder(k), k];
         });
-        /** 漸淡：±1 0.7、±2 0.5、±3 0.3、再遠 0.18；W-130：上面第 4 行起再淡一級（LYRIC_FAR_ABOVE） */
+        /** 漸淡：±1 0.7、±2 0.5、±3 0.3、再遠 0.18（同 app）；W-130：上面第 4 行起再淡一級（LYRIC_FADE.farAbove） */
         const LYRIC_FADE = { first: 0.7, step: 0.2, floor: 0.18, farAbove: 0.1, nearRows: 3 };
-        const lyricOpacity = (k) => (k < -LYRIC_FADE.nearRows ? LYRIC_FADE.farAbove : n(Math.max(LYRIC_FADE.floor, LYRIC_FADE.first - (Math.abs(k) - 1) * LYRIC_FADE.step)));
+        const lyricOpacity = (k) => (k < -LYRIC_FADE.nearRows ? LYRIC_FADE.farAbove : Math.max(LYRIC_FADE.floor, n(LYRIC_FADE.first - (Math.abs(k) - 1) * LYRIC_FADE.step))); // n() 只捨入漸淡值，floor 照用 0.18（S-841）
         /*
          * 冇時間標記嘅歌詞（D38，第 17 版）：成份歌詞一次過顯示——直身、靠左一欄，冇框線，全部行同一個字款同光暗，唔跟歌行。
          * 太長嘅行自動斷行（優先喺空格位斷，續行縮入一格）；放唔晒就上下捲，頂同底淡出。
@@ -3072,9 +3072,11 @@ body:not(.show-fold) .fold-guide { display: none; }
         const { viewBox, inner } = POSTURES[key].markup(st, `${key}-${i}`);
         return `<article class="card"><h3>${esc(label)}</h3><p class="tag">${esc(caption)}</p><svg class="stage" viewBox="${viewBox}" role="img" aria-label="${esc(`${POSTURES[key].label}：${label}`)}">${inner}</svg></article>`;
     };
+    /** W-130 歌書行數比較（st.lyricRows）只打開・橫左屏示範得到（LYRIC_ROWS_DEMO），其他姿勢同普通歌書一樣，唔列（S-842） */
+    const splitOnlyView = ([, , st]) => Boolean(st.lyricRows);
     const renderGrids = () => {
         ['closed', 'openPortrait', 'split'].forEach((key) => {
-            document.getElementById(`grid-${key}`).innerHTML = ALL_VIEWS.map((view, i) => card(key, view, i)).join('');
+            document.getElementById(`grid-${key}`).innerHTML = ALL_VIEWS.map((view, i) => (key !== 'split' && splitOnlyView(view) ? '' : card(key, view, i))).join('');
         });
         const deskViews = DESK.views.map((name) => ALL_VIEWS.find(([label]) => label === name));
         document.getElementById('grid-desk').innerHTML = DESK.viewports.flatMap((vp, v) => deskViews.map((view, i) => deskCard(view, vp, v * 10 + i))).join('');
