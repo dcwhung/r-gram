@@ -21,8 +21,8 @@ export const DESK = {
     /** 落影（CSS px）：向下 dy、模糊 blur（= 設計稿 feDropShadow stdDeviation 14 × 2）、不透明度 */
     shadow: { dyPx: 18, blurPx: 28, opacity: 0.55 },
     /**
-     * 幼紋（D245，用戶睇 T-172 截圖先定）：false = 跟設計稿，機身只有一塊漸層；true = 全機一塊幼紋
-     *（同手機舞台一樣鋪喺漸層上面）。電腦每屏都唔再鋪自己嘅幼紋（PaneBackdrop 唔畫）
+     * 幼紋（D245：用戶 2026-12-14 睇 T-172 截圖揀「有紙紋」）：true = 全機一塊幼紋（同手機舞台一樣鋪喺漸層上面）；
+     * false = 設計稿原樣，機身只有一塊漸層。電腦每屏都唔再鋪自己嘅幼紋（PaneBackdrop 唔畫）
      */
-    grain: false,
+    grain: true,
 } as const;
