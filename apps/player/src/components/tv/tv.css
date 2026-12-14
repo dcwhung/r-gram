@@ -14,11 +14,13 @@
 /*
  * 背後成部唱片機變模糊 + 象牙色薄紗（D105：CSS blur()；T-144：半徑同薄紗透明度見 tokens.css（D182：14 單位、× 60%），token 喺 tokens.css）。用 backdrop-filter：唔使喺上面再畫一份唱片機；
  * 淡入淡出只郁 opacity，唔對 blur 做動畫。
- * 上下伸到螢幕邊（T-117、S-262）：狀態列同底部橫條後面嘅唱片機都模糊 + 薄紗；闊畫面兩邊唔伸
+ * 蓋成個視窗：上下伸到螢幕邊（T-117、S-262：狀態列同底部橫條後面嘅唱片機都模糊 + 薄紗），
+ * 闊畫面兩邊都蓋（B-096 ①、S-269：唔留接縫）。外框（.stage-frame）左右剪齊舞台，所以用 fixed 跳出外框；
+ * 祖先冇 transform／filter，fixed 以視窗計。舞台以外嘅位㩒落去同㩒模糊層一樣（熄機）
  */
 .tv-veil {
-    position: absolute;
-    inset: var(--stage-bleed-inset, 0);
+    position: fixed;
+    inset: 0;
     background: var(--tv-veil-paper);
     -webkit-backdrop-filter: blur(calc(var(--u) * var(--tv-veil-blur)));
     backdrop-filter: blur(calc(var(--u) * var(--tv-veil-blur)));
