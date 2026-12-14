@@ -57,7 +57,7 @@ const setUp = (props: { current?: number; open?: boolean; positions?: number } =
     return { ...view, spies, liveTurn, write, disc, rerender };
 };
 
-/** 由第 index 隻碟（current 5）中心㩒落 */
+/** 由離轉盤 offset 隻嘅碟（current 5）中心㩒落 */
 const pressAt = (offset: number) => onArc(slotAngle(LAYOUT, offset));
 
 describe('StackHit', () => {
@@ -142,7 +142,8 @@ describe('StackHit', () => {
         ['cancelled', (target: Element) => fireEvent.pointerCancel(target, pressAt(2))],
         [
             'loses the capture',
-            (target: Element) => fireEvent.lostPointerCapture(target, pressAt(2)),
+            (target: Element) =>
+                fireEvent.lostPointerCapture(target.parentElement as Element, pressAt(2)),
         ],
     ])('should neither turn nor keep following when the gesture is %s', (_, end) => {
         const { disc, spies, write } = setUp();
@@ -152,6 +153,18 @@ describe('StackHit', () => {
         expect(spies.onTurn).not.toHaveBeenCalled();
         expect(spies.onGrab).toHaveBeenLastCalledWith(false);
         expect(write).toHaveBeenLastCalledWith(null);
+    });
+
+    // C-006：手指㩒落時瀏覽器將 capture 交畀㩒中嘅圓；開始拖搬去 <g>，圓收到嘅 lostpointercapture 會冒泡上嚟
+    it('should keep following when the pressed circle hands its capture over to the layer', () => {
+        const { disc, liveTurn, spies } = setUp();
+        const start = slotAngle(LAYOUT, 0);
+        fireEvent.pointerDown(disc(5), onArc(start));
+        fireEvent.pointerMove(disc(5), onArc(start - STEP * 0.4));
+        fireEvent.lostPointerCapture(disc(5), onArc(start - STEP * 0.4));
+        fireEvent.pointerMove(disc(5), onArc(start - STEP * 1.2));
+        expect(liveTurn.read()).toBeCloseTo(6.2);
+        expect(spies.onGrab).not.toHaveBeenCalledWith(false);
     });
 
     it('should only follow the finger that pressed', () => {
