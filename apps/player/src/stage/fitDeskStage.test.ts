@@ -1,5 +1,6 @@
-import { deskCornerPx, fitDeskStage } from './fitDeskStage';
+import { fitDeskStage } from './fitDeskStage';
 import { DESIGN_WIDTH } from './fitStage';
+import { DESK } from './layouts/desk';
 import { SPLIT_SIZE } from './layouts/splitSize';
 
 /*
@@ -42,12 +43,15 @@ describe('fitDeskStage', () => {
     });
 });
 
-/* D239：圓角跟 MV 電視機身（側板電視 corner 15.6 ÷ 電視闊 366.2，乘機身闊） */
-describe('deskCornerPx', () => {
+/*
+ * D239：圓角跟 MV 電視機身（側板電視 corner 15.6 ÷ 電視闊 366.2，乘機身闊）。
+ * stage.css 用 `--u × --desk-corner-units`（DESK.cornerUnits），所以 CSS px = cornerUnits × unit
+ */
+describe('desktop body corners', () => {
     it.each([
         [1440, 900, 50.5],
         [1920, 1080, 60.6],
     ])('should round the body corners like the TV on %i × %i (about %f px)', (w, h, corner) => {
-        expect(deskCornerPx(fitDeskStage(w, h))).toBeCloseTo(corner, 0);
+        expect(DESK.cornerUnits * fitDeskStage(w, h).unit).toBeCloseTo(corner, 0);
     });
 });
