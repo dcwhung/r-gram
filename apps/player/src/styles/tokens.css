@@ -39,6 +39,8 @@
     --color-desk-table: #2b2825;
     --color-desk-edge: rgba(255, 255, 255, 0.55);
     --color-desk-shadow: #000;
+    /* 落影後備（S-998；唔識 color-mix 函數嘅瀏覽器用）= --color-desk-shadow × DESK.shadow.opacity */
+    --color-desk-shadow-fallback: rgba(0, 0, 0, 0.55);
     /* 字母盤（設計稿第 18 版 dialRing()、DIAL_DOT） */
     --color-dial-plate: #fbfbf9;
     --color-dial-rim: #a8a8a4;

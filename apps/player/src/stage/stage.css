@@ -81,6 +81,8 @@
     bottom: auto;
     height: calc(var(--u) * var(--stage-height-units));
     border-radius: calc(var(--u) * var(--desk-corner-units));
+    /* 後備（S-998）：唔識 color-mix 函數嘅瀏覽器（Safari < 16.2、Chrome < 111）用呢句，識嘅由下一句蓋過 */
+    box-shadow: 0 var(--desk-shadow-dy) var(--desk-shadow-blur) var(--color-desk-shadow-fallback);
     box-shadow: 0 var(--desk-shadow-dy) var(--desk-shadow-blur)
         color-mix(
             in srgb,
