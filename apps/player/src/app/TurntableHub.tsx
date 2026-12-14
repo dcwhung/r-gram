@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { DiscStack } from '../components/disc-stack/DiscStack';
 import type { LiveTurn } from '../components/disc-stack/liveTurn';
+import { StackHit } from '../components/disc-stack/StackHit';
 import type { HubLayer } from '../components/disc-stack/useHubLayer';
 import { SwapMachine } from '../components/mini-turntable/SwapMachine';
 import { growsInPlace, NO_SWAP } from '../components/mini-turntable/useMachineSwap';
@@ -66,7 +67,10 @@ interface DeckProps extends TurntableProps {
     skip: DiscFaceSkip;
 }
 
-/** 轉盤上面嘅碟（連大唱片機 ↔ 細唱片機嘅過場，T-127）；唱片夾同碟面緊接喺而家隻碟後面 */
+/**
+ * 轉盤上面嘅碟（連大唱片機 ↔ 細唱片機嘅過場，T-127）；唱片夾同碟面緊接喺而家隻碟後面。
+ * 字母盤開住時碟疊上面有揀碟範圍（StackHit，CR-032）：同旋鈕共用 liveTurn，所以 Duo 打開・橫左屏指針都跟
+ */
 export const TurntableDeck = ({
     layout,
     view,
@@ -104,5 +108,13 @@ export const TurntableDeck = ({
                 onOpenList={handlers.onOpenList}
             />
         </DiscStack>
+        <StackHit
+            {...{ layout, liveTurn }}
+            positions={view.dial.positions}
+            current={view.dial.current}
+            open={view.dial.open}
+            onTurn={handlers.onTurn}
+            onGrab={handlers.onKnobGrab}
+        />
     </SwapMachine>
 );

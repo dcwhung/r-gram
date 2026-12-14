@@ -92,7 +92,8 @@ const roundTo = (value: number, scale: number) =>
     (Math.sign(value) * Math.round(Math.abs(value) * scale)) / scale;
 
 /** 碟疊弧線嘅圓心（設計稿 ORBIT_PIVOT）：轉盤中心喺弧上 startDeg 嗰點 */
-const orbitPivot = ({ disc, orbit }: StageLayout): Point => polar(disc, -orbit.r, orbit.startDeg);
+export const orbitPivot = ({ disc, orbit }: StageLayout): Point =>
+    polar(disc, -orbit.r, orbit.startDeg);
 
 /** 弧上 angle 度嗰點（碟嘅圓心） */
 export const orbitCentre = (layout: StageLayout, angle: number): Point =>
