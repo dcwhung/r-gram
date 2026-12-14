@@ -122,6 +122,11 @@ const pointerHandlers = (
     const cancel = (event: PointerEvent) => {
         if (ownedBy(gestureRef, event)) end(false);
     };
+    // C-006：手指㩒落時瀏覽器將 capture 交畀㩒中嘅圓；開始拖搬去 <g>，圓嘅 lostpointercapture 冒泡上嚟唔算放棄
+    // （同 components/scroll/useDragScroll）
+    const lost = (event: PointerEvent) => {
+        if (event.target === event.currentTarget) cancel(event);
+    };
     return {
         onPointerDown: (event: PointerEvent<Element>) => {
             if (gestureRef.current) return;
@@ -136,7 +141,7 @@ const pointerHandlers = (
             if (ownedBy(gestureRef, event)) end(true);
         },
         onPointerCancel: cancel,
-        onLostPointerCapture: cancel,
+        onLostPointerCapture: lost,
     };
 };
 
