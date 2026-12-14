@@ -31,3 +31,4 @@
 - PWA gate: no（呢條鏈冇改 build 設定、manifest、SW）。Security / Data gate: no（URL 全部經 `mediaUrl()`）。Performance gate: no（冇 backend）
 - Out of scope（真機，U-24 ①②③⑤，P8）：iOS 落針有冇延遲、鎖機播完成隻碟、鎖屏暫停 → 等 → 播放、耳機掣、系統中斷（電話、Siri）、真網絡斷線；S-237、S-238（已接受）；MV 音訊（T-060、T-061）；續播位置（T-062）
 - 2026-12-09（v1.0.0 audit 修正 A-001..A-024 + S-733..S-743，`c58409e..81aaa10`；review `reviews/2026-12-09_23-11_…batch.md`、`…_23-18_…batch-2.md`、`…_23-31_…batch-3.md` 全部 100；QA `2026-12-09_23-41_qa_v1.0.0-audit-fixes.md`）：A-007 `playback/mediaElement.ts`（連 test）入 scope；A-011 `utils/storage`
+- 2026-12-14（P1 backlog B-138，`c2d9347`；QA `2026-12-14_qa_P1-player-backlog.md`；review `reviews/2026-12-14_review_P1-player-backlog.md` 95 → re-review 100）：`resume.ts` 暫停時位置一變即寫（冇變唔寫）。驗：`resume.test.ts`、player unit

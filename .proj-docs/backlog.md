@@ -34,3 +34,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-176 | Backlog 核對（2026-12-14） | `_mockups_/home-view/src/realistic.js` 嘅 `TV_ICONS` 只有 `speaker`、`seek`，冇靜音 icon；B-169 ① 用戶要求所有版本一致（app `TvGlyph` 已有 muted） | P2 設計稿整理 |
 | B-177 | Review P1 播放端 backlog 批次（S-995） | `components/tv/tv.css` `.tv-veil` 改咗 `position: fixed; inset: 0`（B-096），靠祖先冇 `transform`／`filter`／`will-change` 先蓋到成個視窗；加 node CSS 測試鎖住呢個前提 | 下次改 `stage/stage.css` 或 `components/tv` |
 | B-178 | Review P1 播放端 backlog 批次（S-993） | Technical Spec 仲用舊名 `usePhoneLandscape`（→ `useNeedsPortrait`，B-146）同 `IDLE_RELOAD_MS`（→ `INACTIVE_RELOAD_MS`，B-139）；`.claude/CLAUDE.md` 同 QA frozen plan 嘅檔案清單已改 | 下次改 Technical Spec（CR-033 文件合併時） |
+| B-179 | QA P1 播放端 backlog 批次（O-1） | 唱片夾 focus 圈係淺色虛線（rgb 245,243,238），喺銀色唱片夾邊同米色標籤上面好難睇到（截圖 `focus-montage-x4.png`）；顏色係 B-026 之前已經係咁。建議加深色外框（雙層描邊）或者用深色，對比度 ≥ 3:1 | P3 |
