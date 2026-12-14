@@ -1539,7 +1539,7 @@ body:not(.show-fold) .fold-guide { display: none; }
          * 畫面蓋一層半透明嘅底色：由左邊 62% 直線淡到右邊 0%（唔係壓暗），隻碟仍然透得出嚟，歌名又睇得清楚。
          * 㩒一行 = 將隻碟放入唱片機播嗰首。歌多就上下捲：頂（捲咗先有）同底（下面仲有先有）淡出，左邊有位置條。
          */
-        const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20, ...L.TRACKLIST }; // 淺色層：由左 62% 直線淡到右邊 0%
+        const TRACKLIST = { x: 74, right: 600, top: 330, bottomOpen: 1470, bottomIdle: 1290, size: 28, pitch: 66, number: 0.72, numberW: 56, fade: 100, bar: 5, barX: 44, scrimSolid: 0, scrimEnd: W, scrimOpacity: 0.62, rowPad: 20, ...L.TRACKLIST };
         const trackPitch = () => TRACKLIST.pitch;
         /** 第 25 版（試，用戶 2026-12-04）：歌單欄歌名加白邊，疊住唱臂或者碟時字更清楚。數值 = 白邊總闊（字外面見到一半） */
         // 用戶 2026-12-04 揀 fade50（D179）：幼白邊由左至右漸變，最左透明 → 最右 50%
@@ -1568,15 +1568,15 @@ body:not(.show-fold) .fold-guide { display: none; }
             return [...cut, ...Array.from({ length: st.columnPad - cut.length }, (_, i) => [DEMO_ROW_TITLE(cut.length + i + 1), 'on'])];
         };
         /**
-         * Duo 打開・直（用戶 2026-12-10）：機蓋入面嘅歌單欄用盡闊度分欄：每欄最多 gridRows 行，最多 gridCols 欄（8 × 4 = 32 首）；
-         * 欄數 = 歌數 ÷ gridRows 向上取整，每欄行數平均；欄闊固定（歌少就只用左邊幾欄）；放唔落嘅歌名用「…」。純睇，唔捲
-         */
-        /**
          * Duo 打開・橫（B-154）：歌單欄頂由 panelMetrics 計（揀歌、開弧線歌單 300 → 440；開字母盤 440 → 300）；
          * 行一律喺 TRACKLIST.top 畫，每欄外層 data-anim="gridcol-n" 用 translateY 放去新位；欄頂變咗時預覽加 class col-float，
          * 入面嗰層由右上飄入（用戶 2026-12-11；MOTION.gridFloatMs，一欄遲 MOTION.gridColumnStaggerMs）。逐行飄落（panel-row-in）唔變
          */
         const gridFloat = (top, inner, col = 0) => (TRACKLIST.floatTop ? `<g data-anim="gridcol-${col}" style="transform: translateY(${n(top - TRACKLIST.top)}px); --col-delay: ${col * MOTION.gridColumnStaggerMs}ms"><g>${inner}</g></g>` : inner);
+        /**
+         * Duo 打開・直（用戶 2026-12-10）：機蓋入面嘅歌單欄用盡闊度分欄：每欄最多 gridRows 行，最多 gridCols 欄（8 × 4 = 32 首）；
+         * 欄數 = 歌數 ÷ gridRows 向上取整，每欄行數平均；欄闊固定（歌少就只用左邊幾欄）；放唔落嘅歌名用「…」。純睇，唔捲
+         */
         const trackGrid = (st) => {
             const { rows, top: gridTop } = panelMetrics(st);
             const top = TRACKLIST.floatTop ? TRACKLIST.top : gridTop;
@@ -4393,6 +4393,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         const playing = Boolean(view.song && !view.paused && !view.mv) || Boolean(view.away && !view.loadedPaused);
         const device = document.getElementById('device');
         const signature = `${preview.posture}|${Boolean(preview.jump)}|${live.booklet}|${live.bookClosing}|${live.list}|${Boolean(live.listClosing)}|${live.mv}|${live.mvClosing}`; // 歌書 / 歌單 / 電視開關成格重畫，其他做動畫
+        // 「跳去畫面」嘅格之間唔做 FLIP（!preview.jump）：跳格係直接換畫面，唔應該由上一格郁過去（S-840）
         const samePosture = liveSignature.split('|')[0] === preview.posture && !preview.jump;
         // 成格重畫（歌書、歌單、電視開關）時都照樣滑嘅：歌單欄頂（B-154：開收弧線歌單時 300 ↔ 440）
         const all = samePosture && !reducedMotion() ? animStyles(device) : [];
