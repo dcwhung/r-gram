@@ -54,7 +54,7 @@ describe('SplitStageSvg', () => {
     });
 });
 
-/* CR-033 D241、D245（T-172）：電腦成部機一塊漸層；幼紋跟一個有名嘅開關（DESK.grain，用戶睇截圖先定） */
+/* CR-033 D241、D245（T-172）：電腦成部機一塊漸層；幼紋跟一個有名嘅開關（DESK.grain；用戶 2026-12-14 揀有紙紋） */
 describe('SplitStageSvg on a desktop', () => {
     const renderDesk = () => {
         const { container } = render(
@@ -80,5 +80,12 @@ describe('SplitStageSvg on a desktop', () => {
     it('should lay the grain over the whole body only when DESK.grain is on', () => {
         const grain = renderDesk().querySelector(`:scope > rect[fill="url(#${DEF.grain})"]`);
         expect(grain !== null).toBe(DESK.grain);
+    });
+
+    // D245：一塊幼紋蓋成部機（1080 × 755），唔係每屏一塊
+    it('should lay exactly one grain over the whole body', () => {
+        const grains = renderDesk().querySelectorAll(`:scope > rect[fill="url(#${DEF.grain})"]`);
+        expect(grains).toHaveLength(1);
+        expect(grains[0]).toHaveAttribute('height', String(SPLIT.height));
     });
 });

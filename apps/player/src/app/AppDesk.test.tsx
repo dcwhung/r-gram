@@ -72,6 +72,8 @@ describe('App desktop machine body', () => {
         // D241：成部機一塊漸層，每屏唔畫自己嘅底色
         expect(container.querySelector('[data-part="pane-backdrop"]')).toBeNull();
         expect(container.querySelectorAll(`rect[fill="url(#${DEF.stage})"]`)).toHaveLength(1);
+        // D245（用戶 2026-12-14）：有紙紋，全機一塊
+        expect(container.querySelectorAll(`rect[fill="url(#${DEF.grain})"]`)).toHaveLength(1);
     });
 
     // D240：枱面色由開 app 起（D244：Preload 喺機身入面）到開住歌書都唔變

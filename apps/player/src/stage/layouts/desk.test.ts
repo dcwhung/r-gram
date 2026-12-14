@@ -18,8 +18,8 @@ describe('DESK', () => {
         expect(DESK.cornerUnits).toBeCloseTo(DESIGN_WIDTH * DESK.cornerRatio, 10);
     });
 
-    // D245：用戶睇截圖先定；跟設計稿（冇幼紋）做預設
-    it('should follow the mockup and leave the grain off by default', () => {
-        expect(DESK.grain).toBe(false);
+    // D245：用戶 2026-12-14 睇 T-172 截圖揀「有紙紋」（全機一塊幼紋）
+    it('should lay the paper grain over the body (user choice)', () => {
+        expect(DESK.grain).toBe(true);
     });
 });
