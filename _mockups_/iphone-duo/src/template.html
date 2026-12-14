@@ -2376,6 +2376,14 @@ body:not(.show-fold) .fold-guide { display: none; }
         };
 
         const tvSet = (st) => (isReal() ? tvSetReal(st) : tvSetClassic(st));
+        /** 原本材質電視旋鈕下面嘅 icon（跟 app TvGlyph：SPEAKER、WAVES、SEEK、CROSS） */
+        const TV_GLYPH = {
+            speaker: 'M-15 -4h6l8 -6v20l-8 -6h-6z', // 喇叭身（音量、靜音共用）
+            waves: 'M4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z', // 兩條聲波
+            seek: 'M-5 -8v16l-10 -8zM-16 -8v16l-10 -8zM5 -8v16l10 -8zM16 -8v16l10 -8z', // ◀◀ ▶▶
+            cross: 'M3 -6l12 12M15 -6l-12 12', // 靜音：聲波換做交叉
+            crossWidth: 3,
+        };
         const tvSetClassic = (st) => {
             const { accent, glow } = ALBUMS[st.album];
             const { w, h, front, mask, glass, panel, strip } = TV;
@@ -2441,9 +2449,9 @@ body:not(.show-fold) .fold-guide { display: none; }
             const glyph = (y, d) => `<path d="${d}" transform="translate(${TV.knobX} ${y})" fill="#fff" opacity=".78"/>`;
             // 靜音（用戶 2026-12-11，S-875）：喇叭 + ×（× 取代聲波），同 app TvGlyph CROSS 一樣（線 3、圓頭）
             out += st.mvMuted
-                ? glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6z') + `<path d="M3 -6l12 12M15 -6l-12 12" transform="translate(${TV.knobX} ${TV.knobY[0] + TV.dialR + 26})" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".78"/>`
-                : glyph(TV.knobY[0] + TV.dialR + 26, 'M-15 -4h6l8 -6v20l-8 -6h-6zM4 -6a8 8 0 0 1 0 12l-2 -2a5 5 0 0 0 0 -8zM9 -11a14 14 0 0 1 0 22l-2 -2a11 11 0 0 0 0 -18z');
-            out += glyph(TV.knobY[1] + TV.dialR + 26, 'M-5 -8v16l-10 -8zM-16 -8v16l-10 -8zM5 -8v16l10 -8zM16 -8v16l10 -8z'); // ◀◀ ▶▶
+                ? glyph(TV.knobY[0] + TV.dialR + 26, TV_GLYPH.speaker) + `<path d="${TV_GLYPH.cross}" transform="translate(${TV.knobX} ${TV.knobY[0] + TV.dialR + 26})" fill="none" stroke="#fff" stroke-width="${TV_GLYPH.crossWidth}" stroke-linecap="round" opacity=".78"/>`
+                : glyph(TV.knobY[0] + TV.dialR + 26, TV_GLYPH.speaker + TV_GLYPH.waves);
+            out += glyph(TV.knobY[1] + TV.dialR + 26, TV_GLYPH.seek); // ◀◀ ▶▶
             // 機身下面：進度線、指示燈、MV + 歌名、時間、散熱坑
             out += `<rect x="${strip.lineX}" y="${strip.lineY}" width="${strip.lineW}" height="6" rx="3" fill="#000" opacity=".14"/>`;
             out += `<rect x="${strip.lineX}" y="${strip.lineY}" width="${n(strip.lineW * MV.progress)}" height="6" rx="3" fill="${accent}"/>`;
