@@ -41,6 +41,17 @@ describe('MetalButton', () => {
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 
+    // B-026：focus 圈另畫一個喺掣（連停用遮罩）上面，線粗唔跟舞台縮放
+    it('should draw the focus ring above the button with a non-scaling stroke', () => {
+        const { button, container } = renderButton({ disabled: true });
+        const ring = container.querySelector('[data-part="focus-ring"]');
+        expect(button.lastElementChild).toBe(ring);
+        expect(ring).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+        expect(ring).toHaveAttribute('fill', 'none');
+        expect(ring).toHaveAttribute('pointer-events', 'none');
+        expect(ring).toHaveAttribute('r', '61');
+    });
+
     it('should stay focusable but not react when disabled', async () => {
         const { button, onPress } = renderButton({ disabled: true });
         expect(button).toHaveAttribute('aria-disabled', 'true');
