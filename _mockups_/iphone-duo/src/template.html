@@ -377,6 +377,12 @@ body:not(.show-fold) .fold-guide { display: none; }
      * ================================================================================================ */
     const UNIT_W = 1080;
     const PHONE_H = 1920;
+    /** 闔上・直一屏嘅高（設計單位；打開・橫每屏都係呢個座標）：app duoPane.ts DUO_PANE_HEIGHT */
+    const DUO_PANE_HEIGHT = 1552;
+    /** 打開・直成塊畫布嘅高：app duoOpenPortrait.ts DUO_OPEN_PORTRAIT_HEIGHT */
+    const DUO_OPEN_PORTRAIT_HEIGHT = 1546;
+    /** 螺絲中心離畫面邊：app phone.ts SCREW_INSET */
+    const SCREW_INSET = 62;
     /** 打開・橫：每邊 = 一個闔上・直畫面（426 px 闊），中間剩低嘅就係摺位 */
     const DUO_PX = { closed: [426, 612], openPortrait: [612, 876], split: [876, 612], closedLandscape: [612, 426] };
     const HINGE_PX = DUO_PX.split[0] - DUO_PX.closed[0] * 2; // 24 px
@@ -395,7 +401,7 @@ body:not(.show-fold) .fold-guide { display: none; }
      * 弧線歌單／歌書：半徑 = 碟半徑 × 0.794（同手機 556 ÷ 700），每行角度加大，令行距同手機一樣（約 89 單位）。
      */
     const DUO_CLOSED = {
-        name: '闔上・直', W: UNIT_W, H: 1552, PX_W: DUO_PX.closed[0], PX_H: DUO_PX.closed[1], MACHINE_K,
+        name: '闔上・直', W: UNIT_W, H: DUO_PANE_HEIGHT, PX_W: DUO_PX.closed[0], PX_H: DUO_PX.closed[1], MACHINE_K,
         DISC: { x: 967, y: 966, r: 567 }, // 手機 940, 1196, 700
         PLATTER: { r: 580 }, // 手機 716
         ARM: { x: 935, y: 265, len: 518, base: 75, park: 170 }, // 手機 900, 330, 640, 92（相對碟心 × MACHINE_K）；泊位 176 → 170：唱臂短咗，唱頭會撞歌名後面嘅心形，泊低少少避開
@@ -413,16 +419,16 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARC: { r: 450, step: 11.4 }, // 手機 556, 9.2°
         PLAIN_LAYOUT: { bottom: 1282 }, // 手機 1650（離底 270）
         PRELOAD: { logoY: 676, barW: 400, barUp: 280, nameUp: 118, noteUp: 74 }, // 手機 logoY 860；進度線 1640、App 名 1802、1846
-        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: 1552 - TV_BOX.body * TV_SCALE, scale: TV_SCALE }, // 電視貼底，同手機一樣
+        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: DUO_PANE_HEIGHT - TV_BOX.body * TV_SCALE, scale: TV_SCALE }, // 電視貼底，同手機一樣
     };
     /**
      * 打開・直 612 × 876 → 1080 × 1546（用戶 2026-12-10：好似一部打開咗蓋嘅唱片機）：
      * 上半部 = 機蓋（碟名、歌名、歌單欄、細唱片機、版本號），下半部 = 唱盤（碟、唱臂、旋鈕、三粒細掣）；FOLD_Y = 摺位。
      * 唱片機縮 0.5（唱臂軸心要喺摺位下面），碟底出界少少（同手機一樣碟只見大半隻）；旋鈕離左下螺絲 ≥ SCREW_ZONE，細掣喺旋鈕上面、摺位下面。
      */
-    const OPEN_FOLD_Y = 1546 / 2;
+    const OPEN_FOLD_Y = DUO_OPEN_PORTRAIT_HEIGHT / 2;
     const DUO_OPEN_PORTRAIT = {
-        ...DUO_CLOSED, name: '打開・直', H: 1546, PX_W: DUO_PX.openPortrait[0], PX_H: DUO_PX.openPortrait[1], FOLD_Y: OPEN_FOLD_Y,
+        ...DUO_CLOSED, name: '打開・直', H: DUO_OPEN_PORTRAIT_HEIGHT, PX_W: DUO_PX.openPortrait[0], PX_H: DUO_PX.openPortrait[1], FOLD_Y: OPEN_FOLD_Y,
         // 用戶 2026-12-10 第 2 次：唱盤整體縮細（0.5 → 0.42），唱臂同摺位之間留位，上下多啲空間；左下放返螺絲，旋鈕向右移
         MACHINE_K: 0.42, // 碟、轉盤、碟疊、細唱片機唱臂
         DISC: { x: 630, y: 1164, r: 294 }, // 用戶：組件向下移，上下空位平均（轉盤底離畫面底 81）；旋鈕刻度同轉盤邊 ≥ PLATTER_CLEARANCE
@@ -437,7 +443,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         KNOB_Y: 1360,
         KNOB_X: 215, // 用戶：善用空間，旋鈕向左移（同時上移，令左下螺絲周圍 ≥ SCREW_ZONE）
         SCALE: { from: 225, to: 382 }, // 刻度（同字母盤）由左邊經頂去到右下：旋鈕右移咗，兩頭拉開（用戶 2026-12-10）：頭 225°（再左字母盤嘅字會出畫面）；尾 382°（再遠 ♥ 嘅感應範圍會疊旋鈕；HomeView 245 → 380、手機 185 → 376.25）
-        SCREWS: [[62, 62], [UNIT_W - 62, 62], [62, 1546 - 62], [UNIT_W - 62, 1546 - 62]], // 左下放返（用戶）；右下照留
+        SCREWS: [[SCREW_INSET, SCREW_INSET], [UNIT_W - SCREW_INSET, SCREW_INSET], [SCREW_INSET, DUO_OPEN_PORTRAIT_HEIGHT - SCREW_INSET], [UNIT_W - SCREW_INSET, DUO_OPEN_PORTRAIT_HEIGHT - SCREW_INSET]], // 左下放返（用戶）；右下照留
         BUTTON_Y: [905, 1035, 1165], // 最底一粒離旋鈕刻度 ≥ CONTROL_GAP；最頂一粒（連光圈）離摺位 76
         MINI: { x: 908, y: 278, r: 75, labelDy: -18, titleDy: 30 }, // 頂 203 喺碟名底線下面、底 353 喺分欄歌單（360）上面；兩行字照手機高度 260、308
         MINI_ARM: { pivot: { x: 911, y: 877 }, turnDeg: 40, parkDeg: 154 }, // 細唱片機：手機 (1608, 512) 相對碟心 (668, −684) × 0.42
@@ -449,7 +455,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARC: { r: 233, step: 21.9 },
         PLAIN_LAYOUT: { bottom: 1500 },
         PRELOAD: { logoY: 673, barW: 400, barUp: 280, nameUp: 118, noteUp: 74 },
-        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: 1546 - TV_BOX.body * TV_SCALE, scale: TV_SCALE },
+        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: DUO_OPEN_PORTRAIT_HEIGHT - TV_BOX.body * TV_SCALE, scale: TV_SCALE },
     };
     /**
      * 打開・直「第二層喺機蓋」方案：機蓋自己嘅 1080 × 773 座標。弧線圓心喺左邊遠處，行距收窄到 72 先放得落；
@@ -509,7 +515,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         TRACKLIST: { x: 74, right: 1000, top: 140, bottomOpen: 1430, bottomIdle: 1430 },
         CREDITS: { x: 74, y: 170 },
         PLAIN_LAYOUT: { x: 130, right: 1000, top: 420, bottom: 1450 },
-        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: (1552 - (TV_BOX.body + TV_BOX.antenna) * TV_SCALE) / 2 + TV_BOX.antenna * TV_SCALE, scale: TV_SCALE },
+        TV_FIT: { x: (UNIT_W - UNIT_W * TV_SCALE) / 2, y: (DUO_PANE_HEIGHT - (TV_BOX.body + TV_BOX.antenna) * TV_SCALE) / 2 + TV_BOX.antenna * TV_SCALE, scale: TV_SCALE },
     };
     /**
      * 打開・橫（用戶 2026-12-10）：右屏 = 成部唱片機（完整，唱臂跟打開・直 / HomeView：左右反轉、軸心喺碟右上）；
@@ -527,7 +533,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ARM_SCALE: 0.857,
         ORBIT: { r: 1572, a0: -90, step: 29.5 }, // 碟疊喺兩邊；鄰碟中心距 ≈ 800 ≥ 碟 + 圓標
         MINI_ARM: { pivot: { x: 877, y: 219 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.857
-        SCREWS: [[UNIT_W - 62, 62], [UNIT_W - 62, 1552 - 62]], // 淨係右邊兩角（中間嗰四粒唔要）
+        SCREWS: [[UNIT_W - SCREW_INSET, SCREW_INSET], [UNIT_W - SCREW_INSET, DUO_PANE_HEIGHT - SCREW_INSET]], // 淨係右邊兩角（中間嗰四粒唔要）
         DIM_SPILL: 400, // 暗層向左伸過摺位（只喺轉盤個圓入面見到）
         DIM_HINGE: SPLIT.hinge.w / PANE_SCALE, // 摺位闊（右屏座標 29.6 ÷ 0.4863 ≈ 61）：暗層連摺位一齊蓋，唔好疊到左屏（第 4 輪）
         LIST: { r: 476, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794）
@@ -553,7 +559,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     const SPLIT_CONTROLS = {
         ...DUO_CLOSED, name: '打開・橫左屏（控件）',
         KNOB_X: 300, // 同闔上・直一樣
-        SCREWS: [[62, 62], [62, 1552 - 62]], // 淨係左邊兩角（中間嗰四粒唔要）
+        SCREWS: [[SCREW_INSET, SCREW_INSET], [SCREW_INSET, DUO_PANE_HEIGHT - SCREW_INSET]], // 淨係左邊兩角（中間嗰四粒唔要）
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 }, // 冇唱臂，碟名同歌名用盡闊度
         COLUMN_ALWAYS: true, // 歌單欄一直喺左屏
         // 歌單欄分欄（同打開・直機蓋一樣做法）：11 行 × 3 欄 = 33 首；右邊 820 讓位畀伸過嚟嘅轉盤；播緊時喺歌名下面（topSong），未揀歌時貼住年份
@@ -652,7 +658,7 @@ body:not(.show-fold) .fold-guide { display: none; }
             miniReturnMs: 500, // 新（第 22 版）：㩒細唱片機返去大唱片機：細唱片機由右上角放大返正中、手上隻碟滑走（同 discChangeMs 一樣長）
         };
         const TURN_THRESHOLD_PX = 6; // layout knob.turnThresholdPx：郁過幾多 px 當開始擰
-        const SCREWS = L.SCREWS ?? [[62, 62], [62, H - 62], [W - 62, 62]]; // 右下角喺碟底下，見唔到（Duo 打開・直：左下係旋鈕，螺絲改喺右下，同 HomeView 一樣）
+        const SCREWS = L.SCREWS ?? [[SCREW_INSET, SCREW_INSET], [SCREW_INSET, H - SCREW_INSET], [W - SCREW_INSET, SCREW_INSET]]; // 右下角喺碟底下，見唔到（Duo 打開・直：左下係旋鈕，螺絲改喺右下，同 HomeView 一樣）
         const INK = '#111';
         const PAPER = '#f5f3ee';
         /*
@@ -3081,6 +3087,9 @@ body:not(.show-fold) .fold-guide { display: none; }
     const TV_CLOSE_MS = 630; // 熄機 0.15s + 停一停 + 收埋 0.45s（同手機稿）
     const CARD_IN_MS = 600; // 閂歌書之後機蓋歌資訊進入過場（CSS cardIn 0.4s + 碟名 0.3s）
     const ARM_IN_MS = 810; // 唱針轉入 0.65s + 放低 0.16s（同手機稿 ARM_IN）
+    const PANEL_FRESH_MS = 50; // 開字母盤：歌單欄逐行飄落嘅記號留一陣（下一次重畫已經用咗）就清
+    const BOOK_OPEN_MS = 500; // 歌書打開過場（暗層 0.3s + 字逐行展開）行完先清記號
+    const TV_RISE_MS = 1000; // 電視由底升起再開機嘅過場行完先清記號，之後重畫唔再播
     const NEEDLE_BLIP_MS = 320; // 換歌：唱針升起再放低（手機稿 ARM_IN.dropMs × 2）
     const SWIPE_PX = { start: 10, commit: 56 }; // 碟面上下撥：郁過 start 先當撥、過 commit 就換歌（同手機稿 SWIPE）
     const LIST_DRAG_PX = 40; // 弧線歌單：上下拖幾多 px 換一行
@@ -3159,7 +3168,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         const motion = !reducedMotion() && playing;
         if (open) {
             live.panelFresh = !reducedMotion();
-            oneShot('panelFresh', 50);
+            oneShot('panelFresh', PANEL_FRESH_MS);
             live.cardLeaving = motion;
             oneShot('cardLeaving', CARD_IN_MS);
         } else {
@@ -3250,11 +3259,11 @@ body:not(.show-fold) .fold-guide { display: none; }
         info: () => {
             const view = liveView();
             if (live.list || live.mv || live.wheel > 0 || !view.song || live.bookClosing || !E().songHasLyrics(view)) return;
-            if (!live.booklet) { Object.assign(live, { booklet: true, bookFresh: true }); oneShot('bookFresh', 500); return; }
+            if (!live.booklet) { Object.assign(live, { booklet: true, bookFresh: true }); oneShot('bookFresh', BOOK_OPEN_MS); return; }
             Object.assign(live, { bookClosing: true, bookFresh: false });
             setTimeout(() => { Object.assign(live, { booklet: false, bookClosing: false, cardFresh: !reducedMotion() }); renderPreview(); oneShot('cardFresh', CARD_IN_MS); }, reducedMotion() ? 0 : BOOK_CLOSE_MS);
         },
-        mv: () => { if (!live.list && live.wheel === 0 && liveView().song) { Object.assign(live, { mv: true, mvFresh: !reducedMotion(), mvPaused: false, mvClosing: false, booklet: false }); oneShot('mvFresh', 1000); } },
+        mv: () => { if (!live.list && live.wheel === 0 && liveView().song) { Object.assign(live, { mv: true, mvFresh: !reducedMotion(), mvPaused: false, mvClosing: false, booklet: false }); oneShot('mvFresh', TV_RISE_MS); } },
         tvplay: () => { if (!live.mvClosing) Object.assign(live, { mvPaused: false, mvFresh: false }); }, // mvFresh 清走：升起過場唔好重播
         tvpause: () => { if (!live.mvClosing) Object.assign(live, { mvPaused: true, mvFresh: false }); },
         tvstop: () => {
