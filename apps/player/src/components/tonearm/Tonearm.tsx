@@ -8,6 +8,7 @@ import {
     COUNTERWEIGHT_AT,
     HEAD_AT,
     PIVOT_AT,
+    RIGHT_TURN,
     sideFrame,
     turn,
 } from './armFrame';
@@ -96,7 +97,10 @@ const ArmSwing = ({ arm, pose, leadIn = null, instant = false, glow, armTurn }: 
  */
 export const Tonearm = ({ side, turnDeg, ...props }: TonearmProps) => {
     const { arm } = props;
-    const armTurn = { side: side ?? arm.side ?? 'right', turnDeg: turnDeg ?? arm.turnDeg ?? 0 };
+    const armTurn = {
+        side: side ?? arm.side ?? RIGHT_TURN.side,
+        turnDeg: turnDeg ?? arm.turnDeg ?? RIGHT_TURN.turnDeg,
+    };
     const frame = sideFrame(arm, armTurn, arm.scale);
     if (frame === null) return <ArmSwing {...props} armTurn={armTurn} />;
     // 反向：外層放喺軸心，唱臂喺外層入面由原點畫

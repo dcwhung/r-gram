@@ -68,6 +68,19 @@ describe('cachedLabelWordLines', () => {
         expect(measure).toHaveBeenCalledTimes(1);
     });
 
+    // B-127：同一個量字函數、唔同裝置版面（字高上限唔同）唔可以攞返另一個版面嘅結果
+    it('should keep separate results per layout for the same measure', () => {
+        const measure = vi.fn(() => 300);
+        const smaller: typeof LAYOUT = {
+            ...LAYOUT,
+            word: { ...LAYOUT.word, size: LAYOUT.word.size / 2 },
+        };
+        const phone = cachedLabelWordLines('Sky', LAYOUT, measure);
+        const other = cachedLabelWordLines('Sky', smaller, measure);
+        expect(other.size).toBe(smaller.word.size);
+        expect(other.size).not.toBe(phone.size);
+    });
+
     it('should use the mockup estimate when there is no measure', () => {
         expect(cachedLabelWordLines('Single', LAYOUT, null)).toEqual({
             lines: ['Single'],

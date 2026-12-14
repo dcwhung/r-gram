@@ -1,6 +1,6 @@
 import { listenViewport } from './viewportEvents';
 
-/* viewport 改變（A-015）：useStageFit 同 usePhoneLandscape 共用 */
+/* viewport 改變（A-015）：useStageFit 同 useNeedsPortrait 共用 */
 describe('listenViewport', () => {
     it.each(['resize', 'orientationchange'])('should call back on %s', (name) => {
         const onChange = vi.fn();

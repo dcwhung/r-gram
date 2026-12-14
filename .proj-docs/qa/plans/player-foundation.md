@@ -85,3 +85,4 @@
 - 2026-12-12（T-169 S3，`f7c5ebe`）：`package.json` version 1.1.0 → 1.2.0。驗：CI `49027346770` @`f7c5ebe`；真 build 右上同 Preload `v1.2.0`；QA `2026-12-12_qa_T-169_release-1.2.0.md`
 - 2026-12-14（T-170，CR-032；QA `2026-12-14_qa_T-170_dial-stack-drag.md`；review `reviews/2026-12-14_review_T-170_dial-stack-drag.md` 100（C-006 修正後））：`stage/geometry.ts` export `orbitPivot`（碟疊弧心，畀 `stackDrag` 計手指角度），數值不變。驗：plan commands
 - 2026-12-14（T-171 S3，`9b058cd`）：`package.json` version 1.2.1 → 1.3.0。驗：CI `49285065946` @`9b058cd`；真 build 右上同 Preload `v1.3.0`；QA `2026-12-14_qa_T-171_release-1.3.0.md`
+- 2026-12-14（P1 backlog B-150、B-168 ①、B-146，`c2d9347`；QA `2026-12-14_qa_P1-player-backlog.md`；review `reviews/2026-12-14_review_P1-player-backlog.md` 95 → re-review 100）：新 `stage/layouts/splitSize.ts`（`SPLIT_SIZE`，數值同舊 `SPLIT` 一樣）；`duoSplit.test` 用 `phone.ts` 常數；`stage.css` 註解（S-994）；`viewportEvents` 跟改名。驗：player unit

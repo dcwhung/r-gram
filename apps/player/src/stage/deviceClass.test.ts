@@ -257,7 +257,7 @@ describe('stageMode for a square screen such as HomeView (T-093a)', () => {
 
     /*
      * T-093g（D223）：HomeView 範圍入面唔出「請打直」：`needsPortrait` 本身排除範圍，同 `stageMode` 一致
-     *（usePhoneLandscape 用佢決定出唔出 RotateNotice）；範圍外打橫唔夠闊照出
+     *（useNeedsPortrait 用佢決定出唔出 RotateNotice）；範圍外打橫唔夠闊照出
      */
     it.each([
         ['a toolbar taking some height (wider than tall)', 544, 530],

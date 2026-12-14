@@ -34,6 +34,17 @@ const renderSpindle = (
  * 正式 app 嘅唱片壓碟見 RecordWeight.test.tsx
  */
 describe('Spindle with the CD clamp', () => {
+    // B-026：focus 圈另畫一個喺唱片夾上面（唔再同唱片夾邊同半徑被遮一半），線粗唔跟舞台縮放
+    it('should draw the focus ring above the clamp with a non-scaling stroke', () => {
+        const { button, part } = renderSpindle('playing');
+        const ring = part('focus-ring');
+        expect(button.lastElementChild).toBe(ring);
+        expect(ring).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+        expect(ring).toHaveAttribute('fill', 'none');
+        expect(ring).toHaveAttribute('pointer-events', 'none');
+        expect(ring?.getAttribute('r')).toBe(part('hit')?.getAttribute('r'));
+    });
+
     // 設計稿第 19 版 spindle()（B-086 ③）：未揀歌都有 play 圖案（底下壓暗），冇進度圈
     it('should show play on a dark backdrop when no song is chosen', () => {
         const { button, part } = renderSpindle('idle');

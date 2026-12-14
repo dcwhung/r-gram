@@ -89,8 +89,11 @@ describe('stage.css bleed', () => {
 
 /* 蓋成個舞台嘅 HTML 層：MV 電視嘅模糊淡白層（S-262）、Preload 嘅黑底 */
 describe('covering layers follow the bleed', () => {
-    it('should spread the MV veil (blur and white wash) over the bleed', () => {
-        expectDeclaration(ruleOf(TV, '.tv-veil'), 'inset: var(--stage-bleed-inset, 0);');
+    // B-096 ①：MV 模糊層蓋成個視窗（上下延伸之外，闊畫面兩邊都蓋；外框左右剪齊舞台，所以用 fixed）
+    it('should spread the MV veil (blur and white wash) over the whole viewport, bleed included', () => {
+        const veil = ruleOf(TV, '.tv-veil');
+        expectDeclaration(veil, 'position: fixed;');
+        expectDeclaration(veil, 'inset: 0;');
     });
 
     it('should paint the Preload black over the bleed behind the flag', () => {

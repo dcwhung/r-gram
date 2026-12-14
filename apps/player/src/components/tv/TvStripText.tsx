@@ -1,13 +1,13 @@
 import type { TvLayout } from '../../stage/layouts';
 import { TV_SKIN, tvSkinK } from '../../stage/layouts/skin/tv';
 import { ratio } from '../svgNumber';
+import { MV_LABEL } from './mvLabel';
 import { Blurred } from './TvEffects';
 
 /* 設計稿第 25 版 tvSetReal()「底部一行」嘅指示燈同字（凹刻：白色錯位 + 字） */
 const { led, emboss } = TV_SKIN.strip;
 /** 歌名比基線低 1（設計稿 textY + 1） */
 const TITLE_DY = 1;
-const MV_LABEL = 'MV';
 
 /** 指示燈（著燈色 view.glow；D180 灰色專輯 = 預設綠）：光暈 → 燈 → 左上反光（預覽 px × k） */
 export const TvLed = ({ tv, glow }: { tv: TvLayout; glow: string }) => {

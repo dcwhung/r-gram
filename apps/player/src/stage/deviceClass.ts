@@ -1,4 +1,4 @@
-import { SPLIT } from './layouts/duoSplit';
+import { SPLIT_SIZE } from './layouts/splitSize';
 
 /*
  * 邊啲裝置當「手機打橫」（T-039；Functional Spec US-015、FR-018、C11：唔做手機橫版，顯示「請打直」）。
@@ -15,10 +15,10 @@ export const PHONE_MAX_SHORT_SIDE_PX = 500;
 export const COARSE_POINTER_QUERY = '(pointer: coarse)';
 
 /**
- * Duo「打開・橫」設計舞台比例（幾何表 `layouts/duoSplit.ts` 嘅 `SPLIT`：1080 × 755 設計單位；S-793）。
+ * Duo「打開・橫」設計舞台比例（`layouts/splitSize.ts` 嘅 `SPLIT_SIZE`，即係幾何表 `SPLIT`：1080 × 755 設計單位；S-793、B-150）。
  * 打橫嘅視窗闊 ÷ 高唔夠呢個比例就出「請打直」（CR-029 D219）
  */
-export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT.width / SPLIT.height;
+export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT_SIZE.width / SPLIT_SIZE.height;
 
 /** 闊或者高嘅範圍（CSS px，兩頭都計） */
 export interface SpanPx {
@@ -92,7 +92,7 @@ const isNarrowLandscape = (viewport: ViewportInfo): boolean =>
 
 /**
  * 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊。HomeView 範圍入面唔出（D223，T-093g：闊略大過高嘅 544 × 530
- * 都用 `square`），同 `stageMode` 一致（usePhoneLandscape 用佢決定出唔出 RotateNotice）
+ * 都用 `square`），同 `stageMode` 一致（useNeedsPortrait 用佢決定出唔出 RotateNotice）
  */
 export const needsPortrait = (viewport: ViewportInfo): boolean =>
     !inRange(viewport, SQUARE_RANGE) && (isPhoneLandscape(viewport) || isNarrowLandscape(viewport));

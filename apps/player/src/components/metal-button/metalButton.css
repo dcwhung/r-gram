@@ -7,9 +7,12 @@
     cursor: default;
 }
 
-/* 鍵盤 focus：喺感應範圍畫一個圈（SVG 元素嘅 outline 喺 Safari 唔可靠） */
-.metal-button:focus-visible [data-part='hit'] {
+/*
+ * 鍵盤 focus：喺掣上面嗰個 focus 圈畫虛線（SVG 元素嘅 outline 喺 Safari 唔可靠）；
+ * 2px 螢幕像素（FocusRing 用 non-scaling-stroke，B-026）
+ */
+.metal-button:focus-visible [data-part='focus-ring'] {
     stroke: var(--color-ink);
-    stroke-width: 3;
-    stroke-dasharray: 8 6;
+    stroke-width: 2px;
+    stroke-dasharray: 6px 4px;
 }

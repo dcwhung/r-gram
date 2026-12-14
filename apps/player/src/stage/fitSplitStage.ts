@@ -12,10 +12,10 @@ import {
     type StageInsets,
     usableInsets,
 } from './fitStage';
-import { SPLIT } from './layouts/duoSplit';
+import { SPLIT_SIZE } from './layouts/splitSize';
 
-/** Duo 打開・橫設計舞台高度（設計單位；幾何表 `layouts/duoSplit.ts` 嘅 SPLIT，S-793） */
-export const SPLIT_DESIGN_HEIGHT = SPLIT.height;
+/** Duo 打開・橫設計舞台高度（設計單位；`layouts/splitSize.ts`，即係幾何表 SPLIT，S-793） */
+export const SPLIT_DESIGN_HEIGHT = SPLIT_SIZE.height;
 
 const SPLIT_DESIGN_FIT: StageFit = designFit(SPLIT_DESIGN_HEIGHT);
 

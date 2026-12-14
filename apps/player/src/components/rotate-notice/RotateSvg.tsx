@@ -39,7 +39,7 @@ const RotateScrews = ({ width, height }: { width: number; height: number }) => {
 
 /**
  * 橫向提示頁嘅畫布：用成個畫面做畫布，所以碟可以伸出設計畫面、貼住左邊同下邊；
- * 唱片機錨喺畫面左下，只按 scale 縮。純裝飾，讀屏唔讀
+ * 唱片機錨喺畫面左下，只按 scale 縮放（電腦、平板會放大，B-145）。純裝飾，讀屏唔讀
  */
 interface RotateSvgProps extends RotateMachineProps {
     width: number;
@@ -60,7 +60,7 @@ export const RotateSvg = ({ width, height, scale, ...machine }: RotateSvgProps) 
             <Paper />
         </defs>
         <rect width={width} height={height} fill={`url(#${PAPER_ID})`} />
-        <StageGrain y={0} height={height} />
+        <StageGrain y={0} height={height} width={width} />
         <g transform={`translate(0 ${height - L.frame.height * scale}) scale(${scale})`}>
             <RotateMachine {...machine} />
         </g>

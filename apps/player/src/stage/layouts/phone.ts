@@ -237,7 +237,12 @@ const PRELOAD_CENTRE = DESIGN_WIDTH / 2;
  * logo-full.png（640 × 525）入面英文「RubberBand」字樣嘅左右邊（T-122；設計稿第 21 版 LOGO_WORDMARK）：
  * 圖最底嗰段不透明（alpha ≥ 128）像素由第 4 列去到第 635 列。量一次寫低；flagTagline.node.test 由 PNG 再量來核對
  */
-const LOGO_PNG_WIDTH = 640;
+export const LOGO_PNG = { width: 640, height: 525 } as const;
+/**
+ * 設計稿 FLAG_WAVE.amplitude：logo 同副題上下飄 ±11 單位。播放端係 WebGL 布料（冇直接用呢個數）；
+ * 版面測試用佢核對 Preload 錯誤訊息唔撞飄動緊嘅副題（B-165 ②、B-168 ①）
+ */
+export const FLAG_WAVE_AMPLITUDE = 11;
 const WORDMARK_FROM_PX = 4;
 const WORDMARK_TO_PX = 635;
 const PRELOAD_BAR_Y = 1640;
@@ -258,7 +263,7 @@ const PRELOAD = {
     tagline: {
         size: 28,
         gap: 58,
-        wordmark: { from: WORDMARK_FROM_PX / LOGO_PNG_WIDTH, to: WORDMARK_TO_PX / LOGO_PNG_WIDTH },
+        wordmark: { from: WORDMARK_FROM_PX / LOGO_PNG.width, to: WORDMARK_TO_PX / LOGO_PNG.width },
     },
     bar: { x: 340, y: PRELOAD_BAR_Y, width: 400, stroke: 4, trackOpacity: 0.25 },
     name: { x: PRELOAD_CENTRE, y: 1802, size: 34, spacing: 2 },

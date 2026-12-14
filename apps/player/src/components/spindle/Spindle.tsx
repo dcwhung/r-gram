@@ -3,6 +3,7 @@ import { t, type MessageKey } from '../../i18n/t';
 import { spindleHitRadius } from '../../stage/geometry';
 import type { StageLayout } from '../../stage/layouts';
 import { Shadow } from '../metal/Metal';
+import { FocusRing } from '../FocusRing';
 import { pressable } from '../pressable';
 import { px } from '../svgNumber';
 import { ClampFace } from './ClampFace';
@@ -117,6 +118,7 @@ export const Spindle = (props: SpindleProps) => {
                 fill="transparent"
             />
             <SpindleArt {...props} />
+            <FocusRing cx={layout.disc.x} cy={layout.disc.y} r={px(spindleHitRadius(layout))} />
         </g>
     );
 };
