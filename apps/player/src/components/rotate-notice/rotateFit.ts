@@ -1,3 +1,5 @@
+import { PHONE_MAX_SHORT_SIDE_PX } from '../../stage/deviceClass';
+
 export interface Box {
     x: number;
     y: number;
@@ -18,9 +20,14 @@ export interface Fit {
 
 const NO_FIT: Fit = { scale: 1, x: 0, y: 0 };
 
-/** 放得入（唔放大）：闊、高邊樣緊用邊樣 */
-const containScale = (size: Frame, frame: Frame): number =>
-    Math.min(1, size.width / frame.width, size.height / frame.height);
+/**
+ * 放得入：闊、高邊樣緊用邊樣。手機高度（≤ PHONE_MAX_SHORT_SIDE_PX）唔放大（設計框就係手機大細）；
+ * 再高嘅（電腦、平板）放大填滿（B-145，用戶 2026-12-14「放大填滿」）
+ */
+const containScale = (size: Frame, frame: Frame): number => {
+    const largest = size.height > PHONE_MAX_SHORT_SIDE_PX ? Infinity : 1;
+    return Math.min(largest, size.width / frame.width, size.height / frame.height);
+};
 
 /**
  * 右邊資訊同提示（CR-025）：設計框 contain 縮放入安全區並置中，避開 Dynamic Island 同主畫面橫條。
