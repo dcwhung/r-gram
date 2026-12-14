@@ -58,6 +58,8 @@ const renderHome = async () => {
 const frame = () => screen.getByTestId('stage-frame');
 const pageBackdrop = () => document.documentElement.style.getPropertyValue('--stage-backdrop');
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
+/** 弧線歌單嘅 play（唱片夾，B-088 ③） */
+const PLAY = /^播放(《|$)/;
 
 /* CR-033（T-172）：電腦用 Duo 打開・橫版面，加機身同枱面；Duo、平板唔變 */
 describe('App desktop machine body', () => {
@@ -82,14 +84,12 @@ describe('App desktop machine body', () => {
         expect(pageBackdrop()).toBe('var(--color-desk-table)');
     });
 
-    it('should keep the table colour while the booklet dims the body', async () => {
+    it('should keep the table colour while the arc list dims the body', async () => {
         stubMedia(true);
         setViewport(1920, 1080);
         await renderHome();
         await userEvent.click(button('開啟歌單'));
-        await userEvent.click(button(/^播放(《|$)/));
-        await userEvent.click(button('歌書：歌詞及創作人員'));
-        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+        expect(button(PLAY)).toBeInTheDocument();
         expect(pageBackdrop()).toBe('var(--color-desk-table)');
     });
 
