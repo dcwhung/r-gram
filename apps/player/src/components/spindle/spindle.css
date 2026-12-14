@@ -3,27 +3,28 @@
     outline: none;
 }
 
-.spindle:focus-visible [data-part='hit'] {
+/* 鍵盤 focus：唱片夾上面嗰個 focus 圈，2px 螢幕像素（FocusRing 用 non-scaling-stroke，B-026） */
+.spindle:focus-visible [data-part='focus-ring'] {
     stroke: var(--color-paper);
-    stroke-width: 3;
-    stroke-dasharray: 8 6;
+    stroke-width: 2px;
+    stroke-dasharray: 6px 4px;
 }
 
 /*
  * 壓碟喺所有碟下面（T-118 碟滑緊、T-119 字母盤開住）：樣收埋，轉盤層有一份喺全部碟下面；個掣照留，focus 照留喺度。
  * 用 visibility（唔係 opacity）：唔開透明圖層，focus 唔受影響
  */
-.spindle[data-concealed='true'] > :not([data-part='hit']) {
+.spindle[data-concealed='true'] > :not([data-part='hit'], [data-part='focus-ring']) {
     visibility: hidden;
 }
 
 /* S-295：虛線 focus 框都唔畫喺郁緊嘅碟上面；碟停定就出返 */
-.spindle[data-sliding='true']:focus-visible [data-part='hit'] {
+.spindle[data-sliding='true']:focus-visible [data-part='focus-ring'] {
     stroke: none;
 }
 
 /* T-119（D125；設計稿 clampfade）：字母盤開住時壓碟淡出；感應圓同 focus 框唔淡 */
-.spindle[data-faded='true'] > :not([data-part='hit']) {
+.spindle[data-faded='true'] > :not([data-part='hit'], [data-part='focus-ring']) {
     opacity: 0;
 }
 
@@ -32,7 +33,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .spindle > :not([data-part='hit']),
+    .spindle > :not([data-part='hit'], [data-part='focus-ring']),
     .spindle-under {
         transition: opacity var(--motion-scene-chrome-fade) ease;
     }

@@ -154,6 +154,15 @@ exports[`part markup for the phone layout > should draw the record weight in the
         fill="#fff"
       />
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -283,6 +292,15 @@ exports[`part markup for the phone layout > should draw the record weight paused
         fill="#fff"
       />
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -427,6 +445,15 @@ exports[`part markup for the phone layout > should draw the record weight playin
         />
       </g>
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -538,6 +565,15 @@ exports[`part markup for the phone layout > should draw the record weight with n
         fill="#fff"
       />
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -746,6 +782,15 @@ exports[`part markup for the phone layout > should draw the spindle in the track
         fill="#fff"
       />
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -845,6 +890,15 @@ exports[`part markup for the phone layout > should draw the spindle paused exact
         fill="#fff"
       />
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -959,6 +1013,15 @@ exports[`part markup for the phone layout > should draw the spindle playing exac
         />
       </g>
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
@@ -1045,6 +1108,15 @@ exports[`part markup for the phone layout > should draw the spindle with no song
         />
       </g>
     </g>
+    <circle
+      cx="940"
+      cy="1196"
+      data-part="focus-ring"
+      fill="none"
+      pointer-events="none"
+      r="82.6"
+      vector-effect="non-scaling-stroke"
+    />
   </g>
 </svg>
 `;
