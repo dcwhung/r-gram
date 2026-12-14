@@ -111,6 +111,23 @@ describe('createResumeWriter', () => {
         expect(stored(storage)).toMatchObject({ trackId: 'room-02' });
     });
 
+    // B-138：暫停時拖少過 RESUME_SAVE_INTERVAL_S 都要即刻寫；暫停之後嘅位置更新（例如暫停後先到嘅 timeupdate）亦要寫
+    it('should write every position change while paused', () => {
+        const storage = memoryResumeStorage();
+        const writer = createResumeWriter(storage);
+        const paused = (positionSec: number) =>
+            playing({ status: 'paused', pauseReason: 'user', positionSec });
+        writer.note(playing({ positionSec: 4 }));
+        writer.note(paused(4.1));
+        writer.note(paused(4.7));
+        expect(stored(storage)).toMatchObject({ positionSec: 4.7 });
+        writer.note(paused(6));
+        expect(stored(storage)).toMatchObject({ positionSec: 6 });
+        const writes = storage.writes;
+        writer.note(paused(6));
+        expect(storage.writes).toBe(writes);
+    });
+
     // D99 ③：播完之後唔記低，重開 app = 未揀歌
     it('should forget the record when the last track ended and stay forgotten', () => {
         const storage = memoryResumeStorage();
