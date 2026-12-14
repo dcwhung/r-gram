@@ -10,7 +10,7 @@ import { rotateView } from '../components/rotate-notice/rotateView';
 import { UpdateNotice } from '../components/update-button/UpdateNotice';
 import { NO_UPDATES, type UpdatePort, useLaunchEnd, useUpdateStatus } from '../pwa/useUpdates';
 import { Stage } from '../stage/Stage';
-import { usePhoneLandscape } from '../stage/usePhoneLandscape';
+import { useNeedsPortrait } from '../stage/useNeedsPortrait';
 import { backdropFor, useStageBackdrop } from '../stage/useStageBackdrop';
 import type { StageMode } from '../stage/deviceClass';
 import { useTextMeasure } from '../utils/useFontsVersion';
@@ -69,7 +69,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
             ? backdropFor(home.stage.scene, home.stage.overlay)
             : backdropFor('preload'),
     );
-    const landscape = usePhoneLandscape();
+    const needsPortrait = useNeedsPortrait();
     // 轉舞台（拉視窗、轉機）：被拆走嘅 focus 交去新舞台同一粒掣（B-167）
     const mode = useFocusedStageMode();
     const tvRisen = useTvRisen(mode, home.tv !== null);
@@ -79,7 +79,7 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
     const waiting = useUpdateStatus(updates) === 'waiting' && preload.exit === 'gone';
     return (
         <LabelMeasureContext.Provider value={measure}>
-            <Stage covered={landscape} mode={mode}>
+            <Stage covered={needsPortrait} mode={mode}>
                 {/*
                  * S-313：預先砌兩款黑膠嘅靜止層，第一次轉碟唔會頓。旗淡走先開始（瀏覽器有空先做）：
                  * Preload 期間旗佔住主線，有空嘅時間正正係 Preload 收尾，喺嗰度砌會拖慢 Preload 完成
@@ -103,9 +103,9 @@ export const App = ({ startup, playback, updates = NO_UPDATES, mv }: AppProps) =
                 )}
             </Stage>
             {/* 打橫時舞台蓋住，唔通知（唔好打斷「請打直」） */}
-            <UpdateNotice waiting={waiting && !landscape} />
+            <UpdateNotice waiting={waiting && !needsPortrait} />
             <PlaybackNotice failedTitle={view?.failed ? (view.track?.title ?? null) : null} />
-            {landscape ? <RotateNotice view={rotateView(home.view)} /> : null}
+            {needsPortrait ? <RotateNotice view={rotateView(home.view)} /> : null}
         </LabelMeasureContext.Provider>
     );
 };

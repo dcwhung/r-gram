@@ -1,5 +1,5 @@
 /*
- * viewport 大細改變嘅事件（A-015）：舞台縮放（useStageFit）同「請打直」（usePhoneLandscape）共用。
+ * viewport 大細改變嘅事件（A-015）：舞台縮放（useStageFit）同「請打直」（useNeedsPortrait）共用。
  */
 
 /** 視窗大細或者轉機 */
