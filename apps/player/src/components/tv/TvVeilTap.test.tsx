@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import type { TvView } from '../../app/tvView';
 import { MOTION } from '../../config/motion';
+import { DeskContext } from '../../stage/DeskContext';
 import { PHONE_LAYOUT } from '../../stage/layouts';
 import { Tv } from './Tv';
 
@@ -27,8 +28,8 @@ const { dragThresholdPx } = PHONE_LAYOUT.tv.knobs;
 /** 等過開電視之後唔理薄紗嘅時間（連㩒兩下觀看 MV，第二下唔熄） */
 const waitArmed = () => act(() => vi.advanceTimersByTime(tvVeilArmMs));
 
-/** `armed = false`：啱啱開咗電視（仲喺唔理薄紗嘅時間入面） */
-const renderTv = (phase: TvView['phase'] = 'open', armed = true) => {
+/** `armed = false`：啱啱開咗電視（仲喺唔理薄紗嘅時間入面）；`desk`：電腦機身（CR-033） */
+const renderTv = (phase: TvView['phase'] = 'open', armed = true, desk = false) => {
     const on = {
         onPlay: vi.fn(),
         onPause: vi.fn(),
@@ -38,14 +39,18 @@ const renderTv = (phase: TvView['phase'] = 'open', armed = true) => {
         onSeekBy: vi.fn(),
         onSeekTo: vi.fn(),
     };
-    const { container } = render(<Tv layout={PHONE_LAYOUT} tv={view(phase)} handlers={on} />);
+    const { container } = render(
+        <DeskContext.Provider value={desk}>
+            <Tv layout={PHONE_LAYOUT} tv={view(phase)} handlers={on} />
+        </DeskContext.Provider>,
+    );
     if (armed) waitArmed();
     const find = (selector: string) => {
         const element = container.querySelector(selector);
         if (!element) throw new Error(`missing ${selector}`);
         return element;
     };
-    return { on, find };
+    return { on, find, container };
 };
 
 const MAIN = { button: 0, pointerId: 1 };
@@ -208,5 +213,41 @@ describe('Tv veil tap', () => {
         waitArmed();
         press(veil);
         expect(on.onStop).toHaveBeenCalledTimes(1);
+    });
+});
+
+/*
+ * W-180（D181、D242）：電腦嘅模糊層淨係蓋機身；機身外面（枱面）由一塊透明感應層接住，㩒佢 = ■。
+ * 感應層喺模糊層之前（疊喺下面），機身入面照舊係模糊層接；非電腦冇呢塊（DOM 不變）
+ */
+describe('Tv table tap on a desktop', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('should switch the TV off when the table outside the body is tapped', () => {
+        const { on, find } = renderTv('open', true, true);
+        press(find('[data-part="tv-hit"]'));
+        expect(on.onStop).toHaveBeenCalledTimes(1);
+    });
+
+    it('should put the hit layer under the veil', () => {
+        const { find } = renderTv('open', true, true);
+        expect(find('[data-part="tv-hit"]').nextElementSibling).toBe(find('[data-part="tv-veil"]'));
+        expect(find('[data-part="tv-hit"]')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('should ignore table taps while the TV is switching off', () => {
+        const { on, find } = renderTv('closing', true, true);
+        press(find('[data-part="tv-hit"]'));
+        expect(on.onStop).not.toHaveBeenCalled();
+    });
+
+    it('should not add the hit layer away from a desktop', () => {
+        const { container } = renderTv();
+        expect(container.querySelector('[data-part="tv-hit"]')).toBeNull();
     });
 });

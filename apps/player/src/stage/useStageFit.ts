@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { StageMode } from './deviceClass';
+import { fitDeskStage } from './fitDeskStage';
 import { fitSplitStage } from './fitSplitStage';
 import { fitPaneStage, fitStage, type StageFit, type StageInsets } from './fitStage';
 import { DUO_OPEN_PORTRAIT_HEIGHT } from './layouts/duoOpenPortrait';
@@ -28,9 +29,11 @@ const FIT_FOR: Record<StageMode, FitFor> = {
 /**
  * 跟住 viewport 大細同安全區計舞台縮放。快照係字串（viewportKey），再計返 fit；
  * 主畫面 app 嘅高度用全螢幕（stage/viewportHeight.ts），iOS 跳嚟跳去嘅 innerHeight 唔會令舞台跟住跳。
+ * 電腦機身（`split` + `desk`，CR-033 D240）用 fitDeskStage：留邊、唔延伸、唔讀安全區
  */
-export const useStageFit = (mode: StageMode = 'portrait'): StageFit => {
+export const useStageFit = (mode: StageMode = 'portrait', desk = false): StageFit => {
     const key = useSyncExternalStore(listenViewport, viewportKey);
     const [width = 0, height = 0, top = 0, bottom = 0] = key.split(' ').map(Number);
+    if (mode === 'split' && desk) return fitDeskStage(width, height);
     return FIT_FOR[mode](width, height, { top, bottom });
 };

@@ -26,6 +26,23 @@
     backdrop-filter: blur(calc(var(--u) * var(--tv-veil-blur)));
 }
 
+/*
+ * 電腦唱機機身（CR-033 D242）：模糊層淨係蓋機身（舞台冇延伸），由機身框嘅圓角剪；圓角外面係枱面，唔模糊
+ */
+.stage-frame--desk .tv-veil {
+    position: absolute;
+}
+
+/*
+ * 電腦（W-180；D181、D242）：㩒枱面（機身以外）照算「電視以外」= ■。透明感應層（只喺電腦出，Tv.tsx 嘅 TvVeil）
+ * 用 fixed 跳出機身框嘅圓角剪裁蓋成個視窗（外框同舞台冇 transform／filter，唔係 containing block）；
+ * 喺模糊層之前，機身入面由模糊層接。透明、唔模糊：枱面照睇得清楚
+ */
+.stage-frame--desk .tv-hit {
+    position: fixed;
+    inset: 0;
+}
+
 .tv-motion {
     position: absolute;
     inset: 0;

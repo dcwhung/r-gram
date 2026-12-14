@@ -7,6 +7,8 @@ export const BACKDROP_COLORS = {
     '--color-flag-bg': '#0a0a0a',
     '--color-stage': '#f7f3ea',
     '--color-stage-dimmed': '#31312f',
+    // 電腦機身外面嘅枱面（CR-033 D240）
+    '--color-desk-table': '#2b2825',
 } as const;
 
 export type BackdropToken = keyof typeof BACKDROP_COLORS;

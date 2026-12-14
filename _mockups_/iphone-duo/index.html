@@ -62,6 +62,10 @@ svg.stage {
     user-select: none; -webkit-user-select: none;
 }
 svg.stage [data-act] { cursor: pointer; }
+svg.stage.desk { border-radius: 4px; background: #2b2825; }
+/* 電腦：成部機一塊（用戶 2026-12-14）：拎走兩屏各自嘅底色同幼紋（淨留外面一塊全幅漸層）同摺位示意 */
+svg.stage.desk .fold-guide, svg.stage.desk .book-dim { display: none; }
+svg.stage.desk svg svg rect[fill="url(#gStage)"]:not([opacity]):not([mask]), svg.stage.desk svg svg rect[filter="url(#rsGrain)"] { display: none; }
 /* 互動格：狀態改變時只改各組嘅 transform / opacity，由 transition 做動畫（時長沿用 v16：Wheel 0.5s、唱臂 0.65s） */
 svg.live [data-anim] { transition: transform .5s cubic-bezier(.4, 0, .2, 1), opacity .32s ease; }
 svg.live [data-anim="arm"] { transition: transform .65s cubic-bezier(.4, 0, .2, 1); }
@@ -268,6 +272,7 @@ body:not(.show-fold) .fold-guide { display: none; }
     <section id="sec-openPortrait"><h2>打開・直（612 × 876）</h2><p>好似一部打開咗蓋嘅唱片機（用戶 2026-12-10）：上半部係機蓋（碟名、歌名、歌單欄、細唱片機），下半部係唱盤（碟、唱臂、旋鈕、細掣）。虛線 = 摺位。用戶 2026-12-10 揀定：機蓋淨係分區；歌書喺機蓋出（暗底向下漸變返白，過摺位慢慢淡走），弧線歌單用返全畫面（沿唱盤嘅碟排，同闔上・直一樣）；電視全畫面（放入機蓋 ▶ ❚❚ ■ 會細過 44pt）。</p>
     <div class="grid" id="grid-openPortrait"></div></section>
     <section id="sec-split"><h2>打開・橫（876 × 612）</h2><p>右屏成部唱片機（可以跨摺位）、左屏碟名歌名同控件同歌單欄；歌書喺左屏、弧線歌單圍住右屏隻碟、MV 電視佔滿兩屏。</p><div class="grid landscape" id="grid-split"></div></section>
+    <section id="sec-desk"><h2>電腦（CR-033 草稿）</h2><p>用戶 2026-12-14：電腦睇要似返一部真唱機：機身有四邊同四個圓角（圓角跟 MV 電視機身），擺喺深色枱面上（有落影）；成部機一塊底色，冇摺位、歌書暗層一塊；版面同打開・橫一樣。Duo、平板、手機不變。</p><div class="grid landscape" id="grid-desk"></div></section>
     <section id="sec-rotate"><h2>闔上・橫（612 × 426）</h2><p>D20 建議：當手機打橫，用現有嘅橫向提示頁（CR-025，<code>_mockups_/rotate-notice</code>；呢度只係示意文字同位置，畫法跟嗰份稿）。</p><div class="grid landscape" id="grid-rotate"></div></section>
 
     <h2>版面數字（抄入 <code>stage/layouts/duo*.ts</code>）</h2>
@@ -4018,17 +4023,31 @@ body:not(.show-fold) .fold-guide { display: none; }
         const { w, h } = SPLIT.pane;
         return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="${spill ? 'visible' : 'hidden'}">${content}</svg>`;
     };
-    const splitMarkup = (st, fid) => {
+    /**
+     * 電腦歌書（用戶 2026-12-14「成部機一塊」）：兩屏各自嘅暗層喺摺位接駁會留低一條幼線，電腦改用一塊全機暗層。
+     * 碟嘅窿抄右屏暗層 path 嘅圓（`zM{cx − r} {cy}a{r}`），換算做 SPLIT 座標；兩屏嘅 .book-dim 由 CSS 收埋
+     */
+    const DESK_DIM_OPACITY = 0.8; // = 引擎 DIM_LAYER_OPACITY
+    const deskBookDim = (deckMarkup) => {
+        const hole = deckMarkup.match(/class="book-dim">[\s\S]*?zM(-?[\d.]+) (-?[\d.]+)a([\d.]+) /);
+        const k = SPLIT.pane.scale;
+        const ring = hole ? (() => {
+            const [r, cx, cy] = [Number(hole[3]) * k, SPLIT.right.x + (Number(hole[1]) + Number(hole[3])) * k, Number(hole[2]) * k];
+            return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
+        })() : '';
+        return `<path class="desk-dim" fill-rule="evenodd" d="M0 0H${SPLIT.W}V${SPLIT.H}H0z${ring}" fill="#000" opacity="${DESK_DIM_OPACITY}"/>`;
+    };
+    const splitMarkup = (st, fid, { desk = false } = {}) => {
         if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid, Boolean(st.failed)) };
         const rightFid = fid === LIVE_FID ? LIVE_FID : `${fid}-r`;
         const { x, w } = SPLIT.hinge;
-        const hinge = `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
+        const hinge = desk ? '' : `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
         const wrap = (inner) => ({ viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: `<rect width="${SPLIT.W}" height="${SPLIT.H}" fill="url(#gStage)"/>${inner}${hinge}` });
         const controlsSt = (layer) => resolveState(engines.splitControls, { ...st, part: 'controls', layer });
         const deck = pane(SPLIT.right.x, engines.splitDeck.scene(resolveState(engines.splitDeck, { ...st, part: 'deck' }), rightFid), true);
         // 歌書：左屏 = 歌書（蓋住伸過嚟嘅轉盤），細掣同旋鈕喺上面；右屏唱機壓暗（中間留窿睇到碟）
         // 第 4 輪：歌書暗層半透明（同手機一樣睇到底下嘅唱機）：左屏底色同旋鈕 → 唱機 → 左屏暗層同歌書字 → 三粒細掣
-        if (st.booklet) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bgKnob'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitBook.splitPanel(st, `${fid}-b`) + engines.splitControls.scene(controlsSt('book'), `${fid}-c`)));
+        if (st.booklet) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bgKnob'), `${fid}-c`)) + deck + (desk ? deskBookDim(deck) : '') + pane(SPLIT.left.x, engines.splitBook.splitPanel(st, `${fid}-b`) + engines.splitControls.scene(controlsSt('book'), `${fid}-c`)));
         // MV（第 6 輪）：打開・直嗰部電視佔滿左右屏幕（連摺位），由下面升起；底下照舊係主畫面
         const tv = st.mv ? `<svg x="0" y="0" width="${SPLIT.W}" height="${SPLIT.H}" viewBox="0 0 ${engines.splitTv.W} ${engines.splitTv.H}">${engines.splitTv.splitPanel(st, `${fid}-tv`)}</svg>` : '';
         // 左屏底色 → 右屏唱機（可以伸過摺位）→ 左屏內容：字母盤開咗時旁邊嘅碟喺歌單後面見到
@@ -4052,6 +4071,40 @@ body:not(.show-fold) .fold-guide { display: none; }
         closedLandscape: { label: '闔上・橫', px: DUO_PX.closedLandscape, markup: rotateMarkup },
     };
     const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    /* ---------- 電腦（CR-033 草稿，用戶 2026-12-14）：唱機有四邊同圓角，擺喺深色枱面上；Duo、平板、手機不變 ---------- */
+    const DESK = {
+        viewports: [[1440, 900], [1920, 1080]], // CSS px；夠闊先行打開・橫（比例 ≥ SPLIT.W / SPLIT.H）
+        marginRatio: 0.04, // 機身同視窗邊嘅距離 = 視窗短邊 × 4%
+        // 機身圓角跟 MV 電視機身（用戶 2026-12-14）：realistic.js 側板電視 corner 15.6 ÷ 電視闊 TV_PX.w 366.2，再乘機身闊
+        tvCornerRatio: 15.6 / 366.2,
+        table: '#2b2825', // 深色枱面（暖灰）
+        edge: 'rgba(255, 255, 255, .55)', // 機身邊嘅高光線
+        shadow: { dy: 18, blur: 28, opacity: 0.55 },
+        views: ['未揀歌', '播緊', '歌書（㩒 i）', 'MV 電視'],
+    };
+    const deskFit = ([vw, vh]) => {
+        const m = Math.min(vw, vh) * DESK.marginRatio;
+        const k = Math.min((vw - m * 2) / SPLIT.W, (vh - m * 2) / SPLIT.H);
+        const w = SPLIT.W * k;
+        const h = SPLIT.H * k;
+        return { x: (vw - w) / 2, y: (vh - h) / 2, w, h, r: w * DESK.tvCornerRatio };
+    };
+    const deskMarkup = (st, fid, vp) => {
+        const [vw, vh] = vp;
+        const f = deskFit(vp);
+        const { viewBox, inner } = splitMarkup(st, fid, { desk: true });
+        const { dy, blur, opacity } = DESK.shadow;
+        const body = `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="${f.r}"`;
+        return `<defs><clipPath id="${fid}-body">${body}/></clipPath><filter id="${fid}-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur / 2}" flood-color="#000" flood-opacity="${opacity}"/></filter></defs>` +
+            `<rect width="${vw}" height="${vh}" fill="${DESK.table}"/>${body} fill="#000" filter="url(#${fid}-shadow)"/>` +
+            `<g clip-path="url(#${fid}-body)"><svg x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" viewBox="${viewBox}">${inner}</svg></g>` +
+            `${body} fill="none" stroke="${DESK.edge}" stroke-width="1.5"/>`;
+    };
+    const deskCard = (view, vp, i) => {
+        const [label, , st] = view;
+        const [vw, vh] = vp;
+        return `<article class="card"><h3>${esc(label)}（${vw} × ${vh}）</h3><p class="tag">電腦：唱機四邊圓角（跟電視機身），枱面深色；成部機一塊底色，冇摺位</p><svg class="stage desk" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(`電腦：${label}`)}">${deskMarkup(st, `desk-${i}`, vp)}</svg></article>`;
+    };
     const card = (key, [label, caption, st], i) => {
         const { viewBox, inner } = POSTURES[key].markup(st, `${key}-${i}`);
         return `<article class="card"><h3>${esc(label)}</h3><p class="tag">${esc(caption)}</p><svg class="stage" viewBox="${viewBox}" role="img" aria-label="${esc(`${POSTURES[key].label}：${label}`)}">${inner}</svg></article>`;
@@ -4060,6 +4113,8 @@ body:not(.show-fold) .fold-guide { display: none; }
         ['closed', 'openPortrait', 'split'].forEach((key) => {
             document.getElementById(`grid-${key}`).innerHTML = ALL_VIEWS.map((view, i) => card(key, view, i)).join('');
         });
+        const deskViews = DESK.views.map((name) => ALL_VIEWS.find(([label]) => label === name));
+        document.getElementById('grid-desk').innerHTML = DESK.viewports.flatMap((vp, v) => deskViews.map((view, i) => deskCard(view, vp, v * 10 + i))).join('');
         document.getElementById('grid-rotate').innerHTML = card('closedLandscape', ['請打直', '闔上・橫：短邊 426 ≤ 500，當手機打橫', {}], 0);
     };
 

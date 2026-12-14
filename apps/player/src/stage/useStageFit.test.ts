@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { fitDeskStage } from './fitDeskStage';
 import { fitSplitStage } from './fitSplitStage';
 import { fitPaneStage, fitStage } from './fitStage';
 import { DUO_OPEN_PORTRAIT_HEIGHT } from './layouts/duoOpenPortrait';
@@ -74,5 +75,20 @@ describe('useStageFit', () => {
         vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852);
         const { result } = renderHook(() => useStageFit(mode));
         expect(result.current).toEqual(expected);
+    });
+
+    // CR-033 D240（T-172）：電腦機身留邊、唔延伸、唔讀安全區
+    it('should fit the desktop machine body with a margin and no safe-area insets', () => {
+        stubStandalone(false);
+        vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852);
+        const { result } = renderHook(() => useStageFit('split', true));
+        expect(result.current).toEqual(fitDeskStage(393, 852));
+    });
+
+    it('should ignore the desktop flag outside the split stage', () => {
+        stubStandalone(false);
+        vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852);
+        const { result } = renderHook(() => useStageFit('portrait', true));
+        expect(result.current).toEqual(fitStage(393, 852, { top: 59, bottom: 34 }));
     });
 });

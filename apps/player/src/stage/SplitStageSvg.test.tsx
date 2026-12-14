@@ -1,6 +1,9 @@
 import { render } from '@testing-library/react';
 import { DEF } from '../components/metal/defIds';
+import { DeskContext } from './DeskContext';
+import { fitDeskStage } from './fitDeskStage';
 import { fitSplitStage } from './fitSplitStage';
+import { DESK } from './layouts/desk';
 import { DESIGN_WIDTH } from './fitStage';
 import { SPLIT } from './layouts/duoSplit';
 import { SplitStageSvg } from './SplitStageSvg';
@@ -48,5 +51,41 @@ describe('SplitStageSvg', () => {
     it('should not lay a grain over the whole split stage', () => {
         const svg = renderSvg();
         expect(svg.querySelector(`:scope > rect[fill="url(#${DEF.grain})"]`)).toBeNull();
+    });
+});
+
+/* CR-033 D241、D245（T-172）：電腦成部機一塊漸層；幼紋跟一個有名嘅開關（DESK.grain；用戶 2026-12-14 揀有紙紋） */
+describe('SplitStageSvg on a desktop', () => {
+    const renderDesk = () => {
+        const { container } = render(
+            <DeskContext.Provider value>
+                <StageContext.Provider value={fitDeskStage(1440, 900)}>
+                    <SplitStageSvg>
+                        <g data-part="content" />
+                    </SplitStageSvg>
+                </StageContext.Provider>
+            </DeskContext.Provider>,
+        );
+        return container.querySelector('svg') as SVGSVGElement;
+    };
+
+    it('should paint one gradient over the whole 1080 × 755 body', () => {
+        const svg = renderDesk();
+        expect(svg.getAttribute('viewBox')).toBe(`0 0 ${DESIGN_WIDTH} ${SPLIT.height}`);
+        const background = svg.querySelectorAll(`:scope > rect[fill="url(#${DEF.stage})"]`);
+        expect(background).toHaveLength(1);
+        expect(background[0]).toHaveAttribute('height', String(SPLIT.height));
+    });
+
+    it('should lay the grain over the whole body only when DESK.grain is on', () => {
+        const grain = renderDesk().querySelector(`:scope > rect[fill="url(#${DEF.grain})"]`);
+        expect(grain !== null).toBe(DESK.grain);
+    });
+
+    // D245：一塊幼紋蓋成部機（1080 × 755），唔係每屏一塊
+    it('should lay exactly one grain over the whole body', () => {
+        const grains = renderDesk().querySelectorAll(`:scope > rect[fill="url(#${DEF.grain})"]`);
+        expect(grains).toHaveLength(1);
+        expect(grains[0]).toHaveAttribute('height', String(SPLIT.height));
     });
 });

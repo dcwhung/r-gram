@@ -1,5 +1,7 @@
 import {
     CLOSED_PORTRAIT_RANGE,
+    DESK_POINTER_QUERY,
+    isDesk,
     isPhoneLandscape,
     needsPortrait,
     OPEN_LANDSCAPE_RANGE,
@@ -12,8 +14,18 @@ import {
 import { SPLIT_DESIGN_HEIGHT } from './fitSplitStage';
 import { DESIGN_WIDTH } from './fitStage';
 
-const touch = (width: number, height: number) => ({ width, height, coarsePointer: true });
-const mouse = (width: number, height: number) => ({ width, height, coarsePointer: false });
+const touch = (width: number, height: number) => ({
+    width,
+    height,
+    coarsePointer: true,
+    finePointer: false,
+});
+const mouse = (width: number, height: number) => ({
+    width,
+    height,
+    coarsePointer: false,
+    finePointer: true,
+});
 
 describe('isPhoneLandscape (Functional Spec US-015, FR-018)', () => {
     it.each([
@@ -49,7 +61,7 @@ describe('isPhoneLandscape (Functional Spec US-015, FR-018)', () => {
     });
 
     it('should be false for a small desktop window with a mouse', () => {
-        expect(isPhoneLandscape({ width: 852, height: 393, coarsePointer: false })).toBe(false);
+        expect(isPhoneLandscape(mouse(852, 393))).toBe(false);
     });
 
     it('should be false for a square screen such as HomeView', () => {
@@ -279,4 +291,43 @@ describe('stageMode for a square screen such as HomeView (T-093a)', () => {
             expect(needsPortrait(mouse(w, h))).toBe(true);
         },
     );
+});
+
+/*
+ * CR-033 D243（T-172）：電腦 = 用 Duo 打開・橫舞台（split）嘅視窗之中，主要輸入係滑鼠或者觸控板；
+ * Duo 打開・橫範圍入面一律當 Duo（唔加機身）；主要輸入係手指嘅平板唔加
+ */
+describe('isDesk (CR-033 D243: the desktop machine body)', () => {
+    it('should name the hover and fine pointer query', () => {
+        expect(DESK_POINTER_QUERY).toBe('(hover: hover) and (pointer: fine)');
+    });
+
+    it.each([
+        [1440, 900],
+        [1920, 1080],
+        [1280, 800],
+    ])('should be true for a desktop window with a mouse (%i × %i)', (width, height) => {
+        expect(isDesk(mouse(width, height))).toBe(true);
+    });
+
+    it.each([
+        [1440, 900],
+        [1920, 1080],
+        [1180, 820],
+    ])('should be false for a touch screen of the same size (%i × %i)', (width, height) => {
+        expect(isDesk(touch(width, height))).toBe(false);
+    });
+
+    it('should keep an open iPhone Duo in landscape as a Duo, even with a fine pointer', () => {
+        expect(isDesk(mouse(876, 612))).toBe(false);
+        expect(isDesk(mouse(890, 626))).toBe(false);
+    });
+
+    it.each([
+        ['too narrow (rotate)', 1200, 1000],
+        ['the HomeView square', 544, 544],
+        ['an upright window', 900, 1440],
+    ])('should be false when the stage is not the split stage: %s', (_name, width, height) => {
+        expect(isDesk(mouse(width, height))).toBe(false);
+    });
 });

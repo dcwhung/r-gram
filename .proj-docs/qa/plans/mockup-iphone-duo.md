@@ -33,3 +33,4 @@
 - PWA gate: no（設計稿，唔係 app code）
 - Out of scope: 設計意見（用戶已確認）；打開・橫弧線歌單幾行頭一兩隻字落喺摺位（S-766，用戶 2026-12-11 已接受）；`apps/player` 實作（T-091）；B-140／B-142／B-143、B-161–B-163（review backlog）；W-130 比較格（上下各 6、上 6 下 3，用戶冇揀）只驗 render
 - 2026-12-14（T-170，CR-032 設計稿同步；QA `2026-12-14_qa_T-170_dial-stack-drag.md`；review `reviews/2026-12-14_review_T-170_dial-stack-drag.md` 100（C-006 修正後））：`template.html` 加 `data-stack` 拖碟疊／㩒鄰碟。驗：重跑 `build.py` `git diff --exit-code` 乾淨；Playwright 載入 0 error、`#checkTable` 0 唔符合（`/tmp/…/scratchpad/qa-t170/``mock.cjs`）
+- 2026-12-14（T-172，CR-033 #sec-desk 第 2 稿；QA `2026-12-14_qa_T-172_desk-body.md`；review `reviews/2026-12-14_review_T-172.md` 95 → re-review 100）：驗：scratchpad 副本重跑 `build.py` 同 repo `index.html` byte 一樣；Playwright 載入 0 error、`#checkTable` 0 唔符合；8 格同 app 截圖對照（`qa-t172/{mock,mockcheck}.cjs`）
