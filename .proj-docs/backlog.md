@@ -27,3 +27,4 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 | B-175 | Review T-166c（S-911、S-912、S-913） | ⚠️ 2026-12-14 核對：①② 已做；**剩 ③ 要先量效能**。 ① `bleedClearance.test.ts` 嘅 `tvToStage` 同 `tvPlacement` 重複，測試改用 `tvPlacement`；② 設計稿 `tvHit()` 有「唔超過掣距」上限，app 淨係靠測試鎖住（闔上・直 121.25 < 122），打開・直加細電視縮放時再決定加唔加；③ `VinylLayerWarmup` 喺打開・橫用手機碟大細預砌，右屏碟大細唔同就用唔到，量過效能先決定 | ①② T-167f；③ 記低 |
 | B-177 | Review P1 播放端 backlog 批次（S-995） | `components/tv/tv.css` `.tv-veil` 改咗 `position: fixed; inset: 0`（B-096），靠祖先冇 `transform`／`filter`／`will-change` 先蓋到成個視窗；加 node CSS 測試鎖住呢個前提 | 下次改 `stage/stage.css` 或 `components/tv` |
 | B-179 | QA P1 播放端 backlog 批次（O-1） | 唱片夾 focus 圈係淺色虛線（rgb 245,243,238），喺銀色唱片夾邊同米色標籤上面好難睇到（截圖 `focus-montage-x4.png`）；顏色係 B-026 之前已經係咁。建議加深色外框（雙層描邊）或者用深色，對比度 ≥ 3:1 | P3 |
+| B-180 | Review P2 設計稿整理（S-999、S-1000） | ① Duo `template.html` 兩句註解過時：L2768「左屏成塊壓暗」（而家左屏層淨係收㩒）、L2997「左屏暗層」（壓暗而家由 deck 畫）；② 手機同 Duo `template.html` 嘅 `tvSetClassic` 重複三次 `TV.dialR + 26`，`26` 要改有名常數 | 下次改設計稿 |
