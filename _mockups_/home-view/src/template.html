@@ -12,6 +12,7 @@
       ① 成部唱片機俯視圖喺正方形入面見晒（轉盤、唱臂、旋鈕、三粒細掣、三粒螺絲：左上、右上、右下）；唱片機按 HV_SCALE 縮，掣同旋鈕唔縮（感應範圍 ≥ 44 CSS px）。
       ② 歌單、歌書、MV 電視同手機一樣用覆蓋層，按正方形重新排位（共用決定 #3）。
       ③ 遠距離睇嘅字級建議（TYPE 表；頁頂可以切換「手機字級／建議字級」）。
+    CR-032（2026-12-14，用戶已定；跟手機稿第 30 版）：字母盤開住時拖碟疊揀碟、輕㩒旁邊嘅碟轉去嗰隻、㩒碟疊唔收字母盤。
     版面數字全部喺 script 頂嘅 HV_* 常數（→ apps/player/src/stage/layouts/homeView.ts）。
     Source：src/template.html + src/fonts.css + src/logo-full.png + src/realistic.js → python3 src/build.py → index.html（唔好直接改 index.html）。
 -->
@@ -1223,7 +1224,7 @@ tr:last-child td { border-bottom: 0; }
             const art = discArt(ALBUMS[album].cover, `clip-${fid}-${i}`, { spin: current && (fid === 'live' ? Boolean(st.song) : isPlaying(st) && !st.wheel), delayMs: st.armFresh ? ARM_IN_MS : 0, style });
             const pos = `transform: ${pose.transform}; opacity: ${absent ? 0 : n(pose.opacity)}`;
             return (
-                `<g data-anim="disc-${i}" style="${pos}"${current || pickable ? '' : ' pointer-events="none"'}>` +
+                `<g data-anim="disc-${i}" style="${pos}"${current || pickable ? '' : ' pointer-events="none"'}${fid === 'live' && st.wheel === 1 && (current || pickable) ? ' data-stack=""' : ''}>` +
                 `<g data-swap="disc-${i}">${current ? `<g data-act="list" role="button" aria-label="${T.openList}"${fid === 'live' && prevNextAvailable(st) ? ` tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown" aria-description="${T.previousTrack}：ArrowUp；${T.nextTrack}：ArrowDown"` : ''}>${art}</g>` : pickable ? `<g data-act="turn" data-to="${entry.album}" role="button" aria-label="轉去呢隻碟">${art}</g>` : art}</g>` +
                 `<path data-anim="veil-${i}" fill-rule="evenodd" d="${ringPath(ART, ART * discHole(style))}" fill="#fff" style="opacity: ${pose.veil}" pointer-events="none"/></g>`
             );
@@ -2624,6 +2625,7 @@ tr:last-child td { border-bottom: 0; }
             target.setAttribute('style', source.getAttribute('style'));
             if (source.hasAttribute('pointer-events')) target.setAttribute('pointer-events', source.getAttribute('pointer-events'));
             else target.removeAttribute('pointer-events');
+            target.toggleAttribute('data-stack', source.hasAttribute('data-stack')); // CR-032：字母盤開住時碟疊拖得
         });
         // 唱片夾要緊接喺而家隻碟後面：換碟之後搬去新位置。
         // 第 21 版：字母盤開住時搬去轉盤上面（所有碟下面）——等佢淡出完先搬（MOTION.chromeFadeMs），否則會一下俾碟蓋住；搬返上面就即刻搬，再淡入
@@ -3030,7 +3032,7 @@ tr:last-child td { border-bottom: 0; }
      * 補一（用戶 2026-12-02）：鬆手之後字母盤留住；收字母盤 = 再輕㩒旋鈕、㩒字母盤以外嘅地方、或者 Esc（輕㩒打開之後都一樣）。
      */
     /** 字母盤開住時，呢啲係「字母盤嘅一部分」：㩒佢哋唔會收字母盤 */
-    const DIAL_PARTS = '[data-act="wheel"], [data-dial="circle"], [data-act="turn"], [data-act="favourites"], [data-scroll]';
+    const DIAL_PARTS = '[data-act="wheel"], [data-dial="circle"], [data-act="turn"], [data-act="favourites"], [data-scroll], [data-stack]'; // CR-032（手機稿第 30 版）：碟疊都係
     const KNOB_DEAD_ZONE = 18; // 手指喺旋鈕中心附近：角度唔準，唔計
     const knobDrag = { id: null, x: 0, y: 0, lastDeg: null, turned: 0, from: 0, held: false, moved: false, timer: 0, swallowClick: false };
     // 補一：旋鈕手勢完咗之後瀏覽器仲會送一個 click（目標可能唔係旋鈕）：唔好當「㩒字母盤以外」收字母盤
@@ -3112,6 +3114,66 @@ tr:last-child td { border-bottom: 0; }
     };
     liveSvg.addEventListener('pointerup', endKnob);
     liveSvg.addEventListener('pointercancel', endKnob);
+    /*
+     * CR-032（手機稿第 30 版）（用戶 2026-12-14）：字母盤開住時，除咗擰旋鈕／字母盤圓，亦可以拖碟疊揀碟。
+     * 拖碟疊見到嘅任何一隻碟（連轉盤上嗰隻）= 碟疊沿弧線連續跟手指（手指圍住弧心 ORBIT_PIVOT 轉幾多度，碟就沿弧線行幾多度：
+     * 每 ORBIT.step 度一隻碟），旋鈕指針同左上碟名跟住；到刻度頭尾就停；鬆手沿弧線吸附最近一隻，字母盤留住。
+     * 輕㩒旁邊嘅碟 = 轉去嗰隻（data-act="turn"），字母盤留住；輕㩒轉盤上嗰隻冇反應。
+     * 碟疊算字母盤嘅一部分（DIAL_PARTS）：㩒佢唔會收字母盤，再㩒旋鈕（或者字母盤以外、Esc）先收。減少動態效果：鬆手即時到位。
+     */
+    const stackDrag = { id: null, x: 0, y: 0, lastDeg: null, turned: 0, from: 0, moved: false };
+    const orbitAngle = (event) => {
+        const { x, y } = svgPoint(event);
+        return (Math.atan2(y - ORBIT_PIVOT[1], x - ORBIT_PIVOT[0]) * 180) / Math.PI;
+    };
+    /** 碟疊位置（小數）→ 指針角度（stackPosAt 嘅倒轉）：喺相鄰兩隻碟嘅刻度角度之間線性插值 */
+    const pointerAt = (pos) => {
+        const st = liveView();
+        const points = wheelRow(st).map((entry) => [WHEEL_ROW.indexOf(entry), stAngle(st, entry.pos)]);
+        for (let k = 1; k < points.length; k += 1) {
+            const [i0, a0] = points[k - 1];
+            const [i1, a1] = points[k];
+            if (pos <= i1) return a0 + ((pos - i0) / (i1 - i0)) * (a1 - a0);
+        }
+        return points.at(-1)[1];
+    };
+    liveSvg.addEventListener('pointerdown', (event) => {
+        if (!event.target.closest('[data-stack]') || live.wheel !== 1 || knobDrag.id !== null || stackDrag.id !== null) return;
+        // 未拖住唔 capture：輕㩒照舊係 click（data-act="turn"）
+        Object.assign(stackDrag, { id: event.pointerId, x: event.clientX, y: event.clientY, lastDeg: orbitAngle(event), turned: 0, from: selectedIndex(liveView()), moved: false });
+    });
+    liveSvg.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== stackDrag.id) return;
+        if (!stackDrag.moved && Math.hypot(event.clientX - stackDrag.x, event.clientY - stackDrag.y) < TURN_THRESHOLD_PX) return;
+        if (!stackDrag.moved) {
+            stackDrag.moved = true;
+            liveSvg.setPointerCapture(event.pointerId); // 手指行出碟疊都照拖
+            liveSvg.dataset.knobDrag = 'true'; // 碟疊同指針即時跟手指，唔做 transition
+        }
+        const deg = orbitAngle(event);
+        stackDrag.turned += turnDelta(stackDrag.lastDeg, deg);
+        stackDrag.lastDeg = deg;
+        const row = wheelRow(liveView());
+        const [first, last] = [WHEEL_ROW.indexOf(row[0]), WHEEL_ROW.indexOf(row.at(-1))];
+        // 碟沿弧線向角度大嗰邊行 = 碟疊位置向前（第 i 隻碟角度 = a0 + (i − 位置) × step）；到頭就停，過咗頭嘅角度唔儲起
+        const pos = Math.max(first, Math.min(last, stackDrag.from - stackDrag.turned / ORBIT.step));
+        stackDrag.turned = (stackDrag.from - pos) * ORBIT.step;
+        live.stackPos = pos;
+        live.pointerDeg = pointerAt(pos);
+        turnTo(WHEEL_ROW[Math.round(pos)].album);
+        renderLive();
+    });
+    const endStack = (event) => {
+        if (event.pointerId !== stackDrag.id) return;
+        stackDrag.id = null;
+        if (!stackDrag.moved) return;
+        knobDrag.swallowClick = true; // 拖過：之後嗰下 click 唔當㩒
+        delete liveSvg.dataset.knobDrag;
+        Object.assign(live, { stackPos: null, pointerDeg: null }); // 沿弧線吸附最近一隻，指針一齊
+        renderLive();
+    };
+    liveSvg.addEventListener('pointerup', endStack);
+    liveSvg.addEventListener('pointercancel', endStack);
 
     document.addEventListener('click', (event) => {
         if (drag.moved) { drag.moved = false; return; }
@@ -3265,7 +3327,7 @@ tr:last-child td { border-bottom: 0; }
     };
     liveSvg.addEventListener('pointerdown', (event) => {
         swipe.swallow = false;
-        if (!event.target.closest('[data-act="list"]') || !prevNextAvailable(liveView()) || live.booklet || live.swipe) return;
+        if (!event.target.closest('[data-act="list"]') || !prevNextAvailable(liveView()) || live.booklet || live.swipe || live.wheel > 0) return; // CR-032：字母盤開住時拖碟面 = 拖碟疊揀碟，唔係上下首
         Object.assign(swipe, { id: event.pointerId, y: event.clientY, t: performance.now(), moved: false });
     });
     liveSvg.addEventListener('pointermove', (event) => {
