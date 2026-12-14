@@ -160,6 +160,26 @@ describe('stage.css desktop body', () => {
         const veil = ruleOf(TV, '.stage-frame--desk .tv-veil');
         expectDeclaration(veil, 'position: absolute;');
     });
+
+    /*
+     * W-180（D181、D242）：模糊層淨係蓋機身，但㩒枱面（機身以外）照算「電視以外」= ■：
+     * 一塊透明感應層用 fixed 跳出機身框（外框冇 transform，唔係 containing block），蓋成個視窗
+     */
+    it('should keep the table outside the body tappable while the MV is up', () => {
+        const hit = ruleOf(TV, '.stage-frame--desk .tv-hit');
+        expectDeclaration(hit, 'position: fixed;');
+        expectDeclaration(hit, 'inset: 0;');
+        expect(hit).not.toMatch(/background|filter|pointer-events/);
+    });
+
+    it('should not give the body frame anything that would trap the fixed hit layer', () => {
+        expect(ruleOf(STAGE, '.stage-frame--desk')).not.toMatch(
+            /transform|filter|contain:|will-change/,
+        );
+        expect(ruleOf(STAGE, '.stage-frame--desk > .stage')).not.toMatch(
+            /transform|filter|contain:|will-change/,
+        );
+    });
 });
 
 /* CR-033 D239、D240：機身同枱面嘅顏色（數值跟設計稿 DESK） */

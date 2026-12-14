@@ -1,20 +1,30 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import type { CatalogDocument } from '@r-gram/catalog';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import userEvent from '@testing-library/user-event';
 import { sampleDocument } from '../catalog/testing/catalogFixtures';
 import { DEF } from '../components/metal/defIds';
+import { MOTION } from '../config/motion';
 import { createTestMv } from '../mv/testing/testMv';
 import { createTestPlayback } from '../playback/testing/testPlayback';
 import { DESK_POINTER_QUERY } from '../stage/deviceClass';
 import { App } from './App';
 import type { StartupDeps } from './startup/startupDeps';
 
+/** `apollo-18` 第 1 首有 MV */
+const catalogWithMv = (): CatalogDocument => {
+    const document = sampleDocument();
+    const first = document.albums[0]?.tracks[0];
+    if (first) first.mv = 'apollo-18/01.mp4';
+    return document;
+};
+
 /** 開 app 載入：catalog 未返（Preload 停住）或者即刻返 */
-const startup = (pending = false): StartupDeps => ({
+const startup = (pending = false, document = sampleDocument()): StartupDeps => ({
     loadCatalog: () =>
         pending
             ? new Promise(() => {})
-            : Promise.resolve({ status: 'ready', source: 'network', document: sampleDocument() }),
+            : Promise.resolve({ status: 'ready', source: 'network', document }),
     loadFonts: () => Promise.resolve(),
     loadImage: () => Promise.resolve(true),
 });
@@ -42,14 +52,16 @@ const setViewport = (width: number, height: number) => {
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
 };
 
-const renderApp = (pending = false) => {
+const renderApp = (pending = false, document = sampleDocument()) => {
     const audio = createTestPlayback();
     const tv = createTestMv({ reduceMotion: true });
-    return render(<App playback={audio.controller} startup={startup(pending)} mv={tv.mv} />);
+    return render(
+        <App playback={audio.controller} startup={startup(pending, document)} mv={tv.mv} />,
+    );
 };
 
-const renderHome = async () => {
-    const app = renderApp();
+const renderHome = async (document = sampleDocument()) => {
+    const app = renderApp(false, document);
     await screen.findByRole('button', { name: '開啟歌單' });
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
     return app;
@@ -60,6 +72,11 @@ const pageBackdrop = () => document.documentElement.style.getPropertyValue('--st
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 /** 弧線歌單嘅 play（唱片夾，B-088 ③） */
 const PLAY = /^播放(《|$)/;
+const MAIN = { button: 0, pointerId: 1 };
+
+/** 等過開電視之後唔理薄紗嘅時間 */
+const waitVeilArmed = () =>
+    act(() => new Promise((resolve) => setTimeout(resolve, MOTION.input.tvVeilArmMs)));
 
 /* CR-033（T-172）：電腦用 Duo 打開・橫版面，加機身同枱面；Duo、平板唔變 */
 describe('App desktop machine body', () => {
@@ -128,5 +145,23 @@ describe('App desktop machine body', () => {
         });
         expect(frame()).not.toHaveClass('stage-frame--desk');
         expect(document.activeElement).toBe(mv);
+    });
+
+    // W-180（D181、D242）：模糊層淨係蓋機身，㩒枱面（機身以外）照樣 = ■
+    it('should switch the MV TV off when the table outside the body is tapped', async () => {
+        stubMedia(true);
+        setViewport(1440, 900);
+        await renderHome(catalogWithMv());
+        await userEvent.click(button('開啟歌單'));
+        await userEvent.click(button(PLAY));
+        await userEvent.click(button('觀看 MV'));
+        await waitVeilArmed();
+        const table = document.querySelector('[data-part="tv-hit"]');
+        if (!table) throw new Error('missing tv-hit');
+        fireEvent.pointerDown(table, MAIN);
+        fireEvent.pointerUp(table, MAIN);
+        fireEvent.click(table, { button: 0 });
+        await act(async () => {});
+        expect(screen.queryByRole('group', { name: 'MV 電視' })).toBeNull();
     });
 });
