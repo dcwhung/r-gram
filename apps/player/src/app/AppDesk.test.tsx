@@ -93,8 +93,8 @@ describe('App desktop machine body', () => {
         expect(container.querySelectorAll(`rect[fill="url(#${DEF.grain})"]`)).toHaveLength(1);
     });
 
-    // D240：枱面色由開 app 起（D244：Preload 喺機身入面）到開住歌書都唔變
-    it('should keep the table colour from the Preload to the booklet', async () => {
+    // D240：枱面色由開 app 起（D244：Preload 喺機身入面）。歌書：jsdom 嘅 catalog 冇歌詞開唔到，由截圖驗
+    it('should show the table colour from the Preload on', async () => {
         stubMedia(true);
         setViewport(1440, 900);
         renderApp(true);
