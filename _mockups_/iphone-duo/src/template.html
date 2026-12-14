@@ -3308,7 +3308,8 @@ body:not(.show-fold) .fold-guide { display: none; }
     const flipAnims = (device, before) => {
         const old = new Map(before.map(({ id, style }) => [id, style]));
         const moved = animStyles(device).filter(({ id, style }) => old.has(id) && old.get(id) !== style);
-        moved.filter(({ id }) => COLUMN_FLOAT.test(id)).forEach(({ el }) => el.classList.add('col-float'));
+        // B-164（跟 app T-091f）：開字母盤 = 歌單欄新出現，淨係逐行飄落（panelFresh → panel-row-in），欄唔再加 col-float，兩種位移唔會疊埋
+        if (!live.panelFresh) moved.filter(({ id }) => COLUMN_FLOAT.test(id)).forEach(({ el }) => el.classList.add('col-float'));
         const changed = moved.filter(({ id }) => !COLUMN_FLOAT.test(id));
         if (!changed.length) return;
         changed.forEach(({ el, id }) => el.setAttribute('style', old.get(id)));
