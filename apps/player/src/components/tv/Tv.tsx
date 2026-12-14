@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 import type { TvView } from '../../app/tvView';
 import { t } from '../../i18n/t';
+import { useDesk } from '../../stage/DeskContext';
 import type { StageLayout } from '../../stage/layouts';
 import { useStageFitContext } from '../../stage/StageContext';
 import { cssVars } from '../../utils/cssVars';
@@ -52,6 +53,17 @@ const useTvKeys = (locked: boolean, onStop: () => void) => {
 };
 
 /**
+ * 背後模糊層。電腦（CR-033 D242）模糊層淨係蓋機身；機身外面（枱面）㩒落去照算「電視以外」= ■（D181、W-180），
+ * 所以前面加一塊透明、蓋成個視窗嘅感應層（tv.css），疊喺模糊層下面。其他版面冇呢塊（模糊層本身已經蓋成個視窗）
+ */
+const TvVeil = () => (
+    <>
+        {useDesk() && <div className="tv-hit" data-part="tv-hit" aria-hidden="true" />}
+        <div className="tv-veil" data-part="tv-veil" />
+    </>
+);
+
+/**
  * MV 電視（設計稿「MV 電視」tvSet()；Functional Spec US-007、§CR-002「MV 電視」、FR-038 過場）：
  * 背後一層模糊 + 薄紗（唱片機）→ 機身（升起／收埋）→ 螢幕（HTML `<video>`，開機／熄機）→ 片上面嘅玻璃（另一個 SVG）。
  * 貼底組：高身手機跟畫面底（FR-039）。熄機期間鎖住電視掣（Technical Spec「MV 電視過場」）。
@@ -88,7 +100,7 @@ export const Tv = ({
             {...veilTap}
             style={cssVars({ '--tv-rise': layout.tv.rise })}
         >
-            {veil && <div className="tv-veil" data-part="tv-veil" />}
+            {veil && <TvVeil />}
             <TvClip bottom={props.clipBottom}>
                 <TvMotion
                     set={TV_SETS[props.variant ?? 'phone']}
