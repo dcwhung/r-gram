@@ -147,6 +147,17 @@ describe('playbackSource', () => {
     ] as const)('should treat a record that is %s as playing = %s', (status, playing) => {
         expect(playbackSource(controller(status)).isPlaying()).toBe(playing);
     });
+
+    // B-137：subscribe 轉接要將 listener 原封交俾 controller，並回傳 controller 嘅 unsubscribe
+    it('should pass the listener to the controller and hand back its unsubscribe', () => {
+        const unsubscribe = vi.fn();
+        const source = { ...controller('paused'), subscribe: vi.fn(() => unsubscribe) };
+        const listener = vi.fn();
+        const off = playbackSource(source).subscribe(listener);
+        expect(source.subscribe).toHaveBeenCalledWith(listener);
+        off();
+        expect(unsubscribe).toHaveBeenCalledOnce();
+    });
 });
 
 describe('mvSource', () => {
@@ -164,5 +175,16 @@ describe('mvSource', () => {
         ['closed', 'paused', false],
     ] as const)('should treat an MV %s and %s as playing = %s', (phase, status, playing) => {
         expect(mvSource(controller(phase, status)).isPlaying()).toBe(playing);
+    });
+
+    // B-137：同 playbackSource
+    it('should pass the listener to the controller and hand back its unsubscribe', () => {
+        const unsubscribe = vi.fn();
+        const source = { ...controller('open', 'paused'), subscribe: vi.fn(() => unsubscribe) };
+        const listener = vi.fn();
+        const off = mvSource(source).subscribe(listener);
+        expect(source.subscribe).toHaveBeenCalledWith(listener);
+        off();
+        expect(unsubscribe).toHaveBeenCalledOnce();
     });
 });
