@@ -16,7 +16,7 @@
 - Scope files:
     - `apps/player/src/pwa/`：`manifest.ts`、`manifest.node.test.ts`、`registerUpdates.ts`、`registerUpdates.test.ts`、`reloadGuard.ts`、`reloadGuard.test.ts`、`updateChecks.ts`、`updateChecks.test.ts`、`updateManager.ts`、`updateManager.test.ts`、`useUpdates.ts`（`catalogCaching*` 屬 `player-catalog`）
     - `apps/player/src/components/update-button/**`（2026-11-26 T-109 取代已刪嘅 `update-prompt/**`）、`apps/player/src/components/rotate-notice/**`（`BrandSquare`、`useCoverArt` 2026-12-12 T-167g 搬去 `components/cover-art`，屬 `player-home`）；`apps/player/src/pwa/spikePage.ts`、`precache.node.test.ts`（T-010、S-221）
-    - `apps/player/src/stage/deviceClass.ts`、`deviceClass.test.ts`、`usePhoneLandscape.ts`、`usePhoneLandscape.test.ts`；`apps/player/src/app/AppPwa.test.tsx`；`apps/player/src/config/appVersion.ts`、`appVersion.test.ts`
+    - `apps/player/src/stage/deviceClass.ts`、`deviceClass.test.ts`、`useNeedsPortrait.ts`、`useNeedsPortrait.test.ts`（B-146 由 `usePhoneLandscape` 改名）；`apps/player/src/app/AppPwa.test.tsx`；`apps/player/src/config/appVersion.ts`、`appVersion.test.ts`
     - `apps/player/public/robots.txt`、`apps/player/public/icons/**`、`apps/player/vite.config.ts`、`apps/player/index.html`、`apps/player/src/main.tsx`
     - 1-hop（屬其他鏈）：`App.tsx`（`player-core`）、`Stage.tsx`、`zh-Hant.ts`、`motion.ts`（`player-foundation`）、`storageKeys.ts`、`catalogCaching.ts`（`player-catalog`）、`useListFocus.ts`（`player-list`）
 - Commands: `npm run lint`、`npm run typecheck`、`npm run coverage`（全部 workspace 一次；門檻 80%）、`npm run build -w apps/player`
