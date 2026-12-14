@@ -4154,8 +4154,10 @@ body:not(.show-fold) .fold-guide { display: none; }
     const rowsOf = (album) => (E().TRACKS[album] ?? { rows: [] }).rows;
 
     /** 畫面用嘅狀態：播緊嘅歌喺另一隻碟時，畫面嗰隻碟當未揀歌，右上有細唱片機（同手機稿 liveView） */
+    /** 播緊嘅歌喺另一隻碟（畫面嗰隻碟當未揀歌） */
+    const liveIsAway = () => Boolean(live.song && live.album !== live.songAlbum);
     const liveView = () => {
-        const away = Boolean(live.song && live.album !== live.songAlbum);
+        const away = liveIsAway();
         return {
             ...live,
             ...(away ? { song: false, paused: false, parked: false } : {}),
@@ -4377,8 +4379,8 @@ body:not(.show-fold) .fold-guide { display: none; }
     };
     const renderPreview = () => {
         const { label, px, markup } = POSTURES[preview.posture];
-        const st = preview.jump ?? liveView();
-        const away = Boolean(st.away);
+        // 先判斷去／返細唱片機（startGoingMini 會改 live），之後先計一次畫面狀態（B-143）
+        const away = Boolean(preview.jump ? preview.jump.away : liveIsAway());
         if (!preview.jump && away && !liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini();
         else if (!preview.jump && !away && liveAway && liveSignature && !live.returning && !reducedMotion()) startGoingMini(true); // 手機稿第 28 版（D217）：字母盤開住轉返載入嘅碟
         liveAway = away;
@@ -4398,7 +4400,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         if (before.length) flipAnims(device, before);
         document.getElementById('deviceNote').textContent = `${label}：${px[0]} × ${px[1]} CSS px`;
         if (fromMix !== null) {
-            const mix = st.paused ? 1 : 0;
+            const mix = view.paused ? 1 : 0;
             requestAnimationFrame(() => requestAnimationFrame(() => {
                 document.querySelectorAll('#device [data-anim="bookroll"]').forEach((el) => { el.style.opacity = String(1 - mix); });
                 document.querySelectorAll('#device [data-anim="bookcolumn"]').forEach((el) => { el.style.opacity = String(mix); });
