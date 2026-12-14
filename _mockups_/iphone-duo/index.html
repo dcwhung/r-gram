@@ -64,7 +64,7 @@ svg.stage {
 svg.stage [data-act] { cursor: pointer; }
 svg.stage.desk { border-radius: 4px; background: #2b2825; }
 /* 電腦：成部機一塊（用戶 2026-12-14）：拎走兩屏各自嘅底色同幼紋（淨留外面一塊全幅漸層）同摺位示意 */
-svg.stage.desk .fold-guide, svg.stage.desk .book-dim { display: none; }
+svg.stage.desk .fold-guide { display: none; }
 svg.stage.desk svg svg rect[fill="url(#gStage)"]:not([opacity]):not([mask]), svg.stage.desk svg svg rect[filter="url(#rsGrain)"] { display: none; }
 /* 互動格：狀態改變時只改各組嘅 transform / opacity，由 transition 做動畫（時長沿用 v16：Wheel 0.5s、唱臂 0.65s） */
 svg.live [data-anim] { transition: transform .5s cubic-bezier(.4, 0, .2, 1), opacity .32s ease; }
@@ -535,8 +535,9 @@ body:not(.show-fold) .fold-guide { display: none; }
         ORBIT: { r: 1572, a0: -90, step: 29.5 }, // 碟疊喺兩邊；鄰碟中心距 ≈ 800 ≥ 碟 + 圓標
         MINI_ARM: { pivot: { x: 877, y: 219 }, turnDeg: 40, parkDeg: 154 }, // 手機 (668, −684) × 0.857
         SCREWS: [[UNIT_W - SCREW_INSET, SCREW_INSET], [UNIT_W - SCREW_INSET, DUO_PANE_HEIGHT - SCREW_INSET]], // 淨係右邊兩角（中間嗰四粒唔要）
-        DIM_SPILL: 400, // 暗層向左伸過摺位（只喺轉盤個圓入面見到）
-        DIM_HINGE: SPLIT.hinge.w / PANE_SCALE, // 摺位闊（右屏座標 29.6 ÷ 0.4863 ≈ 61）：暗層連摺位一齊蓋，唔好疊到左屏（第 4 輪）
+        // 弧線歌單同歌書嘅暗層由舞台左邊（右屏座標 −554.8 ÷ 0.4863 ≈ −1141）起：左屏、摺位、右屏成個舞台一塊，兩屏相接冇髮絲線（B-158 ③，跟 app T-095 STAGE_LEFT）
+        DIM_LEFT: -SPLIT.right.x / PANE_SCALE,
+        DIM_BLEED: 8, // 暗層再伸出舞台邊少少（舞台高 755 ÷ 0.4863 ≈ 1552.5，比一屏高），屏邊同底唔會漏一條光
         LIST: { r: 476, step: 15.4 }, // 弧線歌單圍住碟（碟半徑 × 0.794）
         MINI: { ...DUO_CLOSED.MINI, y: 190 }, // 拎住另一隻碟：碟大咗，細唱片機同「播放中」歌名要向上移，唔好俾手上隻碟蓋住
     };
@@ -550,7 +551,7 @@ body:not(.show-fold) .fold-guide { display: none; }
         ...SPLIT_PANEL, name: '打開・橫左屏（歌書）',
         DISC: { x: SPLIT_BOOK_ARC.centreRowX + SPLIT_BOOK_ARC.r, y: SPLIT_BOOK_ARC.centreY, r: DUO_CLOSED.DISC.r },
         ARC_BASE: 180, ARC_DIR: -1,
-        PANEL_INFO: true, DIM_NO_HOLE: true, BOOK_NO_BG: true, // 圓心只係虛擬，暗層唔使開窿；唔畫底色（半透明暗層）
+        PANEL_INFO: true, DIM_BY_DECK: true, BOOK_NO_BG: true, // 暗層係右屏唱機嗰塊全舞台暗層（B-158 ③）；唔畫底色（半透明暗層透出底下唱機）
         TITLE_RIGHT: UNIT_W - 70, SONG_FIT: { right: 1000 },
         CREDITS: { x: 74, y: 446 }, // D203：Favourites 單曲有簡介時成組再落一行（+48 → 494）
         PLAIN_LAYOUT: { x: 230, right: 1000, top: 690, bottom: 1250 },
@@ -2236,16 +2237,12 @@ body:not(.show-fold) .fold-guide { display: none; }
         const DIM_LAYER_OPACITY = 0.8; // 暗層（弧線歌單、歌書）嘅透明度
         const dimLayer = (st, act) => {
             if (L.PANEL_BARE && st.booklet) return ''; // Duo 打開・直機蓋歌書：暗層係外面嗰塊連續漸變
+            if (L.DIM_BY_DECK) return ''; // Duo 打開・橫左屏歌書：暗層係右屏唱機畫嘅全舞台一塊
             const clear = dimHoleRadius(discStyleFor(st, st.album)); // 補一：黑膠 = 壓碟 + dimGap，唔會見到一圈
-            const left = -(L.DIM_SPILL ?? 0); // 打開・橫：轉盤跨咗摺位，暗層都要蓋埋伸出去嗰截（只限轉盤個圓入面）
-            const d = L.DIM_NO_HOLE ? `M0 0H${W}V${H}H0z` : `M${left} 0H${W}V${H}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
-            const path = `<path fill-rule="evenodd" d="${d}" fill="#000" opacity="${DIM_LAYER_OPACITY}"${act ? ` data-act="${act}"` : ''}/>`;
-            if (!L.DIM_SPILL) return path;
-            const clipId = `${EID}-dimspill`;
-            // 摺位都要壓暗（L.DIM_HINGE）；歌書同弧線歌單時左屏有自己嘅暗層，唔使再蓋伸過去嗰截轉盤（W-115：否則壓暗兩次）
-            const hinge = L.DIM_HINGE ?? 0;
-            const spill = st.booklet || st.list ? '' : `<circle cx="${DISC.x}" cy="${DISC.y}" r="${PLATTER.r}"/>`;
-            return `<clipPath id="${clipId}${st.booklet ? '-b' : ''}"><rect x="${-hinge}" width="${W + hinge}" height="${H}"/>${spill}</clipPath><g clip-path="url(#${clipId}${st.booklet ? '-b' : ''})">${path}</g>`;
+            const bleed = L.DIM_BLEED ?? 0;
+            const left = (L.DIM_LEFT ?? 0) - bleed; // 打開・橫：由舞台左邊起，蓋埋左屏同摺位（成個舞台一塊）
+            const d = `M${left} ${-bleed}H${W + bleed}V${H + bleed}H${left}zM${DISC.x - clear} ${DISC.y}a${clear} ${clear} 0 1 0 ${clear * 2} 0a${clear} ${clear} 0 1 0 ${-clear * 2} 0z`;
+            return `<path fill-rule="evenodd" d="${d}" fill="#000" opacity="${DIM_LAYER_OPACITY}"${act ? ` data-act="${act}"` : ''}/>`;
         };
 
         /*
@@ -2278,8 +2275,9 @@ body:not(.show-fold) .fold-guide { display: none; }
          */
         const splitListCover = (st) => {
             const infoMotion = st.listClosing ? 'list-info-out' : st.listOpen ? 'list-info-in' : '';
-            const dim = `<rect width="${W}" height="${H}" fill="#000" opacity="${DIM_LAYER_OPACITY}" data-act="closelist"/>`;
-            return `<g${listMotion(st)}><g class="list-dim">${dim}</g></g><g class="${infoMotion}" pointer-events="none">${info(st)}</g>`;
+            // 壓暗嘅係右屏弧線歌單嗰塊全舞台暗層（B-158 ③）；呢塊淨係接㩒、唔再畫
+            const hit = `<rect width="${W}" height="${H}" fill="none" pointer-events="all" data-act="closelist"/>`;
+            return `${hit}<g class="${infoMotion}" pointer-events="none">${info(st)}</g>`;
         };
         /** 手機稿第 28 版：打開（listOpen）同收返（listClosing）各有自己嘅 class */
         const listMotion = (st) => (st.listClosing ? ' class="list-closing"' : st.listOpen ? ' class="list-open"' : '');
@@ -2757,7 +2755,7 @@ body:not(.show-fold) .fold-guide { display: none; }
                     `<g data-anim="armfade" style="opacity: ${armFade}"${armFade === 0 ? ' pointer-events="none"' : ''}>${bigArm(st)}</g>`,
                     `<g data-anim="mini" style="opacity: ${away && !st.goingMini ? 1 : 0}"${away && !st.goingMini ? '' : ' pointer-events="none"'}><g data-swap="mini">${miniTurntable(st, fid)}</g></g>`,
                 ].join('');
-                if (st.list) return deck + listLayer(st);
+                if (st.list) return st.layer === 'list' ? listLayer(st) : deck; // 弧線歌單（連暗層）另外一層，畫喺左屏控件上面（splitMarkup）
                 if (st.booklet) return deck + `<g class="${st.bookClosing ? 'book-out' : st.bookFresh ? 'book-in' : ''}"><g class="book-dim">${dimLayer(st)}</g></g>`; // 歌書喺左屏：唱機壓暗
                 return deck + `<g data-swap="prevnext">${swiping ? swipeArcPreview(st) : ''}</g>`;
             }
@@ -4040,20 +4038,6 @@ body:not(.show-fold) .fold-guide { display: none; }
         const { w, h } = SPLIT.pane;
         return `<svg x="${x}" y="0" width="${w}" height="${h}" viewBox="0 0 ${DUO_CLOSED.W} ${DUO_CLOSED.H}" overflow="${spill ? 'visible' : 'hidden'}">${content}</svg>`;
     };
-    /**
-     * 電腦歌書（用戶 2026-12-14「成部機一塊」）：兩屏各自嘅暗層喺摺位接駁會留低一條幼線，電腦改用一塊全機暗層。
-     * 碟嘅窿抄右屏暗層 path 嘅圓（`zM{cx − r} {cy}a{r}`），換算做 SPLIT 座標；兩屏嘅 .book-dim 由 CSS 收埋
-     */
-    const DESK_DIM_OPACITY = 0.8; // = 引擎 DIM_LAYER_OPACITY
-    const deskBookDim = (deckMarkup) => {
-        const hole = deckMarkup.match(/class="book-dim">[\s\S]*?zM(-?[\d.]+) (-?[\d.]+)a([\d.]+) /);
-        const k = SPLIT.pane.scale;
-        const ring = hole ? (() => {
-            const [r, cx, cy] = [Number(hole[3]) * k, SPLIT.right.x + (Number(hole[1]) + Number(hole[3])) * k, Number(hole[2]) * k];
-            return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
-        })() : '';
-        return `<path class="desk-dim" fill-rule="evenodd" d="M0 0H${SPLIT.W}V${SPLIT.H}H0z${ring}" fill="#000" opacity="${DESK_DIM_OPACITY}"/>`;
-    };
     const splitMarkup = (st, fid, { desk = false } = {}) => {
         if (st.preload) return { viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: engines.splitStage.preloadScene(fid, Boolean(st.failed)) };
         const rightFid = fid === LIVE_FID ? LIVE_FID : `${fid}-r`;
@@ -4061,14 +4045,16 @@ body:not(.show-fold) .fold-guide { display: none; }
         const hinge = desk ? '' : `<g class="fold-guide"><rect x="${x}" y="0" width="${w}" height="${SPLIT.H}" fill="${FOLD_STROKE.color}" opacity=".08"/></g>${foldLine(SPLIT.W / 2, 0, SPLIT.W / 2, SPLIT.H)}`;
         const wrap = (inner) => ({ viewBox: `0 0 ${SPLIT.W} ${SPLIT.H}`, inner: `<rect width="${SPLIT.W}" height="${SPLIT.H}" fill="url(#gStage)"/>${inner}${hinge}` });
         const controlsSt = (layer) => resolveState(engines.splitControls, { ...st, part: 'controls', layer });
-        const deck = pane(SPLIT.right.x, engines.splitDeck.scene(resolveState(engines.splitDeck, { ...st, part: 'deck' }), rightFid), true);
-        // 歌書：左屏 = 歌書（蓋住伸過嚟嘅轉盤），細掣同旋鈕喺上面；右屏唱機壓暗（中間留窿睇到碟）
+        const deckPart = (layer) => pane(SPLIT.right.x, engines.splitDeck.scene(resolveState(engines.splitDeck, { ...st, part: 'deck', layer }), rightFid), true);
+        const deck = deckPart();
+        // 歌書：左屏 = 歌書（蓋住伸過嚟嘅轉盤），細掣同旋鈕喺上面；唱機嗰塊暗層蓋成個舞台（中間留窿睇到碟；B-158 ③）
         // 第 4 輪：歌書暗層半透明（同手機一樣睇到底下嘅唱機）：左屏底色同旋鈕 → 唱機 → 左屏暗層同歌書字 → 三粒細掣
-        if (st.booklet) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bgKnob'), `${fid}-c`)) + deck + (desk ? deskBookDim(deck) : '') + pane(SPLIT.left.x, engines.splitBook.splitPanel(st, `${fid}-b`) + engines.splitControls.scene(controlsSt('book'), `${fid}-c`)));
+        if (st.booklet) return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bgKnob'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitBook.splitPanel(st, `${fid}-b`) + engines.splitControls.scene(controlsSt('book'), `${fid}-c`)));
         // MV（第 6 輪）：打開・直嗰部電視佔滿左右屏幕（連摺位），由下面升起；底下照舊係主畫面
         const tv = st.mv ? `<svg x="0" y="0" width="${SPLIT.W}" height="${SPLIT.H}" viewBox="0 0 ${engines.splitTv.W} ${engines.splitTv.H}">${engines.splitTv.splitPanel(st, `${fid}-tv`)}</svg>` : '';
         // 左屏底色 → 右屏唱機（可以伸過摺位）→ 左屏內容：字母盤開咗時旁邊嘅碟喺歌單後面見到
-        const listCover = st.list ? pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('list'), `${fid}-c`)) : ''; // 用戶 2026-12-11：弧線歌單開住，左屏都壓暗
+        // 弧線歌單開住（B-158 ③，跟 app T-095）：左屏控件之上先畫弧線歌單同成個舞台一塊暗層（伸入左屏嗰截歌號喺暗層上面），再上面係左屏㩒位同白字
+        const listCover = st.list ? deckPart('list') + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('list'), `${fid}-c`)) : '';
         return wrap(pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('bg'), `${fid}-c`)) + deck + pane(SPLIT.left.x, engines.splitControls.scene(controlsSt('all'), `${fid}-c`)) + listCover + tv);
     };
     /** 闔上・橫：示意（正式畫法跟 CR-025 橫向提示頁）；文字 = apps/player/src/i18n/zh-Hant.ts rotate */
