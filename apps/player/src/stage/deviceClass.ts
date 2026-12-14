@@ -13,6 +13,11 @@ import { SPLIT_SIZE } from './layouts/splitSize';
 export const PHONE_MAX_SHORT_SIDE_PX = 500;
 /** 主要輸入係手指：電腦拉細視窗唔會當係手機 */
 export const COARSE_POINTER_QUERY = '(pointer: coarse)';
+/**
+ * 主要輸入係滑鼠或者觸控板：用 Duo 打開・橫舞台嘅視窗之中，呢啲先當電腦，加機身同枱面（CR-033 D243；R-57：
+ * 認錯都只係有冇機身，版面、操作一樣）
+ */
+export const DESK_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
 /**
  * Duo「打開・橫」設計舞台比例（`layouts/splitSize.ts` 嘅 `SPLIT_SIZE`，即係幾何表 `SPLIT`：1080 × 755 設計單位；S-793、B-150）。
@@ -79,6 +84,8 @@ export interface ViewportInfo {
     width: number;
     height: number;
     coarsePointer: boolean;
+    /** 主要輸入係滑鼠或者觸控板（DESK_POINTER_QUERY） */
+    finePointer: boolean;
 }
 
 export const isPhoneLandscape = ({ width, height, coarsePointer }: ViewportInfo): boolean =>
@@ -119,3 +126,12 @@ export const stageMode = (viewport: ViewportInfo): StageMode => {
     if (needsPortrait(viewport)) return 'rotate';
     return viewport.width > viewport.height ? 'split' : portraitMode(viewport);
 };
+
+/**
+ * 電腦（CR-033 D243）：Duo 打開・橫舞台 + 滑鼠／觸控板，Duo 打開・橫範圍入面一律當 Duo。
+ * `StageMode` 唔加值：版面同 `split` 一樣，只係多咗機身同枱面（Stage `desk`）
+ */
+export const isDesk = (viewport: ViewportInfo): boolean =>
+    stageMode(viewport) === 'split' &&
+    viewport.finePointer &&
+    !inRange(viewport, OPEN_LANDSCAPE_RANGE);

@@ -20,6 +20,12 @@ const SCENE_BACKDROP: Readonly<Record<Scene, BackdropToken>> = {
     list: '--color-stage-dimmed',
 };
 
+/**
+ * 電腦（CR-033 D240、D244）：機身外面成個頁面都係枱面，由開 app（Preload）起到開住歌書、弧線歌單都唔變
+ *（暗層限喺機身入面）
+ */
+export const DESK_BACKDROP: BackdropToken = '--color-desk-table';
+
 /** 歌書（T-072）嘅暗層同歌單一樣係黑色 80%；電視嘅淡白層照用場景嘅底色 */
 export const backdropFor = (scene: Scene, overlay: Overlay = null): BackdropToken =>
     overlay === 'booklet' ? SCENE_BACKDROP.list : SCENE_BACKDROP[scene];

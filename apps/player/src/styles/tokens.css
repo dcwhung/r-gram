@@ -34,6 +34,11 @@
     --color-held-bar-track: rgb(0 0 0 / 7%);
     /* 歌單壓暗咗嘅舞台（--color-stage 上面疊 80% 黑）：安全區外面用 */
     --color-stage-dimmed: #31312f;
+    /* 電腦唱機機身（CR-033 D239、D240；設計稿 _mockups_/iphone-duo 嘅 DESK）：枱面（深暖灰）、機身邊高光線、落影色
+     *（落影不透明度喺 stage/layouts/desk.ts） */
+    --color-desk-table: #2b2825;
+    --color-desk-edge: rgba(255, 255, 255, 0.55);
+    --color-desk-shadow: #000;
     /* 字母盤（設計稿第 18 版 dialRing()、DIAL_DOT） */
     --color-dial-plate: #fbfbf9;
     --color-dial-rim: #a8a8a4;
