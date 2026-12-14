@@ -157,3 +157,42 @@ describe('Stage bleed', () => {
         expect(unitsOf('--stage-height-units')).toBe(1920);
     });
 });
+
+/* CR-033（T-172）：電腦機身：外框 = 機身矩形（圓角、落影、高光線由 CSS 畫），數值由版面表 DESK 經 CSS 變數 */
+describe('Stage desktop body', () => {
+    const renderDesk = (desk: boolean) => {
+        setViewport(1440, 900);
+        return render(
+            <Stage mode="split" desk={desk}>
+                content
+            </Stage>,
+        );
+    };
+
+    it('should mark the frame as the machine body on a desktop', () => {
+        renderDesk(true);
+        expect(frame()).toHaveClass('stage-frame', 'stage-frame--desk');
+    });
+
+    it('should fit the body with the desktop margin', () => {
+        renderDesk(true);
+        expect(frame().style.getPropertyValue('--stage-offset-y')).toBe('36.0000px');
+        expect(unitsOf('--stage-bleed-top')).toBe(0);
+        expect(unitsOf('--stage-bleed-bottom')).toBe(0);
+    });
+
+    it('should hand the body numbers to CSS', () => {
+        renderDesk(true);
+        expect(unitsOf('--desk-corner-units')).toBeCloseTo(1080 * (15.6 / 366.2), 3);
+        expect(frame().style.getPropertyValue('--desk-edge-width')).toBe('1.5px');
+        expect(frame().style.getPropertyValue('--desk-shadow-dy')).toBe('18px');
+        expect(frame().style.getPropertyValue('--desk-shadow-blur')).toBe('28px');
+        expect(unitsOf('--desk-shadow-opacity')).toBe(0.55);
+    });
+
+    it('should leave the Duo open landscape frame as it was', () => {
+        renderDesk(false);
+        expect(frame()).not.toHaveClass('stage-frame--desk');
+        expect(frame().style.getPropertyValue('--desk-corner-units')).toBe('');
+    });
+});

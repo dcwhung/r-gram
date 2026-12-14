@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { fitSplitStage } from './fitSplitStage';
 import { useStageFit } from './useStageFit';
-import { useStageMode } from './useStageMode';
+import { useDeskFrame, useStageMode } from './useStageMode';
 
 const setViewport = (width: number, height: number) => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
@@ -71,6 +71,57 @@ describe('useStageMode', () => {
             query.dispatchEvent(new Event('change'));
         });
         expect(result.current).toBe('rotate');
+    });
+});
+
+/** 滑鼠或者觸控板（CR-033 DESK_POINTER_QUERY）同手指（COARSE_POINTER_QUERY）分開答 */
+const stubDeskPointer = (fine: boolean) => {
+    const desk = Object.assign(new EventTarget(), { matches: fine });
+    const coarse = Object.assign(new EventTarget(), { matches: !fine });
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => (query.includes('fine') ? desk : coarse)),
+    );
+    return { desk, coarse };
+};
+
+/* CR-033 D243（T-172）：電腦機身跟住視窗大細同主要輸入，唔使重新載入 */
+describe('useDeskFrame', () => {
+    it('should draw the machine body on a desktop window with a mouse', () => {
+        stubDeskPointer(true);
+        setViewport(1440, 900);
+        const { result } = renderHook(() => useDeskFrame());
+        expect(result.current).toBe(true);
+    });
+
+    it('should not draw it on an open iPhone Duo or a window too narrow for the split stage', () => {
+        stubDeskPointer(true);
+        setViewport(876, 612);
+        const { result } = renderHook(() => useDeskFrame());
+        expect(result.current).toBe(false);
+        act(() => {
+            setViewport(1200, 1000);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(result.current).toBe(false);
+        act(() => {
+            setViewport(1920, 1080);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(result.current).toBe(true);
+    });
+
+    it('should follow a change of the primary pointer to and from a fine pointer', () => {
+        const { desk, coarse } = stubDeskPointer(false);
+        setViewport(1440, 900);
+        const { result } = renderHook(() => useDeskFrame());
+        expect(result.current).toBe(false);
+        act(() => {
+            desk.matches = true;
+            coarse.matches = false;
+            desk.dispatchEvent(new Event('change'));
+        });
+        expect(result.current).toBe(true);
     });
 });
 
