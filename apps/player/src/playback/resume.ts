@@ -70,7 +70,10 @@ export const recordOf = (playback: PlaybackState): ResumeRecord | null => {
 };
 
 export interface ResumeWriter {
-    /** 播放狀態每次變都叫：換歌、換狀態即刻寫；同一首播緊就隔 RESUME_SAVE_INTERVAL_S 先寫 */
+    /**
+     * 播放狀態每次變都叫：換歌、換狀態即刻寫；同一首播緊就隔 RESUME_SAVE_INTERVAL_S 先寫；
+     * 唔係播緊（暫停、載入失敗）位置一變就寫：暫停時拖細段、暫停後先到嘅位置都要記準（B-138）
+     */
     note(playback: PlaybackState): void;
 }
 
@@ -79,13 +82,19 @@ interface Written {
     status: PlaybackStatus;
 }
 
+/** 播緊先節流（每秒幾次 timeupdate）；停咗冇連續更新，任何位置變化都係用戶動作或者最後位置 */
+const positionMoved = (last: ResumeRecord, record: ResumeRecord, status: PlaybackStatus) => {
+    const moved = Math.abs(record.positionSec - last.positionSec);
+    return status === 'playing' ? moved >= RESUME_SAVE_INTERVAL_S : moved > 0;
+};
+
 const needsWrite = (last: Written, record: ResumeRecord, status: PlaybackStatus) =>
     last.record === null ||
     last.status !== status ||
     last.record.albumId !== record.albumId ||
     last.record.trackId !== record.trackId ||
     last.record.durationSec !== record.durationSec ||
-    Math.abs(record.positionSec - last.record.positionSec) >= RESUME_SAVE_INTERVAL_S;
+    positionMoved(last.record, record, status);
 
 /** `storage` = null（測試、攞唔到 localStorage）：乜都唔寫 */
 export const createResumeWriter = (storage: ResumeStorage | null): ResumeWriter => {
