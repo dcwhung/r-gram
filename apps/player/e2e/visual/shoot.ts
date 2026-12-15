@@ -16,9 +16,22 @@ const settle = (page: Page) => page.evaluate(() => document.fonts.ready.then(() 
  */
 export const VISUAL_RETRIES = 0;
 
+/**
+ * 個別裝置要遮住嘅零件（QA CUI-0005）：Duo 打開・直嘅唱片壓（軸心金屬蓋）同電視音量旋鈕用拉絲金屬紋理
+ *（textures 嘅 <image>）。同一張紋理圖（逐 byte 一樣）、同一個 DOM，Chromium 都會隨機揀兩種縮放濾鏡之一，
+ * 揀咗就成頁唔變（強制重畫、重建圖層、raster 參數都改唔到）；每點只差 1–3 級，但 100–200 點超過容差。
+ * 遮住呢兩件（Playwright mask），其他照比；紋理本身有單元測試（textures/*.test）
+ */
+const MASKS_BY_PROJECT: Readonly<Record<string, readonly string[]>> = {
+    'duo-open-portrait': ['[data-part="weight"]', '[data-part="tv-volume"]'],
+};
+
+const masksFor = (page: Page) =>
+    (MASKS_BY_PROJECT[test.info().project.name] ?? []).map((selector) => page.locator(selector));
+
 export const shoot = async (page: Page, name: string) => {
     await settle(page);
-    await expect.soft(page, name).toHaveScreenshot(`${name}.png`);
+    await expect.soft(page, name).toHaveScreenshot(`${name}.png`, { mask: masksFor(page) });
 };
 
 /**
@@ -47,7 +60,7 @@ const waitForQuiet = async (page: Page) => {
     await expect.poll(() => runningFiniteAnimations(page), { timeout: QUIET_TIMEOUT_MS }).toBe(0);
 };
 
-/** 狀態變完（連 timer 開始嘅過場）先影；Preload、「請打直」（一直有動畫）同 MV（假片 4 秒）用 shoot */
+/** 狀態變完（連 timer 開始嘅過場）先影；Preload、「請打直」（一直有動畫）用 shoot */
 export const shootSettled = async (page: Page, name: string) => {
     await waitForQuiet(page);
     await shoot(page, name);
