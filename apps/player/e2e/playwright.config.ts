@@ -42,8 +42,9 @@ const ANY_DEVICE_NAME = 'phone';
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 /**
  * 冇指定 binary（CI）就用完整 Chromium（`channel: 'chromium'`），唔用 Playwright headless 預設嘅
- * chromium-headless-shell：sandbox 嘅 /opt/pw-browsers/chromium 都係完整 Chromium（chrome-linux64/chrome），
- * 兩邊合成、光柵化嘅路徑一樣，截圖基準先對得上（review C-007）。CI 用 `playwright install --no-shell chromium`
+ * chromium-headless-shell：sandbox 嘅 /opt/pw-browsers/chromium 都係完整 Chromium（review C-007）。
+ * ⚠️ 但係版本唔同（sandbox = Chrome for Testing 158.0.8127.88 + wrapper；CI = Playwright 1.63 嘅 153.0.8010.12），
+ * sandbox 生成嘅截圖基準喺 CI 仲係對唔上：C-007 未解決，見 .claude/CLAUDE.md「播放端 E2E」
  */
 const channel = executablePath ? undefined : 'chromium';
 /** 測試瀏覽器淨係見到一隻系統字體（fonts.conf）：截圖唔受每部機裝咗乜字體影響 */
@@ -51,8 +52,8 @@ const FONTCONFIG_FILE = fileURLToPath(new URL('./fonts.conf', import.meta.url));
 /** 固定 1 倍：截圖基準細啲、唔跟機變 */
 const DEVICE_SCALE_FACTOR = 1;
 /**
- * 截圖比較嘅容差（toHaveScreenshot）。基準同 CI 都係同一個 Linux 完整 Chromium（headless；@playwright/test 1.63.0 →
- * Chromium 1243）、同一隻字體（fonts.conf）、軟件繪圖；收埋會郁嘅嘢（screenshot.css）之後連續重影都逐點一樣，所以收得好緊：
+ * 截圖比較嘅容差（toHaveScreenshot）。基準同比較要用同一個 Linux 完整 Chromium（headless）、
+ * 同一隻字體（fonts.conf）、軟件繪圖；收埋會郁嘅嘢（screenshot.css）之後連續重影都逐點一樣，所以收得好緊：
  *   SCREENSHOT_THRESHOLD：每點顏色差幾多先當唔同（pixelmatch 嘅 YIQ，0–1；Playwright 預設 0.2）。
  *     0.02 ≈ 每個色版差 1–2 級都當一樣（唔同 CPU 嘅 Skia 捨入），但細字轉色（例如 #55524c → #75524c）會當唔同
  *   SCREENSHOT_MAX_DIFF_PIXELS：成張圖最多幾多點唔同。用絕對數，唔用比例：上面嗰種細字轉色每格得 43–111 點，
