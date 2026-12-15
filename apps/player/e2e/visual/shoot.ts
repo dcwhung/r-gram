@@ -1,6 +1,6 @@
 /*
  * 截圖基準共用：影之前等字體；`expect.soft`：一格唔同照影埋同一個 test 其他格。
- * 設定（容差、收埋會變嘅部分、固定字體、DSF 1）喺 playwright.config.ts 同 screenshot.css。
+ * 設定（容差、收埋會變嘅部分、固定字體、DSF 1）喺 playwright.config.ts、screenshot.css 同 screenshotTv.css。
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

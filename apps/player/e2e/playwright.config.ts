@@ -55,7 +55,7 @@ const SCREENSHOT_MAX_DIFF_PIXELS = 20;
 /** 截圖基準：`__screenshots__/<project>/<格>.png`（唔分平台：只用 Linux Chromium 生成同比較） */
 const SNAPSHOT_PATH = '{testDir}/__screenshots__/{projectName}/{arg}{ext}';
 /** 影相嗰陣先注入嘅 CSS（收埋時間、版本號、WebGL 旗幟）；電視嗰份 visual spec 開 app 前已經注入（shoot.ts） */
-const SCREENSHOT_CSS = [
+const SCREENSHOT_CSS_FILES = [
     fileURLToPath(new URL('./visual/screenshot.css', import.meta.url)),
     fileURLToPath(new URL('./visual/screenshotTv.css', import.meta.url)),
 ];
@@ -87,7 +87,7 @@ export default defineConfig<E2eOptions>({
             scale: 'css',
             threshold: SCREENSHOT_THRESHOLD,
             maxDiffPixels: SCREENSHOT_MAX_DIFF_PIXELS,
-            stylePath: SCREENSHOT_CSS,
+            stylePath: SCREENSHOT_CSS_FILES,
         },
     },
     timeout: TEST_TIMEOUT_MS,
