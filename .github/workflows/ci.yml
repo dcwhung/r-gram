@@ -88,8 +88,10 @@ jobs:
 
             - run: npm ci
 
-            # 喺 apps/player 跑：裝 @playwright/test 鎖死嗰個版本對應嘅 Chromium（連系統依賴）
-            - run: npx playwright install --with-deps chromium
+            # 喺 apps/player 跑：裝 @playwright/test 鎖死嗰個版本對應嘅完整 Chromium（連系統依賴）。
+            # `--no-shell`：唔裝 chromium-headless-shell；config 用 `channel: 'chromium'`，同 sandbox 一樣用完整 Chromium
+            # 影截圖（review C-007：headless shell 嘅截圖同基準差幾千點）
+            - run: npx playwright install --with-deps --no-shell chromium
               working-directory: apps/player
 
             # e2e build：`vite build --mode e2e` → apps/player/e2e/dist（讀 apps/player/.env.e2e：catalog 指去假主機）
