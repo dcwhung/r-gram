@@ -8,7 +8,7 @@
     - AC-5 `build:e2e` 出 `e2e/dist`，正式 `dist` 唔受影響；Vitest 唔收 `e2e/`
     - AC-6 CI `e2e` job：`needs: changes`、同 `check` 並行、`playwright install --with-deps --no-shell chromium`、`build:e2e` → `e2e:test`、失敗上傳報告
     - AC-7 流程（P3b）：a 播歌、b 擰碟拎住另一隻碟、c 弧線歌單、d 歌書（focus）、e MV、f 播完最後一首 3 秒（D99，同 `home-idle` 基準比，W-182）、g 減少動態效果；手機打橫 skip
-    - AC-8 截圖基準：每裝置主要格（cells）+ phone-tall 第 18–20 版其餘 19 格；`scale: css`、dpr 1、`threshold` 0.02、`maxDiffPixels` 20；`screenshot.css` 收埋隨時間變嘅嘢（連 Duo 打開・直機蓋卡同「請打直」進度條，0137e4e）；截圖 spec 唔 retry
+    - AC-8 截圖基準：每裝置主要格（cells）+ phone-tall 第 18–20 版其餘 19 格；`scale: css`、dpr 1、`threshold` 0.02、`maxDiffPixels` 20；`screenshot.css` 收埋隨時間變嘅嘢（連 Duo 打開・直機蓋卡同「請打直」進度條，0137e4e）；電視會郁嘅部分喺 `screenshotTv.css`，開 app 前經 init script 注入（CUI-0006）；截圖 spec 唔 retry
     - AC-9 Binary／字體 guard（C-007）：`globalSetup` 驗 Chromium = 153.0.8010.12、`fc-list` 經 `fonts.conf` 淨見 WenQuanYi Zen Hei，唔啱即刻 fail
 - Scope files:
     - `apps/player/e2e/**`（git tracked：config、`projects.ts`、`globalSetup.ts`、`fonts.conf`、`tsconfig.json`、`smoke.spec.ts`、`device-independent/*`、`fixtures/**`（連 `media/mv.webm`）、`flows/**`、`visual/**`、`__screenshots__/**`）
@@ -20,6 +20,6 @@
     - `PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw153 npx playwright test -c e2e/playwright.config.ts`（完整 run 一次；預期 13 P3a + P3b 流程同截圖）
     - 改咗嘅截圖格／不穩定修正：淨跑嗰個 project + spec，`--repeat-each=16` 喺 `--workers=4` 同 `--workers=2` 驗穩定（例：`--project=duo-open-portrait visual/cells.spec.ts`），再全部 project `visual --repeat-each=2 --workers=4`
     - CI：同一個 SHA 嘅 `Player E2E` 綠就引用（`gh run view <id> --json jobs`）；截圖鏈要同一個 SHA 綠兩次先當穩定
-- Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit
+- Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit；改到電視收埋規則時加 `--color-tv-emboss` → homeview cells（mv 應該 fail）
 - PWA gate: no（SW 刻意 block；版本掣用 `fakeUpdate` 假 SW，唔改 app code）。Security／Data: no（冇 secret、`.test` 網域）。Performance: no
 - Out of scope: `src/stage` fit 純函數本身（`player-foundation` unit）；設計稿逐點比對（QA 人手）；backlog B-181（S-1007、S-1010、S-1011）、B-182（`homeview` discs 流程完整 run 偶發 fail）；GitHub Actions 本機跑唔到
