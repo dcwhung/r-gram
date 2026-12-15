@@ -18,8 +18,8 @@
     - 根目錄 `npm run lint`、`npm run typecheck`
     - `npm run build:e2e`；`FONTCONFIG_FILE="$PWD/e2e/fonts.conf" fc-list`（淨 wqy-zenhei）
     - `PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw153 npx playwright test -c e2e/playwright.config.ts`（完整 run 一次；預期 13 P3a + P3b 流程同截圖）
-    - 改咗嘅截圖格／不穩定修正：淨跑嗰個 project + spec，`--repeat-each=16` 喺 `--workers=4` 同 `--workers=2` 驗穩定（例：`--project=duo-open-portrait visual/cells.spec.ts`），再全部 project `visual --repeat-each=2 --workers=4`
-    - CI：同一個 SHA 嘅 `Player E2E` 綠就引用（`gh run view <id> --json jobs`）；截圖鏈要同一個 SHA 綠兩次先當穩定
+    - 截圖穩定性驗收（用戶 2026-12-15 定，同 CI 一樣用 2 worker）：改咗嘅截圖格／不穩定修正 → 淨跑嗰個 project + spec `--repeat-each=16 --workers=2` 全 pass（例：`--project=duo-open-portrait visual/cells.spec.ts`）+ 完整 run 一次 + CI 同一個 SHA 嘅 `Player E2E` 綠兩次（`gh api …/actions/runs/<id>/attempts/{1,2}/jobs`）。三樣齊先當穩定
+    - `--workers=4`（sandbox 4 核加壓）：淨係參考資料，唔計 gate；結果寫入報告 Observation。已知 homeview ▶ 中軸／旋鈕第二畫法（KI-001 = CUI-0007 on-hold、backlog B-183 ①）唔計 fail；出現新簽名先當 finding
 - Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit；改到電視收埋規則時加 `--color-tv-emboss` → homeview cells（mv 應該 fail）
 - PWA gate: no（SW 刻意 block；版本掣用 `fakeUpdate` 假 SW，唔改 app code）。Security／Data: no（冇 secret、`.test` 網域）。Performance: no
 - Out of scope: `src/stage` fit 純函數本身（`player-foundation` unit）；設計稿逐點比對（QA 人手）；backlog B-181（S-1007、S-1010、S-1011）、B-182（`homeview` discs 流程完整 run 偶發 fail）；GitHub Actions 本機跑唔到
