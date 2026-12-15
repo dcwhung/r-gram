@@ -4,10 +4,8 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 
 | # | 來源 | 項目 | 幾時做 |
 | --- | --- | --- | --- |
-| B-001 | Re-review T-001 / T-002（Observation） | Catalog validator 嘅 base URL 一定要 `https://`。播放端 E2E 嘅「假 catalog + 本機模擬媒體 server」唔可以用 `http://localhost`：用 Playwright 攔截 `https://` 請求，或者本機起 https | T-031、T-040 |
 | B-008 | T-030（`npm audit`）；2026-12-09 已做（`2c9aa11`） | `vite-plugin-pwa` → `workbox-build` → `glob`／`minimatch` 嘅 4 個 moderate 警告已用根 `package.json` `overrides`（淨係 `workbox-build` 底下嘅 `glob` → `^15.0.3`）清走，`npm audit` 0。**剩低**（S-718）：上游 `workbox-build` 放寬 `glob` 版本之後拎走 override；升級 `vite-plugin-pwa`／`workbox-build` 時要重新檢查（`npm ls glob`、SW precache 清單） | 升級 `vite-plugin-pwa`／`workbox-build` 時 |
 | B-019 | Review T-020 / T-021（Observation） | ①②③ 用戶 2026-12-09 決定刪走（已經係寫 code 常識）。**剩低**：④ `/auth/google/start` 同 callback 冇 rate limit；⑤ 自訂網域要加 HSTS；CI 未有 Worker bundle 檢查 | T-028 |
-| B-023 | QA S1 player-foundation | 加 E2E 時，將 QA 嘅播放端 browser check（三個尺寸：舞台位置、`--u`、`lang`、robots、版本、manifest、冇 console error、頁面唔捲動）寫成 smoke spec | T-040 |
 
 | B-068 | CR-006（PM 發現） | 統計項目（Functional Spec D35）。⚠️ CR-007：管理端設計稿第 4 版（commit `8fb28a7`）改為 hi-fi 機面板四個指針錶：歌曲已有音檔、已有歌詞、已有 MV、專輯已有封面（D80）。`info.txt` 列咗而冇音檔嘅歌而家都會算入歌曲數，所以「已有音檔」唔會永遠係滿；同第 4 版一齊確認 | U-8（第 4 版）；API-010 喺 T-104 |
 | B-079 | Review T-105（S-166） | ① 用戶 2026-12-09 已確認（U-22 照現狀）。② 部署指引部分：Functional Spec「歌號跟檔名、可以跳號」已寫明「檔案改咗歌號 = 新歌（新 id；收藏唔會跟過去）」，用戶 2026-12-09 接受當做指引。**剩低**：管理端改歌號／重排 `info.txt` 時嘅提示 | T-053 |

@@ -1,0 +1,23 @@
+# Test Plan — player-e2e
+
+- Chain: 播放端 E2E 基建（T-040 P3a）：Playwright 設定、8 個裝置 project + `any-device`、hermetic 網絡（假主機 `https://media.test`：假 catalog、單色 PNG、靜音 WAV 連 Range）、smoke spec（B-023）、CI `e2e` job
+- AC（L1 來源：Plan T-040 行（L580、L1758）、backlog B-023（已刪，內容見 Plan）、`.claude/CLAUDE.md`「播放端 E2E」）:
+    - AC-1 Smoke（B-023）：每個裝置開 app → Preload 完 → 主頁；`deviceClass`／`stageMode`／`isDesk` 同 project 一致；`lang` = `zh-Hant`；`--u`、`--stage-height-units`、舞台 `offsetX`／`offsetY` = `src/stage` fit 函數（`fixtures/stage.ts`）；電腦機身只喺 desktop；「請打直」只喺 phone-landscape；版本號；頁面唔捲動；冇 console error、page error
+    - AC-2 Hermetic：catalog 同封面由假主機答；其他外部請求一律擋兼記低，smoke 驗 `blocked` 係空；Service Worker 唔註冊
+    - AC-3 假音檔主機 Range：200 全檔 + `Accept-Ranges`；206 + `Content-Range`；`start-`；出界 416（`device-independent/fakeMedia.spec`）
+    - AC-4 PWA 檔：robots.txt、manifest `name`／`description` = 語言檔（`device-independent/pwaFiles.spec`）
+    - AC-5 Build 分開：`build:e2e` 出 `apps/player/e2e/dist`（讀 `.env.e2e`），正常 `apps/player/dist` 唔受影響；Vitest 唔收 `e2e/`
+    - AC-6 CI `e2e` job：`needs: changes`、同 `check` 一樣嘅 `if`、`timeout-minutes`、`playwright install --with-deps chromium`、`build:e2e` → `e2e:test`、失敗先上傳報告；同 `check` 並行
+- Scope files:
+    - `apps/player/e2e/**`（git tracked：`playwright.config.ts`、`projects.ts`、`tsconfig.json`、`smoke.spec.ts`、`device-independent/{fakeMedia,pwaFiles}.spec.ts`、`fixtures/{catalog,env,media,network,stage,test}.ts`）
+    - `apps/player/.env.e2e`
+    - `.github/workflows/ci.yml`（`e2e` job；同 `repo-scaffold` 共用）
+    - 相關但屬其他鏈：`apps/player/package.json` 嘅 e2e script（`player-foundation`）、根 `package.json` `e2e` script（`repo-scaffold`）
+- Commands（cloud sandbox；唔好跑 `playwright install`）:
+    - `npm run lint`、`npm run typecheck`
+    - `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -w apps/player -- --trace off`（預期 13 tests：8 smoke + 4 fakeMedia + 1 pwaFiles）
+    - 根目錄：`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --project phone`（1 test）
+    - CI：同一個 SHA 嘅 `Player E2E` job 綠就引用（`gh run view <id> --json jobs`）
+- Fail 能力（第一次 S1 做咗；之後只喺 fixtures／smoke 斷言改動時重做）：暫時改壞 → 跑 → 還原，唔 commit：`.env.e2e` 加外部字體網址、build 後 `lang`、`useStageFit` 嘅 split `offsetX`、desk `offsetY`
+- PWA gate: no（SW 喺 E2E 刻意 block；PWA 更新屬 `player-pwa`）。Security / Data gate: no（冇 secret；`.test` 保留網域）。Performance gate: no
+- Out of scope: P3b（流程、截圖基準、減少動態效果）；`src/stage` fit 純函數本身（改咗 expected 同 actual 一齊變，由 `player-foundation` unit test 驗）；GitHub Actions 喺本機跑唔到
