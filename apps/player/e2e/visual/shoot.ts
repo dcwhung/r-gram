@@ -10,6 +10,12 @@ import type { E2eDevice } from '../projects';
 /** 截圖前等字體同畫面定落嚟（Preload 期間已經畫好紋理；toHaveScreenshot 自己會等兩張一樣） */
 const settle = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined));
 
+/**
+ * 截圖 test 唔 retry（review S-1012）：像素差異 retry 都唔會自己好返，淨係拖長 CI。
+ * 每個 visual spec 檔頂：`test.describe.configure({ retries: VISUAL_RETRIES })`；流程 spec 照用 config 嘅 retries
+ */
+export const VISUAL_RETRIES = 0;
+
 export const shoot = async (page: Page, name: string) => {
     await settle(page);
     await expect.soft(page, name).toHaveScreenshot(`${name}.png`);

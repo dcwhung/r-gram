@@ -10,9 +10,11 @@ import { installFakeUpdate } from '../fixtures/fakeUpdate';
 import { pressOnHit } from '../fixtures/gestures';
 import { expect, test } from '../fixtures/test';
 import { holdDisc, playFirstTrack } from '../flows/steps';
-import { shootSettled, skipUnlessExtraCellsDevice } from './shoot';
+import { shootSettled, skipUnlessExtraCellsDevice, VISUAL_RETRIES } from './shoot';
 
 const OTHER_DISC = 1;
+
+test.describe.configure({ retries: VISUAL_RETRIES });
 
 test.describe('screenshot baselines: update button', () => {
     test.beforeEach(({ device }) => skipUnlessExtraCellsDevice(device));

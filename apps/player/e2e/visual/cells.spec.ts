@@ -18,7 +18,7 @@ import { readMedia } from '../fixtures/mediaProbe';
 import { expect, test } from '../fixtures/test';
 import { playFirstTrack, PLAYED_SEC } from '../flows/steps';
 import type { E2eDevice } from '../projects';
-import { shoot, shootSettled } from './shoot';
+import { shoot, shootSettled, VISUAL_RETRIES } from './shoot';
 
 /**
  * Preload：截住 catalog 回應（page 嘅 route 行先過 context 嗰個），Preload 停喺「載入中」影相，再放行
@@ -79,6 +79,8 @@ const shootPlaying = async (page: Page, device: E2eDevice) => {
     // 假 MV 得 4 秒：再等 shootSettled 嘅靜止時間，慢機會播完、電視收埋
     await shoot(page, 'mv');
 };
+
+test.describe.configure({ retries: VISUAL_RETRIES });
 
 test.describe('screenshot baselines', () => {
     test('main cells', async ({ page, device }) => {

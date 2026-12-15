@@ -12,7 +12,7 @@
         "build:e2e": "vite build --mode e2e --outDir e2e/dist --emptyOutDir",
         "e2e:test": "playwright test -c e2e/playwright.config.ts",
         "e2e": "npm run build:e2e && npm run e2e:test --",
-        "e2e:update": "npm run build:e2e && npm run e2e:test -- --update-snapshots"
+        "e2e:update": "npm run build:e2e && npm run e2e:test -- --update-snapshots=changed"
     },
     "dependencies": {
         "@r-gram/catalog": "*",

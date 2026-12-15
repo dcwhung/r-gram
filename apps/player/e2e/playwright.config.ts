@@ -3,7 +3,7 @@
  *   npm run e2e         = build:e2e（`vite build --mode e2e` → e2e/dist，讀 .env.e2e）+ e2e:test
  *   npm run e2e:test    = 淨跑 Playwright（要先 build:e2e）
  * webServer 用 `vite preview` 出 e2e/dist；catalog、封面、音檔由 fixtures/network.ts 喺瀏覽器入面假裝，冇真網絡。
- *   npm run e2e:update  = 重新生成截圖基準（`--update-snapshots`；要先 build:e2e）
+ *   npm run e2e:update  = 重新生成截圖基準（`--update-snapshots=changed`：淨寫唔同咗同未有嘅；會先 build:e2e）
  * 瀏覽器：一律用完整 Chromium（唔用 chromium-headless-shell，review C-007）。雲端 sandbox 用
  * `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`（唔好跑 playwright install）；CI 由
  * `npx playwright install --with-deps --no-shell chromium` 裝 @playwright/test 對應嘅版本，再用 `channel: 'chromium'`。
@@ -25,10 +25,13 @@ const TEST_TIMEOUT_MS = 60_000;
 const SERVER_TIMEOUT_MS = 60_000;
 /** 一個 tap／click 等掣可以㩒嘅上限：流程卡住時唔使等成個 test timeout */
 const ACTION_TIMEOUT_MS = 10_000;
+/** 流程 spec 喺 CI 嘅 retry（截圖 spec 唔 retry：visual/shoot.ts `VISUAL_RETRIES`） */
 const CI_RETRIES = 2;
 /**
  * 成個 run 嘅上限：webServer 或者 Preload 卡住時唔使等 test × retry 逐個 timeout（review S-1004）。
- * 正常一次 run 唔使一分鐘；CI job 自己仲有 `timeout-minutes`（ci.yml）包埋 build 同裝瀏覽器
+ * CI 綠嘅時候成個 run 約 6 分鐘（2 個 worker；sandbox 約 5 分鐘）。截圖 test 唔 retry（visual/shoot.ts
+ * `VISUAL_RETRIES`）：之前全部截圖 fail 再 retry 兩次會撞到呢個上限（review S-1012）。
+ * CI job 自己仲有 `timeout-minutes`（ci.yml）包埋 build 同裝瀏覽器
  */
 const GLOBAL_TIMEOUT_MS = 10 * 60_000;
 /** 同裝置無關嘅 spec（假主機、robots、manifest）：只喺 `any-device` project 跑一次（review S-1005） */
