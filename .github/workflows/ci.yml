@@ -76,6 +76,8 @@ jobs:
         # 同 check 一樣：只有明確係淨文件先跳過
         if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
         runs-on: ubuntu-latest
+        # 正常幾分鐘（裝 Chromium + build + 跑）；卡住時唔好等到 GitHub 預設 6 粒鐘（review S-1004）
+        timeout-minutes: 15
         steps:
             - uses: actions/checkout@v7
 
