@@ -27,6 +27,8 @@
 }
 
 /* MV 電視：螢幕同側邊嘅時間同進度條、快轉旋鈕（角度跟住片嘅位置） */
+/* .tv-time 連埋凹刻用嘅白色錯位嗰份（冇 data-part，CI homeview/mv 偶發） */
+.tv-time,
 [data-part='tv-time'],
 [data-part='tv-screen-time'],
 [data-part='tv-progress'],

@@ -24,6 +24,9 @@ import { shoot, shootSettled, VISUAL_RETRIES } from './shoot';
  * Preload：截住 catalog 回應（page 嘅 route 行先過 context 嗰個），Preload 停喺「載入中」影相，再放行
  *（fallback → hermetic 網絡照答），等到主頁出
  */
+/** 未畫好嘅紋理：TextureDefs 用同一個 id（rt-…）放平色圓頂住 */
+const TEXTURE_FALLBACK = 'circle[id^="rt-"]';
+
 const holdPreload = async (page: Page) => {
     let release: () => void = () => undefined;
     const released = new Promise<void>((resolve) => {
@@ -35,6 +38,9 @@ const holdPreload = async (page: Page) => {
     });
     await bootApp(page, { waitForHome: false });
     await expect(page.locator(PRELOAD)).toBeVisible();
+    // Preload 期間逐款畫紋理（warmTextures）：畫好之前係平色圓（TextureDefs 嘅 fallback）；
+    // 部機忙時會影到畫咗一半（phone-landscape 偶發），所以等晒先影
+    await expect(page.locator(TEXTURE_FALLBACK)).toHaveCount(0);
     await shoot(page, 'preload');
     release();
     await bootApp(page, { navigate: false });
