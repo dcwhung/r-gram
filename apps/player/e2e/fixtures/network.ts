@@ -1,12 +1,22 @@
 /*
  * Hermetic 網絡：
  *   播放端自己（vite preview，baseURL）  → 照行
- *   假主機（.env.e2e）                   → fakeMedia() 答：catalog、封面 PNG、音檔 WAV；其他路徑 404
+ *   假主機（.env.e2e）                   → fakeMedia() 答：catalog、封面 PNG、音檔 WAV、MV WebM、歌詞 JSON；其他路徑 404
  *   其他任何外部請求                     → 擋（記低，smoke 會驗冇）
  * 用 context.route：連 popup 同之後開嘅 page 都包埋。
  */
+import { readFileSync } from 'node:fs';
 import type { BrowserContext, Route } from '@playwright/test';
-import { coverColour, FAKE_CATALOG, IMAGE_PATH, MEDIA_PATH } from './catalog';
+import {
+    coverColour,
+    FAKE_CATALOG,
+    FEATURED_AUDIO_PATH,
+    IMAGE_PATH,
+    LYRICS_EXTENSION,
+    LYRICS_PATH,
+    MEDIA_PATH,
+    VIDEO_EXTENSION,
+} from './catalog';
 import { FAKE_ORIGIN } from './env';
 import { silentWav, solidPng } from './media';
 
@@ -18,15 +28,34 @@ const HTTP_RANGE_NOT_SATISFIABLE = 416;
 const COVER_SIDE_PX = 64;
 /** 音檔長度：P3b 嘅「播完」流程唔使等太耐 */
 export const AUDIO_SECONDS = 3;
+/** 有 MV 同歌詞嗰首（FEATURED_TRACK_NO）長啲：歌書、MV 流程同截圖做完之前唔會播完跳去下一首 */
+export const FEATURED_AUDIO_SECONDS = 60;
 
 /** 播放端用 cors 攞 catalog 同封面（Preload），假主機要答 CORS */
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 const AUDIO_TYPE = 'audio/wav';
+const VIDEO_TYPE = 'video/webm';
 
 const CATALOG_BODY = JSON.stringify(FAKE_CATALOG);
 const AUDIO_BODY = silentWav(AUDIO_SECONDS);
+const FEATURED_AUDIO_BODY = silentWav(FEATURED_AUDIO_SECONDS);
 /** 音檔大細（byte）：驗 Range 用 */
 export const AUDIO_BYTES = AUDIO_BODY.length;
+/**
+ * 假 MV：4 秒 160 × 90 單色 VP8 + 靜音 Opus（WebM，約 6 KB；入 repo，因為 Node 自己砌唔到片）。
+ * 重新生成（要 ffmpeg）：
+ *   ffmpeg -f lavfi -i "color=c=0x2a6f97:s=160x90:r=10:d=4" -f lavfi -i "anullsrc=r=48000:cl=mono" -t 4 \
+ *     -c:v libvpx -b:v 40k -c:a libopus -b:a 12k -shortest -fflags +bitexact -map_metadata -1 mv.webm
+ */
+const VIDEO_BODY = readFileSync(new URL('./media/mv.webm', import.meta.url));
+/** 假歌詞（冇時間標記：直身一欄，唔跟播放時間郁，截圖穩定） */
+const LYRICS_LINES = 6;
+const LYRICS_BODY = JSON.stringify({
+    synced: false,
+    lines: Array.from({ length: LYRICS_LINES }, (_, index) => ({
+        text: `E2E 假歌詞第 ${index + 1} 行`,
+    })),
+});
 const pngCache = new Map<string, Buffer>();
 
 const pngFor = (colour: string): Buffer => {
@@ -62,10 +91,10 @@ const parseRange = (header: string | undefined, size: number): ByteRange | null 
 };
 
 /**
- * 音檔支援 Range（206 + `Content-Range`、`Accept-Ranges: bytes`）：Chromium 嘅 `<audio>` 要靠佢先 seek 得
- *（P3b 嘅播放流程）
+ * 音檔同 MV 支援 Range（206 + `Content-Range`、`Accept-Ranges: bytes`）：Chromium 嘅 `<audio>`／`<video>`
+ * 要靠佢先 seek 得（P3b 嘅播放流程）
  */
-const fulfilAudio = (route: Route, body: Buffer) => {
+const fulfilMedia = (route: Route, body: Buffer, contentType: string) => {
     const size = body.length;
     const headers = {
         ...CORS,
@@ -75,7 +104,7 @@ const fulfilAudio = (route: Route, body: Buffer) => {
     };
     const range = parseRange(route.request().headers()['range'], size);
     if (range === undefined) {
-        return route.fulfill({ status: HTTP_OK, contentType: AUDIO_TYPE, body, headers });
+        return route.fulfill({ status: HTTP_OK, contentType, body, headers });
     }
     if (range === null) {
         return route.fulfill({
@@ -85,7 +114,7 @@ const fulfilAudio = (route: Route, body: Buffer) => {
     }
     return route.fulfill({
         status: HTTP_PARTIAL,
-        contentType: AUDIO_TYPE,
+        contentType,
         body: body.subarray(range.start, range.end + 1),
         headers: { ...headers, 'Content-Range': `bytes ${range.start}-${range.end}/${size}` },
     });
@@ -97,7 +126,14 @@ const fulfil = (route: Route, contentType: string, body: string | Buffer) =>
 const notFound = (route: Route) =>
     route.fulfill({ status: HTTP_NOT_FOUND, contentType: 'text/plain', body: '', headers: CORS });
 
-/** 假主機嘅回應（路徑 = catalog 網址、`imageBase`、`mediaBase` 入面嘅檔） */
+/** `mediaBase` 入面嘅檔：`.webm` = MV，有 MV 嗰首 = 長音檔，其他 = 短音檔 */
+const fulfilMediaFile = (route: Route, path: string) => {
+    if (path.endsWith(VIDEO_EXTENSION)) return fulfilMedia(route, VIDEO_BODY, VIDEO_TYPE);
+    const audio = path === FEATURED_AUDIO_PATH ? FEATURED_AUDIO_BODY : AUDIO_BODY;
+    return fulfilMedia(route, audio, AUDIO_TYPE);
+};
+
+/** 假主機嘅回應（路徑 = catalog 網址、`imageBase`、`mediaBase`、`lyricsBase` 入面嘅檔） */
 const fakeMedia = (route: Route, url: URL, catalogPath: string) => {
     const path = decodeURIComponent(url.pathname);
     if (path === catalogPath) return fulfil(route, 'application/json', CATALOG_BODY);
@@ -105,7 +141,10 @@ const fakeMedia = (route: Route, url: URL, catalogPath: string) => {
         const colour = coverColour(path.slice(IMAGE_PATH.length));
         return colour ? fulfil(route, 'image/png', pngFor(colour)) : notFound(route);
     }
-    if (path.startsWith(MEDIA_PATH)) return fulfilAudio(route, AUDIO_BODY);
+    if (path.startsWith(MEDIA_PATH)) return fulfilMediaFile(route, path);
+    if (path.startsWith(LYRICS_PATH) && path.endsWith(LYRICS_EXTENSION)) {
+        return fulfil(route, 'application/json', LYRICS_BODY);
+    }
     return notFound(route);
 };
 

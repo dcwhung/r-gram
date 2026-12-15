@@ -18,6 +18,8 @@ const OUT_DIR = 'e2e/dist';
 /** Preload 有最短時間（旗淡出），加埋 CI 機慢：一個 test 嘅上限 */
 const TEST_TIMEOUT_MS = 60_000;
 const SERVER_TIMEOUT_MS = 60_000;
+/** 一個 tap／click 等掣可以㩒嘅上限：流程卡住時唔使等成個 test timeout */
+const ACTION_TIMEOUT_MS = 10_000;
 const CI_RETRIES = 2;
 /**
  * 成個 run 嘅上限：webServer 或者 Preload 卡住時唔使等 test × retry 逐個 timeout（review S-1004）。
@@ -57,6 +59,7 @@ export default defineConfig<E2eOptions>({
         : 'list',
     use: {
         baseURL: BASE_URL,
+        actionTimeout: ACTION_TIMEOUT_MS,
         trace: 'off',
         // Service Worker 唔註冊：佢自己發嘅請求唔一定經 route（hermetic），亦唔使等 precache
         serviceWorkers: 'block',
