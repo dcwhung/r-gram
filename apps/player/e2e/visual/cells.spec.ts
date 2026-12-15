@@ -20,13 +20,13 @@ import { playFirstTrack, PLAYED_SEC } from '../flows/steps';
 import type { E2eDevice } from '../projects';
 import { shoot, shootSettled, VISUAL_RETRIES } from './shoot';
 
+/** 未畫好嘅紋理：TextureDefs 用同一個 id（rt-…）放平色圓頂住 */
+const TEXTURE_FALLBACK = 'circle[id^="rt-"]';
+
 /**
  * Preload：截住 catalog 回應（page 嘅 route 行先過 context 嗰個），Preload 停喺「載入中」影相，再放行
  *（fallback → hermetic 網絡照答），等到主頁出
  */
-/** 未畫好嘅紋理：TextureDefs 用同一個 id（rt-…）放平色圓頂住 */
-const TEXTURE_FALLBACK = 'circle[id^="rt-"]';
-
 const holdPreload = async (page: Page) => {
     let release: () => void = () => undefined;
     const released = new Promise<void>((resolve) => {
