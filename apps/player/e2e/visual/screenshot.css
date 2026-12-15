@@ -19,7 +19,10 @@
 [data-part='track-line'],
 [data-part='now-card-status'],
 .rotate-notice__status,
-[data-part='progress'] {
+[data-part='progress'],
+/* Duo 打開・直機蓋卡同「請打直」嘅進度條：條軌照影，淨收跟住播放時間變長嘅紅色部分（CI 偶發差 26–271 點） */
+[data-part='now-card-progress-fill'],
+[data-part='rotate-progress-fill'] {
     visibility: hidden;
 }
 
