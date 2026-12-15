@@ -49,7 +49,10 @@
 - e2e build 同正式 build 分開：`.env.e2e` 將 `VITE_CATALOG_URL` 指去假主機 `https://media.test`（`.test` 永遠唔會解析），`VITE_FONT_URL` 留空。`.env.e2e` 入 repo（`.gitignore` 有例外），冇 secret。
 - 網絡係 hermetic：`e2e/fixtures/network.ts` 用 `context.route` 答假主機（catalog = `apps/api/seed/*.json` 經 `seedToCatalog()`、單色 PNG 封面、靜音 WAV），播放端自己照行，其他外部請求一律擋兼記低；Service Worker 喺 E2E 唔註冊（`serviceWorkers: 'block'`）。
 - Spec 由 `e2e/fixtures/test.ts` import `test`／`expect`（自動裝 hermetic 網絡、收集 console error、page error）；畫面文字用 `src/i18n` 嘅 `t()`，唔寫死；selector 優先 role、label、`data-part`。
-- 截圖基準由 app 自己生成（用戶決定），唔同設計稿比對。
+- 截圖基準由 app 自己生成（用戶 2026-12-14 決定），唔同設計稿比對；設計稿對照照舊由 QA 人手做。
+- 同裝置無關嘅 spec 放 `e2e/device-independent/`，只喺 `any-device` project 跑一次；裝置 project 唔收呢個資料夾。
+- 假音檔主機支援 `Range`（206、`Content-Range`、`Accept-Ranges: bytes`，超出範圍 416），可以測拖動播放位置。
+- Smoke 嘅舞台預期數值由 `src/stage` 嘅 fit 函數計（`e2e/fixtures/stage.ts`），唔靠視窗比例。
 - Vitest 唔收 `e2e/`（播放端只收 `src/**/*.test.{ts,tsx}`）；type check 經 `apps/player/e2e/tsconfig.json`（`apps/player/tsconfig.json` 有 reference）；ESLint、Prettier 照驗，Playwright 輸出（`test-results`、`playwright-report`）同 `e2e/dist` 唔驗、唔入 repo。
 
 ## Branch 同 commit
