@@ -76,8 +76,8 @@ const shootPlaying = async (page: Page, device: E2eDevice) => {
     await expect
         .poll(async () => (await readMedia(page, 'video'))?.currentTime ?? 0)
         .toBeGreaterThan(PLAYED_SEC);
-    // 假 MV 得 4 秒：再等 shootSettled 嘅靜止時間，慢機會播完、電視收埋
-    await shoot(page, 'mv');
+    // 假 MV 有 60 秒：等電視升起嘅過場行完先影，唔會影到播完收埋
+    await shootSettled(page, 'mv');
 };
 
 test.describe.configure({ retries: VISUAL_RETRIES });

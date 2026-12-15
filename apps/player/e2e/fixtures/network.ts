@@ -42,10 +42,11 @@ const FEATURED_AUDIO_BODY = silentWav(FEATURED_AUDIO_SECONDS);
 /** 音檔大細（byte）：驗 Range 用 */
 export const AUDIO_BYTES = AUDIO_BODY.length;
 /**
- * 假 MV：4 秒 160 × 90 單色 VP8 + 靜音 Opus（WebM，約 6 KB；入 repo，因為 Node 自己砌唔到片）。
+ * 假 MV：60 秒（同第一首音檔一樣長）160 × 90 單色 VP8（每秒 1 格）+ 靜音 Opus（WebM，約 40 KB；入 repo，
+ * 因為 Node 自己砌唔到片）。之前得 4 秒：慢機影 mv 格嗰陣片播完、電視收緊，截圖定唔落（CI 偶發）。
  * 重新生成（要 ffmpeg）：
- *   ffmpeg -f lavfi -i "color=c=0x2a6f97:s=160x90:r=10:d=4" -f lavfi -i "anullsrc=r=48000:cl=mono" -t 4 \
- *     -c:v libvpx -b:v 40k -c:a libopus -b:a 12k -shortest -fflags +bitexact -map_metadata -1 mv.webm
+ *   ffmpeg -f lavfi -i "color=c=0x2a6f97:s=160x90:r=1:d=60" -f lavfi -i "anullsrc=r=48000:cl=mono" -t 60 \
+ *     -c:v libvpx -b:v 40k -c:a libopus -b:a 6k -shortest -fflags +bitexact -map_metadata -1 mv.webm
  */
 const VIDEO_BODY = readFileSync(new URL('./media/mv.webm', import.meta.url));
 /** 假歌詞（冇時間標記：直身一欄，唔跟播放時間郁，截圖穩定） */
