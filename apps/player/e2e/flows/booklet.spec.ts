@@ -14,8 +14,12 @@ import { playFirstTrack } from './steps';
 
 /** 假歌詞第一行（fixtures/network.ts） */
 const FIRST_LYRIC = 'E2E 假歌詞第 1 行';
-/** 撳幾多下 Tab：比舞台入面停得嘅位多，一定兜過一圈 */
-const TAB_PRESSES = 10;
+/**
+ * 撳幾多下 Tab = 舞台入面 `tabindex="0"` 嘅數目 × LAPS（review S-1013）：focus trap 入面停得嘅位
+ * 一定唔多過呢個數，撳兩倍一定兜過一圈
+ */
+const LAPS = 2;
+const TAB_STOPS = '[data-testid="stage"] [tabindex="0"]';
 
 const booklet = (page: Page) =>
     page.getByRole('dialog', { name: t('booklet.label', { title: FEATURED_TRACK.title }) });
@@ -42,7 +46,8 @@ const focused = (page: Page) =>
 /** 連撳 Tab：每一下都喺舞台入面、停喺 Tab 停得嘅位；回傳去過邊啲名（按次序） */
 const tabAround = async (page: Page) => {
     const visited: string[] = [];
-    for (let press = 0; press < TAB_PRESSES; press += 1) {
+    const presses = (await page.locator(TAB_STOPS).count()) * LAPS;
+    for (let press = 0; press < presses; press += 1) {
         await page.keyboard.press('Tab');
         const now = await focused(page);
         expect(now, `Tab #${press + 1}`).toMatchObject({ inStage: true, tabStop: true });
