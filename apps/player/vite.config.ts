@@ -19,6 +19,11 @@ const { version: APP_VERSION } = JSON.parse(readFileSync(PACKAGE_JSON, 'utf8')) 
 const APP_NAME = zhHant.app.name;
 const APP_DESCRIPTION = zhHant.app.description;
 
+/** E2E build（`vite build --mode e2e`）用 `.env.e2e` 固定嘅版本號，截圖基準唔會跟發佈升版本變 */
+const E2E_MODE = 'e2e';
+const appVersionFor = (mode: string, override: string | undefined): string =>
+    mode === E2E_MODE && override?.trim() ? override.trim() : APP_VERSION;
+
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
     '&': '&amp;',
     '<': '&lt;',
@@ -99,7 +104,9 @@ export default defineConfig(({ mode }) => {
     const fontUrl = env.VITE_FONT_URL;
     return {
         // Vitest 共用呢份 config，所以測試都睇到同一個 define
-        define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
+        define: {
+            __APP_VERSION__: JSON.stringify(appVersionFor(mode, env.VITE_APP_VERSION_OVERRIDE)),
+        },
         plugins: [
             react(),
             injectAppText(),

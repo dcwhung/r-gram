@@ -3,11 +3,17 @@
  *   npm run e2e         = build:e2e（`vite build --mode e2e` → e2e/dist，讀 .env.e2e）+ e2e:test
  *   npm run e2e:test    = 淨跑 Playwright（要先 build:e2e）
  * webServer 用 `vite preview` 出 e2e/dist；catalog、封面、音檔由 fixtures/network.ts 喺瀏覽器入面假裝，冇真網絡。
- * 瀏覽器：雲端 sandbox 有 `PW_CHROMIUM_PATH` 就用嗰個（唔好跑 playwright install）；CI 由
- * `npx playwright install --with-deps chromium` 裝 @playwright/test 對應嘅版本。
+ *   npm run e2e:update  = 重新生成截圖基準（`--update-snapshots=changed`：淨寫唔同咗同未有嘅；會先 build:e2e）
+ * 瀏覽器：一律用 @playwright/test 1.63.0 自己嘅完整 Chromium 153.0.8010.12（review C-007）；CI 同雲端 sandbox
+ * 點樣裝、版本檢查（globalSetup，用錯版本即刻 fail）見 fixtures/browser.ts。
+ * 截圖基準（visual/cells.spec.ts）喺 `__screenshots__/<project>/`，由 app 自己生成（用戶 2026-12-14），
+ * 一定要用 fixtures/browser.ts 嗰個 Linux 完整 Chromium（headless）生成；字體由 fonts.conf 鎖死（見嗰個檔）。
  */
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
+import { CHROMIUM_ARGS, channel, executablePath } from './fixtures/browser';
 import { APP_DIR, E2E_MODE } from './fixtures/env';
+import { FONTCONFIG_FILE } from './fixtures/fonts';
 import { type E2eDevice, type E2eOptions, E2E_DEVICES } from './projects';
 
 const CI = Boolean(process.env.CI);
@@ -18,10 +24,15 @@ const OUT_DIR = 'e2e/dist';
 /** Preload 有最短時間（旗淡出），加埋 CI 機慢：一個 test 嘅上限 */
 const TEST_TIMEOUT_MS = 60_000;
 const SERVER_TIMEOUT_MS = 60_000;
+/** 一個 tap／click 等掣可以㩒嘅上限：流程卡住時唔使等成個 test timeout */
+const ACTION_TIMEOUT_MS = 10_000;
+/** 流程 spec 喺 CI 嘅 retry（截圖 spec 唔 retry：visual/shoot.ts `VISUAL_RETRIES`） */
 const CI_RETRIES = 2;
 /**
  * 成個 run 嘅上限：webServer 或者 Preload 卡住時唔使等 test × retry 逐個 timeout（review S-1004）。
- * 正常一次 run 唔使一分鐘；CI job 自己仲有 `timeout-minutes`（ci.yml）包埋 build 同裝瀏覽器
+ * CI 綠嘅時候成個 run 約 6 分鐘（2 個 worker；sandbox 約 5 分鐘）。截圖 test 唔 retry（visual/shoot.ts
+ * `VISUAL_RETRIES`）：之前全部截圖 fail 再 retry 兩次會撞到呢個上限（review S-1012）。
+ * CI job 自己仲有 `timeout-minutes`（ci.yml）包埋 build 同裝瀏覽器
  */
 const GLOBAL_TIMEOUT_MS = 10 * 60_000;
 /** 同裝置無關嘅 spec（假主機、robots、manifest）：只喺 `any-device` project 跑一次（review S-1005） */
@@ -29,12 +40,32 @@ const DEVICE_INDEPENDENT = 'device-independent/**';
 /** `any-device` project 用嘅裝置（視窗大細冇關係，揀普通手機） */
 const ANY_DEVICE_NAME = 'phone';
 
-const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+/** 固定 1 倍：截圖基準細啲、唔跟機變 */
+const DEVICE_SCALE_FACTOR = 1;
+/**
+ * 截圖比較嘅容差（toHaveScreenshot）。基準同比較要用同一個 Linux 完整 Chromium（headless）、
+ * 同一隻字體（fonts.conf）、軟件繪圖；收埋會郁嘅嘢（screenshot.css）之後連續重影都逐點一樣，所以收得好緊：
+ *   SCREENSHOT_THRESHOLD：每點顏色差幾多先當唔同（pixelmatch 嘅 YIQ，0–1；Playwright 預設 0.2）。
+ *     0.02 ≈ 每個色版差 1–2 級都當一樣（唔同 CPU 嘅 Skia 捨入），但細字轉色（例如 #55524c → #75524c）會當唔同
+ *   SCREENSHOT_MAX_DIFF_PIXELS：成張圖最多幾多點唔同。用絕對數，唔用比例：上面嗰種細字轉色每格得 43–111 點，
+ *     比例 0.1% 喺手機已經係 329 點，會漏
+ */
+const SCREENSHOT_THRESHOLD = 0.02;
+const SCREENSHOT_MAX_DIFF_PIXELS = 20;
+/** 截圖基準：`__screenshots__/<project>/<格>.png`（唔分平台：只用 Linux Chromium 生成同比較） */
+const SNAPSHOT_PATH = '{testDir}/__screenshots__/{projectName}/{arg}{ext}';
+/** 影相嗰陣先注入嘅 CSS（收埋時間、版本號、WebGL 旗幟）；電視嗰份 visual spec 開 app 前已經注入（shoot.ts） */
+const SCREENSHOT_CSS_FILES = [
+    fileURLToPath(new URL('./visual/screenshot.css', import.meta.url)),
+    fileURLToPath(new URL('./visual/screenshotTv.css', import.meta.url)),
+];
 
 /** 一個裝置嘅瀏覽器設定（視窗、觸控）同 fixtures/test.ts 嘅 `device` */
 const browserFor = (device: E2eDevice) => ({
     browserName: 'chromium' as const,
+    channel,
     viewport: { width: device.width, height: device.height },
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     hasTouch: device.touch,
     isMobile: device.touch,
     device,
@@ -45,8 +76,20 @@ if (!anyDevice) throw new Error(`E2E device "${ANY_DEVICE_NAME}" is missing in p
 
 export default defineConfig<E2eOptions>({
     testDir: '.',
+    globalSetup: './globalSetup.ts',
     testMatch: '**/*.spec.ts',
     outputDir: 'test-results',
+    snapshotPathTemplate: SNAPSHOT_PATH,
+    expect: {
+        toHaveScreenshot: {
+            animations: 'disabled',
+            caret: 'hide',
+            scale: 'css',
+            threshold: SCREENSHOT_THRESHOLD,
+            maxDiffPixels: SCREENSHOT_MAX_DIFF_PIXELS,
+            stylePath: SCREENSHOT_CSS_FILES,
+        },
+    },
     timeout: TEST_TIMEOUT_MS,
     globalTimeout: GLOBAL_TIMEOUT_MS,
     fullyParallel: true,
@@ -57,10 +100,15 @@ export default defineConfig<E2eOptions>({
         : 'list',
     use: {
         baseURL: BASE_URL,
+        actionTimeout: ACTION_TIMEOUT_MS,
         trace: 'off',
         // Service Worker 唔註冊：佢自己發嘅請求唔一定經 route（hermetic），亦唔使等 precache
         serviceWorkers: 'block',
-        launchOptions: { executablePath },
+        launchOptions: {
+            executablePath,
+            args: CHROMIUM_ARGS,
+            env: { ...process.env, FONTCONFIG_FILE },
+        },
     },
     projects: [
         ...E2E_DEVICES.map((device) => ({

@@ -1,0 +1,37 @@
+/*
+ * 截圖基準（visual/cells.spec.ts）影相嗰陣先注入（toHaveScreenshot 嘅 stylePath）：收埋會隨時間或者版本變嘅嘢，
+ * 其他照影。動畫由 Playwright `animations: 'disabled'` 處理（有限長度 = 跳到尾，不停重覆 = 返去開頭）。
+ */
+
+/* 版本號（右上；有新版本時係版本掣膠囊入面嘅字（膠囊照影）；Preload 底部「歌迷自製 非官方 · v版本」成行）：每次發佈都升，基準唔使跟住重影 */
+[data-part='version'],
+[data-part='update-text'],
+.preload-notice {
+    visibility: hidden;
+}
+
+/* WebGL 旗幟（Preload）：每格都郁 */
+.preload-flag {
+    visibility: hidden;
+}
+
+/* 播緊嘅時間：左上「第 nn 首 · 已播 / 全長」、Duo 打開・直機蓋卡、「請打直」嘅狀態行、唱片夾嘅進度弧 */
+[data-part='track-line'],
+[data-part='now-card-status'],
+.rotate-notice__status,
+[data-part='progress'],
+/* Duo 打開・直機蓋卡同「請打直」嘅進度條：條軌照影，淨收跟住播放時間變長嘅紅色部分（CI 偶發差 26–271 點） */
+[data-part='now-card-progress-fill'],
+[data-part='rotate-progress-fill'] {
+    visibility: hidden;
+}
+
+/* MV 電視嘅時間、進度條、快轉旋鈕喺 screenshotTv.css（開 app 已經收埋，CUI-0006） */
+
+/*
+ * 底色上面嘅幼紋（StageGrain：預先畫好嘅雜訊 tile，multiply 疊喺底色上面）：純雜訊，佔基準 PNG 大細四分一至三分一，
+ * 收埋令基準細好多；幼紋本身有單元測試（StageGrain.test、textureCache.test）
+ */
+rect[fill='url(#rs-grain)'] {
+    visibility: hidden;
+}

@@ -9,13 +9,12 @@ import {
     isDesk,
     stageMode,
 } from '../src/stage/deviceClass';
+import { HOME, PRELOAD, PRELOAD_TIMEOUT_MS, VERSION } from './fixtures/app';
 import { IMAGE_PATH } from './fixtures/catalog';
 import { APP_VERSION, CATALOG_URL } from './fixtures/env';
 import { DESIGN_WIDTH, expectedFit, readPointer, readScroll, readStage } from './fixtures/stage';
 import { expect, test } from './fixtures/test';
 
-/** Preload（載入 + 旗淡出）完成嘅上限 */
-const PRELOAD_TIMEOUT_MS = 30_000;
 /** 量出嚟嘅 px 同計出嚟嘅差（四捨五入、sub-pixel） */
 const PX_TOLERANCE = 1;
 /** `--stage-height-units` 寫到小數後 4 位 */
@@ -23,9 +22,6 @@ const UNITS_TOLERANCE = 0.01;
 /** `--u` 寫到小數後 4 位（px） */
 const UNIT_TOLERANCE = 0.001;
 
-const PRELOAD = '[data-part="preload"]';
-const HOME = '[data-part="home-layer"]';
-const VERSION = '[data-part="version"]';
 const DESK_FRAME = '.stage-frame--desk';
 
 test.describe('smoke', () => {
