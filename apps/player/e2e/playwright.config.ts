@@ -11,7 +11,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
-import { channel, executablePath } from './fixtures/browser';
+import { CHROMIUM_ARGS, channel, executablePath } from './fixtures/browser';
 import { APP_DIR, E2E_MODE } from './fixtures/env';
 import { FONTCONFIG_FILE } from './fixtures/fonts';
 import { type E2eDevice, type E2eOptions, E2E_DEVICES } from './projects';
@@ -101,7 +101,11 @@ export default defineConfig<E2eOptions>({
         trace: 'off',
         // Service Worker 唔註冊：佢自己發嘅請求唔一定經 route（hermetic），亦唔使等 precache
         serviceWorkers: 'block',
-        launchOptions: { executablePath, env: { ...process.env, FONTCONFIG_FILE } },
+        launchOptions: {
+            executablePath,
+            args: CHROMIUM_ARGS,
+            env: { ...process.env, FONTCONFIG_FILE },
+        },
     },
     projects: [
         ...E2E_DEVICES.map((device) => ({
