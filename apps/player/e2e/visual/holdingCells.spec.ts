@@ -6,18 +6,16 @@
  */
 import type { Page } from '@playwright/test';
 import { t } from '../../src/i18n/t';
-import { albumAt, bootApp, controls, FEATURED_TRACK } from '../fixtures/app';
-import { audioPathFor } from '../fixtures/catalog';
+import { bootApp, controls, FEATURED_TRACK } from '../fixtures/app';
 import { serveCatalog, withTrackTitle } from '../fixtures/catalogOverride';
 import { openDial, turnDialTo } from '../fixtures/dial';
-import { FAKE_ORIGIN } from '../fixtures/env';
-import { press, pressOnHit } from '../fixtures/gestures';
+import { press } from '../fixtures/gestures';
 import { seekAudioNearEnd } from '../fixtures/mediaProbe';
 import { fulfilLongAudio } from '../fixtures/network';
 import { expect, test } from '../fixtures/test';
-import { audioUrl, expectAudioPlaying, holdDisc, playFirstTrack } from '../flows/steps';
+import { audioUrl, holdDisc, lastTrackOf, playFirstTrack, playLastTrack } from '../flows/steps';
 import type { E2eDevice } from '../projects';
-import { shootSettled, skipUnlessExtraCellsDevice } from './shoot';
+import { shootSettled, skipUnlessExtraCellsDevice, VISUAL_RETRIES } from './shoot';
 
 /** 設計稿 VIEWS「歌名較長（縮字）」「歌名好長（斷兩行）」「拎住另一隻碟：播緊嘅歌名超長」嘅示範歌名（資料，唔翻譯） */
 const TITLE_SHRINK = '歌名較長嘅示範要縮細啲字先放得落';
@@ -48,6 +46,8 @@ const parkViaMv = async (page: Page, device: E2eDevice) => {
     await press(device, tv(page).getByRole('button', { name: t('mv.stop') }));
     await expect(tv(page)).toHaveCount(0);
 };
+
+test.describe.configure({ retries: VISUAL_RETRIES });
 
 test.describe('screenshot baselines: titles and holding', () => {
     test.beforeEach(({ device }) => skipUnlessExtraCellsDevice(device));
@@ -90,18 +90,11 @@ test.describe('screenshot baselines: titles and holding', () => {
     });
 
     test('holding while the loaded disc ends', async ({ page, device }) => {
-        const album = albumAt(0);
-        const last = album.tracks.at(-1) as (typeof album.tracks)[number];
+        const last = lastTrackOf(0);
         // 最後一首用長音檔：擰碟、拎住之前唔會播完；拎住之後先跳去歌尾
-        await page.route(`${FAKE_ORIGIN}${audioPathFor(album.id, last.no)}`, fulfilLongAudio);
+        await page.route(audioUrl(0, last.no), fulfilLongAudio);
         await bootApp(page);
-        const ui = controls(page);
-        await pressOnHit(page, device, ui.discFace);
-        await expect(ui.arcList()).toBeFocused();
-        // 頭尾相接：第一首上面係最後一首
-        await page.keyboard.press('ArrowUp');
-        await press(device, ui.sleeveIdle(0, last));
-        await expectAudioPlaying(page, audioUrl(0, last.no));
+        await playLastTrack(page, device);
         await holdDisc(page, device, OTHER_DISC);
         await seekAudioNearEnd(page, BEFORE_END_SEC);
         await expect(miniTurntable(page, 'backEnded', last.title)).toBeVisible();

@@ -1,12 +1,14 @@
 /*
- * 流程同截圖共用嘅步驟：㩒唱片夾播第一隻碟第一首、等開場完真係出聲；擰去另一隻碟拎住佢。
+ * 流程同截圖共用嘅步驟：㩒唱片夾播第一隻碟第一首、等開場完真係出聲；經弧線歌單播最後一首；
+ * 擰去另一隻碟拎住佢。
  */
 import type { Page } from '@playwright/test';
+import { t } from '../../src/i18n/t';
 import { albumAt, controls, FEATURED_TRACK } from '../fixtures/app';
 import { audioPathFor } from '../fixtures/catalog';
 import { closeDial, turnDialTo } from '../fixtures/dial';
 import { FAKE_ORIGIN } from '../fixtures/env';
-import { press } from '../fixtures/gestures';
+import { press, pressOnHit } from '../fixtures/gestures';
 import { readMedia } from '../fixtures/mediaProbe';
 import { expect } from '../fixtures/test';
 import type { E2eDevice } from '../projects';
@@ -42,6 +44,32 @@ export const playFirstTrack = async (
     await press(device, ui.sleeveIdle(0, track));
     await expect(ui.sleevePlaying).toBeVisible();
     await expectAudioPlaying(page, audioUrl(0, track.no));
+};
+
+/** 第 `albumIndex` 隻碟嘅最後一首 */
+export const lastTrackOf = (albumIndex: number) => {
+    const album = albumAt(albumIndex);
+    return album.tracks.at(-1) as (typeof album.tracks)[number];
+};
+
+/**
+ * 播第一隻碟嘅最後一首：㩒碟面開弧線歌單 → ↑（頭尾相接，第一首上面係最後一首）→ 㩒唱片夾播框入面嗰首，
+ * 等到真係出聲（review S-1014：ended.spec 同 holdingCells.spec 共用）
+ */
+export const playLastTrack = async (page: Page, device: E2eDevice) => {
+    const ui = controls(page);
+    const last = lastTrackOf(0);
+    await pressOnHit(page, device, ui.discFace);
+    await expect(ui.arcList()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    const lastRow = t('list.track', { no: last.no, title: last.title });
+    await expect(ui.arcList().getByRole('option', { name: lastRow })).toHaveAttribute(
+        'aria-selected',
+        'true',
+    );
+    await press(device, ui.sleeveIdle(0, last));
+    await expectAudioPlaying(page, audioUrl(0, last.no));
+    return last;
 };
 
 /**
