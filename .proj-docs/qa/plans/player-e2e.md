@@ -23,3 +23,4 @@
 - Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit；改到電視收埋規則時加 `--color-tv-emboss` → homeview cells（mv 應該 fail）
 - PWA gate: no（SW 刻意 block；版本掣用 `fakeUpdate` 假 SW，唔改 app code）。Security／Data: no（冇 secret、`.test` 網域）。Performance: no
 - Out of scope: `src/stage` fit 純函數本身（`player-foundation` unit）；設計稿逐點比對（QA 人手）；backlog B-181（S-1007、S-1010、S-1011）、B-182（`homeview` discs 流程完整 run 偶發 fail）；GitHub Actions 本機跑唔到
+- 2026-12-15（release 1.4.0，`056c2ef`..`51e6ed0`；review `reviews/2026-12-15_re-review_T-040-P3b-e2e.md` 100）：AC-10 版本號固定：`.env.e2e` `VITE_APP_VERSION_OVERRIDE=0.0.0`，`fixtures/env.ts` 嘅 `APP_VERSION` 讀佢（冇設定即刻 throw）；e2e build 嘅 `__APP_VERSION__` = 0.0.0，正式 build 照用 `package.json`；`update-*` 4 格基準用 0.0.0 重影。驗：`build:e2e` bundle 有 `0.0.0` 冇 `1.4.0`；`updateCells` `--repeat-each=16 --workers=2` + 完整 run + CI 同一個 SHA 綠兩次
