@@ -51,6 +51,9 @@
 - Spec 由 `e2e/fixtures/test.ts` import `test`／`expect`（自動裝 hermetic 網絡、收集 console error、page error）；畫面文字用 `src/i18n` 嘅 `t()`，唔寫死；selector 優先 role、label、`data-part`。
 - 截圖基準由 app 自己生成（用戶 2026-12-14 決定），唔同設計稿比對；設計稿對照照舊由 QA 人手做。
 - 截圖基準（P3b）：`e2e/visual/cells.spec.ts`，每個裝置 project 一個 test 順住影 preload、home-idle、arc-list、dial-open、home-playing、booklet、mv（手機打橫：preload、rotate-notice；電腦嘅機身同枱面喺每格 viewport 入面）；PNG 喺 `e2e/__screenshots__/<project>/<格>.png`（入 repo，淨影 viewport、`deviceScaleFactor` 1）。
+    - 第 18–20 版其餘靜態格（長歌名、播緊時揀碟、拎住另一隻碟（連「已播完」）、長歌單 30 首頭尾、歌少嘅碟、指住 ♥、版本掣四格）：`e2e/visual/{holdingCells,listCells,updateCells}.spec.ts`，**淨係 `phone-tall`**（驗內容同狀態，唔係裝置版面；其他 project skip）。共用 `visual/shoot.ts`：`shootSettled` 先等冇有限長度動畫、再等 `MOTION.scene.tvRiseMs` 先影（有啲過場由 timer 開始，toHaveScreenshot 嘅「兩張一樣」會太早當定咗；Preload、「請打直」一直有動畫，MV 假片得 4 秒，用 `shoot`）。
+    - 個別 test 換 catalog：`fixtures/catalogOverride.ts`（page.route，淨係改歌名呢類資料；碟嘅數目、次序、id 唔郁，字母盤同其他基準唔變）。要加碟就一定要咁做，唔好改 `FAKE_CATALOG`。
+    - 「有新版本」：`fixtures/fakeUpdate.ts` 用 init script 換走 `navigator.serviceWorker`（`waiting` 已有新版）+ sessionStorage 防 loop 記錄，開 app 唔會自動換版，Preload 完出版本掣；唔改 app code。版本掣膠囊入面嘅版本號喺影相時收埋。
     - 更新：`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e:update -w apps/player`（= `build:e2e` + `--update-snapshots`；淨更新截圖加 `-- visual`）。**一定要喺雲端 sandbox 或者 CI 嘅 Linux headless Chromium 生成**（`@playwright/test` 1.63.0 → Chromium 1243）；macOS／Windows 生成嘅唔准入 repo。改咗畫面就連新基準一齊入 `test:` commit，review 睇 PNG diff；CI 失敗會上載 actual／diff（artifact `player-e2e-report`）。
     - 容差（`playwright.config.ts` 常數）：每點 `threshold` 0.02（每個色版差 1–2 級當一樣）、成張最多 `maxDiffPixels` 20 點（絕對數）。同一個 Chromium、同一隻字體、軟件繪圖，sandbox 重影係逐點一樣；細字轉色（例如 `--color-info-soft` #55524c → #75524c）每格 43–111 點唔同，會 fail（已驗）。比例容差（0.1% = 手機 329 點）會漏呢種改動，所以唔用。
     - 字體：`e2e/fonts.conf`（經 `FONTCONFIG_FILE` 畀測試瀏覽器）淨係俾佢見到 WenQuanYi Zen Hei（`playwright install --with-deps` 喺 Ubuntu 24.04 一定裝），截圖唔受每部機裝咗乜字體影響；打包嘅 Rokkitt 照用。
