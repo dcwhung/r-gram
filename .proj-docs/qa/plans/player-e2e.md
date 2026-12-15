@@ -1,23 +1,25 @@
 # Test Plan — player-e2e
 
-- Chain: 播放端 E2E 基建（T-040 P3a）：Playwright 設定、8 個裝置 project + `any-device`、hermetic 網絡（假主機 `https://media.test`：假 catalog、單色 PNG、靜音 WAV 連 Range）、smoke spec（B-023）、CI `e2e` job
-- AC（L1 來源：Plan T-040 行（L580、L1758）、backlog B-023（已刪，內容見 Plan）、`.claude/CLAUDE.md`「播放端 E2E」）:
-    - AC-1 Smoke（B-023）：每個裝置開 app → Preload 完 → 主頁；`deviceClass`／`stageMode`／`isDesk` 同 project 一致；`lang` = `zh-Hant`；`--u`、`--stage-height-units`、舞台 `offsetX`／`offsetY` = `src/stage` fit 函數（`fixtures/stage.ts`）；電腦機身只喺 desktop；「請打直」只喺 phone-landscape；版本號；頁面唔捲動；冇 console error、page error
-    - AC-2 Hermetic：catalog 同封面由假主機答；其他外部請求一律擋兼記低，smoke 驗 `blocked` 係空；Service Worker 唔註冊
-    - AC-3 假音檔主機 Range：200 全檔 + `Accept-Ranges`；206 + `Content-Range`；`start-`；出界 416（`device-independent/fakeMedia.spec`）
-    - AC-4 PWA 檔：robots.txt、manifest `name`／`description` = 語言檔（`device-independent/pwaFiles.spec`）
-    - AC-5 Build 分開：`build:e2e` 出 `apps/player/e2e/dist`（讀 `.env.e2e`），正常 `apps/player/dist` 唔受影響；Vitest 唔收 `e2e/`
-    - AC-6 CI `e2e` job：`needs: changes`、同 `check` 一樣嘅 `if`、`timeout-minutes`、`playwright install --with-deps chromium`、`build:e2e` → `e2e:test`、失敗先上傳報告；同 `check` 並行
+- Chain: 播放端 E2E（T-040）：P3a 基建（Playwright 設定、8 個裝置 project + `any-device`、hermetic 網絡、smoke、CI `e2e` job）；P3b 流程 a–g、截圖基準 70 格、鎖死 Chromium 153 + `fonts.conf`（C-007）
+- AC（L1：Plan T-040（L580、L1758）、backlog B-023、`.claude/CLAUDE.md`「播放端 E2E」、review C-007／W-182）:
+    - AC-1 Smoke（B-023）：每個裝置 Preload 完 → 主頁；`deviceClass`／`stageMode`／`isDesk`、`lang`、`--u`、舞台 offset = `src/stage` fit 函數；機身淨 desktop；「請打直」淨 phone-landscape；版本號；唔捲動；冇 console／page error
+    - AC-2 Hermetic：catalog、封面、音檔、MV 由假主機答；其他外部請求擋兼記低（`blocked` 空）；SW 唔註冊
+    - AC-3 假音檔 Range（200／206／`start-`／416）；AC-4 PWA 檔（robots、manifest = 語言檔）
+    - AC-5 `build:e2e` 出 `e2e/dist`，正式 `dist` 唔受影響；Vitest 唔收 `e2e/`
+    - AC-6 CI `e2e` job：`needs: changes`、同 `check` 並行、`playwright install --with-deps --no-shell chromium`、`build:e2e` → `e2e:test`、失敗上傳報告
+    - AC-7 流程（P3b）：a 播歌、b 擰碟拎住另一隻碟、c 弧線歌單、d 歌書（focus）、e MV、f 播完最後一首 3 秒（D99，同 `home-idle` 基準比，W-182）、g 減少動態效果；手機打橫 skip
+    - AC-8 截圖基準：每裝置主要格（cells）+ phone-tall 第 18–20 版其餘 19 格；`scale: css`、dpr 1、`threshold` 0.02、`maxDiffPixels` 20；`screenshot.css` 收埋隨時間變嘅嘢（連 Duo 打開・直機蓋卡同「請打直」進度條，0137e4e）；截圖 spec 唔 retry
+    - AC-9 Binary／字體 guard（C-007）：`globalSetup` 驗 Chromium = 153.0.8010.12、`fc-list` 經 `fonts.conf` 淨見 WenQuanYi Zen Hei，唔啱即刻 fail
 - Scope files:
-    - `apps/player/e2e/**`（git tracked：`playwright.config.ts`、`projects.ts`、`tsconfig.json`、`smoke.spec.ts`、`device-independent/{fakeMedia,pwaFiles}.spec.ts`、`fixtures/{catalog,env,media,network,stage,test}.ts`）
-    - `apps/player/.env.e2e`
-    - `.github/workflows/ci.yml`（`e2e` job；同 `repo-scaffold` 共用）
-    - 相關但屬其他鏈：`apps/player/package.json` 嘅 e2e script（`player-foundation`）、根 `package.json` `e2e` script（`repo-scaffold`）
-- Commands（cloud sandbox；唔好跑 `playwright install`）:
-    - `npm run lint`、`npm run typecheck`
-    - `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -w apps/player -- --trace off`（預期 13 tests：8 smoke + 4 fakeMedia + 1 pwaFiles）
-    - 根目錄：`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --project phone`（1 test）
-    - CI：同一個 SHA 嘅 `Player E2E` job 綠就引用（`gh run view <id> --json jobs`）
-- Fail 能力（第一次 S1 做咗；之後只喺 fixtures／smoke 斷言改動時重做）：暫時改壞 → 跑 → 還原，唔 commit：`.env.e2e` 加外部字體網址、build 後 `lang`、`useStageFit` 嘅 split `offsetX`、desk `offsetY`
-- PWA gate: no（SW 喺 E2E 刻意 block；PWA 更新屬 `player-pwa`）。Security / Data gate: no（冇 secret；`.test` 保留網域）。Performance gate: no
-- Out of scope: P3b（流程、截圖基準、減少動態效果）；`src/stage` fit 純函數本身（改咗 expected 同 actual 一齊變，由 `player-foundation` unit test 驗）；GitHub Actions 喺本機跑唔到
+    - `apps/player/e2e/**`（git tracked：config、`projects.ts`、`globalSetup.ts`、`fonts.conf`、`tsconfig.json`、`smoke.spec.ts`、`device-independent/*`、`fixtures/**`（連 `media/mv.webm`）、`flows/**`、`visual/**`、`__screenshots__/**`）
+    - `apps/player/.env.e2e`；`.github/workflows/ci.yml`（`e2e` job；同 `repo-scaffold` 共用）
+    - 相關但屬其他鏈：`apps/player/package.json` 嘅 e2e script（`player-foundation`）、根 `package.json`、`.gitignore`（`repo-scaffold`）
+- Commands（cloud sandbox，喺 `apps/player`；唔好跑 `playwright install` 去系統位置、唔好 `--update-snapshots`）:
+    - 根目錄 `npm run lint`、`npm run typecheck`
+    - `npm run build:e2e`；`FONTCONFIG_FILE="$PWD/e2e/fonts.conf" fc-list`（淨 wqy-zenhei）
+    - `PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw153 npx playwright test -c e2e/playwright.config.ts`（完整 run 一次；預期 13 P3a + P3b 流程同截圖）
+    - 改咗嘅截圖格／不穩定修正：淨跑嗰個 project + spec，`--repeat-each` 驗穩定（例：`--project=duo-open-portrait visual/cells.spec.ts --repeat-each=8`）
+    - CI：同一個 SHA 嘅 `Player E2E` 綠就引用（`gh run view <id> --json jobs`）；截圖鏈要同一個 SHA 綠兩次先當穩定
+- Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit
+- PWA gate: no（SW 刻意 block；版本掣用 `fakeUpdate` 假 SW，唔改 app code）。Security／Data: no（冇 secret、`.test` 網域）。Performance: no
+- Out of scope: `src/stage` fit 純函數本身（`player-foundation` unit）；設計稿逐點比對（QA 人手）；backlog B-181（S-1007、S-1010、S-1011）、B-182（`homeview` discs 流程完整 run 偶發 fail）；GitHub Actions 本機跑唔到
