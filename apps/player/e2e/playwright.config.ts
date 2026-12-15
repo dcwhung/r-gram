@@ -3,9 +3,13 @@
  *   npm run e2e         = build:e2e（`vite build --mode e2e` → e2e/dist，讀 .env.e2e）+ e2e:test
  *   npm run e2e:test    = 淨跑 Playwright（要先 build:e2e）
  * webServer 用 `vite preview` 出 e2e/dist；catalog、封面、音檔由 fixtures/network.ts 喺瀏覽器入面假裝，冇真網絡。
+ *   npm run e2e:update  = 重新生成截圖基準（`--update-snapshots`；要先 build:e2e）
  * 瀏覽器：雲端 sandbox 有 `PW_CHROMIUM_PATH` 就用嗰個（唔好跑 playwright install）；CI 由
  * `npx playwright install --with-deps chromium` 裝 @playwright/test 對應嘅版本。
+ * 截圖基準（visual/cells.spec.ts）喺 `__screenshots__/<project>/`，由 app 自己生成（用戶 2026-12-14），
+ * 一定要用 sandbox／CI 嗰個 Linux headless Chromium 生成；字體由 fonts.conf 鎖死（見嗰個檔）。
  */
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 import { APP_DIR, E2E_MODE } from './fixtures/env';
 import { type E2eDevice, type E2eOptions, E2E_DEVICES } from './projects';
@@ -32,11 +36,30 @@ const DEVICE_INDEPENDENT = 'device-independent/**';
 const ANY_DEVICE_NAME = 'phone';
 
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+/** 測試瀏覽器淨係見到一隻系統字體（fonts.conf）：截圖唔受每部機裝咗乜字體影響 */
+const FONTCONFIG_FILE = fileURLToPath(new URL('./fonts.conf', import.meta.url));
+/** 固定 1 倍：截圖基準細啲、唔跟機變 */
+const DEVICE_SCALE_FACTOR = 1;
+/**
+ * 截圖比較嘅容差（toHaveScreenshot）。基準同 CI 都係同一個 Linux headless Chromium（@playwright/test 1.63.0 →
+ * Chromium 1243）、同一隻字體（fonts.conf）、軟件繪圖；收埋會郁嘅嘢（screenshot.css）之後連續重影都逐點一樣，所以收得好緊：
+ *   SCREENSHOT_THRESHOLD：每點顏色差幾多先當唔同（pixelmatch 嘅 YIQ，0–1；Playwright 預設 0.2）。
+ *     0.02 ≈ 每個色版差 1–2 級都當一樣（唔同 CPU 嘅 Skia 捨入），但細字轉色（例如 #55524c → #75524c）會當唔同
+ *   SCREENSHOT_MAX_DIFF_PIXELS：成張圖最多幾多點唔同。用絕對數，唔用比例：上面嗰種細字轉色每格得 43–111 點，
+ *     比例 0.1% 喺手機已經係 329 點，會漏
+ */
+const SCREENSHOT_THRESHOLD = 0.02;
+const SCREENSHOT_MAX_DIFF_PIXELS = 20;
+/** 截圖基準：`__screenshots__/<project>/<格>.png`（唔分平台：只用 Linux Chromium 生成同比較） */
+const SNAPSHOT_PATH = '{testDir}/__screenshots__/{projectName}/{arg}{ext}';
+/** 影相嗰陣先注入嘅 CSS（收埋時間、版本號、WebGL 旗幟） */
+const SCREENSHOT_CSS = fileURLToPath(new URL('./visual/screenshot.css', import.meta.url));
 
 /** 一個裝置嘅瀏覽器設定（視窗、觸控）同 fixtures/test.ts 嘅 `device` */
 const browserFor = (device: E2eDevice) => ({
     browserName: 'chromium' as const,
     viewport: { width: device.width, height: device.height },
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     hasTouch: device.touch,
     isMobile: device.touch,
     device,
@@ -49,6 +72,17 @@ export default defineConfig<E2eOptions>({
     testDir: '.',
     testMatch: '**/*.spec.ts',
     outputDir: 'test-results',
+    snapshotPathTemplate: SNAPSHOT_PATH,
+    expect: {
+        toHaveScreenshot: {
+            animations: 'disabled',
+            caret: 'hide',
+            scale: 'css',
+            threshold: SCREENSHOT_THRESHOLD,
+            maxDiffPixels: SCREENSHOT_MAX_DIFF_PIXELS,
+            stylePath: SCREENSHOT_CSS,
+        },
+    },
     timeout: TEST_TIMEOUT_MS,
     globalTimeout: GLOBAL_TIMEOUT_MS,
     fullyParallel: true,
@@ -63,7 +97,7 @@ export default defineConfig<E2eOptions>({
         trace: 'off',
         // Service Worker 唔註冊：佢自己發嘅請求唔一定經 route（hermetic），亦唔使等 precache
         serviceWorkers: 'block',
-        launchOptions: { executablePath },
+        launchOptions: { executablePath, env: { ...process.env, FONTCONFIG_FILE } },
     },
     projects: [
         ...E2E_DEVICES.map((device) => ({
