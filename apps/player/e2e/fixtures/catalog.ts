@@ -14,7 +14,7 @@ import {
     type SeedTrack,
 } from '@r-gram/catalog';
 import { APP_DIR, FAKE_ORIGIN } from './env';
-import { hueColour } from './media';
+import { HUE_TURN, hueColour } from './media';
 
 /** 假主機上面嘅路徑（同 Worker 嘅 `/catalog/v1/*` 一樣，Service Worker 嘅 cache 規則對得上） */
 export const IMAGE_PATH = '/catalog/v1/img/';
@@ -24,7 +24,6 @@ export const AUDIO_EXTENSION = '.wav';
 export const IMAGE_EXTENSION = '.png';
 
 const GENERATED_AT = '2026-12-01T00:00:00.000Z';
-const HUE_TURN = 360;
 const TRACK_NO_DIGITS = 2;
 
 const readSeed = <T>(name: string): T =>

@@ -11,6 +11,17 @@ const FILTER_NONE = 0;
 const HEX_RADIX = 16;
 const BYTE_MASK = 0xff;
 const BITS_PER_BYTE = 8;
+/** PNG chunk 嘅 length 同 CRC 各佔 4 byte（UInt32 big-endian） */
+const UINT32_BYTES = 4;
+
+/** IHDR data 嘅 byte offset（PNG spec §11.2.2）：width、height、bit depth、colour type，其後 3 byte 全部 0 */
+const IHDR = {
+    bytes: 13,
+    width: 0,
+    height: 4,
+    bitDepth: 8,
+    colourType: 9,
+} as const;
 
 /** CRC-32（PNG chunk 用；IEEE 多項式） */
 const CRC_POLY = 0xedb88320;
@@ -27,10 +38,10 @@ const crc32 = (bytes: Buffer): number => {
 };
 
 const chunk = (type: string, data: Buffer): Buffer => {
-    const length = Buffer.alloc(4);
+    const length = Buffer.alloc(UINT32_BYTES);
     length.writeUInt32BE(data.length);
     const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4);
+    const crc = Buffer.alloc(UINT32_BYTES);
     crc.writeUInt32BE(crc32(body));
     return Buffer.concat([length, body, crc]);
 };
@@ -40,11 +51,11 @@ const rgbOf = (hex: string): Buffer => Buffer.from(hex.replace('#', ''), 'hex');
 
 /** 正方形單色 PNG（`side` × `side`，`colour` = `#rrggbb`） */
 export const solidPng = (side: number, colour: string): Buffer => {
-    const header = Buffer.alloc(13);
-    header.writeUInt32BE(side, 0);
-    header.writeUInt32BE(side, 4);
-    header.writeUInt8(BIT_DEPTH, 8);
-    header.writeUInt8(COLOUR_TYPE_RGB, 9);
+    const header = Buffer.alloc(IHDR.bytes);
+    header.writeUInt32BE(side, IHDR.width);
+    header.writeUInt32BE(side, IHDR.height);
+    header.writeUInt8(BIT_DEPTH, IHDR.bitDepth);
+    header.writeUInt8(COLOUR_TYPE_RGB, IHDR.colourType);
     const rgb = rgbOf(colour);
     const row = Buffer.concat([Buffer.from([FILTER_NONE]), ...Array(side).fill(rgb)]);
     const pixels = deflateSync(Buffer.concat(Array<Buffer>(side).fill(row)));
@@ -61,6 +72,23 @@ const BITS_PER_SAMPLE = 16;
 const BYTES_PER_SAMPLE = BITS_PER_SAMPLE / BITS_PER_BYTE;
 const CHANNELS = 1;
 const WAV_HEADER_BYTES = 44;
+/** RIFF 大細 = 成個檔減開頭 "RIFF" 同大細本身（8 byte） */
+const RIFF_PREAMBLE_BYTES = 8;
+/** 標準 44 byte PCM WAV header 嘅欄位 byte offset */
+const WAV = {
+    riff: 0,
+    riffSize: 4,
+    waveFmt: 8,
+    fmtSize: 16,
+    format: 20,
+    channels: 22,
+    sampleRate: 24,
+    byteRate: 28,
+    blockAlign: 32,
+    bitsPerSample: 34,
+    data: 36,
+    dataSize: 40,
+} as const;
 const FMT_CHUNK_BYTES = 16;
 const FORMAT_PCM = 1;
 
@@ -68,22 +96,23 @@ const FORMAT_PCM = 1;
 export const silentWav = (seconds: number): Buffer => {
     const dataBytes = Math.round(seconds * SAMPLE_RATE) * BYTES_PER_SAMPLE * CHANNELS;
     const wav = Buffer.alloc(WAV_HEADER_BYTES + dataBytes);
-    wav.write('RIFF', 0, 'ascii');
-    wav.writeUInt32LE(WAV_HEADER_BYTES - 8 + dataBytes, 4);
-    wav.write('WAVEfmt ', 8, 'ascii');
-    wav.writeUInt32LE(FMT_CHUNK_BYTES, 16);
-    wav.writeUInt16LE(FORMAT_PCM, 20);
-    wav.writeUInt16LE(CHANNELS, 22);
-    wav.writeUInt32LE(SAMPLE_RATE, 24);
-    wav.writeUInt32LE(SAMPLE_RATE * BYTES_PER_SAMPLE * CHANNELS, 28);
-    wav.writeUInt16LE(BYTES_PER_SAMPLE * CHANNELS, 32);
-    wav.writeUInt16LE(BITS_PER_SAMPLE, 34);
-    wav.write('data', 36, 'ascii');
-    wav.writeUInt32LE(dataBytes, 40);
+    wav.write('RIFF', WAV.riff, 'ascii');
+    wav.writeUInt32LE(WAV_HEADER_BYTES - RIFF_PREAMBLE_BYTES + dataBytes, WAV.riffSize);
+    wav.write('WAVEfmt ', WAV.waveFmt, 'ascii');
+    wav.writeUInt32LE(FMT_CHUNK_BYTES, WAV.fmtSize);
+    wav.writeUInt16LE(FORMAT_PCM, WAV.format);
+    wav.writeUInt16LE(CHANNELS, WAV.channels);
+    wav.writeUInt32LE(SAMPLE_RATE, WAV.sampleRate);
+    wav.writeUInt32LE(SAMPLE_RATE * BYTES_PER_SAMPLE * CHANNELS, WAV.byteRate);
+    wav.writeUInt16LE(BYTES_PER_SAMPLE * CHANNELS, WAV.blockAlign);
+    wav.writeUInt16LE(BITS_PER_SAMPLE, WAV.bitsPerSample);
+    wav.write('data', WAV.data, 'ascii');
+    wav.writeUInt32LE(dataBytes, WAV.dataSize);
     return wav;
 };
 
-const HUE_TURN = 360;
+/** 色相一圈（度）；catalog.ts 用嚟平均分每隻碟嘅色 */
+export const HUE_TURN = 360;
 const SATURATION = 0.55;
 const LIGHTNESS = 0.45;
 const HUE_SECTOR = 60;
