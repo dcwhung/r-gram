@@ -4,7 +4,6 @@ Review 同 QA 留低、未有對應任務嘅項目。做完就刪走嗰行。
 
 | # | 來源 | 項目 | 幾時做 |
 | --- | --- | --- | --- |
-| B-001 | Re-review T-001 / T-002（Observation） | Catalog validator 嘅 base URL 一定要 `https://`。播放端 E2E 嘅「假 catalog + 本機模擬媒體 server」唔可以用 `http://localhost`：用 Playwright 攔截 `https://` 請求，或者本機起 https | T-031、T-040 |
 | B-008 | T-030（`npm audit`）；2026-12-09 已做（`2c9aa11`） | `vite-plugin-pwa` → `workbox-build` → `glob`／`minimatch` 嘅 4 個 moderate 警告已用根 `package.json` `overrides`（淨係 `workbox-build` 底下嘅 `glob` → `^15.0.3`）清走，`npm audit` 0。**剩低**（S-718）：上游 `workbox-build` 放寬 `glob` 版本之後拎走 override；升級 `vite-plugin-pwa`／`workbox-build` 時要重新檢查（`npm ls glob`、SW precache 清單） | 升級 `vite-plugin-pwa`／`workbox-build` 時 |
 | B-019 | Review T-020 / T-021（Observation） | ①②③ 用戶 2026-12-09 決定刪走（已經係寫 code 常識）。**剩低**：④ `/auth/google/start` 同 callback 冇 rate limit；⑤ 自訂網域要加 HSTS；CI 未有 Worker bundle 檢查 | T-028 |
 
