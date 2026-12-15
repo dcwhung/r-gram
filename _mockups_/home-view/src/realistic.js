@@ -613,8 +613,12 @@
     const TV_ICONS = {
         speaker: '<path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 4.1Q9.6 6 8.4 7.9M10.2 2.6Q12.6 6 10.2 9.4" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/>',
         seek: '<path d="M4.4 .6V7.4L.4 4zM8.8 .6V7.4L4.8 4zM11.2 .6 15.2 4 11.2 7.4zM15.6 .6 19.6 4 15.6 7.4z" fill="#d9d6cc"/>',
+        // 靜音（B-176，跟 S-875）：喇叭 + ×（× 取代聲波），同手機稿、Duo 同 app TvGlyph CROSS 一樣
+        speakerMuted: '<path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1z" fill="#d9d6cc"/><path d="M8.4 3.8L12 8.2M12 3.8L8.4 8.2" fill="none" stroke="#d9d6cc" stroke-width="1.1" stroke-linecap="round"/>',
     };
-    const tvControlPlate = (k) => {
+    /** 音量旋鈕嘅 icon：靜音時換做喇叭 + ×（同 Duo speakerIcon） */
+    const speakerIcon = (st) => (st.mvMuted ? 'speakerMuted' : 'speaker');
+    const tvControlPlate = (k, st) => {
         const L = HV_TV_LAYOUT;
         const { x, y, w, h, r } = L.plate;
         const cy = y + h / 2;
@@ -624,7 +628,7 @@
         out += rr(x, y, w, h, r, `fill="#000" filter="${realInset(0, 1.2, 0, '#ffffff', 0.16)}"`) + rr(x, y, w, h, r, `fill="#000" filter="${realInset(0, -2.4, 3, '#000000', 0.75)}"`);
         L.knobs.forEach(([kx, label, angle, icon]) => {
             out += `<g transform="translate(${kx} ${cy}) scale(${L.knobScale})">${tvKnobReal(0, 0, angle, T[label], k * L.knobScale)}</g>`;
-            out += `<g transform="translate(${kx + L.iconDx} ${n3(cy - 4)})">${TV_ICONS[icon]}</g>`;
+            out += `<g transform="translate(${kx + L.iconDx} ${n3(cy - 4)})">${TV_ICONS[icon === 'speaker' ? speakerIcon(st) : icon]}</g>`;
         });
         const G = L.grille;
         for (let i = 0; i < G.slats; i += 1) {
@@ -679,7 +683,7 @@
             `<text x="${x}" y="${n3(S.rowY + 4.9)}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${fill}"${extra}>${value}</text>`;
         out += text(40.7, 12.6, SLAB, 400, '#26272a', 'MV') + text(64.5, 14, CJK, 700, '#111', SONG.title);
         out += text(S.timeX, 10.6, SLAB_LIGHT, 400, '#45474a', MV.time, ' text-anchor="end" letter-spacing="1.3"');
-        out += tvControlPlate(k);
+        out += tvControlPlate(k, st);
         const active = st.mvClosing ? 'tvstop' : st.mvPaused ? 'tvpause' : 'tvplay';
         ['tvplay', 'tvpause', 'tvstop'].forEach((name, i) => { out += tvButtonReal(name, i, active, glow, k); });
         return `<g data-swap="tv"><g transform="translate(${TV.x} ${TV.y}) scale(${n3(k)})">${out}</g></g>`;

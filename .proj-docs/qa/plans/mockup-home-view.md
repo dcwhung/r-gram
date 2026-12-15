@@ -29,3 +29,4 @@
 - PWA gate: no（設計稿，唔係 app code）
 - Out of scope: 設計意見（第 9 稿已由用戶 2026-12-10 確認）；歌詞／credit 細過 14 px（用戶要求）；`apps/player` 實作（T-093 之後）
 - 2026-12-14（T-170，CR-032 設計稿同步；QA `2026-12-14_qa_T-170_dial-stack-drag.md`；review `reviews/2026-12-14_review_T-170_dial-stack-drag.md` 100（C-006 修正後））：`template.html` 加 `data-stack` 拖碟疊／㩒鄰碟。驗：重跑 `build.py` `git diff --exit-code` 乾淨；Playwright 載入 0 error、`ul.facts` 0 唔符合（`/tmp/…/scratchpad/qa-t170/``mock.cjs`）
+- 2026-12-14（P2：B-176、B-170；QA `.proj-docs/qa/2026-12-14_qa_P2-mockup-cleanups.md`；review `reviews/2026-12-14_review_P2-mockup-cleanups.md` 100）：驗：重跑 `build.py` `git diff --exit-code` 乾淨；載入 0 error；「MV 電視（靜音）」格係喇叭 + ×（`qa-p2/pages.cjs`）
