@@ -5,6 +5,8 @@
  * 手機打橫淨係 preload 同「請打直」。電腦（`desktop`）嘅機身同枱面（CR-033）畫喺舞台入面，每格成個 viewport
  * 都影埋，唔使另外一格。基準喺 `__screenshots__/<project>/<格>.png`（playwright.config.ts），
  * 淨影 viewport；時間、版本號、WebGL 旗幟喺影相時收埋（screenshot.css）。重新生成：`npm run e2e:update -w apps/player`。
+ * 第 18–20 版其餘靜態格（長歌名、拎住另一隻碟、長歌單、歌少嘅碟、♥、版本掣）淨係高身手機：
+ * holdingCells、listCells、updateCells（shoot.ts）。
  */
 import type { Page } from '@playwright/test';
 import { t } from '../../src/i18n/t';
@@ -16,14 +18,7 @@ import { readMedia } from '../fixtures/mediaProbe';
 import { expect, test } from '../fixtures/test';
 import { playFirstTrack, PLAYED_SEC } from '../flows/steps';
 import type { E2eDevice } from '../projects';
-
-/** 截圖前等字體同畫面定落嚟（Preload 期間已經畫好紋理；toHaveScreenshot 自己會等兩張一樣） */
-const settle = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined));
-
-const shoot = async (page: Page, name: string) => {
-    await settle(page);
-    await expect.soft(page, name).toHaveScreenshot(`${name}.png`);
-};
+import { shoot, shootSettled } from './shoot';
 
 /**
  * Preload：截住 catalog 回應（page 嘅 route 行先過 context 嗰個），Preload 停喺「載入中」影相，再放行
@@ -49,7 +44,7 @@ const shootArcList = async (page: Page, device: E2eDevice) => {
     const ui = controls(page);
     await pressOnHit(page, device, ui.discFace);
     await expect(ui.arcList()).toBeVisible();
-    await shoot(page, 'arc-list');
+    await shootSettled(page, 'arc-list');
     await pressOnHit(page, device, ui.listVeil);
     await expect(ui.arcList()).toHaveCount(0);
 };
@@ -59,7 +54,7 @@ const shootDial = async (page: Page, device: E2eDevice) => {
     const ui = controls(page);
     await turnDialTo(page, ui.dial, 1);
     await expect(ui.dial).toHaveAttribute('aria-valuenow', '1');
-    await shoot(page, 'dial-open');
+    await shootSettled(page, 'dial-open');
     await turnDialTo(page, ui.dial, 0);
     await closeDial(page, device);
     await expect(ui.sleeveIdle()).toBeEnabled();
@@ -68,11 +63,11 @@ const shootDial = async (page: Page, device: E2eDevice) => {
 const shootPlaying = async (page: Page, device: E2eDevice) => {
     const ui = controls(page);
     await playFirstTrack(page, device);
-    await shoot(page, 'home-playing');
+    await shootSettled(page, 'home-playing');
 
     await press(device, ui.bookletButton);
     await expect(page.getByRole('dialog')).toBeVisible();
-    await shoot(page, 'booklet');
+    await shootSettled(page, 'booklet');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
@@ -81,6 +76,7 @@ const shootPlaying = async (page: Page, device: E2eDevice) => {
     await expect
         .poll(async () => (await readMedia(page, 'video'))?.currentTime ?? 0)
         .toBeGreaterThan(PLAYED_SEC);
+    // 假 MV 得 4 秒：再等 shootSettled 嘅靜止時間，慢機會播完、電視收埋
     await shoot(page, 'mv');
 };
 
@@ -92,7 +88,7 @@ test.describe('screenshot baselines', () => {
             await shoot(page, 'rotate-notice');
             return;
         }
-        await shoot(page, 'home-idle');
+        await shootSettled(page, 'home-idle');
         await shootArcList(page, device);
         await shootDial(page, device);
         await shootPlaying(page, device);

@@ -123,6 +123,13 @@ const fulfilMedia = (route: Route, body: Buffer, contentType: string) => {
 const fulfil = (route: Route, contentType: string, body: string | Buffer) =>
     route.fulfill({ status: HTTP_OK, contentType, body, headers: CORS });
 
+/** 個別 spec 用 page.route 換走某首歌嘅音檔：答長音檔（FEATURED_AUDIO_SECONDS，支援 Range） */
+export const fulfilLongAudio = (route: Route) =>
+    fulfilMedia(route, FEATURED_AUDIO_BODY, AUDIO_TYPE);
+
+/** 個別 spec 用 page.route 換走 catalog（catalogOverride.ts）：同假主機一樣嘅 header */
+export const fulfilJson = (route: Route, body: string) => fulfil(route, 'application/json', body);
+
 const notFound = (route: Route) =>
     route.fulfill({ status: HTTP_NOT_FOUND, contentType: 'text/plain', body: '', headers: CORS });
 

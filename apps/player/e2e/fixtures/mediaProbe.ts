@@ -61,3 +61,15 @@ export const readMedia = (page: Page, kind: MediaKind): Promise<MediaState | nul
 /** 播完過嘅媒體（次序跟時間） */
 export const readEnded = (page: Page): Promise<EndedEvent[]> =>
     page.evaluate(() => [...((window as ProbeWindow).__e2eEnded ?? [])]);
+
+/**
+ * 將最後一個 `<audio>` 跳去歌尾前 `beforeEndSec` 秒（播完嘅格：唔使等成首長音檔播完）。
+ * 跳位係直接改 element（好似拖咗進度），app 照收 `ended`
+ */
+export const seekAudioNearEnd = (page: Page, beforeEndSec: number) =>
+    page.evaluate((before) => {
+        const seen = (window as ProbeWindow).__e2eMedia ?? [];
+        const audio = seen.filter((media) => media.tagName.toLowerCase() === 'audio').at(-1);
+        if (!audio || !Number.isFinite(audio.duration)) throw new Error('No audio to seek');
+        audio.currentTime = Math.max(audio.duration - before, 0);
+    }, beforeEndSec);

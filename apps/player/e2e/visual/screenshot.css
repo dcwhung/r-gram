@@ -3,8 +3,9 @@
  * 其他照影。動畫由 Playwright `animations: 'disabled'` 處理（有限長度 = 跳到尾，不停重覆 = 返去開頭）。
  */
 
-/* 版本號（右上；Preload 底部「歌迷自製 非官方 · v版本」成行）：每次發佈都升，基準唔使跟住重影 */
+/* 版本號（右上；有新版本時係版本掣膠囊入面嘅字（膠囊照影）；Preload 底部「歌迷自製 非官方 · v版本」成行）：每次發佈都升，基準唔使跟住重影 */
 [data-part='version'],
+[data-part='update-text'],
 .preload-notice {
     visibility: hidden;
 }

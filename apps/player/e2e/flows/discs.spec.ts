@@ -9,28 +9,15 @@
 import type { Page } from '@playwright/test';
 import { t } from '../../src/i18n/t';
 import { albumAt, bootApp, controls, FEATURED_TRACK } from '../fixtures/app';
-import { closeDial, turnDialTo } from '../fixtures/dial';
 import { press, pressOnHit } from '../fixtures/gestures';
 import { readMedia } from '../fixtures/mediaProbe';
 import { expect, test } from '../fixtures/test';
 import type { E2eDevice } from '../projects';
 import { skipUnlessInteractive } from './skips';
-import { audioUrl, expectAudioPlaying, playFirstTrack } from './steps';
+import { audioUrl, expectAudioPlaying, holdDisc, playFirstTrack } from './steps';
 
 /** 擰去邊隻碟（第二隻：同主頁嗰隻唔同） */
 const OTHER_DISC = 1;
-
-/** 擰去第 `index` 隻碟、鬆手：吸附喺嗰隻碟（aria-valuenow、碟名）；再㩒外面收字母盤（D132） */
-const holdDisc = async (page: Page, device: E2eDevice, index: number) => {
-    const ui = controls(page);
-    await turnDialTo(page, ui.dial, index);
-    const title = albumAt(index).title;
-    await expect(ui.dial).toHaveAttribute('aria-valuenow', String(index));
-    await expect(ui.dial).toHaveAttribute('aria-valuetext', title);
-    await closeDial(page, device);
-    await expect(ui.sleeveIdle(index)).toBeEnabled();
-    await expect(ui.column(index)).toBeVisible();
-};
 
 /** 㩒碟面 → 弧線歌單；㩒暗位 → 收返，歌單欄出返 */
 const openAndCloseArcList = async (page: Page, device: E2eDevice, index: number) => {

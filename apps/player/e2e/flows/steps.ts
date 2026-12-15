@@ -1,9 +1,10 @@
 /*
- * 流程共用嘅步驟：㩒唱片夾播第一隻碟第一首、等開場完真係出聲。
+ * 流程同截圖共用嘅步驟：㩒唱片夾播第一隻碟第一首、等開場完真係出聲；擰去另一隻碟拎住佢。
  */
 import type { Page } from '@playwright/test';
 import { albumAt, controls, FEATURED_TRACK } from '../fixtures/app';
 import { audioPathFor } from '../fixtures/catalog';
+import { closeDial, turnDialTo } from '../fixtures/dial';
 import { FAKE_ORIGIN } from '../fixtures/env';
 import { press } from '../fixtures/gestures';
 import { readMedia } from '../fixtures/mediaProbe';
@@ -26,10 +27,33 @@ export const expectAudioPlaying = async (page: Page, src: string) => {
         .toBeGreaterThan(PLAYED_SEC);
 };
 
-/** 主頁㩒唱片夾：播第一隻碟嘅第一首（有 MV 同歌詞嗰首），等到真係出聲 */
-export const playFirstTrack = async (page: Page, device: E2eDevice) => {
+type Track = typeof FEATURED_TRACK;
+
+/**
+ * 主頁㩒唱片夾：播第一隻碟嘅第一首（有 MV 同歌詞嗰首），等到真係出聲。
+ * `track`：catalog 換過歌名（catalogOverride.ts）時傳換咗嗰首，唱片夾個名跟佢
+ */
+export const playFirstTrack = async (
+    page: Page,
+    device: E2eDevice,
+    track: Track = FEATURED_TRACK,
+) => {
     const ui = controls(page);
-    await press(device, ui.sleeveIdle());
+    await press(device, ui.sleeveIdle(0, track));
     await expect(ui.sleevePlaying).toBeVisible();
-    await expectAudioPlaying(page, audioUrl(0, FEATURED_TRACK.no));
+    await expectAudioPlaying(page, audioUrl(0, track.no));
+};
+
+/**
+ * 擰去第 `index` 隻碟、鬆手：吸附喺嗰隻碟（aria-valuenow、碟名）；再㩒外面收字母盤（D132）。
+ * 播緊時 = 手上拎住另一隻碟（細唱片機）
+ */
+export const holdDisc = async (page: Page, device: E2eDevice, index: number) => {
+    const ui = controls(page);
+    await turnDialTo(page, ui.dial, index);
+    await expect(ui.dial).toHaveAttribute('aria-valuenow', String(index));
+    await expect(ui.dial).toHaveAttribute('aria-valuetext', albumAt(index).title);
+    await closeDial(page, device);
+    await expect(ui.sleeveIdle(index)).toBeEnabled();
+    await expect(ui.column(index)).toBeVisible();
 };

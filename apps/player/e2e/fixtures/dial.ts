@@ -10,6 +10,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { E2eDevice } from '../projects';
 import { KNOB_HIT } from './app';
 import { pressAt } from './gestures';
+import { expect } from './test';
 
 /** 㩒落嘅角度：旋鈕左邊（刻度由左邊經頂去右邊） */
 const START_DEG = 180;
@@ -93,6 +94,18 @@ export const turnDialTo = async (page: Page, dial: Locator, target: number) => {
     }
     await page.mouse.up();
     if (!band) throw new Error(`Dial never pointed at disc #${target}`);
+};
+
+/** 字母盤開住（DialPlate 嘅 data-open） */
+const OPEN_PLATE = '[data-part="dial-plate"][data-open="true"]';
+
+/** 輕㩒旋鈕開字母盤，唔擰：指針留喺而家嗰隻碟（D131） */
+export const openDial = async (page: Page) => {
+    const press = pointAt(await knobCircle(page), START_DEG, PRESS_RADIUS);
+    await page.mouse.move(press.x, press.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.locator(OPEN_PLATE)).toBeAttached();
 };
 
 /** 「外面」：舞台頂中間（碟名上面嘅空位；Duo 打開・橫係摺位）——離字母盤最遠 */
