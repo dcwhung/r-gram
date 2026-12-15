@@ -14,7 +14,12 @@ import { closeDial, turnDialTo } from '../fixtures/dial';
 import { pressOnHit } from '../fixtures/gestures';
 import { expect, test } from '../fixtures/test';
 import type { E2eDevice } from '../projects';
-import { shootSettled, skipUnlessExtraCellsDevice, VISUAL_RETRIES } from './shoot';
+import {
+    hideTvVolatileParts,
+    shootSettled,
+    skipUnlessExtraCellsDevice,
+    VISUAL_RETRIES,
+} from './shoot';
 
 const LONG_LIST_TRACKS = 30;
 const FEW_TRACKS = 3;
@@ -58,6 +63,7 @@ const selectedRow = (page: Page, index: number, track: { no: number; title: stri
         .getByRole('option', { name: t('list.track', { no: track.no, title: track.title }) });
 
 test.describe.configure({ retries: VISUAL_RETRIES });
+test.beforeEach(({ page }) => hideTvVolatileParts(page));
 
 test.describe('screenshot baselines: lists and dial', () => {
     test.beforeEach(({ device }) => skipUnlessExtraCellsDevice(device));

@@ -18,7 +18,7 @@ import { readMedia } from '../fixtures/mediaProbe';
 import { expect, test } from '../fixtures/test';
 import { playFirstTrack, PLAYED_SEC } from '../flows/steps';
 import type { E2eDevice } from '../projects';
-import { shoot, shootSettled, VISUAL_RETRIES } from './shoot';
+import { hideTvVolatileParts, shoot, shootSettled, VISUAL_RETRIES } from './shoot';
 
 /** 未畫好嘅紋理：TextureDefs 用同一個 id（rt-…）放平色圓頂住 */
 const TEXTURE_FALLBACK = 'circle[id^="rt-"]';
@@ -87,6 +87,7 @@ const shootPlaying = async (page: Page, device: E2eDevice) => {
 };
 
 test.describe.configure({ retries: VISUAL_RETRIES });
+test.beforeEach(({ page }) => hideTvVolatileParts(page));
 
 test.describe('screenshot baselines', () => {
     test('main cells', async ({ page, device }) => {

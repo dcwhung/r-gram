@@ -15,7 +15,12 @@ import { fulfilLongAudio } from '../fixtures/network';
 import { expect, test } from '../fixtures/test';
 import { audioUrl, holdDisc, lastTrackOf, playFirstTrack, playLastTrack } from '../flows/steps';
 import type { E2eDevice } from '../projects';
-import { shootSettled, skipUnlessExtraCellsDevice, VISUAL_RETRIES } from './shoot';
+import {
+    hideTvVolatileParts,
+    shootSettled,
+    skipUnlessExtraCellsDevice,
+    VISUAL_RETRIES,
+} from './shoot';
 
 /** 設計稿 VIEWS「歌名較長（縮字）」「歌名好長（斷兩行）」「拎住另一隻碟：播緊嘅歌名超長」嘅示範歌名（資料，唔翻譯） */
 const TITLE_SHRINK = '歌名較長嘅示範要縮細啲字先放得落';
@@ -48,6 +53,7 @@ const parkViaMv = async (page: Page, device: E2eDevice) => {
 };
 
 test.describe.configure({ retries: VISUAL_RETRIES });
+test.beforeEach(({ page }) => hideTvVolatileParts(page));
 
 test.describe('screenshot baselines: titles and holding', () => {
     test.beforeEach(({ device }) => skipUnlessExtraCellsDevice(device));

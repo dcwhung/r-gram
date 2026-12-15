@@ -1,0 +1,17 @@
+/*
+ * 截圖基準：MV 電視會郁嘅部分（螢幕同側邊嘅時間同進度條、快轉旋鈕（角度跟住片嘅位置））。
+ * 同 screenshot.css 一樣係 toHaveScreenshot 嘅 stylePath，另外 visual spec 開 app 前經 init script 注入
+ *（shoot.ts hideTvVolatileParts，QA CUI-0006）：佢哋喺控制面板同螢幕玻璃入面，影相嗰下先收埋，Chromium 淨重畫
+ * 嗰幾格，面板、▶ ❚❚ ■ 同玻璃嘅陰影濾鏡邊會出第二個畫法（homeview/mv 約 1/8 差 23 點）。
+ * 其他規則（Preload 等）照舊影相時先收：一開始收埋反而令 phone-landscape/preload 出兩個畫法（已驗）
+ */
+
+/* .tv-time 連埋凹刻用嘅白色錯位嗰份（冇 data-part，CI homeview/mv 偶發） */
+.tv-time,
+[data-part='tv-time'],
+[data-part='tv-screen-time'],
+[data-part='tv-progress'],
+[data-part='tv-screen-progress'],
+[data-part='tv-seek'] {
+    visibility: hidden;
+}

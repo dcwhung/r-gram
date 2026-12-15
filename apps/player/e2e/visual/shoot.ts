@@ -2,6 +2,8 @@
  * 截圖基準共用：影之前等字體；`expect.soft`：一格唔同照影埋同一個 test 其他格。
  * 設定（容差、收埋會變嘅部分、固定字體、DSF 1）喺 playwright.config.ts 同 screenshot.css。
  */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { MOTION } from '../../src/config/motion';
 import { expect, test } from '../fixtures/test';
@@ -15,6 +17,23 @@ const settle = (page: Page) => page.evaluate(() => document.fonts.ready.then(() 
  * 每個 visual spec 檔頂：`test.describe.configure({ retries: VISUAL_RETRIES })`；流程 spec 照用 config 嘅 retries
  */
 export const VISUAL_RETRIES = 0;
+
+const TV_CSS = readFileSync(fileURLToPath(new URL('./screenshotTv.css', import.meta.url)), 'utf8');
+
+/**
+ * 開 app 前裝（每個 visual spec 嘅 beforeEach）：screenshotTv.css 由第一次畫已經生效（QA CUI-0006，原因見嗰個檔）。
+ * 影相時 stylePath 再注入同一份，冇改到任何 computed style，唔會觸發重畫
+ */
+export const hideTvVolatileParts = (page: Page) =>
+    page.addInitScript((css) => {
+        const add = () => {
+            const style = document.createElement('style');
+            style.textContent = css;
+            document.head.append(style);
+        };
+        if (document.head) add();
+        else document.addEventListener('DOMContentLoaded', add, { once: true });
+    }, TV_CSS);
 
 export const shoot = async (page: Page, name: string) => {
     await settle(page);
@@ -47,7 +66,7 @@ const waitForQuiet = async (page: Page) => {
     await expect.poll(() => runningFiniteAnimations(page), { timeout: QUIET_TIMEOUT_MS }).toBe(0);
 };
 
-/** 狀態變完（連 timer 開始嘅過場）先影；Preload、「請打直」（一直有動畫）同 MV（假片 4 秒）用 shoot */
+/** 狀態變完（連 timer 開始嘅過場）先影；Preload、「請打直」（一直有動畫）用 shoot */
 export const shootSettled = async (page: Page, name: string) => {
     await waitForQuiet(page);
     await shoot(page, name);

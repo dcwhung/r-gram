@@ -26,16 +26,7 @@
     visibility: hidden;
 }
 
-/* MV 電視：螢幕同側邊嘅時間同進度條、快轉旋鈕（角度跟住片嘅位置） */
-/* .tv-time 連埋凹刻用嘅白色錯位嗰份（冇 data-part，CI homeview/mv 偶發） */
-.tv-time,
-[data-part='tv-time'],
-[data-part='tv-screen-time'],
-[data-part='tv-progress'],
-[data-part='tv-screen-progress'],
-[data-part='tv-seek'] {
-    visibility: hidden;
-}
+/* MV 電視嘅時間、進度條、快轉旋鈕喺 screenshotTv.css（開 app 已經收埋，CUI-0006） */
 
 /*
  * 底色上面嘅幼紋（StageGrain：預先畫好嘅雜訊 tile，multiply 疊喺底色上面）：純雜訊，佔基準 PNG 大細四分一至三分一，
