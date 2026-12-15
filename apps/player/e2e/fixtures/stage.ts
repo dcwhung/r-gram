@@ -1,31 +1,42 @@
 /*
- * 讀舞台嘅實際狀態（Stage.tsx 設喺外框嘅 CSS 變數同舞台嘅位置），同每個舞台模式嘅設計高度。
+ * 讀舞台嘅實際狀態（Stage.tsx 設喺外框嘅 CSS 變數同舞台嘅位置），同每個舞台模式「應該」點縮放。
+ * 預期值直接 call 播放端嘅純函數（fitStage / fitPaneStage / fitSplitStage / fitDeskStage），用實際 viewport 計：
+ * 設計高度或者縮放規則一改，smoke 跟住改，唔使靠揀嘅尺寸啱啱比設計比例闊（review S-1002）。
+ * 呢個表同 `useStageFit` 嘅 `FIT_FOR` 一樣分模式；兩邊分歧 smoke 會 fail（useStageFit 冇 export 個表，
+ * 佢連住 React 同 viewport 事件，唔適合喺 Node 入面 import）。
  */
 import type { Page } from '@playwright/test';
 import type { StageMode } from '../../src/stage/deviceClass';
-import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../src/stage/fitStage';
+import { fitDeskStage } from '../../src/stage/fitDeskStage';
+import { fitSplitStage } from '../../src/stage/fitSplitStage';
+import { DESIGN_WIDTH, fitPaneStage, fitStage, type StageFit } from '../../src/stage/fitStage';
 import { DUO_OPEN_PORTRAIT_HEIGHT } from '../../src/stage/layouts/duoOpenPortrait';
 import { DUO_PANE_HEIGHT } from '../../src/stage/layouts/duoPane';
-import { SPLIT_SIZE } from '../../src/stage/layouts/splitSize';
 import { SQUARE_DESIGN_HEIGHT } from '../../src/stage/layouts/square';
 
 export { DESIGN_WIDTH };
 
-/**
- * 每個模式嘅設計高度（單位）。直度（同「請打直」底下嘅舞台）係最少值：高身手機會再高；
- * 其他模式喺 projects.ts 揀嘅尺寸都比設計比例闊（按高度縮放），所以啱啱等於設計高度
- */
-export const DESIGN_HEIGHT_FOR: Record<StageMode, number> = {
-    portrait: DESIGN_HEIGHT,
-    rotate: DESIGN_HEIGHT,
-    split: SPLIT_SIZE.height,
-    closed: DUO_PANE_HEIGHT,
-    openPortrait: DUO_OPEN_PORTRAIT_HEIGHT,
-    square: SQUARE_DESIGN_HEIGHT,
+type FitFor = (width: number, height: number) => StageFit;
+
+/** 桌面 Chromium 冇安全區（`env(safe-area-inset-*)` = 0），所以唔傳 insets */
+const FIT_FOR: Record<StageMode, FitFor> = {
+    portrait: fitStage,
+    rotate: fitStage,
+    split: fitSplitStage,
+    closed: (width, height) => fitPaneStage(width, height, DUO_PANE_HEIGHT),
+    openPortrait: (width, height) => fitPaneStage(width, height, DUO_OPEN_PORTRAIT_HEIGHT),
+    square: (width, height) => fitPaneStage(width, height, SQUARE_DESIGN_HEIGHT),
 };
 
-/** 高度可以大過設計高度嘅模式（闊度填滿，高出嘅記做 `--stage-extra`） */
-export const GROWS_TALLER: ReadonlySet<StageMode> = new Set(['portrait', 'rotate']);
+/** 呢個模式（電腦機身 = `split` + `desk`）喺呢個 viewport 應該攞到嘅縮放 */
+export const expectedFit = (
+    mode: StageMode,
+    desk: boolean,
+    viewport: { width: number; height: number },
+): StageFit =>
+    mode === 'split' && desk
+        ? fitDeskStage(viewport.width, viewport.height)
+        : FIT_FOR[mode](viewport.width, viewport.height);
 
 export interface Box {
     left: number;

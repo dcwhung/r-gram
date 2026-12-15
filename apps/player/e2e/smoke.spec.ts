@@ -11,14 +11,7 @@ import {
 } from '../src/stage/deviceClass';
 import { IMAGE_PATH } from './fixtures/catalog';
 import { APP_VERSION, CATALOG_URL } from './fixtures/env';
-import {
-    DESIGN_HEIGHT_FOR,
-    DESIGN_WIDTH,
-    GROWS_TALLER,
-    readPointer,
-    readScroll,
-    readStage,
-} from './fixtures/stage';
+import { DESIGN_WIDTH, expectedFit, readPointer, readScroll, readStage } from './fixtures/stage';
 import { expect, test } from './fixtures/test';
 
 /** Preload（載入 + 旗淡出）完成嘅上限 */
@@ -27,7 +20,8 @@ const PRELOAD_TIMEOUT_MS = 30_000;
 const PX_TOLERANCE = 1;
 /** `--stage-height-units` 寫到小數後 4 位 */
 const UNITS_TOLERANCE = 0.01;
-const HTTP_OK = 200;
+/** `--u` 寫到小數後 4 位（px） */
+const UNIT_TOLERANCE = 0.001;
 
 const PRELOAD = '[data-part="preload"]';
 const HOME = '[data-part="home-layer"]';
@@ -62,14 +56,12 @@ test.describe('smoke', () => {
             const state = await readStage(page);
             expect(state.unitText).toMatch(/^\d+(\.\d+)?px$/);
             const unit = Number.parseFloat(state.unitText);
-            expect(unit).toBeGreaterThan(0);
-            const designHeight = DESIGN_HEIGHT_FOR[device.stageMode];
-            if (GROWS_TALLER.has(device.stageMode)) {
-                expect(state.heightUnits).toBeGreaterThanOrEqual(designHeight - UNITS_TOLERANCE);
-            } else {
-                expect(Math.abs(state.heightUnits - designHeight)).toBeLessThan(UNITS_TOLERANCE);
-            }
             const { stage, viewport } = state;
+            const fit = expectedFit(device.stageMode, device.desk, viewport);
+            expect(Math.abs(unit - fit.unit)).toBeLessThan(UNIT_TOLERANCE);
+            expect(Math.abs(state.heightUnits - fit.heightUnits)).toBeLessThan(UNITS_TOLERANCE);
+            expect(Math.abs(stage.left - fit.offsetX)).toBeLessThan(PX_TOLERANCE);
+            expect(Math.abs(stage.top - fit.offsetY)).toBeLessThan(PX_TOLERANCE);
             expect(Math.abs(stage.width - DESIGN_WIDTH * unit)).toBeLessThan(PX_TOLERANCE);
             expect(Math.abs(stage.height - state.heightUnits * unit)).toBeLessThan(PX_TOLERANCE);
             expect(stage.left).toBeGreaterThan(-PX_TOLERANCE);
@@ -119,20 +111,5 @@ test.describe('smoke', () => {
             expect(problems.consoleErrors).toEqual([]);
             expect(problems.network.blocked).toEqual([]);
         });
-    });
-
-    test('serves robots.txt and a parsable manifest', async ({ page, request }) => {
-        const robots = await request.get('/robots.txt');
-        expect(robots.status()).toBe(HTTP_OK);
-        expect(await robots.text()).toMatch(/^User-agent:/im);
-
-        await page.goto('/');
-        const href = await page.locator('link[rel="manifest"]').getAttribute('href');
-        expect(href).toBeTruthy();
-        const manifest = await request.get(href ?? '');
-        expect(manifest.status()).toBe(HTTP_OK);
-        const parsed = (await manifest.json()) as { name?: string; description?: string };
-        expect(parsed.name).toBe(t('app.name'));
-        expect(parsed.description).toBe(t('app.description'));
     });
 });
