@@ -4,15 +4,16 @@
  *   npm run e2e:test    = 淨跑 Playwright（要先 build:e2e）
  * webServer 用 `vite preview` 出 e2e/dist；catalog、封面、音檔由 fixtures/network.ts 喺瀏覽器入面假裝，冇真網絡。
  *   npm run e2e:update  = 重新生成截圖基準（`--update-snapshots=changed`：淨寫唔同咗同未有嘅；會先 build:e2e）
- * 瀏覽器：一律用完整 Chromium（唔用 chromium-headless-shell，review C-007）。雲端 sandbox 用
- * `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`（唔好跑 playwright install）；CI 由
- * `npx playwright install --with-deps --no-shell chromium` 裝 @playwright/test 對應嘅版本，再用 `channel: 'chromium'`。
+ * 瀏覽器：一律用 @playwright/test 1.63.0 自己嘅完整 Chromium 153.0.8010.12（review C-007）；CI 同雲端 sandbox
+ * 點樣裝、版本檢查（globalSetup，用錯版本即刻 fail）見 fixtures/browser.ts。
  * 截圖基準（visual/cells.spec.ts）喺 `__screenshots__/<project>/`，由 app 自己生成（用戶 2026-12-14），
- * 一定要用 sandbox／CI 嗰個 Linux 完整 Chromium（headless）生成；字體由 fonts.conf 鎖死（見嗰個檔）。
+ * 一定要用 fixtures/browser.ts 嗰個 Linux 完整 Chromium（headless）生成；字體由 fonts.conf 鎖死（見嗰個檔）。
  */
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
+import { channel, executablePath } from './fixtures/browser';
 import { APP_DIR, E2E_MODE } from './fixtures/env';
+import { FONTCONFIG_FILE } from './fixtures/fonts';
 import { type E2eDevice, type E2eOptions, E2E_DEVICES } from './projects';
 
 const CI = Boolean(process.env.CI);
@@ -39,16 +40,6 @@ const DEVICE_INDEPENDENT = 'device-independent/**';
 /** `any-device` project 用嘅裝置（視窗大細冇關係，揀普通手機） */
 const ANY_DEVICE_NAME = 'phone';
 
-const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
-/**
- * 冇指定 binary（CI）就用完整 Chromium（`channel: 'chromium'`），唔用 Playwright headless 預設嘅
- * chromium-headless-shell：sandbox 嘅 /opt/pw-browsers/chromium 都係完整 Chromium（review C-007）。
- * ⚠️ 但係版本唔同（sandbox = Chrome for Testing 158.0.8127.88 + wrapper；CI = Playwright 1.63 嘅 153.0.8010.12），
- * sandbox 生成嘅截圖基準喺 CI 仲係對唔上：C-007 未解決，見 .claude/CLAUDE.md「播放端 E2E」
- */
-const channel = executablePath ? undefined : 'chromium';
-/** 測試瀏覽器淨係見到一隻系統字體（fonts.conf）：截圖唔受每部機裝咗乜字體影響 */
-const FONTCONFIG_FILE = fileURLToPath(new URL('./fonts.conf', import.meta.url));
 /** 固定 1 倍：截圖基準細啲、唔跟機變 */
 const DEVICE_SCALE_FACTOR = 1;
 /**
@@ -82,6 +73,7 @@ if (!anyDevice) throw new Error(`E2E device "${ANY_DEVICE_NAME}" is missing in p
 
 export default defineConfig<E2eOptions>({
     testDir: '.',
+    globalSetup: './globalSetup.ts',
     testMatch: '**/*.spec.ts',
     outputDir: 'test-results',
     snapshotPathTemplate: SNAPSHOT_PATH,
