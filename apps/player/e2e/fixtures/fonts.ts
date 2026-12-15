@@ -28,7 +28,7 @@ export const assertTestFonts = () => {
         [
             `e2e/fonts.conf 冇生效：測試瀏覽器應該淨係見到 ${ONLY_FONT_FILE}，而家見到 ${lines.length} 隻字體。`,
             '可能係 fonts.conf 唔係合法 XML（註解入面唔可以有兩個連住嘅減號），或者部機冇裝 fonts-wqy-zenhei。',
-            '截圖會跟部機嘅字體變（review C-007），所以唔跑。用呢句驗：FONTCONFIG_FILE=e2e/fonts.conf fc-list',
+            '截圖會跟部機嘅字體變（review C-007），所以唔跑。喺 apps/player 用呢句驗（要絕對路徑）：FONTCONFIG_FILE="$PWD/e2e/fonts.conf" fc-list',
         ].join('\n'),
     );
 };
