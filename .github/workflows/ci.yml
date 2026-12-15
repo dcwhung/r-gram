@@ -89,8 +89,8 @@ jobs:
             - run: npm ci
 
             # 喺 apps/player 跑：裝 @playwright/test 鎖死嗰個版本對應嘅完整 Chromium（連系統依賴）。
-            # `--no-shell`：唔裝 chromium-headless-shell；config 用 `channel: 'chromium'`，同 sandbox 一樣用完整 Chromium
-            # 影截圖（review C-007：headless shell 嘅截圖同基準差幾千點）
+            # `--no-shell`：唔裝 chromium-headless-shell；config 用 `channel: 'chromium'`（完整 Chromium 153，
+            # 截圖基準用同一個版本生成；globalSetup 版本唔啱即刻 fail，見 e2e/fixtures/browser.ts，review C-007）
             - run: npx playwright install --with-deps --no-shell chromium
               working-directory: apps/player
 
