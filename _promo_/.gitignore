@@ -1,0 +1,9 @@
+# 重新製作時嘅生成物（錄影、clip、frames、render 輸出），唔入 repo
+source/rec7/
+source/clips7/
+source/compose/frames/
+source/compose/stills/
+source/compose/timeline.js
+source/out/
+# 商業字體：repo 根 .gitignore 已經擋晒 *.otf 等字體檔，呢度只係提醒
+source/compose/assets/lubalin-graph-book.otf

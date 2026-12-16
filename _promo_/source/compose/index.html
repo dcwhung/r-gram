@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R Gram promo — compositor</title>
+<style>
+@font-face { font-family: 'Lubalin Graph Book'; src: local('ITC Lubalin Graph Std Book'), url('assets/lubalin-graph-book.otf') /* commercial font: not in repo, copy it here locally (gitignored) */ format('opentype'); }
+@font-face { font-family: 'Rokkitt XB'; src: url('../../../apps/player/src/assets/fonts/rokkitt-extrabold-latin1.woff2') format('woff2'); }
+@font-face { font-family: 'Rokkitt L'; src: url('../../../apps/player/src/assets/fonts/rokkitt-light-latin1.woff2') format('woff2'); }
+:root {
+  --accent: #6cc8a4;
+  --accent-deep: #2f9c79;
+  --accent-soft: #b4dcc2;
+  --cream: #efe9df;
+  --ink: #111214;
+  --sans: 'Inter Display', 'Inter', sans-serif;
+  --slab: 'Lubalin Graph Book', 'Rokkitt XB', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: #000; font-family: var(--sans); }
+.layer { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.hidden { display: none !important; }
+
+/* ---------- backgrounds ---------- */
+#bg-cream, .bg-light { background: var(--cream); }
+.bg-dark { background: #000; }
+#bg-glow, .bg-glow { background: radial-gradient(60% 70% at 50% 55%, rgba(108, 200, 164, 0.28), rgba(0, 0, 0, 0) 70%), #0b0c0d; }
+#band { background: var(--accent); transform-origin: 0 0; }
+#wipe { background: var(--cream); }
+
+/* ---------- 3D camera ---------- */
+.cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2400px; transform-style: preserve-3d; }
+.rig { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; }
+
+/* ---------- device frames (geometry from the Device Simulator artifact; sizes set in timeline.js) ---------- */
+.screen img, .mb-screen img, .duo-screen img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* phone: front glass + stacked titanium edge layers (thickness) + side buttons */
+.phone3d { transform-style: preserve-3d; }
+.ph-layer { position: absolute; backface-visibility: visible; }
+.ph-layer { outline: 1px solid transparent; }
+.ph-layer--front { box-shadow: 0 0 0 1px #3a3f46; } /* silhouette ring the aliased edges can't punch through */
+.dev-cast + .ph-layer { background: linear-gradient(135deg, #3a3d43, #1d1f23 55%, #2b2e33) !important; } /* frosted back glass */
+.dev-cast { position: absolute; background: rgba(0, 0, 0, 0.42); filter: blur(28px); }
+.ph-btn { position: absolute; border-radius: 4px; background: linear-gradient(90deg, #8a9098, #f4f5f7 40%, #c3c7cd 60%, #7c828a); }
+.ph-btn--body { background: #8b9098; }
+.ph-ant { position: absolute; background: rgba(120, 124, 130, 0.9); }
+.ph-port { position: absolute; border-radius: 6px; background: #0d0e10; box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25); }
+.ph-hole { position: absolute; border-radius: 50%; background: #121315; }
+.phone { position: absolute; inset: 0; background: #050608;
+  box-shadow: inset 0 0 0 1.5px #c9ced6, inset 0 0 0 4px #0b0d10; outline: 1px solid transparent; backface-visibility: hidden; } /* lip + glass edge, one element */
+.phone .screen { width: 100%; height: 100%; overflow: hidden; position: relative; background: #000; }
+.phone .pill { position: absolute; left: 50%; top: 14px; width: 112px; height: 33px; margin-left: -56px; border-radius: 17px; background: #030303; z-index: 2; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+.lens { position: absolute; right: 12px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a6a 0, #111622 45%, #050608 70%); box-shadow: 0 0 0 1.5px #16181c; }
+.glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55); }
+
+/* MacBook: dark lid with screen, brushed base with overhang */
+.mb-lid { position: absolute; top: 0; border-radius: 22px 22px 0 0; background: #0b0c0e; box-shadow: inset 0 0 0 2px #2c2f35, 0 0 0 1px #6b7079; }
+.mb-screen { position: absolute; border-radius: 8px 8px 0 0; overflow: hidden; background: #000; }
+.mb-base { position: absolute; left: 0; border-radius: 4px 4px 22px 22px; background: linear-gradient(#e4e7ec 0 6px, #b9bec6 6px, #9aa0a8 40%, #5d636c); box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45); }
+.mb-base::after { content: ''; position: absolute; left: 50%; top: 0; width: 240px; height: 10px; margin-left: -120px; border-radius: 0 0 12px 12px; background: #a6abb3; }
+
+/* Duo flat: two faces, one inner screen across the fold */
+.duo { transform-style: preserve-3d; }
+.duo-face { position: absolute; top: 0; background: #050608; box-shadow: inset 0 0 0 1.5px #eef0f3, inset 0 0 0 3px #2b2e33; }
+.duo-face--left { border-radius: 80px 4px 4px 80px; }
+.duo-face--right { border-radius: 4px 80px 80px 4px; }
+.duo-screen { position: absolute; border-radius: 68px; overflow: hidden; background: #000; }
+.duo-screen::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.10) 30%, rgba(255,255,255,0.10) 70%, rgba(255,255,255,0)); }
+.duo-hinge { position: absolute; top: 0; bottom: 0; left: 50%; width: 6px; margin-left: -3px; background: linear-gradient(90deg, #4d535b, #d9dde2 50%, #4d535b); }
+
+/* HomeView: product picture with the live screen laid over its screen rect */
+.hv-pic { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.45)); }
+.hv-screen { position: absolute; border-radius: 96px; overflow: hidden; background: #000; }
+.hv-screen img { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; }
+
+/* Duo foldable (Device Simulator structure) */
+.fold { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.fface { position: absolute; background: #050608; box-shadow: inset 0 0 0 1.5px #eef0f3, inset 0 0 0 3px #2b2e33, inset 0 0 0 4px rgba(255, 255, 255, 0.16); backface-visibility: hidden; }
+.fface--rb, .fface--lb { background: linear-gradient(135deg, #eceef1, #cdd1d7 55%, #e2e5e9) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px #b8bdc4 !important; } /* frosted glacier back glass */
+.fface--off { background: linear-gradient(150deg, #33373e 0%, #121418 38%, #07080a 60%, #1e2126 100%) !important; } /* inner screen off */
+.fold-contact { position: absolute; left: 0; top: 0; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); filter: blur(2px); } /* contact line along the feet */
+.duo-cam { position: absolute; border-radius: 16px; background: #15171b; box-shadow: 0 0 0 2px #b7bcc3; backface-visibility: hidden; }
+.duo-cam .lens { right: 50%; margin-right: -9px; width: 18px; height: 18px; margin-top: -9px; }
+.fface--lf { border-radius: 80px 4px 4px 80px; }
+.fface--rf { border-radius: 4px 80px 80px 4px; }
+.fface--lb { border-radius: 4px 80px 80px 4px; }
+.fface--rb { border-radius: 80px 4px 4px 80px; }
+.fedge { position: absolute; }
+.fedge--r { border-radius: 4px 80px 80px 4px; }
+.fedge--l { border-radius: 80px 4px 4px 80px; }
+.fold-shadow { position: absolute; left: 0; top: 0; height: 60px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0)); }
+.fspine { position: absolute; border-radius: 14px; background: linear-gradient(90deg, #4f545b 0%, #6c727a 8%, #f1f3f6 38%, #9aa0a8 70%, #4f545b 100%); box-shadow: inset 1px 0 0 #2a2d31, inset -1px 0 0 #2a2d31; } /* chrome hinge barrel: cylinder shading + seams */
+.ground-line { position: absolute; left: 0; width: 1920px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 80%, rgba(255,255,255,0)); }
+.dev-shadow { position: absolute; left: 0; top: 0; height: 60px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); }
+.bug { display: flex; align-items: center; gap: 14px; }
+.bug img { width: 44px; height: 44px; border-radius: 22%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.bug span { font-family: var(--slab); font-size: 34px; }
+.tagline { font-family: var(--sans); font-weight: 500; font-size: 48px; color: rgba(239, 233, 223, 0.85); text-align: center; white-space: nowrap; }
+.ripple { position: absolute; border-radius: 50%; border: 3px solid; pointer-events: none; }
+.touch { position: absolute; z-index: 3; transform: translateZ(2px); border-radius: 50%; pointer-events: none; background: none; border: 3px solid #FFC400; box-shadow: 0 0 6px rgba(0,0,0,.18); opacity: 0; }  /* v13: bright-yellow ring only (no fill), same as the v11 ♥ ripple */
+.touch-ring { z-index: 3; transform: translateZ(2px); border-color: #FFC400 !important; box-shadow: 0 0 6px rgba(0,0,0,.18); opacity: 0; }
+.fcrop { position: absolute; overflow: hidden; background: #000; }
+.fcrop--inner { border-radius: 68px; }
+.fcrop--ghost { border-radius: 0 68px 68px 0; }
+.fcrop--outer { border-radius: 4px 68px 68px 4px; box-shadow: 0 0 0 6px #0b0d10; } /* black screen border on the cover glass */
+.fvp { position: absolute; transform-origin: center center; }
+.fvp img { width: 100%; height: 100%; display: block; }
+.chips { display: flex; gap: 14px; }
+.chip { position: relative; z-index: 1; }
+.goo { position: absolute; inset: -20px; padding: 20px; filter: url(#goo); z-index: 0; pointer-events: none; }
+.goo-pill, .goo-drop { position: absolute; border-radius: 999px; margin: 20px; }
+.screen img.hero-b { position: absolute; left: 0; top: 0; z-index: 1; }
+.chip { font-family: var(--sans); font-weight: 600; font-size: 26px; padding: 10px 24px; border-radius: 999px; border: 2px solid; }
+
+/* ---------- type ---------- */
+.kin { font-family: var(--sans); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.kin span { display: inline-block; will-change: transform, opacity; }
+.headline { font-family: var(--sans); font-weight: 700; letter-spacing: -0.025em; line-height: 1.02; white-space: nowrap; }
+.sub { font-family: var(--sans); font-weight: 400; letter-spacing: -0.01em; white-space: nowrap; }
+.sub b { font-weight: 700; }
+.wordmark { font-family: var(--slab); color: #fff; white-space: nowrap; }
+.wordmark span { display: inline-block; }
+.wordmark .baseline-marker { width: 0; height: 0; vertical-align: baseline; }
+.label { font-family: var(--sans); font-weight: 500; font-size: 28px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); text-align: center; white-space: nowrap; }
+.caption { font-family: var(--sans), 'WenQuanYi Zen Hei', sans-serif; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.label-album { font-family: var(--sans), 'WenQuanYi Zen Hei', sans-serif; margin-top: 8px; font-size: 22px; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
+.pill-url { font-family: var(--sans); font-weight: 600; font-size: 40px; color: #0b0c0d; background: var(--accent); border-radius: 999px; padding: 18px 44px; white-space: nowrap; }
+.icon { border-radius: 22%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="goo" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>
+<div id="stage"></div>
+<script src="plan.js"></script>
+<script src="timeline.js"></script>
+</body>
+</html>

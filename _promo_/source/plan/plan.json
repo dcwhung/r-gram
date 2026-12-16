@@ -1,0 +1,131 @@
+{
+ "version": 7,
+ "shots": {
+  "stack1": {
+   "album": "RubberBand Ciao 2021 (Live)",
+   "albumId": "rubberband-ciao-2021",
+   "year": 2022,
+   "accent": "#6e6e6e",
+   "trackNo": 22,
+   "track": "發現號"
+  },
+  "stack2": {
+   "album": "Apollo 18",
+   "albumId": "apollo-18",
+   "year": 2008,
+   "accent": "#6e6e6e",
+   "trackNo": 1,
+   "track": "一早地下鐵"
+  },
+  "stack3": {
+   "album": "JUNTOS",
+   "albumId": "juntos",
+   "year": 2023,
+   "accent": "#f0320f",
+   "trackNo": 9,
+   "track": "Be Right Back"
+  },
+  "dial": {
+   "album": "橡芽",
+   "albumId": "zoeng-ngaa",
+   "year": 2012,
+   "accent": "#1d9914",
+   "trackNo": 1,
+   "track": "夥伙",
+   "startAlbumId": "rubberband-ciao-2021",
+   "startTrackNo": 22,
+   "dialDir": -1,
+   "startAlbum": "RubberBand Ciao 2021 (Live)",
+   "startAccent": "#6e6e6e",
+   "startTrack": "發現號"
+  },
+  "arc": {
+   "album": "Connected",
+   "albumId": "connected",
+   "year": 2010,
+   "accent": "#b96b46",
+   "trackNo": 1,
+   "track": "天連地"
+  },
+  "booklet": {
+   "album": "¿Frank?",
+   "albumId": "frank-ep",
+   "year": 2014,
+   "accent": "#6e6e6e",
+   "trackNo": 5,
+   "track": "你和我"
+  },
+  "fav": {
+   "album": "在一起",
+   "albumId": "zoi-jat-hei",
+   "year": 2023,
+   "accent": "#ca9a35",
+   "trackNo": 1,
+   "track": "Ciao"
+  },
+  "mv": {
+   "album": "HOURS",
+   "albumId": "hours",
+   "year": 2018,
+   "accent": "#d7101a",
+   "trackNo": 8,
+   "track": "未來見"
+  },
+  "duoClosed": {
+   "album": "Dedicated To…",
+   "albumId": "dedicated-to",
+   "year": 2011,
+   "accent": "#b96a46",
+   "trackNo": 10,
+   "track": "Dedicated To…"
+  },
+  "duoOpen": {
+   "album": "Easy",
+   "albumId": "easy",
+   "year": 2012,
+   "accent": "#cd6132",
+   "trackNo": 1,
+   "track": "睜開眼"
+  },
+  "duoPort": {
+   "album": "FRANK",
+   "albumId": "frank",
+   "year": 2014,
+   "accent": "#6e6e6e",
+   "trackNo": 1,
+   "track": "前面尚有一萬里"
+  },
+  "duoStand": {
+   "album": "GOTTA GO",
+   "albumId": "gotta-go",
+   "year": 2016,
+   "accent": "#468ab9",
+   "trackNo": 4,
+   "track": "Alive"
+  },
+  "mLaptop": {
+   "album": "呢度",
+   "albumId": "ni-dou",
+   "year": 2016,
+   "accent": "#269dae",
+   "trackNo": 3,
+   "track": "飛天"
+  },
+  "mPhone": {
+   "album": "i",
+   "albumId": "i",
+   "year": 2020,
+   "accent": "#305a7e",
+   "trackNo": 9,
+   "track": "練習說再見"
+  },
+  "mHomeview": {
+   "album": "KOMOREBI",
+   "albumId": "komorebi",
+   "year": 2026,
+   "accent": "#46b999",
+   "trackNo": 11,
+   "track": "G’night"
+  }
+ }
+}

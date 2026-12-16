@@ -10,7 +10,7 @@ const TSX_FILE_MAX_LINES = 150;
 const SIZE_LINES = { skipBlankLines: false, skipComments: false };
 
 export default tseslint.config(
-    // _mockups_、_design_：設計稿同原始檔，唔係 app code；.claude/**：agent worktree 各有 tsconfig
+    // _mockups_、_design_：設計稿同原始檔，_promo_：宣傳片製作 script，都唔係 app code；.claude/**：agent worktree 各有 tsconfig
     {
         ignores: [
             '**/dist',
@@ -22,6 +22,7 @@ export default tseslint.config(
             '.claude/**',
             '_mockups_/**',
             '_design_/**',
+            '_promo_/**',
         ],
     },
     {
