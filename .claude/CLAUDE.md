@@ -14,6 +14,7 @@
 | Duo 設計稿（已確認，CR-030）                              | `_mockups_/iphone-duo/index.html`；source 係 `src/template.html`，同樣跑 `python3 src/build.py`                              |
 | HomeView 設計稿（已確認，CR-031）                         | `_mockups_/home-view/index.html`；source 係 `src/template.html`，同樣跑 `python3 src/build.py`                               |
 | 參考實作                                                  | `dcwhung/903-player`（同一套 stack；Backend、管理端元件、PWA 更新可以移植）                                                  |
+| 宣傳片（v27 1×、v28 2× 錄影，40 秒 1080p60，原創配樂）    | `_promo_/`；製作 script 喺 `_promo_/source/`，做法見 `_promo_/README.md`；商業字體唔入 repo                                  |
 
 ## 指令
 
