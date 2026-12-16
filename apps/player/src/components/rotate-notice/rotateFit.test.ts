@@ -1,3 +1,4 @@
+import { PHONE_MAX_SHORT_SIDE_PX } from '../../stage/deviceClass';
 import { ROTATE_NOTICE_LAYOUT } from '../../stage/layouts/rotateNotice';
 import { rotateFit, screenScale } from './rotateFit';
 
@@ -31,6 +32,21 @@ describe('rotateFit (right-hand info)', () => {
         expect(fit.x).toBeCloseTo(47 + (932 - frame.width) / 2, 5);
     });
 
+    /*
+     * B-145（用戶 2026-12-14「放大填滿」）：電腦、平板出「請打直」時放大到放得入嘅最大，唔再停喺手機大細；
+     * 手機高度（≤ PHONE_MAX_SHORT_SIDE_PX）照舊唔放大
+     */
+    it('should scale up to fill a desktop screen', () => {
+        const fit = rotateFit(box(1280, 1024), frame);
+        expect(fit.scale).toBeCloseTo(1280 / frame.width, 5);
+        expect(fit.x).toBeCloseTo(0, 5);
+        expect(fit.y).toBeCloseTo((1024 - frame.height * fit.scale) / 2, 5);
+    });
+
+    it('should not scale up in a phone-high box even when there is room', () => {
+        expect(rotateFit(box(1000, PHONE_MAX_SHORT_SIDE_PX), frame).scale).toBe(1);
+    });
+
     it('should fall back to the design frame for a box with no size', () => {
         expect(rotateFit(box(0, 0), frame)).toEqual({ scale: 1, x: 0, y: 0 });
     });
@@ -40,6 +56,14 @@ describe('screenScale (left-hand turntable)', () => {
     // 唱片機係裝飾，可以伸入安全區：只按成個畫面縮，iPhone 唔會因安全區縮細
     it('should keep the turntable at design size on an iPhone', () => {
         expect(screenScale({ width: 852, height: 393 }, frame)).toBe(1);
+    });
+
+    // B-145：電腦同右邊一齊放大
+    it('should scale the turntable up with a desktop screen', () => {
+        expect(screenScale({ width: 1280, height: 1024 }, frame)).toBeCloseTo(
+            1280 / frame.width,
+            5,
+        );
     });
 
     it('should shrink with a smaller screen', () => {

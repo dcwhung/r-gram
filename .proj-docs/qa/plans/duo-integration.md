@@ -9,7 +9,7 @@
 - Scope files（呢啲改咗先要重做 journey；各畫面細節屬各自嘅鏈）:
     - `apps/player/src/app/App.tsx`、`apps/player/src/app/sceneLayout.ts`、`apps/player/src/app/useSceneSwap.ts`
     - `apps/player/src/app/{HomeScene,SplitScene,SplitHome,MachineDeck,OpenPortraitScene}.tsx`
-    - `apps/player/src/stage/{deviceClass,usePhoneLandscape}.ts`
+    - `apps/player/src/stage/{deviceClass,useNeedsPortrait}.ts`
 - Commands（真 build，`VITE_CATALOG_URL=https://api.example/catalog/v1/catalog.json npm run build -w apps/player`；Chromium `/opt/pw-browsers/chromium`；stub catalog／音檔／MV；harness 喺 scratchpad，唔入 repo）:
     - 對照 build（上一個 S1 凍結嘅 develop build）同今次 build：每個尺寸 × 主頁／歌單／播緊／歌書／電視，每邊 3 張；Chromium 紋理像素隨機，揀 byte-identical 一對；只准差喺版本號
     - 轉姿勢 tour（`reduce` 同 `no-preference` 各一次）：讀 `<audio>`／`<video>` 物件、`currentTime`、`activeElement`、`viewBox`

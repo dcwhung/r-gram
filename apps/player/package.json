@@ -1,14 +1,18 @@
 {
     "name": "@r-gram/player",
     "private": true,
-    "version": "1.3.0",
+    "version": "1.4.0",
     "type": "module",
     "scripts": {
         "dev": "vite",
         "build": "tsc -b && vite build",
         "preview": "vite preview",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "build:e2e": "vite build --mode e2e --outDir e2e/dist --emptyOutDir",
+        "e2e:test": "playwright test -c e2e/playwright.config.ts",
+        "e2e": "npm run build:e2e && npm run e2e:test --",
+        "e2e:update": "npm run build:e2e && npm run e2e:test -- --update-snapshots=changed"
     },
     "dependencies": {
         "@r-gram/catalog": "*",
@@ -16,6 +20,7 @@
         "react-dom": "^19.3.1"
     },
     "devDependencies": {
+        "@playwright/test": "1.63.0",
         "@testing-library/jest-dom": "^7.0.1",
         "@testing-library/react": "^16.3.3",
         "@testing-library/user-event": "^14.6.8",

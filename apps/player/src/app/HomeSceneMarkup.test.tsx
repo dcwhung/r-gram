@@ -10,6 +10,35 @@ import { INITIAL_STAGE, type StageState } from './stageReducer';
 // 快照唔跟 package.json 版本：升版本唔應該令快照失敗（CUI-0003）
 vi.mock('../config/appVersion', () => ({ APP_VERSION: '0.0.0-snapshot' }));
 
+/*
+ * B-152：SVG id 靠 React useId 計數，樹入面任何位加一個 useId 就會令全部快照失效。記低每個 useSvgId 出嘅 id，
+ * 快照入面換成「前綴 + 同前綴第幾個」嘅穩定 token（同一個前綴嘅次序先會影響佢）
+ */
+const svgIds = vi.hoisted(() => new Map<string, string>());
+vi.mock('../components/svgId', async (importOriginal) => {
+    const original = await importOriginal<typeof import('../components/svgId')>();
+    return {
+        useSvgId: (prefix: string) => {
+            const id = original.useSvgId(prefix);
+            if (!svgIds.has(id)) {
+                const nth = [...svgIds.keys()].filter((known) => known.startsWith(`${prefix}-`));
+                svgIds.set(id, `${prefix}-id${nth.length}`);
+            }
+            return id;
+        },
+    };
+});
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** useId 計數換成穩定 token；id 後面唔可以再接英數（`disc-clip-r1` 唔會食咗 `disc-clip-r13`） */
+const withStableIds = (markup: string) =>
+    [...svgIds].reduce(
+        (text, [id, token]) =>
+            text.replace(new RegExp(`${escapeRegExp(id)}(?![a-zA-Z0-9])`, 'g'), token),
+        markup,
+    );
+
 const handlers = {
     onSpindle: () => {},
     onBooklet: () => {},
@@ -37,6 +66,7 @@ const PLAYING: PlaybackState = {
 const PAUSED: PlaybackState = { ...PLAYING, status: 'paused' };
 
 const markupOf = (stage: Partial<StageState>, playback: PlaybackState = IDLE_PLAYBACK) => {
+    svgIds.clear();
     const view = homeView(
         sampleDocument(),
         { ...INITIAL_STAGE, scene: 'home', viewAlbumId: 'apollo-18', ...stage },
@@ -45,7 +75,7 @@ const markupOf = (stage: Partial<StageState>, playback: PlaybackState = IDLE_PLA
     const { container } = render(
         <HomeScene view={view} handlers={handlers} measure={estimateTextWidth} />,
     );
-    return container.innerHTML;
+    return withStableIds(container.innerHTML);
 };
 
 /*

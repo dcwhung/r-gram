@@ -1,4 +1,4 @@
-import { SPLIT } from './layouts/duoSplit';
+import { SPLIT_SIZE } from './layouts/splitSize';
 
 /*
  * 邊啲裝置當「手機打橫」（T-039；Functional Spec US-015、FR-018、C11：唔做手機橫版，顯示「請打直」）。
@@ -13,12 +13,17 @@ import { SPLIT } from './layouts/duoSplit';
 export const PHONE_MAX_SHORT_SIDE_PX = 500;
 /** 主要輸入係手指：電腦拉細視窗唔會當係手機 */
 export const COARSE_POINTER_QUERY = '(pointer: coarse)';
+/**
+ * 主要輸入係滑鼠或者觸控板：用 Duo 打開・橫舞台嘅視窗之中，呢啲先當電腦，加機身同枱面（CR-033 D243；R-57：
+ * 認錯都只係有冇機身，版面、操作一樣）
+ */
+export const DESK_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
 /**
- * Duo「打開・橫」設計舞台比例（幾何表 `layouts/duoSplit.ts` 嘅 `SPLIT`：1080 × 755 設計單位；S-793）。
+ * Duo「打開・橫」設計舞台比例（`layouts/splitSize.ts` 嘅 `SPLIT_SIZE`，即係幾何表 `SPLIT`：1080 × 755 設計單位；S-793、B-150）。
  * 打橫嘅視窗闊 ÷ 高唔夠呢個比例就出「請打直」（CR-029 D219）
  */
-export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT.width / SPLIT.height;
+export const OPEN_LANDSCAPE_MIN_RATIO = SPLIT_SIZE.width / SPLIT_SIZE.height;
 
 /** 闊或者高嘅範圍（CSS px，兩頭都計） */
 export interface SpanPx {
@@ -79,6 +84,8 @@ export interface ViewportInfo {
     width: number;
     height: number;
     coarsePointer: boolean;
+    /** 主要輸入係滑鼠或者觸控板（DESK_POINTER_QUERY） */
+    finePointer: boolean;
 }
 
 export const isPhoneLandscape = ({ width, height, coarsePointer }: ViewportInfo): boolean =>
@@ -92,7 +99,7 @@ const isNarrowLandscape = (viewport: ViewportInfo): boolean =>
 
 /**
  * 要出「請打直」：手機打橫，或者電腦、平板打橫但唔夠闊。HomeView 範圍入面唔出（D223，T-093g：闊略大過高嘅 544 × 530
- * 都用 `square`），同 `stageMode` 一致（usePhoneLandscape 用佢決定出唔出 RotateNotice）
+ * 都用 `square`），同 `stageMode` 一致（useNeedsPortrait 用佢決定出唔出 RotateNotice）
  */
 export const needsPortrait = (viewport: ViewportInfo): boolean =>
     !inRange(viewport, SQUARE_RANGE) && (isPhoneLandscape(viewport) || isNarrowLandscape(viewport));
@@ -119,3 +126,12 @@ export const stageMode = (viewport: ViewportInfo): StageMode => {
     if (needsPortrait(viewport)) return 'rotate';
     return viewport.width > viewport.height ? 'split' : portraitMode(viewport);
 };
+
+/**
+ * 電腦（CR-033 D243）：Duo 打開・橫舞台 + 滑鼠／觸控板，Duo 打開・橫範圍入面一律當 Duo。
+ * `StageMode` 唔加值：版面同 `split` 一樣，只係多咗機身同枱面（Stage `desk`）
+ */
+export const isDesk = (viewport: ViewportInfo): boolean =>
+    stageMode(viewport) === 'split' &&
+    viewport.finePointer &&
+    !inRange(viewport, OPEN_LANDSCAPE_RANGE);

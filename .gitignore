@@ -5,8 +5,12 @@ coverage/
 .DS_Store
 .env*
 !.env.example
+# E2E build 變數（假主機，冇 secret；apps/player/e2e）
+!apps/player/.env.e2e
 *.tsbuildinfo
-apps/*/e2e/screenshots/
+# Playwright 嘅輸出（e2e build 喺 apps/player/e2e/dist，上面 dist/ 已經包埋）
+apps/*/e2e/test-results/
+apps/*/e2e/playwright-report/
 __pycache__/
 
 # agent worktrees (Claude Code isolation)

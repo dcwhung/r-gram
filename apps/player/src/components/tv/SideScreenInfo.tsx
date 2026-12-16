@@ -4,11 +4,11 @@ import { SIDE_TV_SKIN, sideSkinOf } from '../../stage/layouts/skin/tvSide';
 import type { TextMeasure } from '../../utils/textMeasure';
 import { truncateLine } from '../../utils/truncateLine';
 import { ratio } from '../svgNumber';
+import { MV_LABEL } from './mvLabel';
 import { Blurred } from './TvEffects';
 
 /* 設計稿 tvScreenInfo()：玻璃座標（預覽 px，原點 = 玻璃左上），由片底向下量；片嘅位跟機身高（T-167f） */
 const { info } = SIDE_TV_SKIN;
-const MV_LABEL = 'MV';
 const HALF = 2;
 
 /** 字嘅左邊、闊度、片底、第一行中心、片中心（開機縮放原點） */

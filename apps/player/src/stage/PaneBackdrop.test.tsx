@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { DeskContext } from './DeskContext';
 import { DESIGN_WIDTH } from './fitStage';
 import { PaneBackdrop } from './PaneBackdrop';
 
@@ -25,5 +26,19 @@ describe('PaneBackdrop', () => {
             expect(fill).toHaveAttribute('x', '0');
             expect(fill).toHaveAttribute('width', String(DESIGN_WIDTH));
         });
+    });
+});
+
+/* CR-033 D241（T-172）：電腦成部機一塊底色（StageCanvas 嗰塊），每屏唔再畫自己嘅底色 */
+describe('PaneBackdrop on a desktop', () => {
+    it('should draw nothing inside the machine body', () => {
+        const { container } = render(
+            <DeskContext.Provider value>
+                <svg>
+                    <PaneBackdrop left={-61} />
+                </svg>
+            </DeskContext.Provider>,
+        );
+        expect(container.querySelector('[data-part="pane-backdrop"]')).toBeNull();
     });
 });

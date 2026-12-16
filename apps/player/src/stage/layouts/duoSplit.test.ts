@@ -9,15 +9,11 @@ import {
     SPLIT_DECK,
     SPLIT_PRELOAD,
 } from './duoSplit';
-import { PHONE_LAYOUT } from './phone';
+import { FLAG_WAVE_AMPLITUDE, LOGO_PNG, PHONE_LAYOUT } from './phone';
 import { smallestLongestTitleSize } from './testing/mockupTitle';
 
 /** 打開・橫闊（CSS px；設計稿 DUO_PX.split） */
 const SPLIT_WIDTH_PX = 876;
-/** logo-full.png 嘅大細（phone.ts 註解：640 × 525） */
-const LOGO_PNG = { width: 640, height: 525 } as const;
-/** 設計稿 FLAG_WAVE.amplitude：logo 同副題上下飄 ±11 */
-const FLAG_WAVE_AMPLITUDE = 11;
 
 /*
  * Duo 打開・橫（CR-030 D220）：數值以設計稿 _mockups_/iphone-duo/src/template.html 嘅「打開・橫」常數

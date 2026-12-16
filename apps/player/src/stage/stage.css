@@ -4,7 +4,7 @@
  * overflow: clip（唔係捲動容器，focus 都唔會捲到佢）；唔識 clip 嘅舊瀏覽器用 hidden。
  */
 .stage-frame {
-    /* 蓋成個舞台嘅 HTML 層（MV 模糊層、Preload 黑底）用呢個 inset 伸到外框上下邊 */
+    /* 蓋成個舞台嘅 HTML 層（Preload 黑底）用呢個 inset 伸到外框上下邊；MV 模糊層改用 position: fixed 蓋成個視窗（B-096） */
     --stage-bleed-inset: calc(var(--u) * var(--stage-bleed-top) * -1) 0
         calc(var(--u) * var(--stage-bleed-bottom) * -1);
 
@@ -67,4 +67,47 @@
 .stage-guard--bottom {
     top: calc(var(--stage-offset-y, 0px) + var(--u) * var(--stage-height-units));
     bottom: 0;
+}
+
+/*
+ * 電腦唱機機身（CR-033 D239–D242；設計稿 _mockups_/iphone-duo 嘅 deskMarkup）：外框 = 機身矩形（1080 × 755 舞台，
+ * 唔再由螢幕頂去到底、唔延伸），四個圓角跟 MV 電視機身。圓角用外框嘅 overflow: clip 剪（上面 .stage-frame 嗰兩句），
+ * SVG 舞台同 HTML 層（MV <video>、模糊層、歌書）一律剪喺圓角入面；唔用 SVG clipPath（剪唔到 <video>，R-58）。
+ * 落影喺外框自己嘅 box-shadow（overflow 唔剪佢）；機身外面係枱面（--stage-backdrop = --color-desk-table）。
+ * 數值由 Stage.tsx 經 CSS 變數（版面表 layouts/desk.ts）
+ */
+.stage-frame--desk {
+    top: var(--stage-offset-y, 0);
+    bottom: auto;
+    height: calc(var(--u) * var(--stage-height-units));
+    border-radius: calc(var(--u) * var(--desk-corner-units));
+    /* 後備（S-998）：唔識 color-mix 函數嘅瀏覽器（Safari < 16.2、Chrome < 111）用呢句，識嘅由下一句蓋過 */
+    box-shadow: 0 var(--desk-shadow-dy) var(--desk-shadow-blur) var(--color-desk-shadow-fallback);
+    box-shadow: 0 var(--desk-shadow-dy) var(--desk-shadow-blur)
+        color-mix(
+            in srgb,
+            var(--color-desk-shadow) calc(var(--desk-shadow-opacity) * 100%),
+            transparent
+        );
+}
+
+/* 舞台由機身頂開始；自己一個 stacking context：入面有 z-index 嘅層都喺高光線下面 */
+.stage-frame--desk > .stage {
+    top: 0;
+    isolation: isolate;
+}
+
+/* 機身唔延伸：冇延伸就唔使擋板 */
+.stage-frame--desk > .stage-guard {
+    display: none;
+}
+
+/* 機身邊嘅高光線（D239）：蓋喺最上面（DOM 喺舞台後面），同一個圓角；唔接觸控，㩒落去穿過去舞台 */
+.stage-frame--desk::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--desk-edge-width) solid var(--color-desk-edge);
+    border-radius: inherit;
+    pointer-events: none;
 }

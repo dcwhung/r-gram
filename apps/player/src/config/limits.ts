@@ -90,6 +90,7 @@ export const CLOCK_EXTRAPOLATE_MAX_S = 0.5;
 
 /**
  * 閒置幾耐，返前台就當重開 app 重新載入（Functional Spec CR-027 D215：用戶 2026-12-10 定 30 分鐘）。
- * 閒置 = 唱片同 MV 都冇播緊（暫停都算）
+ * 閒置 = 唱片同 MV 都冇播緊（暫停都算）。同 IDLE_TIMEOUT_MS、IDLE_FALLBACK_MS（瀏覽器有空，requestIdleCallback）
+ * 嘅「idle」唔同，所以叫 INACTIVE（B-139）
  */
-export const IDLE_RELOAD_MS = 30 * 60 * 1000;
+export const INACTIVE_RELOAD_MS = 30 * 60 * 1000;

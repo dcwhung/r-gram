@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import type { HeldTrackRow } from '../../app/heldTracksView';
 import type { StageLayout } from '../../stage/layouts';
-import type { TextFont, TextMeasure } from '../../utils/textMeasure';
+import type { TextMeasure } from '../../utils/textMeasure';
 import { truncateLine } from '../../utils/truncateLine';
 import { fitNote } from '../info-block/noteLine';
+import { fontsOf } from './columnFonts';
 
 /** 歌名由歌號之後開始 */
 export const heldTitleX = ({ heldTracks: column }: StageLayout): number =>
@@ -20,17 +21,6 @@ export interface ShownRow {
     title: string;
     note: ShownNote | null;
 }
-
-/** 設計稿 trackPanel()：歌名 MIXED 500；簡介 MIXED 正常字重（同左上一樣）。分欄歌單欄（TrackGrid）共用 */
-export const fontsOf = ({ heldTracks: column, typography: { weights } }: StageLayout) => ({
-    title: { family: 'mixed', size: column.size, weight: weights.medium, spacing: 0 } as TextFont,
-    note: {
-        family: 'mixed',
-        size: column.note.size,
-        weight: weights.regular,
-        spacing: column.note.fitSpacing,
-    } as TextFont,
-});
 
 /**
  * 一行：歌名放唔落用「…」；單曲簡介跟喺歌名後面（D201；設計稿第 26 版補一 trackPanel()），

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { cssVars } from '../utils/cssVars';
+import { DeskContext } from './DeskContext';
 import type { StageMode } from './deviceClass';
 import { DESIGN_WIDTH, type StageFit } from './fitStage';
+import { DESK } from './layouts/desk';
 import './stage.css';
 import { StageContext } from './StageContext';
 import { useStageFit } from './useStageFit';
@@ -26,6 +28,15 @@ const stageVariables = (fit: StageFit) =>
         '--stage-bleed-bottom': fit.bleedBottom.toFixed(CSS_PRECISION),
     });
 
+/** 電腦機身（CR-033）嘅數值交畀 stage.css：圓角（設計單位）、高光線、落影（CSS px） */
+const DESK_VARIABLES = cssVars({
+    '--desk-corner-units': DESK.cornerUnits.toFixed(CSS_PRECISION),
+    '--desk-edge-width': `${DESK.edge.widthPx}px`,
+    '--desk-shadow-dy': `${DESK.shadow.dyPx}px`,
+    '--desk-shadow-blur': `${DESK.shadow.blurPx}px`,
+    '--desk-shadow-opacity': DESK.shadow.opacity,
+});
+
 interface StageProps {
     children: ReactNode;
     /** 有全畫面嘅嘢蓋住（「請打直」，T-039）：讀屏同 Tab 都唔入舞台 */
@@ -35,6 +46,11 @@ interface StageProps {
      * 闔上・直 1080 × 1552（T-166c）、打開・直 1080 × 1546（T-167g）
      */
     mode?: StageMode;
+    /**
+     * 電腦機身（CR-033 D239–D242；useDeskFrame）：外框 = 有圓角、落影、高光線嘅機身，擺喺枱面上；
+     * 只喺 `split` 有效（useStageFit 用 fitDeskStage）
+     */
+    desk?: boolean;
 }
 
 /**
@@ -42,31 +58,45 @@ interface StageProps {
  * 所以元件唔使理安全區；擺位、感應範圍全部喺舞台入面。
  * 外框（T-117、B-094）由螢幕頂去到螢幕底、闊度同舞台一樣：舞台底色同貼底嘅唱片機畫到外框邊先剪，
  * 唔再喺安全區邊裁走。延伸嗰兩段由兩塊透明嘅擋板蓋住：㩒落去同以前（㩒到舞台外面）一樣，乜都唔觸發。
+ * 電腦（`desk`，CR-033）：外框 = 機身矩形（唔延伸），圓角剪住入面所有 SVG 同 HTML 層，外面係枱面。
  */
-export const Stage = ({ children, covered = false, mode = 'portrait' }: StageProps) => {
-    const fit = useStageFit(mode);
+export const Stage = ({
+    children,
+    covered = false,
+    mode = 'portrait',
+    desk = false,
+}: StageProps) => {
+    const body = desk && mode === 'split';
+    const fit = useStageFit(mode, body);
+    const style = body ? { ...stageVariables(fit), ...DESK_VARIABLES } : stageVariables(fit);
     return (
         <StageContext.Provider value={fit}>
-            <div className="stage-frame" data-testid="stage-frame" style={stageVariables(fit)}>
+            <DeskContext.Provider value={body}>
                 <div
-                    className="stage"
-                    data-testid="stage"
-                    inert={covered}
-                    aria-hidden={covered || undefined}
+                    className={body ? 'stage-frame stage-frame--desk' : 'stage-frame'}
+                    data-testid="stage-frame"
+                    style={style}
                 >
-                    {children}
+                    <div
+                        className="stage"
+                        data-testid="stage"
+                        inert={covered}
+                        aria-hidden={covered || undefined}
+                    >
+                        {children}
+                    </div>
+                    <div
+                        className="stage-guard stage-guard--top"
+                        data-part="stage-guard"
+                        aria-hidden="true"
+                    />
+                    <div
+                        className="stage-guard stage-guard--bottom"
+                        data-part="stage-guard"
+                        aria-hidden="true"
+                    />
                 </div>
-                <div
-                    className="stage-guard stage-guard--top"
-                    data-part="stage-guard"
-                    aria-hidden="true"
-                />
-                <div
-                    className="stage-guard stage-guard--bottom"
-                    data-part="stage-guard"
-                    aria-hidden="true"
-                />
-            </div>
+            </DeskContext.Provider>
         </StageContext.Provider>
     );
 };

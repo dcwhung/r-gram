@@ -1,0 +1,26 @@
+# Test Plan — player-e2e
+
+- Chain: 播放端 E2E（T-040）：P3a 基建（Playwright 設定、8 個裝置 project + `any-device`、hermetic 網絡、smoke、CI `e2e` job）；P3b 流程 a–g、截圖基準 70 格、鎖死 Chromium 153 + `fonts.conf`（C-007）
+- AC（L1：Plan T-040（L580、L1758）、backlog B-023、`.claude/CLAUDE.md`「播放端 E2E」、review C-007／W-182）:
+    - AC-1 Smoke（B-023）：每個裝置 Preload 完 → 主頁；`deviceClass`／`stageMode`／`isDesk`、`lang`、`--u`、舞台 offset = `src/stage` fit 函數；機身淨 desktop；「請打直」淨 phone-landscape；版本號；唔捲動；冇 console／page error
+    - AC-2 Hermetic：catalog、封面、音檔、MV 由假主機答；其他外部請求擋兼記低（`blocked` 空）；SW 唔註冊
+    - AC-3 假音檔 Range（200／206／`start-`／416）；AC-4 PWA 檔（robots、manifest = 語言檔）
+    - AC-5 `build:e2e` 出 `e2e/dist`，正式 `dist` 唔受影響；Vitest 唔收 `e2e/`
+    - AC-6 CI `e2e` job：`needs: changes`、同 `check` 並行、`playwright install --with-deps --no-shell chromium`、`build:e2e` → `e2e:test`、失敗上傳報告
+    - AC-7 流程（P3b）：a 播歌、b 擰碟拎住另一隻碟、c 弧線歌單、d 歌書（focus）、e MV、f 播完最後一首 3 秒（D99，同 `home-idle` 基準比，W-182）、g 減少動態效果；手機打橫 skip
+    - AC-8 截圖基準：每裝置主要格（cells）+ phone-tall 第 18–20 版其餘 19 格；`scale: css`、dpr 1、`threshold` 0.02、`maxDiffPixels` 20；`screenshot.css` 收埋隨時間變嘅嘢（連 Duo 打開・直機蓋卡同「請打直」進度條，0137e4e）；電視會郁嘅部分喺 `screenshotTv.css`，開 app 前經 init script 注入（CUI-0006）；截圖 spec 唔 retry
+    - AC-9 Binary／字體 guard（C-007）：`globalSetup` 驗 Chromium = 153.0.8010.12、`fc-list` 經 `fonts.conf` 淨見 WenQuanYi Zen Hei，唔啱即刻 fail
+- Scope files:
+    - `apps/player/e2e/**`（git tracked：config、`projects.ts`、`globalSetup.ts`、`fonts.conf`、`tsconfig.json`、`smoke.spec.ts`、`device-independent/*`、`fixtures/**`（連 `media/mv.webm`）、`flows/**`、`visual/**`、`__screenshots__/**`）
+    - `apps/player/.env.e2e`；`.github/workflows/ci.yml`（`e2e` job；同 `repo-scaffold` 共用）
+    - 相關但屬其他鏈：`apps/player/package.json` 嘅 e2e script（`player-foundation`）、根 `package.json`、`.gitignore`（`repo-scaffold`）
+- Commands（cloud sandbox，喺 `apps/player`；唔好跑 `playwright install` 去系統位置、唔好 `--update-snapshots`）:
+    - 根目錄 `npm run lint`、`npm run typecheck`
+    - `npm run build:e2e`；`FONTCONFIG_FILE="$PWD/e2e/fonts.conf" fc-list`（淨 wqy-zenhei）
+    - `PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw153 npx playwright test -c e2e/playwright.config.ts`（完整 run 一次；預期 13 P3a + P3b 流程同截圖）
+    - 截圖穩定性驗收（用戶 2026-12-15 定，同 CI 一樣用 2 worker）：改咗嘅截圖格／不穩定修正 → 淨跑嗰個 project + spec `--repeat-each=16 --workers=2` 全 pass（例：`--project=duo-open-portrait visual/cells.spec.ts`）+ 完整 run 一次 + CI 同一個 SHA 嘅 `Player E2E` 綠兩次（`gh api …/actions/runs/<id>/attempts/{1,2}/jobs`）。三樣齊先當穩定
+    - `--workers=4`（sandbox 4 核加壓）：淨係參考資料，唔計 gate；結果寫入報告 Observation。已知 homeview ▶ 中軸／旋鈕第二畫法（KI-001 = CUI-0007 on-hold、backlog B-183 ①）唔計 fail；出現新簽名先當 finding
+- Fail 能力（P3a 做咗 smoke；P3b 做截圖）：暫時改 `e2e/dist` 一個顏色 token → 跑一個 project 嘅 cells → 預期 fail → 重新 `build:e2e`，唔 commit；改到電視收埋規則時加 `--color-tv-emboss` → homeview cells（mv 應該 fail）
+- PWA gate: no（SW 刻意 block；版本掣用 `fakeUpdate` 假 SW，唔改 app code）。Security／Data: no（冇 secret、`.test` 網域）。Performance: no
+- Out of scope: `src/stage` fit 純函數本身（`player-foundation` unit）；設計稿逐點比對（QA 人手）；backlog B-181（S-1007、S-1010、S-1011）、B-182（`homeview` discs 流程完整 run 偶發 fail）；GitHub Actions 本機跑唔到
+- 2026-12-15（release 1.4.0，`056c2ef`..`51e6ed0`；review `reviews/2026-12-15_re-review_T-040-P3b-e2e.md` 100）：AC-10 版本號固定：`.env.e2e` `VITE_APP_VERSION_OVERRIDE=0.0.0`，`fixtures/env.ts` 嘅 `APP_VERSION` 讀佢（冇設定即刻 throw）；e2e build 嘅 `__APP_VERSION__` = 0.0.0，正式 build 照用 `package.json`；`update-*` 4 格基準用 0.0.0 重影。驗：`build:e2e` bundle 有 `0.0.0` 冇 `1.4.0`；`updateCells` `--repeat-each=16 --workers=2` + 完整 run + CI 同一個 SHA 綠兩次

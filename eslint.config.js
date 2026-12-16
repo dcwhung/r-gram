@@ -16,6 +16,9 @@ export default tseslint.config(
             '**/dist',
             '**/coverage',
             '**/.wrangler',
+            // Playwright 輸出（apps/player/e2e）
+            '**/test-results',
+            '**/playwright-report',
             '.claude/**',
             '_mockups_/**',
             '_design_/**',

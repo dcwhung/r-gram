@@ -36,6 +36,16 @@ describe('tv.css backdrop veil', () => {
         expect(veilRule()).toContain(`-webkit-backdrop-filter:${blur};`);
         expect(veilRule()).toContain(`backdrop-filter:${blur};`);
     });
+
+    /*
+     * B-096 ①（S-269）：闊畫面（電腦直向）開 MV，舞台兩邊都要模糊同薄紗，唔可以喺舞台邊留接縫。
+     * 外框（`.stage-frame`）左右剪齊舞台，所以模糊層用 fixed 蓋成個視窗（上下同樣伸到螢幕邊，取代 --stage-bleed-inset）
+     */
+    it('should cover the whole viewport, the sides beside a narrow stage included', () => {
+        expect(veilRule()).toContain('position:fixed;');
+        expect(veilRule()).toContain('inset:0;');
+        expect(veilRule()).not.toContain('--stage-bleed-inset');
+    });
 });
 
 /** `selector { … }` 嘅內容（冇空白） */

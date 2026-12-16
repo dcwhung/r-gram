@@ -1,6 +1,7 @@
 import type { StageLayout } from '../../stage/layouts';
 import { type IconName } from '../icons/Icon';
 import { DEF, ref } from '../metal/defIds';
+import { FocusRing } from '../FocusRing';
 import { pressable } from '../pressable';
 import { ButtonDisabledVeil, RealButtonFace } from './RealButtonFace';
 import './metalButton.css';
@@ -95,6 +96,7 @@ export const MetalButton = (props: MetalButtonProps) => {
             )}
             <RealButtonFace x={x} y={y} icon={icon} lit={lit} glow={glow} metrics={metrics} />
             {disabled && <ButtonDisabledVeil x={x} y={y} r={metrics.r} />}
+            <FocusRing cx={x} cy={y} r={hitRadius} />
         </g>
     );
 };

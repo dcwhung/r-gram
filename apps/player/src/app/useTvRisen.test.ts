@@ -43,4 +43,11 @@ describe('useTvRisen', () => {
         rerender({ mode: 'split', tvOpen: false });
         expect(result.current).toBe(false);
     });
+
+    // B-169 ②：轉機同開電視喺同一次 render 發生：轉機之前電視未開，新電視照行開場（由下面升起）
+    it('should let a TV opened in the same render as the stage turn rise', () => {
+        const { result, rerender } = renderRisen('closed', false);
+        rerender({ mode: 'split', tvOpen: true });
+        expect(result.current).toBe(false);
+    });
 });

@@ -1,5 +1,8 @@
 dist
 coverage
+# Playwright 輸出（報告係生成嘅 HTML / JS）
+test-results
+playwright-report
 node_modules
 package-lock.json
 # 設計稿同設計來源：生成物 / 原始檔，唔 format
